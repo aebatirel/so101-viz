@@ -1,0 +1,30 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 500      # Hz (Gazebo physics stays at 1 kHz, world max_step_size 0.001)
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    # Position controller used once at startup to snap the arm to q_start
+    # before handing over to the effort controller (see trajectory_controller).
+    arm_pos:
+      type: position_controllers/JointGroupPositionController
+
+    arm_effort_controller:
+      type: effort_controllers/JointGroupEffortController
+
+arm_pos:
+  ros__parameters:
+    joints:
+      - j0_yaw
+      - j1_shoulder_pitch
+      - j2_elbow
+      - j3_wrist
+
+arm_effort_controller:
+  ros__parameters:
+    joints:
+      - j0_yaw
+      - j1_shoulder_pitch
+      - j2_elbow
+      - j3_wrist
