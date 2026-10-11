@@ -84,6 +84,18 @@ class TrajectoryController(Node):
         self.declare_parameter('exit_after', True)
         self.declare_parameter('exit_hold', 1.0)
         self.declare_parameter('render_gif', True)
+        # Base tracking: feedforward (plan) + P correction on /odom, using
+        # offsets measured from the first /odom sample (frame-agnostic).
+        self.declare_parameter('base_kp', 2.0)
+        self.declare_parameter('base_kp_yaw', 2.0)
+        # 'position' = replay the planned joint trajectory via arm_pos (exact,
+        # no effort jitter); 'effort' = computed torque (validates the controller).
+        self.declare_parameter('control_mode', 'position')
+        # Settle at q_start before starting the plan (position mode), so the run
+        # begins at the green start point with no startup transient.
+        self.declare_parameter('settle_tol', 0.02)
+        self.declare_parameter('settle_steps', 25)
+        self.declare_parameter('settle_timeout', 5.0)
 
         scenario = self.get_parameter('scenario').get_parameter_value().string_value
         data_dir = self.get_parameter('data_dir').get_parameter_value().string_value
@@ -139,15 +151,21 @@ class TrajectoryController(Node):
         self.eint = np.zeros(4)
         self.t_start = None
         self.T_prev = None
-        self.phase = 'snap'     # 'snap' -> 'plan'
+        # 'effort' does the snap/hand-off; 'position' settles then replays.
+        self.phase = ('snap' if self.get_parameter('control_mode').get_parameter_value().string_value == 'effort'
+                      else 'settle')
         self.t_snap0 = None
-        self.t_plan0 = None
+        self.t_settle0 = None
         self._snap_ok = 0
+        self._settle_ok = 0
+        self.t_plan0 = None
         self._switch_sent = False
         self._switch_future = None
         self.pos_cmd = self.sign * self.q_start
-        self.p_base = None      # (3,) actual base world x,y,0 from /odom
+        self.p_base = None      # raw base pose from /odom (x,y)
         self.p_base_yaw = 0.0
+        self._odom0 = None      # first /odom sample (frame reference)
+        self._base_err = None   # (ex, ey, eyaw) for logging
         self._dyn_cnt = 0
         self._M = None
         self._bias = None
@@ -160,6 +178,12 @@ class TrajectoryController(Node):
         self.exit_after = self.get_parameter('exit_after').get_parameter_value().bool_value
         self.exit_hold = self.get_parameter('exit_hold').get_parameter_value().double_value
         self.render_gif = self.get_parameter('render_gif').get_parameter_value().bool_value
+        self.base_kp = self.get_parameter('base_kp').get_parameter_value().double_value
+        self.base_kp_yaw = self.get_parameter('base_kp_yaw').get_parameter_value().double_value
+        self.control_mode = self.get_parameter('control_mode').get_parameter_value().string_value
+        self.settle_tol = self.get_parameter('settle_tol').get_parameter_value().double_value
+        self.settle_steps = max(1, self.get_parameter('settle_steps').get_parameter_value().integer_value)
+        self.settle_timeout = self.get_parameter('settle_timeout').get_parameter_value().double_value
         self._finishing = False
 
         # ---------------- run recording (for gazebo_gif) ----------------
@@ -264,6 +288,26 @@ class TrajectoryController(Node):
                 f'|q-q_start| {np.degrees(np.max(np.abs(self.q_start - self.q))):.1f} deg; '
                 f'starting plan at q_start')
 
+    def _do_settle(self, now):
+        """Hold q_start with the position controller until the arm is there,
+        then start the plan (and recording) at that pose."""
+        if self.t_settle0 is None:
+            self.t_settle0 = now
+        pos = Float64MultiArray()
+        pos.data = [float(x) for x in self.pos_cmd]
+        self.pub_pos.publish(pos)
+        self.pub_cmd_vel.publish(Twist())
+        if float(np.max(np.abs(self.pos_cmd - self.q))) < self.settle_tol:
+            self._settle_ok += 1
+        else:
+            self._settle_ok = 0
+        if self._settle_ok >= self.settle_steps or (now - self.t_settle0) > self.settle_timeout:
+            self.phase = 'plan'
+            self.t_plan0 = now
+            self.get_logger().info(
+                f'settled at q_start (|q-q_start| '
+                f'{np.degrees(np.max(np.abs(self.q_start - self.q))):.1f} deg); starting plan')
+
     # ----------------------------------------------------------------
     def step(self):
         if self.q is None or self.qd is None:
@@ -288,6 +332,15 @@ class TrajectoryController(Node):
             self._do_snap(now)
             return
 
+        if self.phase == 'settle':
+            # ---- position mode: hold q_start until the arm is there, then start
+            # the plan (and the recording), so the run begins at the start point.
+            self._do_settle(now)
+            return
+
+        if self.t_plan0 is None:
+            self.t_plan0 = now
+
         Tplan = now - self.t_plan0
         moving = Tplan < self.T_end
         Tc = float(np.clip(Tplan, 0.0, self.T_end))
@@ -305,41 +358,72 @@ class TrajectoryController(Node):
         else:
             b1 = np.zeros(3)
             b2 = np.zeros(3)
-        bs = dict(psi=float(b0[2]), psid=float(b1[2]), psidd=float(b2[2]),
-                  v=(float(b1[0]), float(b1[1])), a=(float(b2[0]), float(b2[1])))
-
-        # ---- computed torque (dynamics cached every dyn_stride steps) ----
+        # ---- arm command: joint-space replay OR computed torque ----
         e = qr - self.q
-        if self._M is None or self._dyn_cnt % self.dyn_stride == 0:
-            self._M, self._bias, self._g = joint_dynamics(self.q, self.qd, bs, ARM_HAT)
-        self._dyn_cnt += 1
-        # Conditional integration: only wind up when on-trajectory in the plan
-        # phase, otherwise bleed the integrator so it cannot saturate.
-        if self.phase == 'plan' and float(np.max(np.abs(e))) < self.ki_gate:
-            self.eint = np.clip(self.eint + dt * e, -self.ki_clip, self.ki_clip)
+        if self.control_mode == 'position':
+            # Replay the planned joint trajectory via the position controller:
+            # exact joint coordinates, no effort jitter.
+            pos = Float64MultiArray()
+            pos.data = [float(x) for x in (self.sign * qr)]
+            self.pub_pos.publish(pos)
+            tau = np.zeros(4)     # only for logging
         else:
-            self.eint *= 0.9
-        a_cmd = qddr + KD * (qdr - self.qd) + KP * e + KI * self.eint
-        tau = np.clip(self._M @ a_cmd + self._bias + self._g, -TAU_MAX, TAU_MAX)
-
-        msg = Float64MultiArray()
-        msg.data = [float(x) for x in (self.sign * tau)]
-        self.pub_tau.publish(msg)
-
-        vcmd = Twist()
-        vcmd.linear.x = float(b1[0])
-        vcmd.linear.y = float(b1[1])
-        vcmd.angular.z = float(b1[2])
-        self.pub_cmd_vel.publish(vcmd)
+            bs = dict(psi=float(b0[2]), psid=float(b1[2]), psidd=float(b2[2]),
+                      v=(float(b1[0]), float(b1[1])), a=(float(b2[0]), float(b2[1])))
+            if self._M is None or self._dyn_cnt % self.dyn_stride == 0:
+                self._M, self._bias, self._g = joint_dynamics(self.q, self.qd, bs, ARM_HAT)
+            self._dyn_cnt += 1
+            # Conditional integration: only wind up when on-trajectory in the
+            # plan phase, otherwise bleed the integrator so it cannot saturate.
+            if self.phase == 'plan' and float(np.max(np.abs(e))) < self.ki_gate:
+                self.eint = np.clip(self.eint + dt * e, -self.ki_clip, self.ki_clip)
+            else:
+                self.eint *= 0.9
+            a_cmd = qddr + KD * (qdr - self.qd) + KP * e + KI * self.eint
+            tau = np.clip(self._M @ a_cmd + self._bias + self._g, -TAU_MAX, TAU_MAX)
+            msg = Float64MultiArray()
+            msg.data = [float(x) for x in (self.sign * tau)]
+            self.pub_tau.publish(msg)
 
         # Planned base pose comes from the canonical frame transform.
         p_base_plan, R_base_plan = FR.base_pose(np.array([float(b0[0]), float(b0[1])]), float(b0[2]))
 
+        # Base velocity = feedforward (plan) + P correction.  The correction uses
+        # the measured base *offset* from the first /odom sample vs the planned
+        # offset (b0), so it works whatever frame /odom uses, and it cannot run
+        # away (bounded).
+        vx, vy, wz = float(b1[0]), float(b1[1]), float(b1[2])
+        self._base_err = None
+        if self.p_base is not None:
+            if self._odom0 is None:
+                self._odom0 = (self.p_base[0], self.p_base[1], self.p_base_yaw)
+            dxm = self.p_base[0] - self._odom0[0]
+            dym = self.p_base[1] - self._odom0[1]
+            dpsim = self.p_base_yaw - self._odom0[2]
+            dpsim = float(np.arctan2(np.sin(dpsim), np.cos(dpsim)))
+            ex = float(np.clip(float(b0[0]) - dxm, -0.2, 0.2))
+            ey = float(np.clip(float(b0[1]) - dym, -0.2, 0.2))
+            eyaw = float(b0[2]) - dpsim
+            eyaw = float(np.clip(np.arctan2(np.sin(eyaw), np.cos(eyaw)), -0.3, 0.3))
+            self._base_err = (ex, ey, eyaw)
+            vx += self.base_kp * ex
+            vy += self.base_kp * ey
+            wz += self.base_kp_yaw * eyaw
+        vcmd = Twist()
+        vcmd.linear.x = vx
+        vcmd.linear.y = vy
+        vcmd.angular.z = wz
+        self.pub_cmd_vel.publish(vcmd)
+
         # Record the measured run (~50 Hz, plan time) for gazebo_gif.
-        if self._rec_f is not None and (Tplan - self._rec_last) >= 0.02:
+        if self._rec_f is not None and (Tplan - self._rec_last) >= 0.002:
             self._rec_last = Tplan
-            if self.p_base is not None:
-                bx, by, bpsi = self.p_base[0], self.p_base[1], self.p_base_yaw
+            if self.p_base is not None and self._odom0 is not None:
+                # Record the base world pose regardless of the /odom frame.
+                bx = FR.ARM_BASE[0] + (self.p_base[0] - self._odom0[0])
+                by = FR.ARM_BASE[1] + (self.p_base[1] - self._odom0[1])
+                dyaw = self.p_base_yaw - self._odom0[2]
+                bpsi = float(np.arctan2(np.sin(dyaw), np.cos(dyaw)))
             else:
                 bx, by, bpsi = p_base_plan[0], p_base_plan[1], float(b0[2])
             self._rec_f.write(
@@ -383,11 +467,9 @@ class TrajectoryController(Node):
         tcp = FR.point_model_to_world(tcp_pos(self.q, ARM), p_base_plan, R_base_plan)
         # Pose audit: planned base pose vs /odom (frames.py is the reference).
         base_note = ''
-        if self.p_base is not None:
-            dx = self.p_base[0] - p_base_plan[0]
-            dy = self.p_base[1] - p_base_plan[1]
-            dyaw = np.degrees(self.p_base_yaw - float(np.arctan2(R_base_plan[1, 0], R_base_plan[0, 0])))
-            base_note = f' | base err=[{dx:+.3f} {dy:+.3f}]m yaw {dyaw:+.1f}deg'
+        if self._base_err is not None:
+            ex, ey, eyaw = self._base_err
+            base_note = f' | base err=[{ex:+.3f} {ey:+.3f}]m yaw {np.degrees(eyaw):+.1f}deg'
         # tcp_w shares the T_real grid: at real time T_real[i] the planned point
         # corresponds to virtual tau_d[i], so interpolate straight over T_real.
         Tq = float(np.clip(Tplan, 0.0, self.T_end))

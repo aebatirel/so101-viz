@@ -49,6 +49,9 @@ def _launch_setup(context, *args, **kwargs):
     gui = LaunchConfiguration('gui').perform(context).lower() in ('1', 'true')
     exit_after = LaunchConfiguration('exit_after').perform(context).lower() in ('1', 'true')
     render_gif = LaunchConfiguration('render_gif').perform(context).lower() in ('1', 'true')
+    control_mode = LaunchConfiguration('control_mode').perform(context)
+    base_kp = float(LaunchConfiguration('base_kp').perform(context))
+    base_kp_yaw = float(LaunchConfiguration('base_kp_yaw').perform(context))
 
     npz_path = os.path.join(data_dir, f'trajectory_{scenario}.npz')
     world_path = os.path.join(data_dir, f'gazebo_scene_{scenario}.world')
@@ -108,6 +111,9 @@ def _launch_setup(context, *args, **kwargs):
                              'record': record,
                              'exit_after': exit_after,
                              'render_gif': render_gif,
+                             'control_mode': control_mode,
+                             'base_kp': base_kp,
+                             'base_kp_yaw': base_kp_yaw,
                              'use_sim_time': use_sim_time}],
                 output='screen')
 
@@ -150,5 +156,12 @@ def generate_launch_description():
                               description='end the launch after the plan completes'),
         DeclareLaunchArgument('render_gif', default_value='true',
                               description='render gazebo_<scenario>_{top,3d}.gif at the end of the run'),
+        DeclareLaunchArgument('control_mode', default_value='position',
+                              choices=['position', 'effort'],
+                              description='position = replay planned joint trajectory; effort = computed torque'),
+        DeclareLaunchArgument('base_kp', default_value='0.0',
+                              description='base position-error gain on /cmd_vel (0 = feedforward only)'),
+        DeclareLaunchArgument('base_kp_yaw', default_value='0.0',
+                              description='base yaw-error gain on /cmd_vel'),
         OpaqueFunction(function=_launch_setup),
     ])

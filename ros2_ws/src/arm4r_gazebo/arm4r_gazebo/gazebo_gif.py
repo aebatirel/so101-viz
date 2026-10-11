@@ -20,7 +20,7 @@ import numpy as np
 
 from . import arm_model as AM
 from .paths import scenario_file, default_data_dir
-from .plan_offline import render_animation
+from .plan_offline import render_animation, GIF_FPS
 
 CSV_COLUMNS = ['t', 'plan_t', 'bx', 'by', 'bpsi', 'q1', 'q2', 'q3', 'q4']
 
@@ -53,7 +53,7 @@ def build_traces(npz, run):
     return Q, p_b, psi, tcp, target, err
 
 
-def render_run(scenario, data_dir=None, out_dir=None, run_csv=None, fps=20, n_frames=140):
+def render_run(scenario, data_dir=None, out_dir=None, run_csv=None, fps=GIF_FPS, n_frames=140):
     """Render ``gazebo_<scenario>_{top,3d}.gif`` from the recorded run."""
     data_dir = data_dir or default_data_dir()
     npz_path = scenario_file(scenario, data_dir)
@@ -75,9 +75,10 @@ def render_run(scenario, data_dir=None, out_dir=None, run_csv=None, fps=20, n_fr
     out_dir = out_dir or data_dir
     print(f'gazebo_gif: {len(q)} samples, TCP err max {err.max():.1f} mm '
           f'(mean {err.mean():.1f})')
+    # Same time grid as the Python GIF: 0 -> T_end at fps.
     render_animation('gazebo', scenario, seed, obstacles, npz['start'], npz['goal'],
                      npz['x_ref'], q, p_b, psi, run['t'], tcp, target, err,
-                     out_dir, fps=fps, n_frames=n_frames)
+                     out_dir, fps=fps, duration=float(npz['T_real'][-1]))
     return out_dir
 
 
@@ -88,7 +89,7 @@ def main(argv=None):
     ap.add_argument('--data-dir', default=None)
     ap.add_argument('--run-csv', default=None, help='default: <data>/gazebo_run_<scenario>.csv')
     ap.add_argument('--out', default=None)
-    ap.add_argument('--fps', type=int, default=20)
+    ap.add_argument('--fps', type=int, default=GIF_FPS)
     ap.add_argument('--n-frames', type=int, default=140)
     a = ap.parse_args(argv)
     try:

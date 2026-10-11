@@ -47,6 +47,7 @@ SEED_R = 1.5 * RES
 V_DS, R_SLOW, R_BLEND, CART_W, ALPHA_CBF = 0.6, 0.30, 0.50, 0.20, 5.0
 PHI_GOAL, R_ORI = np.radians(-17.0), 0.60
 DT_REF = 0.01
+GIF_FPS = 20          # shared frame rate for BOTH the Python and Gazebo GIFs
 
 W_R, W_P = 1.0, 1.0 / 0.05 ** 2
 K_SING, EPS_SING = 0.002, 0.02
@@ -1197,7 +1198,7 @@ def collision_figure(R):
 
 def render_animation(prefix, difficulty, seed, obstacles, start, goal, x_ref,
                      q_traj, p_b, psi, T, tcp, target, err, out_dir,
-                     fps=20, n_frames=140, extra_hud=None):
+                     fps=20, duration=None, extra_hud=None):
     """Write ``<prefix>_<difficulty>_{top,3d}.gif`` in the shared style.
 
     ``x_ref`` is the planned reference (the "marked trajectory", always drawn);
@@ -1208,8 +1209,16 @@ def render_animation(prefix, difficulty, seed, obstacles, start, goal, x_ref,
     """
     out_dir = out_dir or default_data_dir()
     os.makedirs(out_dir, exist_ok=True)
-    N = len(q_traj)
-    fr = np.unique(np.linspace(0, N - 1, n_frames).astype(int))
+    # Sample on a shared TIME grid (0 -> duration at ``fps``) so the Python and
+    # Gazebo GIFs are frame-aligned (same frames, same timing).
+    T = np.asarray(T, float)
+    duration = float(duration) if duration is not None else float(T[-1])
+    n_frames = max(2, int(round(duration * fps)) + 1)
+    frames_t = np.arange(n_frames) / float(fps)         # exact 1/fps spacing
+    # Keep exactly n_frames (allow repeats) so the GIF length is identical to the
+    # Python one even if the recorded samples are coarser than 1/fps.
+    fr = np.asarray(np.clip(np.searchsorted(T, frames_t), 0, len(T) - 1), dtype=int)
+    print(f'  {prefix}_{difficulty}: {len(fr)} frames over {duration:.2f}s @ {fps} fps')
     reach = ARM['L2'] + ARM['L3'] + ARM['L4']
 
     def hud(i):
@@ -1318,7 +1327,7 @@ def render_animation(prefix, difficulty, seed, obstacles, start, goal, x_ref,
     print(f"  saved {path3}")
 
 
-def animate_scenario(R, out_dir=None, fps=20, n_frames=140):
+def animate_scenario(R, out_dir=None, fps=GIF_FPS, n_frames=140):
     """Python-simulation GIFs (top + 3D) via the shared renderer."""
     out_dir = out_dir or default_data_dir()
     s, L = R['scene'], R['L']
@@ -1328,9 +1337,10 @@ def animate_scenario(R, out_dir=None, fps=20, n_frames=140):
         rate = 1.0 / max(1e-9, np.interp(L['tv'][i], R['tau_d'], rho_at_tau))
         return [f"virtual = {L['tv'][i]:5.2f} s", f"clock   = {rate:4.2f}"]
 
+    # Same metric as the Gazebo GIF: TCP error vs the plan (tcp_w).
     render_animation('testbed', s['difficulty'], s['seed'], s['obstacles'], s['start'], s['goal'],
-                     R['x_ref'], L['q'], L['p_b'], L['psi'], L['T'], L['tcp'], L['xd'], R['e_x'],
-                     out_dir, fps=fps, n_frames=n_frames, extra_hud=extra)
+                     R['x_ref'], L['q'], L['p_b'], L['psi'], L['T'], L['tcp'], L['xd'], R['e_trk'],
+                     out_dir, fps=fps, duration=float(R['T_END']), extra_hud=extra)
 
 
 # =====================================================================

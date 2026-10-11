@@ -159,7 +159,9 @@ loop timing about once per second.
   `gazebo_ros_planar_move` drives it forward/back and turns via `/cmd_vel` and
   holds z/roll/pitch, so the robot stays upright — matching the Python's mobile
   (x, y, yaw) base. (This replaced a `world`-rooted prismatic/revolute chain that
-  Gazebo did not hold.)
+  Gazebo did not hold.) The commanded base velocity is **feedforward (plan) + a
+  proportional correction on `/odom`** (`base_kp`, `base_kp_yaw`), so the base
+  tracks the plan instead of lagging/under-travelling.
 * **Robot topology.** `base_link (platform) -> j0_yaw -> pedestal -> j1 ->
   upper_arm -> j2 -> forearm -> j3 -> wrist -> tcp`. The pedestal rotates with
   the shoulder yaw (matches `arm_model`); `urdf_tools check` verifies this tree in
