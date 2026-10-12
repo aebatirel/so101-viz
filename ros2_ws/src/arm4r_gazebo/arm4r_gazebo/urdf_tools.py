@@ -24,6 +24,10 @@ through the URDF kinematics and reports the TCP error against the plan's TCP pat
 is how each mistake shows up in Gazebo.
 """
 import argparse
+import json
+import re
+import shutil
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -136,12 +140,13 @@ class URDF:
         f3 = lambda s, d=(0, 0, 0): np.array([float(v) for v in (s or ' '.join(map(str, d))).split()])
         self.links, self.joints, self.children = {}, {}, {}
         for l in root.findall('link'):
-            d = dict(mass=0.0, com=np.zeros(3), comR=np.eye(3), I=np.zeros((3, 3)))
+            d = dict(mass=0.0, com=np.zeros(3), com_rpy=np.zeros(3), comR=np.eye(3), I=np.zeros((3, 3)))
             ine = l.find('inertial')
             if ine is not None:
                 o = ine.find('origin')
                 if o is not None:
                     d['com'] = f3(o.get('xyz'))
+                    d['com_rpy'] = f3(o.get('rpy'))
                     d['comR'] = rpy_to_R(*f3(o.get('rpy')))
                 d['mass'] = float(ine.find('mass').get('value'))
                 i = ine.find('inertia')
@@ -154,11 +159,15 @@ class URDF:
             self.joints[j.get('name')] = dict(
                 type=j.get('type'), parent=j.find('parent').get('link'), child=j.find('child').get('link'),
                 xyz=f3(o.get('xyz')) if o is not None else np.zeros(3),
+                rpy=f3(o.get('rpy')) if o is not None else np.zeros(3),
                 R0=rpy_to_R(*f3(o.get('rpy'))) if o is not None else np.eye(3),
                 axis=f3(a.get('xyz'), (1, 0, 0)) if a is not None else np.array([1.0, 0, 0]),
                 lower=float(lm.get('lower', 0)) if lm is not None else None,
                 upper=float(lm.get('upper', 0)) if lm is not None else None,
-                damping=float(dy.get('damping', 0)) if dy is not None else 0.0)
+                effort=float(lm.get('effort', 0)) if lm is not None else None,
+                velocity=float(lm.get('velocity', 0)) if lm is not None else None,
+                damping=float(dy.get('damping', 0)) if dy is not None else 0.0,
+                friction=float(dy.get('friction', 0)) if dy is not None else 0.0)
             self.children.setdefault(j.find('parent').get('link'), []).append(j.get('name'))
         childs = {j['child'] for j in self.joints.values()}
         self.root = next(n for n in self.links if n not in childs)
@@ -208,6 +217,102 @@ class URDF:
             M += L['mass'] * Jv.T @ Jv + Jw.T @ Iw @ Jw
             g += L['mass'] * G * Jv[2]
         return M, g
+
+    def to_model(self, arm_joints=ARM_JOINTS, base=None, tool=None):
+        """Serialize the mechanical dynamic model (from the URDF) to a plain
+        dict suitable for JSON and for the Rust solver."""
+        base = np.asarray(AM.ARM['base'] if base is None else base, float)
+        tool_name = tool
+        if tool_name is None:
+            for n in self.links:
+                if 'tcp' in n.lower() or 'tool' in n.lower():
+                    tool_name = n
+                    break
+        links = []
+        for n, L in self.links.items():
+            I = L['I']
+            links.append(dict(
+                name=n, mass=float(L['mass']),
+                com=[float(x) for x in L['com']],
+                com_rpy=[float(x) for x in L['com_rpy']],
+                inertia=[float(I[0, 0]), float(I[0, 1]), float(I[0, 2]),
+                         float(I[1, 1]), float(I[1, 2]), float(I[2, 2])],
+                parent_joint=self.parent_joint.get(n)))
+        joints = []
+        for n, J in self.joints.items():
+            joints.append(dict(
+                name=n, type=J['type'], parent=J['parent'], child=J['child'],
+                origin_xyz=[float(x) for x in J['xyz']],
+                origin_rpy=[float(x) for x in J['rpy']],
+                axis=[float(x) for x in J['axis']],
+                limits=dict(lower=J['lower'], upper=J['upper'],
+                            effort=J['effort'], velocity=J['velocity']),
+                dynamics=dict(damping=float(J['damping']), friction=float(J['friction']))))
+        return dict(name='arm4r', base_link=self.root, tool=tool_name,
+                    links=links, joints=joints, arm_joints=list(arm_joints),
+                    base=dict(type='planar', dof=['x', 'y', 'yaw'],
+                              origin=[float(x) for x in base]))
+
+
+def model_from_urdf(path, arm_joints=ARM_JOINTS):
+    """Parse a URDF file and return the mechanical dynamic model dict."""
+    with open(path) as f:
+        return URDF(f.read()).to_model(arm_joints=arm_joints)
+
+
+def check_gazebo(model, name='arm4r', verbose=True):
+    """Best-effort: compare the model's joint axes/limits to the *live* Gazebo
+    model (``gz model -m <name> -i``).  Returns True/False, or None if skipped."""
+    if shutil.which('gz') is None:
+        if verbose:
+            print('  gz CLI not found; SKIP live Gazebo check')
+        return None
+    try:
+        out = subprocess.run(['gz', 'model', '-m', name, '-i'],
+                             capture_output=True, text=True, timeout=15).stdout
+    except Exception as e:      # noqa: BLE001
+        if verbose:
+            print(f'  gz model failed ({e}); SKIP')
+        return None
+    if 'joint' not in out:
+        if verbose:
+            print('  Gazebo model not available (not running?); SKIP')
+        return None
+    gz = {}
+    for b in re.split(r'\bjoint\s*\{', out)[1:]:
+        m = re.search(r'name:\s*"([^"]+)"', b)
+        if not m:
+            continue
+        jn = m.group(1).split('::')[-1]
+        ax = re.search(r'xyz\s*\{\s*x:\s*([-\d.eE+]+)\s*y:\s*([-\d.eE+]+)\s*z:\s*([-\d.eE+]+)', b)
+        lo = re.search(r'limit_lower:\s*([-\d.eE+]+)', b)
+        hi = re.search(r'limit_upper:\s*([-\d.eE+]+)', b)
+        gz[jn] = dict(axis=[float(ax.group(i)) for i in (1, 2, 3)] if ax else None,
+                      lower=float(lo.group(1)) if lo else None,
+                      upper=float(hi.group(1)) if hi else None)
+    ok = True
+    if verbose:
+        print('=' * 92)
+        print('Live Gazebo model vs model.json')
+        print('=' * 92)
+    for J in model['joints']:
+        jn = J['name']
+        g = gz.get(jn)
+        if g is None:
+            continue
+        errs = []
+        if g['axis'] is not None:
+            errs.append(np.abs(np.array(g['axis']) - np.array(J['axis'])).max())
+        if g['lower'] is not None and J['limits']['lower'] is not None:
+            errs.append(abs(g['lower'] - J['limits']['lower']))
+        if g['upper'] is not None and J['limits']['upper'] is not None:
+            errs.append(abs(g['upper'] - J['limits']['upper']))
+        e = max(errs) if errs else 0.0
+        good = e < 1e-3
+        ok &= good
+        if verbose:
+            print(f'  [{"PASS" if good else "FAIL"}] {jn:<22} err {e:.2e}')
+    return ok
 
 
 # ---------------------------------------------------------------- topology
@@ -377,12 +482,34 @@ def main():
     r.add_argument('--ignore-base', action='store_true')
     r.add_argument('--spawn-dz', type=float, default=0.0)
     r.add_argument('--arm-joints', default=','.join(ARM_JOINTS))
+    m = sub.add_parser('model')
+    m.add_argument('urdf')
+    m.add_argument('--out', default=None, help='write model JSON here (default: stdout)')
+    z = sub.add_parser('gzcheck')
+    z.add_argument('model_or_urdf')
+    z.add_argument('--name', default='arm4r')
     sub.add_parser('selftest')
     a = ap.parse_args()
     if a.cmd == 'generate':
         print(generate_urdf(pitch_axis_sign=a.pitch_axis_sign, with_world_joint=not a.no_world_joint))
     elif a.cmd == 'check':
         sys.exit(0 if check(open(a.urdf).read(), a.arm_joints.split(',')) else 1)
+    elif a.cmd == 'model':
+        mdl = model_from_urdf(a.urdf)
+        text = json.dumps(mdl, indent=2)
+        if a.out:
+            with open(a.out, 'w') as f:
+                f.write(text)
+            print(f'wrote model -> {a.out}')
+        else:
+            print(text)
+    elif a.cmd == 'gzcheck':
+        if a.model_or_urdf.endswith('.json'):
+            with open(a.model_or_urdf) as f:
+                mdl = json.load(f)
+        else:
+            mdl = model_from_urdf(a.model_or_urdf)
+        sys.exit(0 if check_gazebo(mdl, a.name) is not False else 1)
     elif a.cmd == 'selftest':
         sys.exit(0 if selftest() else 1)
     else:

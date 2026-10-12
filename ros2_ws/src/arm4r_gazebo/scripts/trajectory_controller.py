@@ -401,17 +401,22 @@ class TrajectoryController(Node):
             dym = self.p_base[1] - self._odom0[1]
             dpsim = self.p_base_yaw - self._odom0[2]
             dpsim = float(np.arctan2(np.sin(dpsim), np.cos(dpsim)))
-            ex = float(np.clip(float(b0[0]) - dxm, -0.2, 0.2))
-            ey = float(np.clip(float(b0[1]) - dym, -0.2, 0.2))
+            ex = float(np.clip(float(b0[0]) - dxm, -0.5, 0.5))
+            ey = float(np.clip(float(b0[1]) - dym, -0.5, 0.5))
             eyaw = float(b0[2]) - dpsim
-            eyaw = float(np.clip(np.arctan2(np.sin(eyaw), np.cos(eyaw)), -0.3, 0.3))
+            eyaw = float(np.clip(np.arctan2(np.sin(eyaw), np.cos(eyaw)), -0.5, 0.5))
             self._base_err = (ex, ey, eyaw)
             vx += self.base_kp * ex
             vy += self.base_kp * ey
             wz += self.base_kp_yaw * eyaw
+        # The plan velocity is world-frame, but gazebo_ros_planar_move expects
+        # cmd_vel.linear in the base frame (it rotates by the model yaw), so
+        # rotate world -> base by the current yaw.
+        yaw = self.p_base_yaw if self.p_base is not None else float(b0[2])
+        cy, sy = float(np.cos(yaw)), float(np.sin(yaw))
         vcmd = Twist()
-        vcmd.linear.x = vx
-        vcmd.linear.y = vy
+        vcmd.linear.x = cy * vx + sy * vy
+        vcmd.linear.y = -sy * vx + cy * vy
         vcmd.angular.z = wz
         self.pub_cmd_vel.publish(vcmd)
 

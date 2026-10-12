@@ -1,0 +1,15 @@
+[package]
+name = "arm4r_solver_cli"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone CLI for the 4R arm solver."
+
+[[bin]]
+name = "arm4r_solver"
+path = "src/main.rs"
+
+[dependencies]
+arm4r_model = { path = "../model" }
+arm4r_planner = { path = "../planner" }
+arm4r_fmm = { path = "../fmm" }
+serde_json = "1"

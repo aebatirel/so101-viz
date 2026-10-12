@@ -71,21 +71,36 @@ def render_run(scenario, data_dir=None, out_dir=None, run_csv=None, fps=GIF_FPS,
         raise RuntimeError(f'{csv_path}: not enough recorded samples ({len(q)})')
 
     obstacles = list(zip(npz['obs_centers'], npz['obs_radii']))
+    walls = list(npz['obs_walls']) if 'obs_walls' in npz else None
+    box = None
+    if 'box' in npz and npz['box'].size == 6:
+        b = npz['box']
+        box = dict(x=(float(b[0]), float(b[1])), y=(float(b[2]), float(b[3])),
+                   z=(float(b[4]), float(b[5])))
     seed = int(npz['meta'][0]) if 'meta' in npz else 0
+    occ2d = occ_meta = None
+    if 'occ2d' in npz and 'occ_meta' in npz:
+        m = npz['occ_meta']
+        occ2d = npz['occ2d'].astype(bool)
+        occ_meta = dict(res=float(m[0]), x0=float(m[1]), y1=float(m[2]),
+                        nrows=int(m[3]), ncols=int(m[4]))
     out_dir = out_dir or data_dir
     print(f'gazebo_gif: {len(q)} samples, TCP err max {err.max():.1f} mm '
           f'(mean {err.mean():.1f})')
     # Same time grid as the Python GIF: 0 -> T_end at fps.
     render_animation('gazebo', scenario, seed, obstacles, npz['start'], npz['goal'],
                      npz['x_ref'], q, p_b, psi, run['t'], tcp, target, err,
-                     out_dir, fps=fps, duration=float(npz['T_real'][-1]))
+                     out_dir, fps=fps, duration=float(npz['T_real'][-1]),
+                     walls=walls, box=box, occ2d=occ2d, occ_meta=occ_meta)
     return out_dir
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--scenario', default='easy', choices=['easy', 'medium', 'hard'])
+    ap.add_argument('--scenario', default='easy',
+                    choices=['easy', 'medium', 'hard', 'shelf_easy', 'shelf_medium', 'shelf_hard',
+                             'house'])
     ap.add_argument('--data-dir', default=None)
     ap.add_argument('--run-csv', default=None, help='default: <data>/gazebo_run_<scenario>.csv')
     ap.add_argument('--out', default=None)

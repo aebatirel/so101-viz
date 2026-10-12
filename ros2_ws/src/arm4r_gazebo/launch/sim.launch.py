@@ -61,6 +61,12 @@ def _launch_setup(context, *args, **kwargs):
             raise RuntimeError(
                 f"missing {p}\n"
                 f"Run first:  ros2 run arm4r_gazebo plan_offline --scenario {scenario}")
+    if scenario == 'house':
+        # the AWS small_house.world resolves its models via model://aws_robomaker_*
+        models = os.path.join(data_dir, 'aws_small_house', 'models')
+        if os.path.isdir(models):
+            os.environ['GAZEBO_MODEL_PATH'] = (
+                models + os.pathsep + os.environ.get('GAZEBO_MODEL_PATH', ''))
     npz = np.load(npz_path)
     with open(urdf_path) as f:
         robot_desc = _clean_urdf(f.read())
@@ -139,7 +145,8 @@ def _launch_setup(context, *args, **kwargs):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('scenario', default_value='easy',
-                              choices=['easy', 'medium', 'hard'],
+                              choices=['easy', 'medium', 'hard',
+                                       'shelf_easy', 'shelf_medium', 'shelf_hard', 'house'],
                               description='which offline plan to replay'),
         DeclareLaunchArgument('data_dir', default_value='',
                               description='dir with the plan artifacts'),
@@ -159,9 +166,9 @@ def generate_launch_description():
         DeclareLaunchArgument('control_mode', default_value='position',
                               choices=['position', 'effort'],
                               description='position = replay planned joint trajectory; effort = computed torque'),
-        DeclareLaunchArgument('base_kp', default_value='0.0',
+        DeclareLaunchArgument('base_kp', default_value='2.0',
                               description='base position-error gain on /cmd_vel (0 = feedforward only)'),
-        DeclareLaunchArgument('base_kp_yaw', default_value='0.0',
+        DeclareLaunchArgument('base_kp_yaw', default_value='2.0',
                               description='base yaw-error gain on /cmd_vel'),
         OpaqueFunction(function=_launch_setup),
     ])

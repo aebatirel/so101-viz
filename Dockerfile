@@ -34,11 +34,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-dev \
         meson \
         ninja-build \
+        cargo \
+        rustc \
         && rm -rf /var/lib/apt/lists/*
 
-# --- scikit-fmm (no apt package; newer sdists build with meson-python) ---
+# --- Python build/runtime deps: scikit-fmm (meson-python) + maturin (Rust->py) ---
 RUN python3 -m pip install --no-cache-dir --upgrade pip setuptools wheel \
- && python3 -m pip install --no-cache-dir scikit-fmm
+ && python3 -m pip install --no-cache-dir scikit-fmm maturin
 
 # Headless-friendly matplotlib for the offline figures/GIFs.
 ENV MPLBACKEND=Agg

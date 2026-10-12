@@ -22,6 +22,10 @@ ros2_ws/log/
 output/*
 !output/.gitkeep
 
+# --- Rust ---
+arm4r_solver/target/
+target/
+
 # --- editor / OS ---
 .vscode/
 .idea/

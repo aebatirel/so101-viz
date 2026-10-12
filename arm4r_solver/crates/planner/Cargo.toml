@@ -1,0 +1,9 @@
+[package]
+name = "arm4r_planner"
+version = "0.1.0"
+edition = "2021"
+description = "Kinematics + SDF grid + planner core for the arm solver (configuration-agnostic)."
+
+[dependencies]
+arm4r_model = { path = "../model" }
+arm4r_fmm = { path = "../fmm" }

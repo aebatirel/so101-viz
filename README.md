@@ -67,7 +67,73 @@ source install/setup.bash
 
 ```bash
 ros2 run arm4r_gazebo plan_offline --scenario easy     # or medium / hard / all
+ros2 run arm4r_gazebo plan_offline --scenario shelf_easy   # or shelf_medium / shelf_hard / shelf_all
+ros2 run arm4r_gazebo plan_offline --scenario house        # AWS small house (provision: docker/house.sh)
 ```
+
+### Shelf -> table scenarios (`shelf_easy` / `shelf_medium` / `shelf_hard`)
+
+A harder, mobile-manipulation task: the robot **colocates at a shelf, reaches a
+point on it, then relocates to a table and reaches a point on it**, navigating
+around obstacles. There is no grasping — "reach" means driving the TCP to the
+target point.
+
+* **Scene:** a crop of the Moving AI Lab "room" benchmark map
+  `8room_000.map` (bundled under `arm4r_gazebo/bench_maps/`, Open Data Commons
+  Attribution License v1.0; cite Sturtevant 2012). Rooms and doorways become
+  full-height walls; the doorway is widened so the base can pass.
+* **Reach targets:** two designated cells — a high "shelf" point and a low
+  "table" point; `shelf_medium`/`shelf_hard` add sphere obstacles.
+* **Two-phase reference:** `plan_reference_multi` concatenates two DS rollouts
+  (start->shelf, shelf->table) with a dwell at each; the optimiser runs once
+  over the combined horizon.
+* **Base relocation:** the base Fourier basis gains a smoothstep "settle" column
+  (so it can end at a displaced pose instead of being forced back to the
+  origin), the envelope is enlarged, and a base-footprint clearance term keeps
+  the base off walls/spheres. Measured base travel is ~4 m with positive
+  clearance, and both targets are reached to < 25 mm.
+
+Artifacts are named `trajectory_shelf_<d>.npz`, `gazebo_scene_shelf_<d>.world`,
+`testbed_shelf_<d>_{top,3d}.gif`, etc.
+
+### House scenario (`house`)
+
+A full-house benchmark on the **AWS RoboMaker Small House World** (`ros1` branch,
+MIT), provisioned once with `docker/house.sh` into `output/aws_small_house/`
+(worlds + models + maps + `NOTICE.md`, ~180 MB).
+
+* **Scene:** the packaged SLAM map `maps/turtlebot3_waffle_pi/map.pgm` (500×500,
+  0.05 m/px, origin (−12.5,−12.5)), downsampled ×2 to 0.10 m and cropped to the
+  occupied bbox + 0.5 m; the two target furniture footprints are carved out and
+  re-added as 3-D boxes. Whole-house AABB ≈ x[−10,10], y[−6.3,6.1], z[0,2.5].
+* **Base:** a prescribed 2-D A\* route on the map (`base_route.py`) used directly
+  as the base plan (~0.35 m/s, 1.5 s dwells); the base is not optimised.
+* **Arm:** optimised only, in short **local windows around each dwell**
+  (dwell ± `pad`, occupancy restricted to the base corridor ± `r_win`, i.e. the
+  robot's direct surroundings), holding the retract pose in between. The arm
+  reference is base-relative (retract during transit, reach at each dwell), not a
+  whole-house TCP DS. Targets `ShoeRack_01` (4.298,−5.174) → `CoffeeTable_01`
+  (1.512,−1.733), reach z 0.55.
+* **Gazebo:** `gazebo_scene_house.world` is a copy of the packaged
+  `small_house.world` (89 models incl. the ShoeRack/CoffeeTable and a sun light);
+  `sim.launch.py` adds `output/aws_small_house/models` to `GAZEBO_MODEL_PATH` so
+  the `model://aws_robomaker_*` URIs resolve.
+* **Base frame:** `gazebo_ros_planar_move` expects `cmd_vel.linear` in the
+  **base** frame; `trajectory_controller` rotates the world-frame plan velocity
+  into the base frame by the measured yaw (essential once the heading turns —
+  `easy`/`shelf_*` keep ψ≈0 and are unaffected).
+
+```bash
+docker/house.sh                                            # provision once (~180 MB)
+ros2 run arm4r_gazebo plan_offline --scenario house --gifs
+ros2 launch arm4r_gazebo sim.launch.py scenario:=house gui:=false
+```
+
+Both reaches land < 25 mm with positive self/env/joint clearance and small time
+dilation (`rho ≈ 1–1.3`, `T_end ≈ 39 s`). Artifacts are `trajectory_house.npz`,
+`testbed_house_{top,3d}.gif`, `gazebo_house_{top,3d}.gif`. Caveats: the map's 205
+unknown pixels are treated as free, and the SLAM map disconnects some furniture
+clusters (the colocations are chosen inside the robot's connected component).
 
 This runs the model self-checks, the FMM+DS reference, the Fourier optimiser,
 the offline computed-torque replay, and writes into **`output/`** (host:
@@ -87,7 +153,8 @@ No generated Gazebo/model files live anywhere else.
 | `trajectory_<scenario>.npz` | `plan_offline` | controller input (T_real, Q_d, bd_off, bd_psi, tcp_w, …) |
 | `trajectory_<scenario>.csv` | `plan_offline` | `time, base_x, base_y, base_yaw, q, qd, tau` |
 | `arm4r_gazebo.urdf` | `plan_offline` | aligned Gazebo model |
-| `gazebo_scene_<scenario>.world` | `plan_offline` | world (ground, sun, obstacles) |
+| `model.json` | `plan_offline` | mechanical dynamic model (links/joints/limits/damping) extracted from the URDF, for the solver |
+| `gazebo_scene_<scenario>.world` | `plan_offline` | world (ground, sun, obstacles); for `house` a copy of the AWS `small_house.world` |
 | `testbed_<scenario>_top.gif` | `plan_offline --gifs` | Python-sim top-view animation |
 | `testbed_<scenario>_3d.gif` | `plan_offline --gifs` | Python-sim 3D animation |
 | `testbed_<scenario>_*.png` | `plan_offline --figures` | debug/3D/potential/collision figures |

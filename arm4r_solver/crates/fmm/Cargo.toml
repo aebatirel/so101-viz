@@ -1,0 +1,9 @@
+[package]
+name = "arm4r_fmm"
+version = "0.1.0"
+edition = "2021"
+description = "FFI wrapper around the vendored scikit-fmm C++ Fast Marching marcher (exact parity)."
+build = "build.rs"
+
+[build-dependencies]
+cc = "1"

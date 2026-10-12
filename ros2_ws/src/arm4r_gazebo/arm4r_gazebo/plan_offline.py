@@ -17,6 +17,7 @@ or::
 """
 
 import argparse
+import json
 import os
 import time
 
@@ -72,10 +73,18 @@ OFF_MAX, YAW_MAX = 0.20, np.radians(20.0)
 G_INF_BASE_T, G_INF_BASE_YAW = 0.10, np.radians(10.0)
 D_LIM = 0.90
 
+# Shelf->table scenes: base footprint clearance (2-D, vs walls + sphere obstacles)
+# and the hold at the shelf between the two reaches.  Per-scene base-envelope
+# overrides live in scene['cfg'] so easy/medium/hard keep their constants.
+R_BASE_SAFE, G_INF_BASE_CLR = 0.22, 0.10
+T_DWELL = 0.75
+
 WIN_W, WIN_ZLO, WIN_ZHI = 0.50, 0.22, 0.65
 BOX = dict(x=(-1.8, 1.3), y=(-1.3, 1.3), z=(-0.2, 1.6))
 
-SCENARIOS = [('easy', 11), ('medium', 22), ('hard', 33)]
+SCENARIOS = [('easy', 11), ('medium', 22), ('hard', 33),
+             ('shelf_easy', 101), ('shelf_medium', 102), ('shelf_hard', 103),
+             ('house', 1)]
 
 
 # =====================================================================
@@ -237,8 +246,13 @@ def clearance_gaps(Q, p_b, R_wb, SDF):
     return gs, ge, gl
 
 
-def potentials(Q, ref_p, ref_phi, off, psi, a_b, SDF):
+def potentials(Q, ref_p, ref_phi, off, psi, a_b, SDF, scene=None, cfg=None):
     N = len(Q)
+    cfg = cfg or {}
+    off_max = cfg.get('off_max', OFF_MAX)
+    yaw_max = cfg.get('yaw_max', YAW_MAX)
+    g_inf_bt = cfg.get('g_inf_base_t', G_INF_BASE_T)
+    g_inf_by = cfg.get('g_inf_base_yaw', G_INF_BASE_YAW)
     p_b = ARM['base'][None] + off
     R_wb = Rz_batch(psi)
     rel = np.einsum('nji,nj->ni', R_wb, ref_p - p_b)
@@ -249,26 +263,40 @@ def potentials(Q, ref_p, ref_phi, off, psi, a_b, SDF):
     w = np.abs(np.linalg.det(task_jac_batch(Q, ARM)))
     Vs = K_SING / (w + EPS_SING)
     gs, ge, gl = clearance_gaps(Q, p_b, R_wb, SDF)
-    gb = np.stack([OFF_MAX - np.linalg.norm(off[:, :2], axis=-1), YAW_MAX - np.abs(psi)])
+    gb = np.stack([off_max - np.linalg.norm(off[:, :2], axis=-1), yaw_max - np.abs(psi)])
+    gclr = base_clearance(off, scene)
     Vf = (barrier(gs, K_CLR, G_INF_SELF).sum(0) + barrier(ge, K_CLR, G_INF_ENV).sum(0)
-          + barrier(gl, K_CLR, G_INF_LIM).sum(0)
-          + barrier(gb[0], K_CLR, G_INF_BASE_T) + barrier(gb[1], K_CLR, G_INF_BASE_YAW))
+          + barrier(gl, K_CLR, G_INF_LIM).sum(0))
+    if cfg.get('base_envelope', True):      # prescribed base travels far (house)
+        Vf = Vf + barrier(gb[0], K_CLR, g_inf_bt) + barrier(gb[1], K_CLR, g_inf_by)
+    if gclr is not None:
+        Vf = Vf + barrier(gclr, K_CLR, G_INF_BASE_CLR)
     rho = np.clip(1.0 + ALPHA_T * Vs + BETA_T * Vf + C_BASE_ACC * np.sum(a_b[:, :2] ** 2, -1), 1.0, RHO_MAX)
     return dict(Vdh=Vdh, Vs=Vs, Vf=Vf, V=Vdh + Vs + Vf, rho=rho, w=w, xi=xi,
-                gs=gs, ge=ge, gl=gl, gb=gb,
+                gs=gs, ge=ge, gl=gl, gb=gb, gclr=gclr,
                 tcp_w=to_world(pts_batch(Q, ARM)[3], p_b, R_wb))
 
 
 # ---------------- base trajectory (pure functions) ----------------
 def base_basis(tau, tau_f, K=K_BASE):
+    """Base basis: ``K`` integer sine modes (vanish at s=0 and s=1) plus one
+    smoothstep "settle" mode (0 at s=0, 1 at s=1, zero velocity at both ends).
+    Returns ``K+1`` columns, so the base can end at a relocated pose (the
+    sine-only basis is forced back to the origin at s=1)."""
+    s = np.clip(np.atleast_1d(tau) / tau_f, 0.0, 1.0)
     m = np.arange(1, K + 1)
-    s = np.atleast_1d(tau) / tau_f
-    return (np.sin(np.pi * np.outer(s, m)), (np.pi * m / tau_f) * np.cos(np.pi * np.outer(s, m)),
-            -(np.pi * m / tau_f) ** 2 * np.sin(np.pi * np.outer(s, m)))
+    B = np.sin(np.pi * np.outer(s, m))
+    dB = (np.pi * m / tau_f) * np.cos(np.pi * np.outer(s, m))
+    ddB = -(np.pi * m / tau_f) ** 2 * np.sin(np.pi * np.outer(s, m))
+    sig = s * s * (3 - 2 * s)
+    dsig = np.where((s > 0) & (s < 1), 6 * s * (1 - s), 0.0) / tau_f
+    ddsig = np.where((s > 0) & (s < 1), 6 - 12 * s, 0.0) / tau_f ** 2
+    return (np.column_stack([B, sig]), np.column_stack([dB, dsig]),
+            np.column_stack([ddB, ddsig]))
 
 
 def base_eval(Ab, tau, tau_f):
-    B, dB, ddB = base_basis(tau, tau_f, Ab.shape[1])
+    B, dB, ddB = base_basis(tau, tau_f, Ab.shape[1] - 1)
     z = np.zeros(len(B))
     return dict(off=np.stack([B @ Ab[0], B @ Ab[1], z], -1), psi=B @ Ab[2],
                 vel=np.stack([dB @ Ab[0], dB @ Ab[1], z], -1), psid=dB @ Ab[2],
@@ -365,6 +393,12 @@ def goal_reachable(g):
 
 
 def generate_scene(seed, difficulty):
+    if difficulty.startswith('shelf_'):
+        from .bench_scene import load_bench_scene
+        return load_bench_scene(difficulty, seed)
+    if difficulty == 'house':
+        from .aws_house import load_house_scene
+        return load_house_scene(difficulty, seed)
     rng = np.random.default_rng(seed)
     cfg = {'easy': dict(n_obs=1, rr=(0.14, 0.20), lat=0.20, dlim=0.55),
            'medium': dict(n_obs=3, rr=(0.12, 0.18), lat=0.28, dlim=0.75),
@@ -398,12 +432,49 @@ def generate_scene(seed, difficulty):
 
 
 def scene_occupancy(scene):
+    walls = scene.get('walls') or []
+    boxes = scene.get('boxes') or []
+    occ2d = scene.get('occ2d')
+    meta = scene.get('occ2d_meta')
     def occ(X, Y, Z):
         O = np.zeros_like(X, dtype=bool)
         for c, r in scene['obstacles']:
             O |= ((X - c[0]) ** 2 + (Y - c[1]) ** 2 + (Z - c[2]) ** 2) < r * r
+        for x0, y0, x1, y1 in walls:
+            O |= (X >= x0) & (X <= x1) & (Y >= y0) & (Y <= y1)
+        for x0, y0, z0, x1, y1, z1 in boxes:
+            O |= (X >= x0) & (X <= x1) & (Y >= y0) & (Y <= y1) & (Z >= z0) & (Z <= z1)
+        if occ2d is not None:
+            res, gx0, gy1 = meta['res'], meta['x0'], meta['y1']
+            nrows, ncols = occ2d.shape
+            c = np.floor((X - gx0) / res).astype(int)
+            r = np.floor((gy1 - Y) / res).astype(int)
+            inb = (r >= 0) & (r < nrows) & (c >= 0) & (c < ncols)
+            O |= ~inb                       # outside the crop = occupied
+            rc = np.where(inb, r, 0)
+            cc = np.where(inb, c, 0)
+            O[inb] |= occ2d[rc[inb], cc[inb]]
         return O
     return occ
+
+
+def base_clearance(off, scene, r_base=R_BASE_SAFE):
+    """2-D clearance of the base footprint from walls and sphere obstacles.
+
+    Returns ``dist - r_base`` per sample (gaps > 0 are safe).  Uses a 2-D
+    distance so the SDF's z<0 ground layer does not flag the base on the floor.
+    """
+    if not scene:
+        return None
+    px, py = ARM['base'][0] + off[:, 0], ARM['base'][1] + off[:, 1]
+    d = np.full(len(off), np.inf)
+    for x0, y0, x1, y1 in (scene.get('walls') or []):
+        dx = np.maximum(np.maximum(x0 - px, 0.0), px - x1)
+        dy = np.maximum(np.maximum(y0 - py, 0.0), py - y1)
+        d = np.minimum(d, np.hypot(dx, dy))
+    for c, r in scene.get('obstacles', []):
+        d = np.minimum(d, np.hypot(px - c[0], py - c[1]) - r)
+    return d - r_base
 
 
 # =====================================================================
@@ -411,7 +482,7 @@ def scene_occupancy(scene):
 # =====================================================================
 def plan_reference(scene):
     import skfmm  # lazy: only needed here
-    SDF = SDFGrid(scene_occupancy(scene))
+    SDF = SDFGrid(scene_occupancy(scene), res=scene.get('res', RES), box=scene.get('box', BOX))
     free = SDF.sdf > M_SAFE
     goal = scene['goal']
     X, Y, Z = SDF.XYZ
@@ -474,6 +545,291 @@ def plan_reference(scene):
     return dict(x_ref=x_ref, phi_ref=phi_ref, SDF=SDF, free=free, U=np.where(fin, U_raw, np.nan), f_ds=f_ds)
 
 
+def plan_reference_multi(scene):
+    """Two-phase DS reference for a multi-target scene: start -> targets[0]
+    (dwell) -> targets[1].  Returns the same dict shape as ``plan_reference``
+    with the concatenated ``x_ref``/``phi_ref``."""
+    targets = scene['targets']
+    ref_a = plan_reference(dict(scene, goal=targets[0]))
+    ref_b = plan_reference(dict(scene, start=targets[0].copy(), goal=targets[1]))
+    xa, fa = ref_a['x_ref'], ref_a['phi_ref']
+    xb, fb = ref_b['x_ref'], ref_b['phi_ref']
+    n_dwell = max(1, int(round(T_DWELL / DT_REF)))
+    x_ref = np.concatenate([xa, np.repeat(xa[-1:], n_dwell, axis=0), xb,
+                            np.repeat(xb[-1:], n_dwell, axis=0)], axis=0)
+    phi_ref = np.concatenate([fa, np.repeat(fa[-1:], n_dwell), fb,
+                              np.repeat(fb[-1:], n_dwell)], axis=0)
+    return dict(x_ref=x_ref, phi_ref=phi_ref, SDF=ref_a['SDF'],
+                free=ref_a['free'], U=ref_a['U'], f_ds=ref_a['f_ds'],
+                n_phase_a=len(xa), n_dwell=n_dwell, n_phase_b=len(xb))
+
+
+# =====================================================================
+# 6b. Prescribed-base segmented local planning (`house`)
+#
+# The base follows a prescribed 2-D A* route; the arm is planned only in short
+# local windows around each dwell (the robot's direct surroundings), holding the
+# retract pose between.  The corridor SDF covers the base route +/- R_WIN.
+# =====================================================================
+def _local_ref(scene, phases, ret_q, tau, target, dw_a, dw_b):
+    """Arm TCP reference over a single dwell: retracted outside [dw_a, dw_b] and
+    reaching `target` in the middle (base-relative retract, world target)."""
+    from .base_route import build_profile
+    from .arm_model import tcp_pos
+    tau = np.atleast_1d(np.asarray(tau, float))
+    off, psi = build_profile(scene, phases, tau)
+    ret_rel = tcp_pos(ret_q, ARM) - ARM['base']
+    ret = (ARM['base'][None] + off) + np.einsum('nij,j->ni', Rz_batch(psi), ret_rel)
+    t_dw = max(dw_b - dw_a, 1e-6)
+    w = np.minimum(np.clip((tau - dw_a) / (0.30 * t_dw), 0, 1),
+                   np.clip((dw_b - tau) / (0.30 * t_dw), 0, 1))
+    w = w * w * (3 - 2 * w)
+    return (1 - w[:, None]) * ret + w[:, None] * np.asarray(target, float)[None]
+
+
+def _stitched_ref(scene, phases, ret_q, tau):
+    """TCP reference over the whole route: retract everywhere, reach each target
+    during its dwell."""
+    from .base_route import build_profile
+    from .arm_model import tcp_pos
+    tau = np.asarray(tau, float)
+    off, psi = build_profile(scene, phases, tau)
+    ret_rel = tcp_pos(ret_q, ARM) - ARM['base']
+    ret = (ARM['base'][None] + off) + np.einsum('nij,j->ni', Rz_batch(psi), ret_rel)
+    x = ret.copy()
+    t_a, t_dw, t_b, _ = phases
+    for dw_a, tgt in ((t_a, scene['route']['targets'][0]),
+                      (t_a + t_dw + t_b, scene['route']['targets'][1])):
+        m = (tau >= dw_a) & (tau <= dw_a + t_dw)
+        if m.any():
+            x[m] = _local_ref(scene, phases, ret_q, tau[m], tgt, dw_a, dw_a + t_dw)
+    return x, np.full(len(tau), PHI_GOAL)
+
+
+def _optimize_window(scene, SDF, phases, ret_q, K_loc, t0, t1, dw_a, dw_b, target, verbose=False):
+    """Arm-only optimisation in one short window [t0, t1] (global time).
+    Sine-only basis => starts and ends exactly at `ret_q` (continuity)."""
+    from .base_route import build_profile
+    n = N_SAMP
+    tau = np.linspace(t0, t1, n)
+    Tw = max(t1 - t0, 1e-6)
+    s = (tau - t0) / Tw
+    modes = np.arange(1, K_loc + 1)
+    B = np.sin(np.pi * np.outer(s, modes))
+    wk = (modes * np.pi / Tw) ** 4
+    wt = np.full(n, tau[1] - tau[0])
+    wt[[0, -1]] *= 0.5
+    off, psi = build_profile(scene, phases, tau)
+    xr = _local_ref(scene, phases, ret_q, tau, target, dw_a, dw_b)
+    fr = np.full(n, PHI_GOAL)
+    acc = np.zeros((n, 3))
+
+    def Q_of(A):
+        A = np.asarray(A, float).reshape(4, K_loc)
+        return ret_q[None, :] + B @ A.T
+
+    def objective(A, detail=False):
+        T = potentials(Q_of(A), xr, fr, off, psi, acc, SDF, scene=scene, cfg=scene.get('cfg', {}))
+        J = trap(T['V'] * T['rho'], tau) + MU_SMOOTH_ARM * np.sum(wk * A ** 2)
+        return (J, T) if detail else J
+
+    def valgrad(A_flat):
+        A = np.asarray(A_flat, float).reshape(4, K_loc)
+        h = 1e-6
+        Q = Q_of(A)
+        Qs = [Q] + [Q + h * np.eye(4)[:, j][None, :] for j in range(4)]
+        T = potentials(np.concatenate(Qs), np.tile(xr, (5, 1)), np.tile(fr, 5),
+                       np.tile(off, (5, 1)), np.tile(psi, 5), np.tile(acc, (5, 1)),
+                       SDF, scene=scene, cfg=scene.get('cfg', {}))
+        I = (T['V'] * T['rho']).reshape(5, n)
+        gA = ((I[1:] - I[0]) / h * wt) @ B + 2 * MU_SMOOTH_ARM * wk[None] * A
+        return wt @ I[0] + MU_SMOOTH_ARM * np.sum(wk * A ** 2), gA.ravel()
+
+    # init guess: DST of the joint-space reference (retract -> ik target -> retract)
+    from scipy.fft import dst
+    q_t = np.tile(ret_q, (n, 1))
+    dmask = (tau >= dw_a) & (tau <= dw_b)
+    if dmask.any():
+        off_dw, psi_dw = build_profile(scene, phases, tau[dmask])
+        rel = np.einsum('nji,nj->ni', Rz_batch(psi_dw),
+                        np.asarray(target, float)[None] - (ARM['base'][None] + off_dw))
+        p_kin = ARM['base'][None] + rel
+        q_t[dmask] = np.array([ik(p, PHI_GOAL) for p in p_kin])
+    A0 = (dst((q_t - ret_q), type=1, axis=0) / n)[:K_loc].T
+    sol = minimize(valgrad, A0.ravel(), jac=True, method='L-BFGS-B',
+                   bounds=[(-A_BOUND_ARM, A_BOUND_ARM)] * (4 * K_loc),
+                   options=dict(maxiter=MAXITER, ftol=1e-10))
+    A = sol.x.reshape(4, K_loc)
+    Qw = Q_of(A)
+    if verbose:
+        T = objective(A, True)[1]
+        i_mid = int(np.argmin(np.abs(tau - 0.5 * (dw_a + dw_b))))
+        print(f"    window [{t0:5.1f},{t1:5.1f}]s: TCP reach {1e3 * np.linalg.norm(T['tcp_w'][i_mid] - xr[i_mid]):.1f} mm, "
+              f"env {T['ge'].min():+.3f} self {T['gs'].min():+.3f} "
+              f"joint {np.degrees(T['gl'].min()):+.1f}deg rho_max {T['rho'].max():.1f}",
+              flush=True)
+    return Qw, tau
+
+
+def _replay_stitched(Q_d, tau_d, bd, T_d, T_real, T_END, ref_at, goal, verbose):
+    """Computed-torque replay of a stitched plan (same math as run_scenario)."""
+    TAU_F = float(tau_d[-1])
+    splQ = CubicSpline(T_real, Q_d)
+    splB = CubicSpline(T_real, np.stack([bd['off'][:, 0], bd['off'][:, 1], bd['psi']], -1))
+    n_steps_full = int((T_END + T_HOLD) / DT_SIM)
+    cap = int(os.environ.get('ARM4R_REPLAY_CAP', '0') or 0)
+    n_steps = min(n_steps_full, cap) if cap > 0 else n_steps_full
+    capped = n_steps < n_steps_full
+    q = Q_d[0].copy()
+    qd = splQ(0.0, 1).copy()
+    t0 = time.perf_counter()
+    if verbose:
+        print(f"  replay: T_END={T_END:.1f}s (t_f={TAU_F:.1f}), {n_steps}"
+              f"{'/' + str(n_steps_full) if capped else ''} steps; rho max {T_d['rho'].max():.1f}, "
+              f"mean {T_d['rho'].mean():.1f}", flush=True)
+    keys = ('T', 'q', 'qd', 'tcp', 'xd', 'p_b', 'psi', 'tv', 'tau', 'qr', 'tcp_plan')
+    eint = np.zeros(4)
+    L = {k: [] for k in keys}
+    for k in range(n_steps):
+        if verbose and k and k % 20000 == 0:
+            print(f"    replay {100.0 * k / n_steps:5.1f}%  ({time.perf_counter() - t0:.0f}s)", flush=True)
+        T = k * DT_SIM
+        moving = T < T_END
+        Tc = min(T, T_END)
+        qr, qdr, qddr = splQ(Tc), (splQ(Tc, 1) if moving else np.zeros(4)), (splQ(Tc, 2) if moving else np.zeros(4))
+        b0, b1, b2 = splB(Tc), (splB(Tc, 1) if moving else np.zeros(3)), (splB(Tc, 2) if moving else np.zeros(3))
+        bs = dict(psi=b0[2], psid=b1[2], psidd=b2[2], v=(b1[0], b1[1]), a=(b2[0], b2[1]))
+        M, bias, g = joint_dynamics(q, qd, bs, ARM_HAT)
+        eint = np.clip(eint + DT_SIM * (qr - q), -0.2, 0.2)
+        tau = np.clip(M @ (qddr + KD * (qdr - qd) + KP * (qr - q) + KI * eint) + bias + g, -TAU_MAX, TAU_MAX)
+        tv = float(np.interp(Tc, T_real, tau_d))
+        p_b = ARM['base'] + np.array([b0[0], b0[1], 0.0])
+        for key, val in zip(keys, (T, q.copy(), qd.copy(),
+                                   to_world(tcp_pos(q, ARM)[None], p_b[None], Rz(b0[2])[None])[0],
+                                   ref_at(np.array([tv]))[0][0],
+                                   p_b, b0[2], tv, tau, qr,
+                                   np.array([np.interp(tv, tau_d, T_d['tcp_w'][:, c]) for c in range(3)]))):
+            L[key].append(val)
+        qdd = forward_dynamics(q, qd, tau, bs, ARM)
+        qd = qd + DT_SIM * qdd
+        q = q + DT_SIM * qd
+    L = {k: np.array(v) for k, v in L.items()}
+    t_exec = time.perf_counter() - t0
+    e_x = 1e3 * np.linalg.norm(L['tcp'] - L['xd'], axis=1)
+    e_q = np.degrees(np.abs(L['q'] - L['qr']))
+    e_trk = 1e3 * np.linalg.norm(L['tcp'] - L['tcp_plan'], axis=1)
+    e_plan = 1e3 * np.linalg.norm(T_d['tcp_w'] - ref_at(tau_d)[0], axis=1)
+    if verbose:
+        print(f"  plan deviates from the reference by max {e_plan.max():.1f} mm (mean {e_plan.mean():.1f})")
+        iq = int(np.argmax(e_q.max(1)))
+        b_i = splB(L['T'][iq])
+        print(f"  worst |q-qr| {e_q[iq].max():.1f} deg @ T_real={L['T'][iq]:.2f}s; "
+              f"qd0={np.degrees(splQ(0.0, 1)).round(2)} deg/s")
+        print(f"    q={np.degrees(L['q'][iq]).round(1)} qr={np.degrees(L['qr'][iq]).round(1)} "
+              f"tau={L['tau'][iq].round(0)}")
+        print(f"    base off={b_i[:2].round(2)} psi={np.degrees(b_i[2]):.0f}d; "
+              f"qd={L['qd'][iq].round(2)}")
+        print(f"  execution: tracking err vs plan max {e_trk.max():.1f} mm, joint err max {e_q.max():.2f} deg, "
+              f"final |x-goal| {1e3 * np.linalg.norm(L['tcp'][-1] - goal):.1f} mm, "
+              f"max|tau| {np.abs(L['tau']).max(0).round(0)} Nm  ({t_exec:.1f} s sim)", flush=True)
+        if capped:
+            print(f"  (replay capped at {n_steps} steps via ARM4R_REPLAY_CAP; artifacts NOT exported)", flush=True)
+    return dict(L=L, e_x=e_x, e_q=e_q, e_trk=e_trk, e_plan=e_plan, t_exec=t_exec, capped=capped)
+
+
+def _run_scenario_prescribed(scene, out_dir=None, make_gifs=False, make_figures=False, verbose=True):
+    tag = f"[{scene['difficulty']} seed={scene['seed']}]"
+    t_all = time.perf_counter()
+    if verbose:
+        print(f"\n{'='*84}\n {tag}  goal={scene['goal'].round(2)}  (prescribed base, local arm)\n{'='*84}")
+    cfg = scene.get('cfg', {})
+    from .base_route import RET_Q as _RET_Q, route_lengths, build_profile
+    ret_q = np.asarray(cfg.get('ret_q', _RET_Q), float)
+    K_loc = int(cfg.get('k_modes', K_MODES))
+    t_dw = float(scene.get('route', {}).get('t_dwell', T_DWELL))
+    pad = float(cfg.get('window_pad', 1.0))
+    r_win = float(cfg.get('window_radius', 2.5))
+    res = scene.get('res', RES)
+    t_a, t_b = route_lengths(scene)
+    phases = (t_a, t_dw, t_b, t_dw)
+    TAU_F = t_a + t_dw + t_b + t_dw
+
+    tau_d = np.linspace(0.0, TAU_F, 2001)
+    off_d, psi_d = build_profile(scene, phases, tau_d)
+    x_ref, phi_ref = _stitched_ref(scene, phases, ret_q, tau_d)
+    ref_at = lambda tau: (np.stack([np.interp(tau, tau_d, x_ref[:, k]) for k in range(3)], -1),
+                          np.interp(tau, tau_d, phi_ref))
+
+    px = ARM['base'][0] + off_d[:, 0]
+    py = ARM['base'][1] + off_d[:, 1]
+    sb = scene.get('box', BOX)
+    box = dict(x=(max(px.min() - r_win, sb['x'][0]), min(px.max() + r_win, sb['x'][1])),
+               y=(max(py.min() - r_win, sb['y'][0]), min(py.max() + r_win, sb['y'][1])),
+               z=(0.0, 2.5))
+    SDF = SDFGrid(scene_occupancy(scene), res=res, box=box)
+    if verbose:
+        print(f"  base: t_a={t_a:.2f}s t_b={t_b:.2f}s dwell={t_dw:.2f}s TAU_F={TAU_F:.2f}s "
+              f"K_loc={K_loc} pad={pad}s r_win={r_win}m", flush=True)
+        print(f"    targets {np.round(scene['route']['targets'], 3).tolist()}  colocs "
+              f"{[tuple(np.round(c, 3)) for c in scene['route']['colocs']]}", flush=True)
+        print(f"    ret_q={np.round(ret_q, 2).tolist()}  corridor box "
+              f"x={tuple(np.round(box['x'], 1))} y={tuple(np.round(box['y'], 1))}", flush=True)
+
+    Q_d = np.tile(ret_q, (len(tau_d), 1))
+    windows = [(max(0.0, t_a - pad), t_a + t_dw + pad, t_a, t_a + t_dw, scene['route']['targets'][0]),
+               (TAU_F - t_dw - pad, TAU_F + pad, TAU_F - t_dw, TAU_F, scene['route']['targets'][1])]
+    for (t0, t1, dw_a, dw_b, tgt) in windows:
+        Qw, tauw = _optimize_window(scene, SDF, phases, ret_q, K_loc, t0, t1, dw_a, dw_b, tgt, verbose=verbose)
+        m = (tau_d >= tauw[0]) & (tau_d <= tauw[-1])
+        for j in range(4):
+            Q_d[m, j] = np.interp(tau_d[m], tauw, Qw[:, j])
+
+    bd = dict(off=off_d, psi=psi_d, acc=np.zeros_like(off_d),
+              vel=np.zeros_like(off_d), psid=np.zeros(len(tau_d)), psidd=np.zeros(len(tau_d)))
+    T_d = potentials(Q_d, x_ref, phi_ref, off_d, psi_d, bd['acc'], SDF, scene=scene, cfg=cfg)
+    T_real = np.concatenate([[0], np.cumsum(0.5 * (T_d['rho'][1:] + T_d['rho'][:-1]) * np.diff(tau_d))])
+    T_END = T_real[-1]
+    if verbose:
+        for nm, td, g in (("shelf", t_a + 0.5 * t_dw, scene['route']['targets'][0]),
+                          ("table", TAU_F - 0.5 * t_dw, scene['route']['targets'][1])):
+            ii = int(np.argmin(np.abs(tau_d - td)))
+            print(f"  reach@{nm} (tau={tau_d[ii]:.1f}s): {1e3 * np.linalg.norm(T_d['tcp_w'][ii] - g):.1f} mm",
+                  flush=True)
+        print(f"  plan gaps (>0 safe): self {T_d['gs'].min():+.3f}, env {T_d['ge'].min():+.3f}, "
+              f"joint {np.degrees(T_d['gl'].min()):+.1f} deg; rho_max {T_d['rho'].max():.1f}", flush=True)
+        imax = int(np.argmax(T_d['rho']))
+        print(f"  rho max @tau={tau_d[imax]:.2f}s: Vs={T_d['Vs'][imax]:.1f} Vf={T_d['Vf'][imax]:.1f} "
+              f"Vdh={T_d['Vdh'][imax]:.1f} gs={T_d['gs'][:, imax].min():+.3f} "
+              f"ge={T_d['ge'][:, imax].min():+.3f} gl={np.degrees(T_d['gl'][:, imax].min()):+.1f}deg",
+              flush=True)
+        if T_d['ge'].min() < 0:
+            j, i = np.unravel_index(int(np.argmin(T_d['ge'])), T_d['ge'].shape)
+            nm = ('PED', 'L2', 'L3', 'L4')[j // N_LINK_SAMPLES]
+            print(f"  env violation: {nm} {T_d['ge'][j, i]:+.3f} m @ tau={tau_d[i]:.2f}s "
+                  f"base_off={np.round(off_d[i, :2], 2).tolist()} psi={np.degrees(psi_d[i]):.0f}d", flush=True)
+
+    _sim = _replay_stitched(Q_d, tau_d, bd, T_d, T_real, T_END, ref_at, scene['goal'], verbose)
+    R = dict(scene=scene, ref={}, x_ref=x_ref, phi_ref=phi_ref, TAU_F=TAU_F, goal=scene['goal'],
+             SDF=SDF, Dpath=np.array([0.0]), A_ik=np.zeros((4, K_loc)), A_opt=None, Ab_opt=None,
+             hist_J=np.zeros((1, 5)), J0=(0, 0, 0, 0, 0, T_d), J1=(0, 0, 0, 0, 0, T_d),
+             tau_d=tau_d, Q_d=Q_d, bd=bd, T_d=T_d, T_real=T_real, T_END=T_END, L=_sim['L'],
+             e_x=_sim['e_x'], e_q=_sim['e_q'], e_trk=_sim['e_trk'], e_plan=_sim['e_plan'],
+             t_opt=0.0, t_total=time.perf_counter() - t_all, ramp=None, ref_at=ref_at,
+             g_err=0.0, nit=0)
+    if _sim['capped']:
+        R['npz_path'] = None
+        return R
+    R['npz_path'] = export_plan(R, out_dir)
+    if verbose:
+        print(f"  saved plan -> {R['npz_path']}")
+    if make_figures:
+        try:
+            save_figures(R, out_dir)
+        except Exception as e:          # noqa: BLE001
+            print(f"  (figures skipped: {e})")
+    return R
+
+
 # =====================================================================
 # 7. One scenario
 # =====================================================================
@@ -482,54 +838,130 @@ def run_scenario(scene, out_dir=None, make_gifs=False, make_figures=False, verbo
     t_all = time.perf_counter()
     if verbose:
         print(f"\n{'='*84}\n {tag}  goal={scene['goal'].round(2)}  obstacles={len(scene['obstacles'])}\n{'='*84}")
-    ref = plan_reference(scene)
-    x_ref, phi_ref, SDF = ref['x_ref'], ref['phi_ref'], ref['SDF']
+    if scene.get('route') is not None:
+        # prescribed-base scenes (house) use the segmented local planner
+        return _run_scenario_prescribed(scene, out_dir, make_gifs, make_figures, verbose)
+    prescribed = False
+    cfg = scene.get('cfg', {})
+    from .base_route import RET_Q as _RET_Q
+    K_arm = int(cfg.get('k_modes', K_MODES))
+    ret_q = np.asarray(cfg.get('ret_q', _RET_Q), float)
+    if prescribed:
+        # Prescribed base (2-D A* route): the arm reference is base-relative
+        # (retract during transit, reach at each dwell) rather than a whole-house
+        # TCP DS, which the arm could not track.
+        from .base_route import route_lengths, build_arm_reference
+        ref = {}
+        SDF = SDFGrid(scene_occupancy(scene), res=scene.get('res', RES), box=scene.get('box', BOX))
+        t_a, t_b = route_lengths(scene)
+        t_dw = float(scene.get('route', {}).get('t_dwell', T_DWELL))
+        phases = (t_a, t_dw, t_b, t_dw)
+        TAU_F = t_a + t_dw + t_b + t_dw
+        t_ref = np.linspace(0.0, TAU_F, 2001)
+        x_ref, phi_ref = build_arm_reference(scene, phases, t_ref)
+        if verbose:
+            tgt = scene['route']['targets']
+            print(f"  prescribed base: home->shelf t_a={t_a:.2f}s, "
+                  f"shelf->table t_b={t_b:.2f}s, dwell={t_dw:.2f}s, "
+                  f"TAU_F={TAU_F:.2f}s, K_MODES={K_arm}", flush=True)
+            for j, (c, g) in enumerate(zip(scene['route']['colocs'], tgt)):
+                r_xy = float(np.hypot(g[0] - c[0], g[1] - c[1]))
+                print(f"    target{j} {tuple(np.round(g, 3))} from coloc "
+                      f"{tuple(np.round(np.asarray(c), 3))}: horiz {r_xy:.3f} m "
+                      f"(reach {ARM['L2'] + ARM['L3'] + ARM['L4']:.2f} m), "
+                      f"reach z {g[2]:.2f}", flush=True)
+            print(f"    retract pose ret_q={np.round(ret_q, 2).tolist()}", flush=True)
+    else:
+        ref = plan_reference_multi(scene) if scene.get('targets') else plan_reference(scene)
+        x_ref, phi_ref, SDF = ref['x_ref'], ref['phi_ref'], ref['SDF']
+        TAU_F = (len(x_ref) - 1) * DT_REF
+        t_ref = np.arange(len(x_ref)) * DT_REF
     goal = scene['goal']
-    TAU_F = (len(x_ref) - 1) * DT_REF
-    t_ref = np.arange(len(x_ref)) * DT_REF
     ref_at = lambda tau: (np.stack([np.interp(tau, t_ref, x_ref[:, k]) for k in range(3)], -1),
                           np.interp(tau, t_ref, phi_ref))
     t_plan = time.perf_counter() - t_all
 
-    Dpath = np.array([ik(p, f, return_D=True)[1] for p, f in zip(x_ref[::5], phi_ref[::5])])
-    if verbose:
-        print(f"  reference: t_f={TAU_F:.2f} s, end err={np.linalg.norm(x_ref[-1]-goal):.3f} m, "
-              f"cos(q3) along path in [{Dpath.min():+.2f}, {Dpath.max():+.2f}] "
-              f"{'OK' if np.abs(Dpath).max() <= 1 else '*** UNREACHABLE ***'}")
+    if prescribed:
+        Dpath = np.array([0.0])
+    else:
+        Dpath = np.array([ik(p, f, return_D=True)[1] for p, f in zip(x_ref[::5], phi_ref[::5])])
+        if verbose:
+            print(f"  reference: t_f={TAU_F:.2f} s, end err={np.linalg.norm(x_ref[-1]-goal):.3f} m, "
+                  f"cos(q3) along path in [{Dpath.min():+.2f}, {Dpath.max():+.2f}] "
+                  f"{'OK' if np.abs(Dpath).max() <= 1 else '*** UNREACHABLE ***'}")
 
     s_grid = np.linspace(0, 1, N_SAMP)
     tau_s = s_grid * TAU_F
     wt = np.full(N_SAMP, tau_s[1] - tau_s[0])
     wt[[0, -1]] *= 0.5
-    modes = np.arange(1, K_MODES + 1)
+    modes = np.arange(1, K_arm + 1)
+    Km = K_arm + 1
+    Kp = K_BASE + 1
     bmodes = np.arange(1, K_BASE + 1)
-    B_arm = np.sin(np.pi * np.outer(s_grid, modes))
-    Bb, dBb, ddBb = base_basis(tau_s, TAU_F)
-    wk_arm, wk_base = (modes * np.pi / TAU_F) ** 4, (bmodes * np.pi / TAU_F) ** 4
+    sig = s_grid ** 2 * (3 - 2 * s_grid)
+    # arm basis: sine modes (vanish at s=0 and s=1) + one smoothstep settle mode,
+    # so the arm is NOT pinned to ramp(1) (which is an infeasible IK config)
+    B_arm = np.column_stack([np.sin(np.pi * np.outer(s_grid, modes)), sig])
+    Bb, dBb, ddBb = base_basis(tau_s, TAU_F, K_BASE)
+    wk_arm = np.concatenate([(modes * np.pi / TAU_F) ** 4, [0.0]])
+    wk_base = np.concatenate([(bmodes * np.pi / TAU_F) ** 4, [0.0]])
     ref_p_s, ref_phi_s = ref_at(tau_s)
-    q_start = ik(scene['start'], phi_ref[0])
-    q_goal = ik(x_ref[-1], phi_ref[-1])
+    if prescribed:
+        q_start = ret_q.copy()
+        q_goal = ret_q.copy()
+    else:
+        q_start = ik(scene['start'], phi_ref[0])
+        q_goal = ik(x_ref[-1], phi_ref[-1])
     ramp = lambda s: q_start + np.outer(s, q_goal - q_start)
+
+    # Prescribed-base mode (`house`): the base follows a 2-D A* route (see
+    # base_route.py) instead of the Fourier basis, so only the arm is optimised.
+    off_s = psi_s = acc_s = None
+    if prescribed:
+        from .base_route import build_profile
+        off_s, psi_s = build_profile(scene, phases, tau_s)
+        acc_s = np.zeros((N_SAMP, 3))
 
     N_D = 240
     s_d = np.arange(1, N_D + 1) / (N_D + 1)
     p_d, f_d = ref_at(s_d * TAU_F)
-    q_ik_d = np.array([ik(p, f) for p, f in zip(p_d, f_d)])
-    A_ik = (dst(q_ik_d - ramp(s_d), type=1, axis=0) / (N_D + 1))[:K_MODES].T
+    if prescribed:
+        # the init guess must be base-relative: the base traverses ~7 m, so the
+        # world reference points are far outside the arm's workspace.  Mirror
+        # `potentials`: p_kin = ARM.base + Rz(psi)^T (x_ref - p_b).  During
+        # transit the reference is the retract pose, so seed the init directly
+        # with ret_q there (avoids an ik-branch mismatch); use ik at the dwells.
+        off_d0, psi_d0 = build_profile(scene, phases, s_d * TAU_F)
+        p_b0 = ARM['base'][None] + off_d0
+        rel0 = np.einsum('nji,nj->ni', Rz_batch(psi_d0), p_d - p_b0)
+        p_ik_d = ARM['base'][None] + rel0
+        q_ik_d = np.array([ik(p, f) for p, f in zip(p_ik_d, f_d)])
+        s_dt = s_d * TAU_F
+        transit = (s_dt <= t_a) | ((s_dt >= t_a + t_dw) & (s_dt <= t_a + t_dw + t_b))
+        q_ik_d[transit] = ret_q
+    else:
+        q_ik_d = np.array([ik(p, f) for p, f in zip(p_d, f_d)])
+    A_ik = (dst(q_ik_d - ramp(s_d), type=1, axis=0) / (N_D + 1))[:K_arm].T
 
     def unpack(x):
-        return x[:4 * K_MODES].reshape(4, K_MODES), x[4 * K_MODES:].reshape(3, K_BASE)
+        if prescribed:
+            return x.reshape(4, Km), None
+        return x[:4 * Km].reshape(4, Km), x[4 * Km:].reshape(3, Kp)
 
     def pen(A, Ab):
+        if prescribed:
+            return MU_SMOOTH_ARM * np.sum(wk_arm[None] * A ** 2), 0.0, 0.0
         return (MU_SMOOTH_ARM * np.sum(wk_arm[None] * A ** 2), MU_SMOOTH_BASE * np.sum(wk_base[None] * Ab ** 2),
                 MU_AMP_BASE * np.sum(Ab ** 2))
 
     def eval_terms(A, Ab):
         Q = ramp(s_grid) + B_arm @ A.T
+        if prescribed:
+            return potentials(Q, ref_p_s, ref_phi_s, off_s, psi_s, acc_s, SDF, scene=scene, cfg=cfg)
         off = np.stack([Bb @ Ab[0], Bb @ Ab[1], np.zeros(N_SAMP)], -1)
         psi = Bb @ Ab[2]
         acc = np.stack([ddBb @ Ab[0], ddBb @ Ab[1], np.zeros(N_SAMP)], -1)
-        return potentials(Q, ref_p_s, ref_phi_s, off, psi, acc, SDF)
+        return potentials(Q, ref_p_s, ref_phi_s, off, psi, acc, SDF, scene=scene, cfg=cfg)
 
     def objective(x, detail=False):
         A, Ab = unpack(x)
@@ -543,6 +975,22 @@ def run_scenario(scene, out_dir=None, make_gifs=False, make_figures=False, verbo
         A, Ab = unpack(x)
         N = N_SAMP
         Q = ramp(s_grid) + B_arm @ A.T
+        if prescribed:
+            nst = 5
+            Qs = [Q]
+            for j in range(4):
+                Qj = Q.copy()
+                Qj[:, j] += h
+                Qs.append(Qj)
+            Qa = np.concatenate(Qs)
+            T = potentials(Qa, np.tile(ref_p_s, (nst, 1)), np.tile(ref_phi_s, nst),
+                           np.tile(off_s, (nst, 1)), np.tile(psi_s, nst),
+                           np.tile(acc_s, (nst, 1)), SDF, scene=scene, cfg=cfg)
+            I = (T['V'] * T['rho']).reshape(nst, N)
+            dI = (I[1:] - I[0]) / h
+            gA = (dI[:4] * wt) @ B_arm + 2 * MU_SMOOTH_ARM * wk_arm[None] * A
+            pa, _pb, _pc = pen(A, Ab)
+            return wt @ I[0] + pa, gA.ravel()
         bv = np.stack([Bb @ Ab[0], Bb @ Ab[1], Bb @ Ab[2], ddBb @ Ab[0], ddBb @ Ab[1]], 1)
         Qs, Bs = [Q], [bv]
         for j in range(4):
@@ -559,11 +1007,11 @@ def run_scenario(scene, out_dir=None, make_gifs=False, make_figures=False, verbo
         z = np.zeros(len(Qa))
         T = potentials(Qa, np.tile(ref_p_s, (10, 1)), np.tile(ref_phi_s, 10),
                        np.stack([Ba[:, 0], Ba[:, 1], z], -1), Ba[:, 2],
-                       np.stack([Ba[:, 3], Ba[:, 4], z], -1), SDF)
+                       np.stack([Ba[:, 3], Ba[:, 4], z], -1), SDF, scene=scene, cfg=cfg)
         I = (T['V'] * T['rho']).reshape(10, N)
         dI = (I[1:] - I[0]) / h
         gA = (dI[:4] * wt) @ B_arm + 2 * MU_SMOOTH_ARM * wk_arm[None] * A
-        gb = np.zeros((3, K_BASE))
+        gb = np.zeros((3, Kp))
         gb[0] = (dI[4] * wt) @ Bb + (dI[7] * wt) @ ddBb
         gb[1] = (dI[5] * wt) @ Bb + (dI[8] * wt) @ ddBb
         gb[2] = (dI[6] * wt) @ Bb
@@ -571,9 +1019,29 @@ def run_scenario(scene, out_dir=None, make_gifs=False, make_figures=False, verbo
         pa, pb, pc = pen(A, Ab)
         return wt @ I[0] + pa + pb + pc, np.concatenate([gA.ravel(), gb.ravel()])
 
-    x0 = np.concatenate([A_ik.ravel(), np.zeros(3 * K_BASE)])
-    bounds = ([(-A_BOUND_ARM, A_BOUND_ARM)] * (4 * K_MODES) + [(-A_BOUND_BASE_T, A_BOUND_BASE_T)] * (2 * K_BASE)
-              + [(-A_BOUND_BASE_YAW, A_BOUND_BASE_YAW)] * K_BASE)
+    A_ik_ext = np.column_stack([A_ik, np.zeros(4)])   # + arm settle column
+    if prescribed:
+        x0 = A_ik_ext.ravel()
+        base_bounds = []
+        bounds = [(-A_BOUND_ARM, A_BOUND_ARM)] * (4 * Km)
+    else:
+        x0 = np.concatenate([A_ik_ext.ravel(), np.zeros(3 * Kp)])
+        init_settle = cfg.get('init_settle')      # optional base end-pose guess
+        if init_settle:
+            for dof, val in enumerate(init_settle):
+                x0[4 * Km + dof * Kp + K_BASE] = float(val)
+        bt = cfg.get('a_bound_base_t', A_BOUND_BASE_T)
+        byaw = cfg.get('a_bound_base_yaw', A_BOUND_BASE_YAW)
+        off_max = cfg.get('off_max', OFF_MAX)
+        yaw_max = cfg.get('yaw_max', YAW_MAX)
+        fix = cfg.get('fix_settle') or [None, None, None]
+        def _sb(dof, loose):
+            f = fix[dof]
+            return (float(f[0]), float(f[1])) if f is not None else loose
+        base_bounds = ([(-bt, bt)] * K_BASE + [_sb(0, (-off_max, off_max))]
+                       + [(-bt, bt)] * K_BASE + [_sb(1, (-off_max, off_max))]
+                       + [(-byaw, byaw)] * K_BASE + [_sb(2, (-yaw_max, yaw_max))])
+        bounds = [(-A_BOUND_ARM, A_BOUND_ARM)] * (4 * Km) + base_bounds
     xt = x0 + 0.01 * np.random.default_rng(0).standard_normal(x0.size)
     g_fd = np.array([(objective(xt + 1e-6 * e) - objective(xt - 1e-6 * e)) / 2e-6 for e in np.eye(x0.size)])
     g_st = value_and_grad(xt)[1]
@@ -589,14 +1057,15 @@ def run_scenario(scene, out_dir=None, make_gifs=False, make_figures=False, verbo
     hist_J = np.array([[*objective(xk, True)[:5]] for xk in hist])
     J0 = objective(x0, True)
     J1 = objective(sol.x, True)
-    at_bound = np.mean(np.isclose(np.abs(sol.x[4 * K_MODES:]),
-                                  [A_BOUND_BASE_T] * (2 * K_BASE) + [A_BOUND_BASE_YAW] * K_BASE, rtol=1e-3))
+    at_bound = 0.0 if prescribed else np.mean(
+        np.isclose(np.abs(sol.x[4 * Km:]), np.array([b[1] for b in base_bounds]), rtol=1e-3))
     if verbose:
         print(f"  structured-vs-FD gradient rel err {g_err:.1e};  solve {t_opt:.2f} s, {sol.nit} iters "
               f"  (plan+FMM {t_plan:.1f} s)")
+        _bs = dict(off=off_s, psi=psi_s) if prescribed else base_eval(Ab_opt, tau_s, TAU_F)
         print(f"  J_act {J0[1]:.4f} -> {J1[1]:.4f};  base peak |dp| = "
-              f"{1e3*np.max(np.linalg.norm(base_eval(Ab_opt, tau_s, TAU_F)['off'], axis=1)):.0f} mm, "
-              f"|yaw| = {np.degrees(np.max(np.abs(base_eval(Ab_opt, tau_s, TAU_F)['psi']))):.1f} deg, "
+              f"{1e3*np.max(np.linalg.norm(_bs['off'][:, :2], axis=1)):.0f} mm, "
+              f"|yaw| = {np.degrees(np.max(np.abs(_bs['psi']))):.1f} deg, "
               f"coefficients at bound: {100*at_bound:.0f}%")
         print(f"  min gaps (IK init -> optimum): self {J0[5]['gs'].min():+.3f} -> {J1[5]['gs'].min():+.3f}, "
               f"env {J0[5]['ge'].min():+.3f} -> {J1[5]['ge'].min():+.3f}, "
@@ -605,23 +1074,60 @@ def run_scenario(scene, out_dir=None, make_gifs=False, make_figures=False, verbo
 
     tau_d = np.linspace(0, TAU_F, 2001)
     sd = tau_d / TAU_F
-    Q_d = ramp(sd) + np.sin(np.pi * np.outer(sd, modes)) @ A_opt.T
-    bd = base_eval(Ab_opt, tau_d, TAU_F)
+    B_arm_d = np.column_stack([np.sin(np.pi * np.outer(sd, modes)), sd ** 2 * (3 - 2 * sd)])
+    Q_d = ramp(sd) + B_arm_d @ A_opt.T
+    if prescribed:
+        off_d, psi_d = build_profile(scene, phases, tau_d)
+        bd = dict(off=off_d, psi=psi_d, acc=np.zeros_like(off_d),
+                  vel=np.zeros_like(off_d), psid=np.zeros(len(tau_d)), psidd=np.zeros(len(tau_d)))
+    else:
+        bd = base_eval(Ab_opt, tau_d, TAU_F)
     ref_p_d, ref_phi_d = ref_at(tau_d)
-    T_d = potentials(Q_d, ref_p_d, ref_phi_d, bd['off'], bd['psi'], bd['acc'], SDF)
+    T_d = potentials(Q_d, ref_p_d, ref_phi_d, bd['off'], bd['psi'], bd['acc'], SDF, scene=scene, cfg=cfg)
     T_real = np.concatenate([[0], np.cumsum(0.5 * (T_d['rho'][1:] + T_d['rho'][:-1]) * np.diff(tau_d))])
     T_END = T_real[-1]
+    if verbose and prescribed:
+        for nm, td, g in (("shelf", t_a + t_dw, scene['route']['targets'][0]),
+                          ("table", TAU_F, scene['route']['targets'][1])):
+            ii = int(np.argmin(np.abs(tau_d - td)))
+            print(f"  planned reach@{nm} (tau={tau_d[ii]:.1f}s): "
+                  f"{1e3*np.linalg.norm(T_d['tcp_w'][ii] - g):.1f} mm", flush=True)
+        print(f"  plan gaps (>0 safe): self {T_d['gs'].min():+.3f}, env {T_d['ge'].min():+.3f}, "
+              f"joint {np.degrees(T_d['gl'].min()):+.1f} deg;  rho_max {T_d['rho'].max():.1f}", flush=True)
+        if T_d['ge'].min() < 0:
+            j, i = np.unravel_index(int(np.argmin(T_d['ge'])), T_d['ge'].shape)
+            nm = ('PED', 'L2', 'L3', 'L4')[j // N_LINK_SAMPLES]
+            print(f"  env violation: {nm} gap {T_d['ge'][j, i]:+.3f} m @ tau={tau_d[i]:.2f}s "
+                  f"[t_a={t_a:.1f} d1=[{t_a:.1f},{t_a + t_dw:.1f}] "
+                  f"transit=[{t_a + t_dw:.1f},{t_a + t_dw + t_b:.1f}] "
+                  f"d2=[{TAU_F - t_dw:.1f},{TAU_F:.1f}]]  "
+                  f"base_off={np.round(bd['off'][i, :2], 2).tolist()} "
+                  f"psi={np.degrees(bd['psi'][i]):.0f}d", flush=True)
+        if T_d['gl'].min() < 0:
+            jn, ii = np.unravel_index(int(np.argmin(T_d['gl'])), T_d['gl'].shape)
+            print(f"  joint violation: joint {jn % 4} margin "
+                  f"{np.degrees(T_d['gl'][jn, ii]):+.1f} deg @ tau={tau_d[ii]:.2f}s", flush=True)
     splQ = CubicSpline(T_real, Q_d)
     splB = CubicSpline(T_real, np.stack([bd['off'][:, 0], bd['off'][:, 1], bd['psi']], -1))
 
-    n_steps = int((T_END + T_HOLD) / DT_SIM)
+    n_steps_full = int((T_END + T_HOLD) / DT_SIM)
+    cap = int(os.environ.get('ARM4R_REPLAY_CAP', '0') or 0)
+    n_steps = min(n_steps_full, cap) if cap > 0 else n_steps_full
+    capped = n_steps < n_steps_full
     q = Q_d[0].copy()
     qd = splQ(0.0, 1).copy()
     t0 = time.perf_counter()
+    if verbose:
+        print(f"  replay: T_END={T_END:.1f}s, {n_steps}"
+              f"{'/' + str(n_steps_full) if capped else ''} steps @ DT_SIM={DT_SIM}; "
+              f"rho max {T_d['rho'].max():.1f}, mean {T_d['rho'].mean():.1f} "
+              f"(rho=1 -> {TAU_F:.1f}s)", flush=True)
     keys = ('T', 'q', 'qd', 'tcp', 'xd', 'p_b', 'psi', 'tv', 'tau', 'qr', 'tcp_plan')
     eint = np.zeros(4)
     L = {k: [] for k in keys}
     for k in range(n_steps):
+        if verbose and k and k % 20000 == 0:
+            print(f"    replay {100.0 * k / n_steps:5.1f}%  ({time.perf_counter() - t0:.0f}s)", flush=True)
         T = k * DT_SIM
         moving = T < T_END
         Tc = min(T, T_END)
@@ -660,6 +1166,12 @@ def run_scenario(scene, out_dir=None, make_gifs=False, make_figures=False, verbo
              t_opt=t_opt, t_total=time.perf_counter() - t_all,
              ramp=ramp, ref_at=ref_at, g_err=g_err, nit=sol.nit)
 
+    if capped:
+        if verbose:
+            print(f"  (replay capped at {n_steps} steps via ARM4R_REPLAY_CAP; "
+                  f"artifacts NOT exported)", flush=True)
+        R['npz_path'] = None
+        return R
     R['npz_path'] = export_plan(R, out_dir)
     if verbose:
         print(f"  saved plan -> {R['npz_path']}")
@@ -690,17 +1202,40 @@ def export_plan(R, out_dir=None):
         tcp_w=R['T_d']['tcp_w'], x_ref=R['x_ref'], phi_ref=R['phi_ref'],
         # scene / spawn data
         obs_centers=obs_centers, obs_radii=obs_radii,
+        obs_walls=np.array(scene.get('walls') or [], float).reshape(-1, 4),
+        box=np.array([[c[0], c[1]] for c in (scene.get('box') or BOX).values()], float).reshape(-1),
+        targets=np.array(scene.get('targets') or [], float).reshape(-1, 3),
         start=scene['start'], goal=scene['goal'], base=ARM['base'],
         q_start=R['Q_d'][0],
         tau_max=TAU_MAX,
         meta=np.array([scene['seed'], R['TAU_F'], R['T_END'], R['scene']['difficulty'] == 'hard'], dtype=float),
+        **({'occ2d': scene['occ2d'].astype(np.uint8),
+            'occ_meta': np.array([scene['occ2d_meta']['res'], scene['occ2d_meta']['x0'],
+                                  scene['occ2d_meta']['y1'], scene['occ2d_meta']['nrows'],
+                                  scene['occ2d_meta']['ncols']], float)}
+           if scene.get('occ2d') is not None else {}),
     )
     # Gazebo preparation: aligned URDF, scenario world, trajectory CSV.
-    export_gazebo_urdf(os.path.join(out_dir, 'arm4r_gazebo.urdf'))
-    export_gazebo_world(obs_centers, obs_radii,
-                        os.path.join(out_dir, f'gazebo_scene_{scene["difficulty"]}.world'),
-                        world_name=f'scenario_{scene["difficulty"]}')
+    urdf_path = export_gazebo_urdf(os.path.join(out_dir, 'arm4r_gazebo.urdf'))
+    world_path = os.path.join(out_dir, f'gazebo_scene_{scene["difficulty"]}.world')
+    if scene.get('route') is not None:
+        # house: use the packaged AWS small_house.world (models via GAZEBO_MODEL_PATH)
+        from .aws_house import _house_dir
+        with open(os.path.join(_house_dir(), 'worlds', 'small_house.world')) as fsrc:
+            with open(world_path, 'w') as fdst:
+                fdst.write(fsrc.read())
+    else:
+        export_gazebo_world(obs_centers, obs_radii, world_path,
+                            world_name=f'scenario_{scene["difficulty"]}',
+                            walls=scene.get('walls'))
     export_gazebo_trajectory(R, os.path.join(out_dir, f'trajectory_{scene["difficulty"]}.csv'))
+    # Mechanical dynamic model extracted from that URDF, for the solver.
+    try:
+        from .urdf_tools import model_from_urdf
+        with open(os.path.join(out_dir, 'model.json'), 'w') as f:
+            json.dump(model_from_urdf(urdf_path), f, indent=2)
+    except Exception as e:          # noqa: BLE001
+        print(f'  (model.json not written: {e})')
     return path
 
 
@@ -745,7 +1280,7 @@ def build_gazebo_urdf(controllers_yaml='$(find arm4r_gazebo)/config/controllers.
     def link_rod(name, m, L, colour):
         ix, iy = rod(m, L)
         return (f'  <link name="{name}"><inertial><origin xyz="{L/2:.6f} 0 0"/>'
-                f'<mass value="{m}"/><inertia ixx="{ix:.9f}" iyy="{iy:.9f}" izz="{iy:.9f}" '
+                f'<mass value="{m}"/><inertia ixx="{ix!r}" iyy="{iy!r}" izz="{iy!r}" '
                 f'ixy="0" ixz="0" iyz="0"/></inertial>'
                 f'<visual><origin xyz="{L/2:.6f} 0 0" rpy="0 1.5707963 0"/><geometry>'
                 f'<cylinder radius="{r_link}" length="{L}"/></geometry>'
@@ -773,7 +1308,7 @@ def build_gazebo_urdf(controllers_yaml='$(find arm4r_gazebo)/config/controllers.
         '</collision></link>',
         # ---- column (pedestal) rotates with the shoulder yaw ----
         f'  <link name="pedestal"><inertial><origin xyz="0 0 {L1/2:.6f}"/><mass value="{m1}"/>'
-        f'<inertia ixx="{I1x:.9f}" iyy="{I1x:.9f}" izz="{I1z:.9f}" ixy="0" ixz="0" iyz="0"/>'
+        f'<inertia ixx="{I1x!r}" iyy="{I1x!r}" izz="{I1z!r}" ixy="0" ixz="0" iyz="0"/>'
         f'</inertial><visual><origin xyz="0 0 {L1/2:.6f}"/><geometry>'
         f'<cylinder radius="{r_ped}" length="{L1}"/></geometry>'
         f'<material name="grey"><color rgba="0.4 0.4 0.4 1"/></material></visual>'
@@ -821,7 +1356,7 @@ def export_gazebo_urdf(path):
     return path
 
 
-def export_gazebo_world(obs_centers, obs_radii, path, world_name='default'):
+def export_gazebo_world(obs_centers, obs_radii, path, world_name='default', walls=None):
     obs = []
     for i in range(len(obs_radii)):
         c = obs_centers[i]
@@ -834,6 +1369,20 @@ def export_gazebo_world(obs_centers, obs_radii, path, world_name='default'):
             f'</radius></sphere></geometry></collision>\n'
             f'        <visual name="v"><geometry><sphere><radius>{float(obs_radii[i]):.6f}'
             f'</radius></sphere></geometry><material><ambient>0.7 0.7 0.7 1</ambient></material>'
+            f'</visual>\n      </link>\n    </model>')
+    wall_h, wall_zc = 1.6, 0.8
+    for i, (x0, y0, x1, y1) in enumerate(walls or []):
+        sx, sy = float(x1 - x0), float(y1 - y0)
+        cx, cy = float((x0 + x1) / 2), float((y0 + y1) / 2)
+        obs.append(
+            f'    <model name="wall{i}">\n'
+            f'      <static>true</static>\n'
+            f'      <pose>{cx:.6f} {cy:.6f} {wall_zc:.6f} 0 0 0</pose>\n'
+            f'      <link name="l">\n'
+            f'        <collision name="c"><geometry><box><size>{sx:.6f} {sy:.6f} {wall_h:.6f}'
+            f'</size></box></geometry></collision>\n'
+            f'        <visual name="v"><geometry><box><size>{sx:.6f} {sy:.6f} {wall_h:.6f}'
+            f'</size></box></geometry><material><ambient>0.55 0.5 0.45 1</ambient></material>'
             f'</visual>\n      </link>\n    </model>')
     world = (
         '<?xml version="1.0" ?>\n'
@@ -1198,7 +1747,8 @@ def collision_figure(R):
 
 def render_animation(prefix, difficulty, seed, obstacles, start, goal, x_ref,
                      q_traj, p_b, psi, T, tcp, target, err, out_dir,
-                     fps=20, duration=None, extra_hud=None):
+                     fps=20, duration=None, extra_hud=None, walls=None, box=None,
+                     occ2d=None, occ_meta=None):
     """Write ``<prefix>_<difficulty>_{top,3d}.gif`` in the shared style.
 
     ``x_ref`` is the planned reference (the "marked trajectory", always drawn);
@@ -1230,6 +1780,13 @@ def render_animation(prefix, difficulty, seed, obstacles, start, goal, x_ref,
 
     # ---------------- top view ----------------
     fig, ax = plt.subplots(figsize=(9.5, 7.0), layout='constrained')
+    if occ2d is not None and occ_meta is not None:
+        r_, x0_, y1_ = occ_meta['res'], occ_meta['x0'], occ_meta['y1']
+        ext = [x0_, x0_ + occ2d.shape[1] * r_, y1_ - occ2d.shape[0] * r_, y1_]
+        ax.imshow(np.where(occ2d, 0.15, 0.95), cmap='gray', vmin=0, vmax=1,
+                  origin='upper', extent=ext, alpha=0.9, zorder=0)
+    for (x0, y0, x1, y1) in (walls or []):
+        ax.add_patch(plt.Rectangle((x0, y0), x1 - x0, y1 - y0, color='0.5', alpha=.65, zorder=0))
     for c, r in obstacles:
         ax.add_patch(plt.Circle(c[:2], r, color='0.7', zorder=1))
     ax.add_patch(plt.Circle(ARM['base'][:2], reach, fill=False, ls='--', color='k', alpha=.35, zorder=1))
@@ -1244,8 +1801,12 @@ def render_animation(prefix, difficulty, seed, obstacles, start, goal, x_ref,
     joints_ln, = ax.plot([], [], 'o', color='k', ms=4, zorder=7)
     ax.plot(start[0], start[1], 'go', ms=10, zorder=9)
     ax.plot(goal[0], goal[1], 'k*', ms=18, mec='gold', mew=2, zorder=9)
-    ax.set_xlim(-2.0, 1.2)
-    ax.set_ylim(-1.5, 1.4)
+    if box is not None:
+        ax.set_xlim(box['x'])
+        ax.set_ylim(box['y'])
+    else:
+        ax.set_xlim(-2.0, 1.2)
+        ax.set_ylim(-1.5, 1.4)
     ax.set_aspect('equal')
     ax.grid(alpha=.3)
     ax.legend(fontsize=8, loc='upper right')
@@ -1278,6 +1839,10 @@ def render_animation(prefix, difficulty, seed, obstacles, start, goal, x_ref,
     ax3 = fig3.add_subplot(111, projection='3d')
     ax3.computed_zorder = False
     u, v = np.mgrid[0:2 * np.pi:20j, 0:np.pi:10j]
+    for (x0, y0, x1, y1) in (walls or []):
+        Xw, Yw = np.meshgrid(np.array([x0, x1]), np.array([y0, y1]))
+        ax3.plot_surface(Xw, Yw, np.full_like(Xw, 0.02), color='0.6', alpha=.5,
+                         linewidth=0, zorder=1)
     for c, r in obstacles:
         ax3.plot_surface(c[0] + r * np.cos(u) * np.sin(v), c[1] + r * np.sin(u) * np.sin(v),
                          c[2] + r * np.cos(v), color='0.6', alpha=.4, linewidth=0, zorder=1)
@@ -1291,10 +1856,16 @@ def render_animation(prefix, difficulty, seed, obstacles, start, goal, x_ref,
     link3 = {}
     for nm, col in zip(('PED', 'L2', 'L3', 'L4'), ('0.25', 'tab:blue', 'tab:orange', 'tab:green')):
         link3[nm], = ax3.plot([], [], [], '-', color=col, lw=5, solid_capstyle='round', zorder=6)
-    ax3.set_xlim(-2.0, 1.2)
-    ax3.set_ylim(-1.3, 1.3)
-    ax3.set_zlim(0, 1.3)
-    ax3.set_box_aspect((3, 2.4, 1.3))
+    if box is not None:
+        ax3.set_xlim(box['x'])
+        ax3.set_ylim(box['y'])
+        ax3.set_zlim(0, box['z'][1])
+        ax3.set_box_aspect((box['x'][1] - box['x'][0], box['y'][1] - box['y'][0], box['z'][1]))
+    else:
+        ax3.set_xlim(-2.0, 1.2)
+        ax3.set_ylim(-1.3, 1.3)
+        ax3.set_zlim(0, 1.3)
+        ax3.set_box_aspect((3, 2.4, 1.3))
     ax3.set_xlabel('x')
     ax3.set_ylabel('y')
     ax3.set_zlabel('z')
@@ -1340,7 +1911,9 @@ def animate_scenario(R, out_dir=None, fps=GIF_FPS, n_frames=140):
     # Same metric as the Gazebo GIF: TCP error vs the plan (tcp_w).
     render_animation('testbed', s['difficulty'], s['seed'], s['obstacles'], s['start'], s['goal'],
                      R['x_ref'], L['q'], L['p_b'], L['psi'], L['T'], L['tcp'], L['xd'], R['e_trk'],
-                     out_dir, fps=fps, duration=float(R['T_END']), extra_hud=extra)
+                     out_dir, fps=fps, duration=float(R['T_END']), extra_hud=extra,
+                     walls=s.get('walls'), box=s.get('box'),
+                     occ2d=s.get('occ2d'), occ_meta=s.get('occ2d_meta'))
 
 
 # =====================================================================
@@ -1386,7 +1959,10 @@ def run(scenarios, out_dir, make_gifs=False, make_figures=False, verbose=True):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Offline FMM+DS+Fourier planner.")
-    parser.add_argument('--scenario', choices=['easy', 'medium', 'hard', 'all'], default='all')
+    parser.add_argument('--scenario', default='all',
+                        choices=['easy', 'medium', 'hard', 'all',
+                                 'shelf_easy', 'shelf_medium', 'shelf_hard', 'shelf_all',
+                                 'house'])
     parser.add_argument('--seed', type=int, default=None, help='override the scenario seed')
     parser.add_argument('--out', default=None, help='output dir (default: package share/data)')
     parser.add_argument('--gifs', action='store_true', help='also render the animated GIFs')
@@ -1398,7 +1974,10 @@ def main(argv=None):
     if not args.no_checks:
         _model_checks()
 
-    if args.scenario == 'all':
+    if args.scenario == 'shelf_all':
+        seed = args.seed if args.seed is not None else 101
+        scenarios = [(s, sd) for s, sd in SCENARIOS if s.startswith('shelf_')]
+    elif args.scenario == 'all':
         scenarios = SCENARIOS
     else:
         seed = args.seed if args.seed is not None else dict(SCENARIOS)[args.scenario]
