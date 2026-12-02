@@ -1,0 +1,40 @@
+{
+ "n": 100,
+ "successes": 99,
+ "success_rate": 0.99,
+ "wilson95": [
+  0.9455,
+  0.9982
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "knocked_over": 0,
+  "grasp_miss": 0,
+  "dropped": 1,
+  "tipped": 0,
+  "outside_basket": 0,
+  "crash": 0
+ },
+ "place_err_mm": {
+  "median": 4.3,
+  "p95": 8.3,
+  "max": 13.0
+ },
+ "handle_err_deg": {
+  "median": 0.7,
+  "p95": 3.0199999999999987,
+  "max": 8.3
+ },
+ "detect_center_err_mm": {
+  "median": 2.6816634704417437
+ },
+ "sim_time_s_median": 15.86,
+ "retries_used": 0,
+ "wall_s_total": 759.0,
+ "workers": 4,
+ "config": {
+  "task": "conveyor",
+  "seed0": 7000
+ }
+}
