@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Still frames from clips laid out in a labelled grid (the report figure of the section-5 tasks).
-usage: stills.py out.jpg cols "path|t|label" ..."""
+usage: make_stills.py out.jpg cols "path|t|label[|x0,y0,x1,y1]" ...   (optional crop in clip pixels)"""
 import sys, cv2, numpy as np
 out, cols = sys.argv[1], int(sys.argv[2])
 tiles = []
