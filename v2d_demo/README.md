@@ -328,7 +328,8 @@ lowers B until both slots are fully engaged.
 - **The one failure (17046):** the first look was 10.5 mm off, more than the pad clearance, and the pad knocked B
   over.
 
-**Clips.** One successful trial per task, plus the slot failure. Rendered with `--videos`; kept out of git.
+**Clips.** One successful trial per task (pour 16000, lid 15100, slot 17000) plus the slot failure (17046), rendered
+with `--videos` and joined by `make_reel_tasks.py` (86 s); kept out of git. Re-rendering reproduced each batch result.
 
 ## 6. Run it
 
@@ -357,6 +358,7 @@ MUJOCO_GL=egl python -m sim.run_trials --task pour --n 100 --seed0 16000 --worke
 MUJOCO_GL=egl python -m sim.run_trials --task lid  --n 100 --seed0 15100 --workers 4 --out results/lid/fresh_15100_v2
 MUJOCO_GL=egl python -m sim.run_trials --task slot --n 100 --seed0 17000 --workers 4 --out results/slot/fresh_17000
 MUJOCO_GL=egl python -m sim.run_trials --task pour --n 40 --seed0 6000 --opt 'peak="video"' --out /tmp/pour_video_peak   # the video's 81 deg
+python make_reel_tasks.py <clips dir> three_tasks_reel.mp4   # reel of the section-5 clips; see the script header
 ```
 
 ## 7. Caveats
