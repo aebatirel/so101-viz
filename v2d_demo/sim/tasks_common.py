@@ -101,7 +101,9 @@ def rim(P, rng, r_range, band=0.006):
     if fit is None:
         return None
     c, r, inl = fit
-    return dict(center=c, radius=float(r), height=float(top), n=int(inl.sum()))
+    # the fitted circle runs along the middle of the wall; the outer radius is the edge of the top band
+    outer = float(np.percentile(np.linalg.norm(B[:, :2] - c, axis=1), 95))
+    return dict(center=c, radius=float(r), outer=outer, height=float(top), n=int(inl.sum()))
 
 
 def top_disc(P, band=0.004):

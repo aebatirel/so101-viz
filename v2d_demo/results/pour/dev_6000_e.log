@@ -1,0 +1,113 @@
+seed 6003: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 94.0
+seed 6000: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6001: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6002: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6005: knocked_target  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6004: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6006: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6007: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 6008: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6009: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 94.0
+seed 6010: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6011: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 6012: unreachable  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg 94.0
+seed 6013: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 6015: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 6014: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 6016: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6018: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6017: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6020: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6019: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6021: unreachable  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg 98.0
+seed 6023: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6022: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6024: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6025: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 6026: unreachable  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg 100.0
+seed 6027: spilled  poured_frac 0.881 spilled_frac 0.119 left_frac 0.0 peak_tilt_deg 100.0
+seed 6028: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 6030: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6029: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6032: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6031: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6034: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6033: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6037: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 6035: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 6038: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6036: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 6039: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+{
+ "task": "pour",
+ "n": 40,
+ "successes": 35,
+ "success_rate": 0.875,
+ "wilson95": [
+  0.7389,
+  0.9454
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 3,
+  "grasp_miss": 0,
+  "dropped_cup": 0,
+  "knocked_target": 1,
+  "spilled": 1,
+  "not_poured": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "poured_frac": {
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "spilled_frac": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "left_frac": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "peak_tilt_deg": {
+   "median": 98.0,
+   "p95": 100.0,
+   "max": 100.0
+  }
+ },
+ "metrics_all": {
+  "poured_frac": {
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "spilled_frac": {
+   "median": 0.0,
+   "p95": 0.005949999999999661,
+   "max": 1.0
+  },
+  "left_frac": {
+   "median": 0.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "peak_tilt_deg": {
+   "median": 98.0,
+   "p95": 100.0,
+   "max": 100.0
+  }
+ },
+ "sim_time_s_median": 17.4,
+ "wall_s_total": 41.5,
+ "workers": 4,
+ "config": {
+  "task": "pour",
+  "lip_out": 0.6,
+  "lip_clear": 0.025,
+  "seed0": 6000
+ }
+}

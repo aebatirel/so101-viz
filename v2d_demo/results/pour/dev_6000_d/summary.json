@@ -1,0 +1,73 @@
+{
+ "task": "pour",
+ "n": 40,
+ "successes": 30,
+ "success_rate": 0.75,
+ "wilson95": [
+  0.5981,
+  0.8581
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 3,
+  "grasp_miss": 0,
+  "dropped_cup": 0,
+  "knocked_target": 1,
+  "spilled": 1,
+  "not_poured": 5,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "poured_frac": {
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "spilled_frac": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.029
+  },
+  "left_frac": {
+   "median": 0.0,
+   "p95": 0.0676999999999999,
+   "max": 0.088
+  },
+  "peak_tilt_deg": {
+   "median": 94.0,
+   "p95": 98.0,
+   "max": 98.0
+  }
+ },
+ "metrics_all": {
+  "poured_frac": {
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "spilled_frac": {
+   "median": 0.0,
+   "p95": 0.03704999999999954,
+   "max": 1.0
+  },
+  "left_frac": {
+   "median": 0.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "peak_tilt_deg": {
+   "median": 94.0,
+   "p95": 98.0,
+   "max": 98.0
+  }
+ },
+ "sim_time_s_median": 17.4,
+ "wall_s_total": 43.5,
+ "workers": 4,
+ "config": {
+  "task": "pour",
+  "lip_out": 0.3,
+  "lip_clear": 0.02,
+  "seed0": 6000
+ }
+}
