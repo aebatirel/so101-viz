@@ -16,3 +16,12 @@ commit; each row says what the code did. The final code is the pour commit (see 
 | h | g + hand (wrist, gripper, jaw) in the check | 39/40 | 1 knocked (bad grasp: cup gripped 13 mm low, 7 deg tilted) |
 | i | h + encoder check after the lift (retry if the gripper is > 6 mm off), cup axis from the detected radius | 40/40 | - |
 | j_video_peak | i with the video's 81 deg peak | 0/40 | 40 not poured (the beads stay in a straight cup below 90 deg) |
+
+## Fresh test (seeds 16000-16099, never used in development)
+
+`MUJOCO_GL=egl python -m sim.run_trials --task pour --n 100 --seed0 16000 --workers 4 --out results/pour/fresh_16000`,
+code at commit a344293 (default options, identical to dev run i), cloud-session container CPU, wall time 113.6 s, no cost.
+
+| run | success | Wilson 95% | failures | notes |
+|---|---|---|---|---|
+| fresh_16000 | 100/100 | [0.963, 1.000] | - | poured fraction median 1.0, spilled max 0, peak tilt median 98 deg (max 100); no grasp retries; mean simulated time 20.7 s |
