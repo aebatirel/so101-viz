@@ -12,6 +12,7 @@ import mujoco
 import numpy as np
 
 from .control import Robot, min_jerk, roman_ds_path, topdown_R
+from .demo_motion import DemoMotion, path_features
 from .perception import Camera, detect_cup
 from .scene import PAD_HALF_H, ROBOT_BOX, CupSpec, SceneSpec, build, look_at_xyaxes
 
@@ -70,10 +71,13 @@ def sample_scene(rng, conveyor=False, cal_err=None):
     return s
 
 
-def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=None):
+def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=None, carry='planner'):
+    """carry: 'planner' (Roman's FMM + DS planner, then a straight lowering), 'learned' (the motion model fitted
+    to the cup's path in the video, objective 4) or 'copy' (the human's path in metres, no generalisation)."""
     rng = np.random.default_rng(seed)
     demo = demo or load_demo()
     task = task_from_demo(demo)
+    dm = DemoMotion(demo) if carry != 'planner' else None
     s = s or sample_scene(rng, cal_err=cal_err)
     m, _ = build(s)
     d = mujoco.MjData(m)
@@ -165,14 +169,27 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
         gap = rb.gap_now()
         log['events'].append(dict(t=rb.t, ev='closed', gap=gap, expected=2 * R_cup))
         empty = gap < 2 * R_cup - SQUEEZE + 0.0015  # the jaw reached its squeeze target: nothing stopped it
+        plan = None
         if not empty:
-            # lift (demo: just enough for the cup bottom to clear the container rim)
-            rb.move_line(g + [0, 0, lift_h], Rg, max(0.8, lift_h / 0.08), w_rot=0.08)
+            if carry == 'planner':
+                # lift (demo: just enough for the cup bottom to clear the container rim)
+                rb.move_line(g + [0, 0, lift_h], Rg, max(0.8, lift_h / 0.08), w_rot=0.08)
+                z_chk = lift_h
+            else:
+                # lift along the learned motion (or the copied human path) up to the check point
+                plan = demo_carry_plan(rb, dm, s, c, g, c_az, R_cup, H, pl, carry, lift_h)
+                log['events'].append(dict(t=rb.t, ev='demo_plan', mode=carry, T=round(plan['T'], 2),
+                                          n=len(plan['x']), cbf_steps=plan['cbf_steps'],
+                                          min_clearance=plan['min_clearance'],
+                                          planned=path_features(plan['x'], plan['start'], plan['goal']),
+                                          route=plan['route']))
+                follow_plan(rb, plan, 0, plan['i_check'])
+                z_chk = float(plan['x'][plan['i_check'], 2])
             # check with the camera that the cup has left the table (points below the lifted cup, at its old place)
             _, depth = cam.render(d, rng=rng)
             P = cam.backproject(depth, CAM_NOMINAL['pos'], Rcal)
             band = lambda Q: ((np.linalg.norm(Q[:, :2] - c, axis=1) < R_cup + 0.008) & (Q[:, 2] > 0.012)
-                              & (Q[:, 2] < lift_h - 0.012)).sum()
+                              & (Q[:, 2] < z_chk - 0.012)).sum()
             n0, n1 = band(P0), band(P)
             log['events'].append(dict(t=rb.t, ev='lift_check', points_before=int(n0), points_left=int(n1)))
             empty = n1 > 0.25 * n0
@@ -190,8 +207,92 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
         return finish(rb, d, truth, s, log, result, recorder, None)
     result['attempts'] = attempt + 1
 
-    target = carry_and_place(rb, s, task, log, c, g, c_az, R_cup, H, z_tcp, lift_h, handle, pl)
+    target = carry_and_place(rb, s, task, log, c, g, c_az, R_cup, H, z_tcp, lift_h, handle, pl, plan=plan)
     return finish(rb, d, truth, s, log, result, recorder, target)
+
+
+def footprint_obstacles(s, R_cup):
+    """Obstacles for the cup's bottom point: basket walls and the robot base, grown by the cup's radius + 6 mm
+    sideways (the cup is a vertical cylinder) and by 8 mm above the walls."""
+    bx, by = s.basket_xy
+    ix, iy = s.basket_inner
+    t, h, m = 0.006, s.basket_wall_h, R_cup + 0.006
+    walls = [(bx + ix / 2, by - iy / 2 - t, 0, bx + ix / 2 + t, by + iy / 2 + t, h),
+             (bx - ix / 2 - t, by - iy / 2 - t, 0, bx - ix / 2, by + iy / 2 + t, h),
+             (bx - ix / 2, by + iy / 2, 0, bx + ix / 2, by + iy / 2 + t, h),
+             (bx - ix / 2, by - iy / 2 - t, 0, bx + ix / 2, by - iy / 2, h)]
+    grow = lambda b, up: (b[0] - m, b[1] - m, b[2], b[3] + m, b[4] + m, b[5] + up)
+    return [grow(w, 0.008) for w in walls] + [grow(ROBOT_BOX, 0.0)]
+
+
+def carry_route(s, c, place_xy, R_cup, lift_h):
+    """Horizontal route around the obstacles, from Roman's planner (the same call as the planner carry),
+    resampled every 5 mm from the cup to the place point."""
+    bx, by = s.basket_xy
+    ix, iy = s.basket_inner
+    boxes = [(bx - ix / 2 - 0.006, by - iy / 2 - 0.006, 0, bx + ix / 2 + 0.006, by + iy / 2 + 0.006, s.basket_wall_h),
+             ROBOT_BOX]
+    path, _ = roman_ds_path(np.r_[c, lift_h], np.r_[place_xy, s.basket_wall_h + PRE_PLACE_CLEAR], boxes,
+                            R_cup + 0.006, PLAN_EXTENT)
+    xy = np.vstack([c, path[:, :2], place_xy])
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(xy, axis=0), axis=1))]
+    keep = np.r_[True, np.diff(d) > 1e-6]
+    xy, d = xy[keep], d[keep]
+    u = np.linspace(0, d[-1], max(2, int(d[-1] / 0.005) + 1))
+    return np.c_[np.interp(u, d, xy[:, 0]), np.interp(u, d, xy[:, 1])]
+
+
+def demo_carry_plan(rb, dm, s, c, g, c_az, R_cup, H, pl, mode, lift_h):
+    """Cup-bottom path from the table to the place point, rolled out from the learned dynamical system.
+    learned: the video's profiles along Roman's route; copy: the human's path in metres, straight at the basket."""
+    start, goal = np.r_[c, 0.0], np.r_[pl['place_xy'], 0.006]
+    route = carry_route(s, c, pl['place_xy'], R_cup, lift_h) if mode == 'learned' else None
+    P = dm.plan(start, goal, s.basket_wall_h, H, footprint_obstacles(s, R_cup), mode=mode, route=route,
+                lateral=False)
+    P.update(start=start, goal=goal, tcp_off=g - start, c_az=c_az, dphi=turn_direction(rb, pl, c_az), exec=[],
+             route=None if route is None else route[::4].round(4).tolist())
+    return P
+
+
+def turn_direction(rb, pl, c_az):
+    """Gripper turn from the grasp azimuth to the place azimuth, in the direction the joints actually move
+    (from the grasp configuration to the place configuration), so that the wrist roll never runs into its
+    +-160 deg stop. Returns the signed turn in radians (may exceed pi)."""
+    qg, qp = rb.q_des.copy(), np.asarray(pl['qp'])
+    az = lambda q: np.arctan2(*rb.fk(q)[1][[1, 0], 0])
+    c0 = az(qg)
+    k = [wrap(az(qg + 1e-3 * np.eye(6)[j]) - c0) / 1e-3 for j in (0, 4)]   # d(azimuth)/d(pan), d(azimuth)/d(roll)
+    joint_turn = k[0] * (qp[0] - qg[0]) + k[1] * (qp[4] - qg[4])
+    d = wrap(pl['c_place'] - c_az)
+    return d + 2 * np.pi * np.round((joint_turn - d) / (2 * np.pi))
+
+
+def follow_plan(rb, P, i0, i1, w_rot=0.08):
+    """Track the planned cup-bottom path from index i0 to i1 (0.01 s per index). The gripper turns from the grasp
+    azimuth to the place azimuth before the cup goes down into the basket."""
+    X, il = P['x'], P['i_lower']
+    ramp = lambda i: min_jerk(min(1.0, i / il))
+
+    def at(u):
+        i = i0 + u * (i1 - i0)
+        k = min(int(i), len(X) - 2)
+        f = i - k
+        return i, (1 - f) * X[k] + f * X[k + 1]
+
+    def p_fn(u):
+        i, x = at(u)
+        return x + rot_z(P['dphi'] * ramp(i)) @ P['tcp_off']
+
+    def rec(r):                  # executed cup-bottom path, from the joint encoders (for the comparison plots)
+        if len(P['exec']) == 0 or r.t - P['exec'][-1][0] >= 0.1 - 1e-9:
+            p, R = r.fk(r.d.qpos[:6])
+            turn = np.arctan2(R[1, 0], R[0, 0]) - P['c_az']          # gripper turn since the grasp
+            P['exec'].append((r.t, p - rot_z(turn) @ P['tcp_off']))
+    rb.hooks.append(rec)
+    out = rb.follow(p_fn, lambda u: topdown_R(P['c_az'] + P['dphi'] * ramp(at(u)[0])), max(1, i1 - i0) * 0.01,
+                    w_rot=w_rot)
+    rb.hooks.remove(rec)
+    return out
 
 
 def place_pose(rb, s, task, c_az, handle, R_cup, z_tcp):
@@ -209,7 +310,7 @@ def place_pose(rb, s, task, c_az, handle, R_cup, z_tcp):
                 ok=max(epl, epp) < 0.003 and max(rpl, rpp) < 0.05)
 
 
-def carry_and_place(rb, s, task, log, c, g, c_az, R_cup, H, z_tcp, lift_h, handle, pl=None):
+def carry_and_place(rb, s, task, log, c, g, c_az, R_cup, H, z_tcp, lift_h, handle, pl=None, plan=None):
     """Carry the lifted cup with Roman's DS, lower it slowly into the basket, release, go home.
     Returns the placement target (xy, handle azimuth), or None if the place pose is out of reach."""
     pl = pl or place_pose(rb, s, task, c_az, handle, R_cup, z_tcp)
@@ -217,6 +318,16 @@ def carry_and_place(rb, s, task, log, c, g, c_az, R_cup, H, z_tcp, lift_h, handl
         return None
     place_xy, c_place, p_place, qp = pl['place_xy'], pl['c_place'], pl['p_place'], pl['qp']
     Rp = topdown_R(c_place)
+    if plan is not None:                       # learned motion (or copy): carry and lower along the plan
+        _, w2 = follow_plan(rb, plan, plan['i_check'], plan['i_lower'], w_rot=0.08)
+        _, w3 = follow_plan(rb, plan, plan['i_lower'], len(plan['x']) - 1, w_rot=0.25)
+        p_end = plan['x'][-1] + rot_z(plan['dphi']) @ plan['tcp_off']
+        ex = np.array([p for _, p in plan['exec']])
+        log['events'].append(dict(t=rb.t, ev='carry', mode=plan['mode'], worst_ik_err_mm=round(max(w2, w3) * 1000, 1),
+                                  executed=path_features(ex, plan['start'], plan['goal'], dt=0.1),
+                                  planned_xyz=plan['x'][::10].round(4).tolist(), executed_xyz=ex.round(4).tolist()))
+        release_and_home(rb, task, p_end, Rp, R_cup, H, z_tcp)
+        return place_xy, HANDLE_TARGET_AZ
     bx, by = s.basket_xy
     ix, iy = s.basket_inner
     boxes = [(bx - ix / 2 - 0.006, by - iy / 2 - 0.006, 0, bx + ix / 2 + 0.006, by + iy / 2 + 0.006, s.basket_wall_h),
@@ -247,13 +358,18 @@ def carry_and_place(rb, s, task, log, c, g, c_az, R_cup, H, z_tcp, lift_h, handl
     # lower (demo: slow set-down), wait (demo: release wait), open wide, retreat until the fingertips clear the rim
     T_lower = max(0.8, task['lower_s_per_m'] * (p_pre[2] - p_place[2]))
     rb.move_line(p_place, Rp, T_lower)
+    release_and_home(rb, task, p_place, Rp, R_cup, H, z_tcp)
+    return place_xy, HANDLE_TARGET_AZ
+
+
+def release_and_home(rb, task, p_place, Rp, R_cup, H, z_tcp):
+    """Wait (demo: release wait), open wide, retreat until the fingertips clear the rim, go home."""
     rb.hold(task['release_wait_s'])
     rb.move_joints(rb.q_des, 0.3, jaw=rb.q_for_gap(min(2 * R_cup + 0.03, rb.jaw_gap[-1] - 0.005)))
     rb.hold(0.2)
     rb.move_line(p_place + [0, 0, H - z_tcp + PAD_HALF_H + 0.015], Rp, 0.8, w_rot=0.08)
     rb.move_joints(HOME, 1.6, jaw=HOME[5])
     rb.hold(0.5)
-    return place_xy, HANDLE_TARGET_AZ
 
 
 def rot_z(a):

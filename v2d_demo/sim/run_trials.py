@@ -1,6 +1,7 @@
 """Randomised trials: success rate, failure categories, placement precision.
 
 Usage: python -m sim.run_trials --n 100 --out results/static [--task static|conveyor] [--workers 4] [--videos 0,1,2]
+       [--carry planner|learned|copy] [--demo demo.json]
 """
 import argparse
 import json
@@ -10,7 +11,7 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from .pick_place import FAILURES, run_trial
+from .pick_place import FAILURES, load_demo, run_trial
 
 
 CFG = {}
@@ -23,12 +24,15 @@ def one(args):
     if video:
         from .video import Recorder
         rec = Recorder(os.path.join(out, f'trial_{seed:03d}.mp4'), title=f'trial {seed}')
+    kw = {k: v for k, v in CFG.items() if k not in ('task', 'demo_path')}
+    if CFG.get('demo_path'):
+        kw['demo'] = load_demo(CFG['demo_path'])
     try:
         if CFG.get('task') == 'conveyor':
             from .conveyor import run_conveyor_trial
-            r = run_conveyor_trial(seed, recorder=rec, **{k: v for k, v in CFG.items() if k != 'task'})
+            r = run_conveyor_trial(seed, recorder=rec, **kw)
         else:
-            r = run_trial(seed, recorder=rec, **{k: v for k, v in CFG.items() if k != 'task'})
+            r = run_trial(seed, recorder=rec, **kw)
     except Exception as e:                       # report crashes as failures, never hide them
         r = dict(success=False, failure='crash', error=repr(e), log={})
     r['seed'], r['wall_s'] = seed, round(time.time() - t, 1)
@@ -47,8 +51,16 @@ def main():
     ap.add_argument('--cal_target_mm', type=float, default=None, help='camera aim-point error (1 sigma)')
     ap.add_argument('--max_retries', type=int, default=None, help='default: 2 static, 1 conveyor')
     ap.add_argument('--task', choices=('static', 'conveyor'), default='static')
+    ap.add_argument('--carry', choices=('planner', 'learned', 'copy'), default='planner',
+                    help="static task: Roman's planner, the motion learned from the video, or the copied human path")
+    ap.add_argument('--demo', default=None, help='demonstration file (default demo_ep11.json)')
     a = ap.parse_args()
     CFG['task'] = a.task
+    if a.carry != 'planner':
+        assert a.task == 'static', '--carry is implemented for the static task'
+        CFG['carry'] = a.carry
+    if a.demo:
+        CFG['demo_path'] = os.path.abspath(a.demo)
     if a.max_retries is not None:
         CFG['max_retries'] = a.max_retries
     if a.cal_pos_mm is not None:
