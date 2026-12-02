@@ -21,12 +21,12 @@ CAM_NOMINAL = dict(pos=np.array([0.20, -0.30, 0.52]), target=np.array([0.19, -0.
 ROI = (0.08, 0.32, -0.22, 0.10)
 BASKET_XY, BASKET_WALL_H = (0.02, 0.185), 0.03
 PRE_PLACE_CLEAR = 0.02         # cup bottom this far above the basket rim before the final descent
-FIXED_CLEAR = 0.004            # fixed-jaw pad face this far outside the detected cup wall
+FIXED_CLEAR = 0.006            # fixed-jaw pad face this far outside the detected cup wall
 SQUEEZE = 0.004                # jaw target this far inside the detected cup diameter (force-limited servo)
 CAL_ERR = dict(pos_mm=1.5, target_mm=2.5)   # residual camera calibration error (1 sigma); target 2.5 mm ~ 0.25 deg
 HANDLE_TARGET_AZ = 0.0                                     # place every cup with its handle pointing +x
 PLAN_EXTENT = dict(x=(-0.12, 0.40), y=(-0.30, 0.38), z=(-0.03, 0.30))
-FAILURES = ('perception', 'unreachable', 'grasp_miss', 'dropped', 'tipped', 'outside_basket')
+FAILURES = ('perception', 'unreachable', 'knocked_over', 'grasp_miss', 'dropped', 'tipped', 'outside_basket')
 
 
 def wrap(a):
@@ -58,11 +58,11 @@ def task_from_demo(demo, time_scale=1.0):
 
 def sample_scene(rng, conveyor=False, cal_err=None):
     cal_err = cal_err or CAL_ERR
-    c = CupSpec(radius=rng.uniform(0.019, 0.026), height=rng.uniform(0.055, 0.075), mass=rng.uniform(0.02, 0.08),
+    c = CupSpec(radius=rng.uniform(0.019, 0.026), height=rng.uniform(0.055, 0.07), mass=rng.uniform(0.02, 0.08),
                 friction=rng.uniform(0.5, 1.1),
                 rgba=tuple(rng.choice([(0.86, 0.80, 0.68, 1), (0.85, 0.2, 0.2, 1), (0.2, 0.6, 0.3, 1),
                                        (0.95, 0.95, 0.95, 1), (0.95, 0.75, 0.2, 1)])))
-    r, a = np.sqrt(rng.uniform(0.12 ** 2, 0.215 ** 2)), rng.uniform(np.radians(-40), np.radians(20))
+    r, a = np.sqrt(rng.uniform(0.12 ** 2, 0.21 ** 2)), rng.uniform(np.radians(-40), np.radians(20))
     cam_pos = CAM_NOMINAL['pos'] + rng.normal(0, cal_err['pos_mm'] / 1000, 3)      # true pose != calibrated pose
     cam_tgt = CAM_NOMINAL['target'] + rng.normal(0, cal_err['target_mm'] / 1000, 3)
     s = SceneSpec(cup=c, cup_xy=(r * np.cos(a), r * np.sin(a)), cup_yaw=rng.uniform(-np.pi, np.pi),
@@ -111,6 +111,12 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
             result['failure'] = 'perception'
             break
         c, R_cup, H = det['center'], det['radius'], det['height']
+        P0 = cam.backproject(depth, CAM_NOMINAL['pos'], Rcal)
+        if attempt == 0:
+            first = det
+        elif H < 0.8 * first['height'] or abs(R_cup - first['radius']) > 0.3 * first['radius']:
+            result['failure'] = 'knocked_over'           # no longer an upright cup of the same size: stop
+            break
         handle = det['handle_az']
         if handle is None:                       # not visible: assume it is on the far side from the camera
             handle = float(np.arctan2(*(c - CAM_NOMINAL['pos'][:2])[::-1]))
@@ -140,14 +146,15 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
             seed_q = HOME.copy()
             seed_q[:4] = [-np.arctan2(g[1], g[0]), -0.3, 0.6, 1.2]
             qg, eg, rg = rb.ik(g, topdown_R(c_az), seed_q)
-            qpre, ep_, _ = rb.ik_relaxed(g + [0, 0, 0.042], topdown_R(c_az), qg)
+            # pre-grasp: fingertips 8 mm above the rim, gripper vertical (a tilted approach catches the rim)
+            qpre, ep_, rpre = rb.ik(np.r_[g[:2], H + PAD_HALF_H + 0.008], topdown_R(c_az), qg)
             seed_q[0] = -np.arctan2(p_place[1], p_place[0])
             qp, epl, rpl = rb.ik(p_place, topdown_R(c_place), seed_q)
             # the lift point and the pre-place point must be reachable with the gripper vertical too
             _, el, rl = rb.ik(g + [0, 0, lift_h], topdown_R(c_az), qg)
             p_pre = p_place + [0, 0, s.basket_wall_h + PRE_PLACE_CLEAR - 0.006]
             _, epp, rpp = rb.ik(p_pre, topdown_R(c_place), qp)
-            ok = max(eg, epl, ep_, el, epp) < 0.003 and max(rg, rpl, rl, rpp) < 0.05
+            ok = max(eg, epl, ep_, el, epp) < 0.003 and max(rg, rpl, rl, rpp, rpre) < 0.05
             cost = (0 if ok else 10) + abs(qg[4]) + abs(qp[4])
             if best is None or cost < best[0]:
                 best = (cost, ok, c_az, c_place, g, p_place, qg, qpre, z_tcp, qp)
@@ -168,16 +175,18 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
         rb.hold(0.3)
         gap = rb.gap_now()
         log['events'].append(dict(t=rb.t, ev='closed', gap=gap, expected=2 * R_cup))
-        empty = gap < 2 * R_cup - 0.009          # jaw closed past the cup: nothing in the hand
+        empty = gap < 2 * R_cup - SQUEEZE + 0.0015  # the jaw reached its squeeze target: nothing stopped it
         if not empty:
             # lift (demo: just enough for the cup bottom to clear the container rim)
             rb.move_line(g + [0, 0, lift_h], Rg, max(0.8, lift_h / 0.08), w_rot=0.08)
             # check with the camera that the cup has left the table (points below the lifted cup, at its old place)
             _, depth = cam.render(d, rng=rng)
             P = cam.backproject(depth, CAM_NOMINAL['pos'], Rcal)
-            near = (np.linalg.norm(P[:, :2] - c, axis=1) < R_cup + 0.005) & (P[:, 2] > 0.012) & (P[:, 2] < lift_h - 0.01)
-            log['events'].append(dict(t=rb.t, ev='lift_check', points_left=int(near.sum())))
-            empty = near.sum() > 150
+            band = lambda Q: ((np.linalg.norm(Q[:, :2] - c, axis=1) < R_cup + 0.008) & (Q[:, 2] > 0.012)
+                              & (Q[:, 2] < lift_h - 0.012)).sum()
+            n0, n1 = band(P0), band(P)
+            log['events'].append(dict(t=rb.t, ev='lift_check', points_before=int(n0), points_left=int(n1)))
+            empty = n1 > 0.25 * n0
         if empty:
             rb.move_joints(rb.q_des, 0.4, jaw=rb.q_for_gap(gap_open))
             rb.move_line(rb.fk(rb.q_des)[0] + [0, 0, 0.05], Rg, 0.8, w_rot=0.08)
