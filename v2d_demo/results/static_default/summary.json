@@ -1,0 +1,40 @@
+{
+ "n": 300,
+ "successes": 299,
+ "success_rate": 0.9967,
+ "wilson95": [
+  0.9814,
+  0.9994
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "knocked_over": 0,
+  "grasp_miss": 1,
+  "dropped": 0,
+  "tipped": 0,
+  "outside_basket": 0,
+  "crash": 0
+ },
+ "place_err_mm": {
+  "median": 4.0,
+  "p95": 7.509999999999996,
+  "max": 15.4
+ },
+ "handle_err_deg": {
+  "median": 1.1,
+  "p95": 3.5199999999999934,
+  "max": 8.5
+ },
+ "detect_center_err_mm": {
+  "median": 2.93858279474911
+ },
+ "sim_time_s_median": 12.08,
+ "retries_used": 2,
+ "wall_s_total": 441.4,
+ "workers": 4,
+ "config": {
+  "max_retries": 2,
+  "seed0": 5000
+ }
+}
