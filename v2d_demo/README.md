@@ -4,7 +4,9 @@ A human video from our V2D Challenge work becomes one demonstration. The SO-101 
 simulation: it finds the cup with a fixed depth camera, grasps it, and places it in a basket with its handle in a
 fixed direction. The cup's size, position, rotation, mass and friction, the camera noise and the camera calibration
 are all randomised. In the second task the cups arrive on a moving conveyor belt whose speed the robot estimates
-from the camera.
+from the camera. The arm's lift, carry and set-down can also follow a motion model fitted to the cup's
+path in the video. On the same 100 cups it is as reliable as Roman's planner (98/100 each), and when the
+demonstration is edited, the robot's motion changes with it (section 4).
 
 ```
 human video (V2D Challenge, public ep. 11)             robot (MuJoCo, SO-101 12 V model)
@@ -15,7 +17,9 @@ extract_demo.py: events + object-relative keyframes    cup detection: centre, ra
         |                                                      |
 demo_ep11.json  ---------- task template ----------->  grasp plan (IK, wrist-roll limits, handle clearance)
 (checked against mocap: check_vs_mocap.py)                     |
-                                                       lift -> carry with Roman's FMM + DS planner -> lower
+        |                                              lift -> carry -> lower, either with Roman's FMM + DS planner
+sim/demo_motion.py: motion model fitted to  -------->  or with the motion learned from the video (section 4)
+the cup's path in the video (objective 4)                      |
                                                        -> release -> camera / jaw checks -> retry if needed
 ```
 
@@ -68,9 +72,13 @@ handle, and it lowers the grasp height when the human's rim grasp is out of reac
   - the depth has 1.5 mm noise at 0.5 m and 2 % dropout;
   - the detector fits the table plane, then the rim circle with RANSAC, then the handle from points outside the
     rim circle.
-- **Carry:** Roman Klis's planner `plan_offline.plan_reference` from this repository (FMM travel time on the scene's
-  signed distance field, plus a velocity field with a control-barrier term). It is called with constants scaled to
-  a table top and plans the path of the cup's bottom around the basket walls and the robot base.
+- **Carry:** two options (`--carry`).
+  - `planner` (the default, used for the numbers in section 3): Roman Klis's planner `plan_offline.plan_reference` from
+    this repository (FMM travel time on the scene's signed distance field, plus a velocity field with a
+    control-barrier term). It is called with constants scaled to a table top and plans the path of the cup's bottom
+    around the basket walls and the robot base. The lift before it and the lowering after it are straight lines.
+  - `learned`: lift, carry and lowering follow the motion model fitted to the cup's path in the video, with Roman's
+    route and barrier term for the obstacles. See section 4.
 - **Checks and retries:**
   - after closing, the jaw angle tells whether something stopped the jaw;
   - after the lift, the camera checks that the cup has left the table;
@@ -133,7 +141,144 @@ What this says:
 Development used seeds 0–39 and 1000–1059 (static) and 0–11 (conveyor). The numbers above come from fresh seeds
 (5000+ and 6000+ static, 7000–7099 conveyor), run once, with no tuning afterwards. Raw per-trial logs: `results/*/trials.jsonl`. Summaries: `results/*/summary.json`.
 
-## 4. Run it
+## 4. Learning the motion from the video (objective 4)
+
+Sections 1–3 take about six numbers from the video: the lift height, the set-down offset and four timings. The
+shape of the carry came from Roman's planner. Here the lift, the carry and the lowering instead follow a motion
+model fitted to the cup's path in the video. The comparison below runs that model, Roman's planner and a direct copy
+of the human's path on the same 100 new cups, then changes the demonstration to check that the robot's motion
+changes with it.
+
+**What is learned** (`sim/demo_motion.py`). The cup's tracked path is taken from the moment it is at rest to the
+set-down, 2.75 s in the video. It becomes three profiles over a phase s from 0 to 1, uniform in the human's time:
+- progress towards the container;
+- sideways drift;
+- height.
+
+Each profile is a ridge regression on 25 Gaussian basis functions of s, as in dynamic movement primitives (Ijspeert
+et al., *Neural Computation* 2013). The fit residual is 0.5–0.8 mm. So the model keeps both the path's shape and its
+timing: where the human was fast or slow, and when the cup reached the top.
+
+**How it adapts to a new cup and basket:**
+- **Horizontal.** Progress is measured along the route from Roman's planner, scaled to that route's length. The
+  route goes around the robot's base, which the human never had to avoid. The human's 2 cm sideways drift is left
+  out: in development, adding it to a route that already passes close to the base pushed cups into the base.
+- **Height.** The human lifted the cup bottom 21 cm, which this arm cannot reach. Heights are measured from the
+  container rim:
+  - below the rim they scale with the rim height;
+  - above it they scale with the cup height.
+  The robot therefore clears the basket rim by the same 0.227 cup heights as the human did (a peak of about 4.5 cm
+  here).
+- **Ends.** The start and end are pinned to the cup and the place point, as in a movement primitive.
+
+**How the robot runs it.** The model runs as a velocity field:
+`v = dp/ds · ds/dt + K (p(s) − x)`.
+- The phase waits when the cup falls behind (phase stopping).
+- Roman's control-barrier term (α = 5) removes any velocity component that would bring the cup's footprint into
+  the basket walls or the robot base.
+- The whole motion is slowed uniformly until its fastest point is 0.2 m/s.
+- On the way, the gripper turns from the grasp direction to the place direction. It turns the way the joints move,
+  so the wrist roll stays inside its ±160° stop. This was a development fix: before it, 6 of 40 development cups
+  failed.
+
+**Baseline "copy".** The human's path in metres, placed at the cup and pointed at the basket. It has the same speed
+cap and barrier, but nothing is adapted.
+
+### Results: same 100 cups, three ways to carry
+
+Fresh seeds 8000–8099. Code `6918773`, run once with no changes afterwards; everything except the carry is
+identical. CPU only, about 2–3 min per 100 cups on 4 cores, $0. Shape rows come from the true cup path in the
+simulator, recorded by `trace_carry.py` for seeds 8000–8019. That recording is a diagnostic only: the controller
+never sees it. The traced trials reproduce the batch outcomes exactly.
+
+| | Roman's planner | learned from the video | copy the human's path |
+|---|---|---|---|
+| cups placed (of 100) | **98** (95 % CI 93–99 %) | **98** (95 % CI 93–99 %) | **21** (95 % CI 14–30 %) |
+| failures | 1 grasp miss, 1 tipped | 2 dropped | 21 dropped, 17 tipped, 41 outside the basket |
+| placement error, median / p95 | 3.7 / 6.0 mm | 3.6 / 7.3 mm | 41.5 / 51.5 mm |
+| handle direction error, median | 1.2° | 1.1° | 2.0° |
+| cycle time, median | 12.1 s | 15.6 s | 14.5 s |
+| arm tracking error in the carry, median / max | 9.1 / 43.2 mm | 1.8 / 31.9 mm | 171 / 322 mm |
+| peak height of the cup above its start | 5.8 cm | 4.5 cm | 39 cm |
+| progress when the cup reaches 90 % of its height | 44 % | 37 % | 4 % |
+| time to 90 % height (share of the carry) | 39 % | 22 % | 14 % |
+| set-down share of the carry | 52 % | 65 % | 65 % |
+
+For comparison, the human in the video reached 90 % of the height 27 % of the way across and 20 % of the way
+through the carry, and spent 59 % of the carry setting the cup down. The peak was 20.8 cm.
+
+![carry modes](results/fig_carry_modes.png)
+
+What this says:
+- **The learned motion is as reliable and as accurate as the planner:** 98/100 each, and a median placement error
+  of 3.6 vs 3.7 mm. This shows the two are equal, not that one is better. With 100 cups the confidence intervals
+  are identical.
+- **Its shape and timing follow the human.**
+  - It rises while moving forward: it reaches 90 % of its height 37 % of the way across (human: 27 %). The planner
+    lifts straight up first and then follows its own route.
+  - It reaches the top at 22 % of the carry (human: 20 %; planner: 39 %).
+  - It lowers slowly, like the human: 65 % of the carry (human: 59 %).
+- **It costs 3.5 s per cup.** The human's fastest moment sets the slow-down: the whole motion is scaled until that
+  moment is at 0.2 m/s.
+- **The arm tracks it more closely:** a median tracking error of 1.8 mm against 9.1 mm for the planner.
+- **Copying the human's hand fails (21/100), for two reasons:**
+  - **Height.** The arm cannot hold the gripper vertical at the human's 21 cm. The inverse kinematics tilts the
+    gripper instead. On seed 8000 the cup turned 108° and swung up to about 40 cm. 38 cups were dropped or tipped.
+  - **Distance.** The copied path ends 17.5 cm from the start, where the human's container was. All 21 successes
+    started 17–24 cm from the basket centre. Every cup farther than 24.4 cm failed; 41 of them landed outside the
+    basket.
+- **The two failures are on the same two cups in both modes.** Seeds 8041 and 8046 have the 12th- and
+  3rd-percentile friction of the 100 cups.
+  - The planner missed the grasp on 8041 three times. On 8046 the cup tipped onto the basket wall.
+  - With the learned motion, both cups slipped out of the gripper during the carry.
+  - Hypothesis tested and refuted: that the learned motion accelerates harder. In the traces it is gentler (medians
+    over 20 cups):
+    - peak speed 0.18 vs 0.26 m/s;
+    - horizontal acceleration (99th percentile) 0.67 vs 1.02 m/s².
+  - The cause is not established. The grip on very low-friction cups is marginal in both modes.
+
+### Change the demonstration, and the robot's motion changes
+
+`make_edited_demos.py` writes two **synthetic** edits of the video's cup path. Everything else in the demonstration
+file stays the same. The robot code does not change. The cups are the same: seeds 8000–8029, and the first 20
+traced.
+- **straight:** straight up to the same peak, across at the top, then straight down;
+- **fast set-down:** the same path, with the lowering after the peak 3× faster.
+
+Each cell gives the demonstration's value, then the robot's median over 20 cups:
+
+| demonstration the robot learned from | progress at 90 % height | time to 90 % height | set-down share of the carry | cups placed |
+|---|---|---|---|---|
+| real video (episode 11) | 27 % / 37 % | 20 % / 22 % | 59 % / 65 % | 98 / 100 |
+| edit: straight up, across, down | 0 % / 0 % | 18 % / 19 % | 31 % / 42 % | 30 / 30 |
+| edit: set-down 3× faster | 27 % / 32 % | 39 % / 42 % | 39 % / 41 % | 30 / 30 |
+
+![demonstration edits](results/fig_demo_edits.png)
+
+- With the straight demonstration, the robot lifts straight up: it reaches 90 % of its height before moving
+  across (0 %, against 37 % with the real video).
+- With the faster set-down, the robot's set-down drops from 65 % to 41 % of the carry (the demonstration's from
+  59 % to 39 %). The top moves from 22 % to 42 % of the carry (demonstration: 20 % to 39 %).
+- All 60 edited trials placed the cup. Median placement error was 3.1 mm (straight) and 3.6 mm (fast set-down).
+- **Limit:** the robot's total time does not shrink with the faster set-down (carry 5.6 s against 5.1 s). The
+  faster set-down raises the demonstration's top speed, so the uniform slow-down to 0.2 m/s slows everything else
+  too. The proportions follow the demonstration; the total time is set by the arm's speed limit.
+
+Caveats for this section:
+- The edits are synthetic, so this is not yet a second real demonstration. Episodes 12 and 13 of the public set
+  show a different task: the cup is flipped and handed from one hand to the other onto a rack peg.
+- What is learned is the cup's path shape and timing, from one demonstration. Other parts come from elsewhere:
+  - the route around obstacles and the barrier come from Roman's planner;
+  - the grasp, the place pose and the release come from the rules in section 1.
+- Development used seeds 0–39 and 1000–1099. Fixes found there, all before evaluation:
+  - start the profiles from the cup at rest, not from the lift;
+  - use Roman's route rather than a straight line;
+  - drop the sideways drift;
+  - set the direction of the wrist turn.
+  One development failure remained: seed 10, where the handle hooked a finger as the gripper retreated after the
+  release.
+
+## 5. Run it
 
 ```bash
 pip install mujoco robot_descriptions scikit-fmm scipy trimesh imageio imageio-ffmpeg opencv-python-headless matplotlib
@@ -143,10 +288,17 @@ python check_vs_mocap.py --parquet <V2D track_3>/data/chunk-000/episode_000011.p
 MUJOCO_GL=egl python -m sim.run_trials --n 300 --seed0 5000 --out results/static_default
 MUJOCO_GL=egl python -m sim.run_trials --task conveyor --n 100 --seed0 7000 --out results/conveyor
 MUJOCO_GL=egl python -m sim.run_trials --n 3 --seed0 5000 --out /tmp/videos --videos 5000,5001,5002   # keep videos out of git
+# objective 4 (section 4): learned motion vs planner vs copying the hand, then edited demonstrations
+for m in planner learned copy; do MUJOCO_GL=egl python -m sim.run_trials --carry $m --n 100 --seed0 8000 --out results/carry_$m; done
+python make_edited_demos.py                    # demos_edited/*.json (synthetic edits of demo_ep11.json)
+MUJOCO_GL=egl python -m sim.run_trials --carry learned --demo demos_edited/demo_edit_straight.json --n 30 --seed0 8000 --out results/demo_edits/straight
+MUJOCO_GL=egl python -m sim.run_trials --carry learned --demo demos_edited/demo_edit_fast_lower.json --n 30 --seed0 8000 --out results/demo_edits/fast_lower
+MUJOCO_GL=egl python trace_carry.py --n 20 --seed0 8000   # true cup paths for the figures (diagnostic)
+python compare_carry.py                        # table + figures
 python make_reel.py /tmp/clips <V2D track_3>/public   # highlights reel; see the script header for the clips it needs
 ```
 
-## 5. Caveats
+## 6. Caveats
 
 - **Simulation only.**
   - The cup is rigid, and its collision shape is a cylinder plus a handle box. The pads are boxes. Contacts are

@@ -1,0 +1,289 @@
+{
+ "carry_modes": {
+  "planner": {
+   "n": 100,
+   "successes": 98,
+   "wilson95": [
+    0.93,
+    0.9945
+   ],
+   "failures": {
+    "grasp_miss": 1,
+    "tipped": 1
+   },
+   "failed_seeds": {
+    "8041": "grasp_miss",
+    "8046": "tipped"
+   },
+   "place_err_mm_median": 3.7,
+   "place_err_mm_p95": 6.0,
+   "handle_err_deg_median": 1.2,
+   "cycle_s_median": 12.07,
+   "ik_err_mm_median": 9.1,
+   "ik_err_mm_max": 43.2,
+   "shape": {
+    "peak_cm": 5.77,
+    "rise_prog": 0.444,
+    "rise_time": 0.393,
+    "lower_time": 0.519,
+    "carry_s": 4.075,
+    "n_traced_ok": 20,
+    "n_traced": 20,
+    "mismatch_with_batch": []
+   }
+  },
+  "learned": {
+   "n": 100,
+   "successes": 98,
+   "wilson95": [
+    0.93,
+    0.9945
+   ],
+   "failures": {
+    "dropped": 2
+   },
+   "failed_seeds": {
+    "8041": "dropped",
+    "8046": "dropped"
+   },
+   "place_err_mm_median": 3.6,
+   "place_err_mm_p95": 7.3,
+   "handle_err_deg_median": 1.1,
+   "cycle_s_median": 15.59,
+   "ik_err_mm_median": 1.8,
+   "ik_err_mm_max": 31.9,
+   "shape": {
+    "peak_cm": 4.46,
+    "rise_prog": 0.371,
+    "rise_time": 0.222,
+    "lower_time": 0.647,
+    "carry_s": 5.125,
+    "n_traced_ok": 20,
+    "n_traced": 20,
+    "mismatch_with_batch": []
+   }
+  },
+  "copy": {
+   "n": 100,
+   "successes": 21,
+   "wilson95": [
+    0.1417,
+    0.2998
+   ],
+   "failures": {
+    "dropped": 21,
+    "tipped": 17,
+    "outside_basket": 41
+   },
+   "failed_seeds": {
+    "8004": "outside_basket",
+    "8005": "tipped",
+    "8003": "dropped",
+    "8007": "tipped",
+    "8008": "outside_basket",
+    "8009": "dropped",
+    "8011": "outside_basket",
+    "8010": "outside_basket",
+    "8012": "outside_basket",
+    "8015": "tipped",
+    "8017": "dropped",
+    "8016": "tipped",
+    "8019": "outside_basket",
+    "8018": "outside_basket",
+    "8020": "outside_basket",
+    "8022": "outside_basket",
+    "8021": "outside_basket",
+    "8024": "tipped",
+    "8025": "tipped",
+    "8027": "dropped",
+    "8029": "dropped",
+    "8030": "outside_basket",
+    "8028": "dropped",
+    "8032": "outside_basket",
+    "8033": "tipped",
+    "8031": "dropped",
+    "8034": "dropped",
+    "8036": "dropped",
+    "8035": "outside_basket",
+    "8038": "tipped",
+    "8040": "outside_basket",
+    "8039": "tipped",
+    "8041": "outside_basket",
+    "8042": "outside_basket",
+    "8045": "tipped",
+    "8046": "dropped",
+    "8048": "outside_basket",
+    "8047": "outside_basket",
+    "8049": "dropped",
+    "8050": "outside_basket",
+    "8051": "outside_basket",
+    "8054": "dropped",
+    "8055": "dropped",
+    "8058": "tipped",
+    "8060": "outside_basket",
+    "8061": "outside_basket",
+    "8059": "dropped",
+    "8063": "tipped",
+    "8062": "outside_basket",
+    "8064": "dropped",
+    "8066": "outside_basket",
+    "8067": "outside_basket",
+    "8069": "tipped",
+    "8068": "dropped",
+    "8070": "outside_basket",
+    "8072": "outside_basket",
+    "8073": "outside_basket",
+    "8074": "tipped",
+    "8071": "dropped",
+    "8075": "outside_basket",
+    "8076": "dropped",
+    "8077": "outside_basket",
+    "8079": "outside_basket",
+    "8080": "outside_basket",
+    "8081": "outside_basket",
+    "8083": "outside_basket",
+    "8084": "tipped",
+    "8085": "outside_basket",
+    "8082": "outside_basket",
+    "8087": "outside_basket",
+    "8086": "dropped",
+    "8089": "tipped",
+    "8091": "outside_basket",
+    "8094": "tipped",
+    "8093": "outside_basket",
+    "8090": "outside_basket",
+    "8092": "dropped",
+    "8098": "dropped",
+    "8099": "outside_basket"
+   },
+   "place_err_mm_median": 41.5,
+   "place_err_mm_p95": 51.5,
+   "handle_err_deg_median": 2.0,
+   "cycle_s_median": 14.48,
+   "ik_err_mm_median": 171.1,
+   "ik_err_mm_max": 322.1,
+   "shape": {
+    "peak_cm": 39.185,
+    "rise_prog": 0.038,
+    "rise_time": 0.135,
+    "lower_time": 0.651,
+    "carry_s": 5.575,
+    "n_traced_ok": 6,
+    "n_traced": 20,
+    "mismatch_with_batch": []
+   }
+  }
+ },
+ "demo_edits": {
+  "original": {
+   "demo": {
+    "peak_cm": 20.79,
+    "rise_prog": 0.267,
+    "rise_time": 0.205,
+    "lower_time": 0.591,
+    "carry_s": 2.2
+   },
+   "robot_shape": {
+    "peak_cm": 4.46,
+    "rise_prog": 0.371,
+    "rise_time": 0.222,
+    "lower_time": 0.647,
+    "carry_s": 5.125,
+    "n_traced_ok": 20,
+    "n_traced": 20,
+    "mismatch_with_batch": []
+   },
+   "runs": {
+    "n": 100,
+    "successes": 98,
+    "wilson95": [
+     0.93,
+     0.9945
+    ],
+    "failures": {
+     "dropped": 2
+    },
+    "failed_seeds": {
+     "8041": "dropped",
+     "8046": "dropped"
+    },
+    "place_err_mm_median": 3.6,
+    "place_err_mm_p95": 7.3,
+    "handle_err_deg_median": 1.1,
+    "cycle_s_median": 15.59,
+    "ik_err_mm_median": 1.8,
+    "ik_err_mm_max": 31.9
+   }
+  },
+  "straight": {
+   "demo": {
+    "peak_cm": 20.79,
+    "rise_prog": -0.0,
+    "rise_time": 0.184,
+    "lower_time": 0.306,
+    "carry_s": 2.45
+   },
+   "robot_shape": {
+    "peak_cm": 4.4,
+    "rise_prog": -0.003,
+    "rise_time": 0.189,
+    "lower_time": 0.419,
+    "carry_s": 7.05,
+    "n_traced_ok": 20,
+    "n_traced": 20,
+    "mismatch_with_batch": []
+   },
+   "runs": {
+    "n": 30,
+    "successes": 30,
+    "wilson95": [
+     0.8865,
+     1.0
+    ],
+    "failures": {},
+    "failed_seeds": {},
+    "place_err_mm_median": 3.1,
+    "place_err_mm_p95": 5.8,
+    "handle_err_deg_median": 1.15,
+    "cycle_s_median": 16.41,
+    "ik_err_mm_median": 2.3,
+    "ik_err_mm_max": 22.0
+   }
+  },
+  "fast_lower": {
+   "demo": {
+    "peak_cm": 20.79,
+    "rise_prog": 0.267,
+    "rise_time": 0.391,
+    "lower_time": 0.391,
+    "carry_s": 1.15
+   },
+   "robot_shape": {
+    "peak_cm": 4.215,
+    "rise_prog": 0.325,
+    "rise_time": 0.417,
+    "lower_time": 0.413,
+    "carry_s": 5.6,
+    "n_traced_ok": 20,
+    "n_traced": 20,
+    "mismatch_with_batch": []
+   },
+   "runs": {
+    "n": 30,
+    "successes": 30,
+    "wilson95": [
+     0.8865,
+     1.0
+    ],
+    "failures": {},
+    "failed_seeds": {},
+    "place_err_mm_median": 3.6,
+    "place_err_mm_p95": 8.5,
+    "handle_err_deg_median": 1.35,
+    "cycle_s_median": 15.58,
+    "ik_err_mm_median": 0.2,
+    "ik_err_mm_max": 15.6
+   }
+  }
+ }
+}

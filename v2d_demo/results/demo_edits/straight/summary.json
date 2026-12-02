@@ -1,0 +1,42 @@
+{
+ "n": 30,
+ "successes": 30,
+ "success_rate": 1.0,
+ "wilson95": [
+  0.8865,
+  1.0
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "knocked_over": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "tipped": 0,
+  "outside_basket": 0,
+  "crash": 0
+ },
+ "place_err_mm": {
+  "median": 3.1,
+  "p95": 5.784999999999998,
+  "max": 7.2
+ },
+ "handle_err_deg": {
+  "median": 1.15,
+  "p95": 2.8599999999999968,
+  "max": 4.3
+ },
+ "detect_center_err_mm": {
+  "median": 3.0693293871018046
+ },
+ "sim_time_s_median": 16.405,
+ "retries_used": 0,
+ "wall_s_total": 36.4,
+ "workers": 4,
+ "config": {
+  "task": "static",
+  "carry": "learned",
+  "demo_path": "/home/user/so101-viz/v2d_demo/demos_edited/demo_edit_straight.json",
+  "seed0": 8000
+ }
+}
