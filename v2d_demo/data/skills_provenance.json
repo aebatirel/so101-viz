@@ -1,0 +1,35 @@
+{
+ "dataset": "huggingface.co/datasets/nvidia/video_to_data_challenge (track_3, public), licence CC-BY-4.0",
+ "produced_by": "aebatirel/v2d-track3 challenge pipeline, run 20261025-cups-46b8389 (commit 46b8389): perc2m object tracking (FoundationStereo depth, SAM2+DINOv2 detection, FoundationPose tracking, visual odometry)",
+ "inputs_used": "the episode's head-camera videos and camera calibration only; no motion-capture pose was read to produce these arrays",
+ "world_frame": "rectified-left camera at frame 0, OpenCV axes (x right, y down, z forward), metres",
+ "object_frames": "our own reconstructed meshes (v2d-track3 meshes/library_v2); pot, lid and wooden pieces have their symmetry axis / face normal along mesh x",
+ "licence_caveat": "FoundationPose and FoundationStereo are under NVIDIA non-commercial licences; re-derive with licence-clean tools for commercial use.",
+ "files": {
+  "ep21_object_tracks.npz": {
+   "task": "Water_Can_Blue_Cup",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep21/poses_world_vo.npz",
+   "sha256": "b988c768536bce1659218aeff59a03630bceb894626e58df2a35d5ad09ef70c3"
+  },
+  "ep22_object_tracks.npz": {
+   "task": "Water_Can_Blue_Cup",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep22/poses_world_vo.npz",
+   "sha256": "cb15278c6f065a45e5f5db88fda3294af1752b5a8c9c55940fb1a8630409d49e"
+  },
+  "ep2_object_tracks.npz": {
+   "task": "Pot_with_lid",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep2/poses_world_vo.npz",
+   "sha256": "ceccc414a49f80b1ac73d07baf989408cf65475d5c4cd52b1d93d7a25711fe97"
+  },
+  "ep24_object_tracks.npz": {
+   "task": "Planter_Stand",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep24/poses_world_vo.npz",
+   "sha256": "347d05b776d9d48a5c35caf3200525d54ce0dc6cbf474c18ea88c1c86e13024c"
+  },
+  "ep23_object_tracks.npz": {
+   "task": "Planter_Stand",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep23/poses_world_vo.npz",
+   "sha256": "758dfa8ed9230fa682043b7009e5635d5ae206ae98d8ff82361a63abd13e2bfd"
+  }
+ }
+}

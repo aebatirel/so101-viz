@@ -1,0 +1,78 @@
+{
+ "main": {
+  "episode": 24,
+  "frames": 275,
+  "fps": 20.0,
+  "board_length_m": 0.229,
+  "board_width_m": 0.133,
+  "frames_events": {
+   "a_upright": 77,
+   "b_lift": 115,
+   "aligned_above": 148,
+   "seated": 216
+  },
+  "crossing_angle_deg": 88.3,
+  "align_height_above_seat_m": 0.164,
+  "align_height_over_board_width": 1.24,
+  "align_offset_m": 0.026,
+  "max_offset_during_descent_m": 0.026,
+  "descent_s": 3.4,
+  "descent_profile": {
+   "note": "height above the seat / height at alignment, uniformly in time",
+   "s": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+   ],
+   "h_over_h0": [
+    1.0,
+    0.934,
+    0.856,
+    0.792,
+    0.753,
+    0.717,
+    0.7,
+    0.662,
+    0.598,
+    0.48,
+    0.402,
+    0.347,
+    0.348,
+    0.342,
+    0.335,
+    0.338,
+    0.341,
+    0.29,
+    0.194,
+    0.064,
+    0.026
+   ]
+  },
+  "last_5cm_s": 0.55,
+  "b_tilt_at_seat_deg": 87.8,
+  "note": "the human stood board A up with one hand and held it while inserting board B with the other"
+ },
+ "check": {
+  "episode": 23,
+  "error": "no assembly in the track: board A stays flat (tilt < 10 deg) and board B, upright, ends 18 cm away from it, so the slot skill comes from episode 24 alone"
+ },
+ "source": "data/skills_provenance.json"
+}

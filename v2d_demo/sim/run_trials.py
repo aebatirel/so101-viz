@@ -1,7 +1,7 @@
 """Randomised trials: success rate, failure categories, placement precision.
 
-Usage: python -m sim.run_trials --n 100 --out results/static [--task static|conveyor] [--workers 4] [--videos 0,1,2]
-       [--carry planner|learned|copy] [--demo demo.json]
+Usage: python -m sim.run_trials --n 100 --out results/static [--task static|conveyor|lid|pour|slot] [--workers 4]
+       [--videos 0,1,2] [--carry planner|learned|copy] [--demo demo.json] [--opt key=value ...]
 """
 import argparse
 import json
@@ -13,8 +13,13 @@ import numpy as np
 
 from .pick_place import FAILURES, load_demo, run_trial
 
-
 CFG = {}
+NEW_TASKS = {'lid': ('lid', 'run_lid_trial'), 'pour': ('pour', 'run_pour_trial'), 'slot': ('slot', 'run_slot_trial')}
+
+
+def task_module(name):
+    import importlib
+    return importlib.import_module(f'.{NEW_TASKS[name][0]}', __package__)
 
 
 def one(args):
@@ -28,7 +33,9 @@ def one(args):
     if CFG.get('demo_path'):
         kw['demo'] = load_demo(CFG['demo_path'])
     try:
-        if CFG.get('task') == 'conveyor':
+        if CFG.get('task') in NEW_TASKS:
+            r = getattr(task_module(CFG['task']), NEW_TASKS[CFG['task']][1])(seed, recorder=rec, **kw)
+        elif CFG.get('task') == 'conveyor':
             from .conveyor import run_conveyor_trial
             r = run_conveyor_trial(seed, recorder=rec, **kw)
         else:
@@ -50,7 +57,8 @@ def main():
     ap.add_argument('--cal_pos_mm', type=float, default=None, help='camera position calibration error (1 sigma)')
     ap.add_argument('--cal_target_mm', type=float, default=None, help='camera aim-point error (1 sigma)')
     ap.add_argument('--max_retries', type=int, default=None, help='default: 2 static, 1 conveyor')
-    ap.add_argument('--task', choices=('static', 'conveyor'), default='static')
+    ap.add_argument('--task', choices=('static', 'conveyor') + tuple(NEW_TASKS), default='static')
+    ap.add_argument('--opt', nargs='*', default=[], help='extra keyword options for the new tasks, key=value (JSON value)')
     ap.add_argument('--carry', choices=('planner', 'learned', 'copy'), default='planner',
                     help="static task: Roman's planner, the motion learned from the video, or the copied human path")
     ap.add_argument('--demo', default=None, help='demonstration file (default demo_ep11.json)')
@@ -65,6 +73,9 @@ def main():
         CFG['max_retries'] = a.max_retries
     if a.cal_pos_mm is not None:
         CFG['cal_err'] = dict(pos_mm=a.cal_pos_mm, target_mm=a.cal_target_mm)
+    for kv in a.opt:
+        k, v = kv.split('=', 1)
+        CFG[k] = json.loads(v)
     os.makedirs(a.out, exist_ok=True)
     vids = {int(v) for v in a.videos.split(',') if v}
     jobs = [(a.seed0 + i, a.out, (a.seed0 + i) in vids) for i in range(a.n)]
@@ -75,6 +86,10 @@ def main():
             res.append(r)
             f.write(json.dumps(r) + '\n')
             f.flush()
+            if a.task in NEW_TASKS:
+                print(f"seed {r['seed']}: {'OK' if r['success'] else r['failure']}  "
+                      + ' '.join(f'{k} {r.get(k)}' for k in task_module(a.task).METRICS), flush=True)
+                continue
             print(f"seed {r['seed']}: {'OK' if r['success'] else r['failure']}"
                   + (f"  place {r.get('place_err_mm')} mm handle {r.get('handle_err_deg')} deg" if 'place_err_mm' in r else ''),
                   flush=True)
@@ -82,6 +97,9 @@ def main():
         fails = [(r['seed'], a.out, True) for r in res if not r['success']]
         with Pool(a.workers) as p:
             p.map(one, fails)
+    if a.task in NEW_TASKS:
+        summarise_new(a, res, t0)
+        return
     ok = [r for r in res if r['success']]
     pe = np.array([r['place_err_mm'] for r in ok]) if ok else np.zeros(0)
     he = np.array([r['handle_err_deg'] for r in ok]) if ok else np.zeros(0)
@@ -100,6 +118,23 @@ def main():
                 detect_center_err_mm=dict(median=float(np.median([e['err_center_mm'] for r in res for e in r.get('log', {}).get('events', []) if e.get('ev') in ('detect', 'track')] or [np.nan]))),
                 sim_time_s_median=float(np.median([r['sim_time_s'] for r in res if 'sim_time_s' in r])),
                 retries_used=sum(r.get('attempts', 1) > 1 for r in res),
+                wall_s_total=round(time.time() - t0, 1), workers=a.workers, config=dict(CFG, seed0=a.seed0))
+    json.dump(summ, open(os.path.join(a.out, 'summary.json'), 'w'), indent=1)
+    print(json.dumps(summ, indent=1))
+
+
+def summarise_new(a, res, t0):
+    from .tasks_common import wilson
+    mod = task_module(a.task)
+    ok = [r for r in res if r['success']]
+    k, n = len(ok), len(res)
+    stats = lambda vals: dict(median=float(np.median(vals)), p95=float(np.percentile(vals, 95)), max=float(np.max(vals))) \
+        if len(vals) else None
+    summ = dict(task=a.task, n=n, successes=k, success_rate=round(k / n, 4), wilson95=wilson(k, n),
+                failures={c: sum(r['failure'] == c for r in res) for c in mod.FAILURES + ('crash',)},
+                metrics_successes={m: stats([r[m] for r in ok if r.get(m) is not None]) for m in mod.METRICS},
+                metrics_all={m: stats([r[m] for r in res if r.get(m) is not None]) for m in mod.METRICS},
+                sim_time_s_median=float(np.median([r['sim_time_s'] for r in res if 'sim_time_s' in r] or [np.nan])),
                 wall_s_total=round(time.time() - t0, 1), workers=a.workers, config=dict(CFG, seed0=a.seed0))
     json.dump(summ, open(os.path.join(a.out, 'summary.json'), 'w'), indent=1)
     print(json.dumps(summ, indent=1))

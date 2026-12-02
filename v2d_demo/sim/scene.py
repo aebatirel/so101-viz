@@ -88,7 +88,8 @@ def handle_box(c: CupSpec):
     return (c.radius + out / 2 - 0.001, 0.0, 0.5 * c.height), (out / 2, 0.004, hr + 0.0035)
 
 
-def build(s: SceneSpec, mjcf_path=None):
+def base_spec(mjcf_path=None, center=(0.12, 0.05, 0.1)):
+    """Arm (with the pad, palm and TCP additions), table and lights: the part every task scene shares."""
     if mjcf_path is None:
         from robot_descriptions import so_arm101_mj_description as d
         mjcf_path = d.MJCF_PATH
@@ -101,7 +102,7 @@ def build(s: SceneSpec, mjcf_path=None):
     spec.visual.global_.offwidth = 1280
     spec.visual.global_.offheight = 960
     spec.stat.extent = 0.6
-    spec.stat.center = [0.12, 0.05, 0.1]
+    spec.stat.center = list(center)
 
     base = spec.body('base')
     base.pos = BASE_POS
@@ -129,6 +130,56 @@ def build(s: SceneSpec, mjcf_path=None):
     wb.add_light(name='sun', pos=[0.3, -0.2, 1.2], dir=[-0.2, 0.15, -1], diffuse=[0.7, 0.7, 0.7],
                  type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL, castshadow=True)
     wb.add_light(name='fill', pos=[-0.3, 0.4, 0.8], dir=[0.3, -0.4, -0.8], diffuse=[0.3, 0.3, 0.3])
+    return spec
+
+
+def add_cameras(spec, cam_pos, cam_target, cam_fovy, view_pos=(0.62, -0.42, 0.42), view_target=(0.12, 0.05, 0.05)):
+    """The fixed RGB-D camera the robot uses ('cam') and the camera the videos are rendered from ('view')."""
+    wb = spec.worldbody
+    wb.add_camera(name='cam', pos=list(cam_pos), xyaxes=look_at_xyaxes(cam_pos, cam_target).tolist(), fovy=cam_fovy)
+    wb.add_camera(name='view', pos=list(view_pos), xyaxes=look_at_xyaxes(view_pos, view_target).tolist(), fovy=45)
+
+
+def add_ring(body, name, r_out, h, wall, z0=0.0, n_seg=24, rgba=(0.8, 0.8, 0.8, 1), friction=0.8, bottom=True,
+             group=3, taper=0.0, **kw):
+    """Hollow cylinder for collisions: n_seg wall boxes (flat faces outward) plus an optional bottom disc.
+    Body frame: z along the axis, bottom at z0. taper (rad): the wall leans inward towards the bottom (a lead-in
+    chamfer, like the flange of a pot lid); r_out is then the outer radius at the top."""
+    half_w = r_out * np.tan(np.pi / n_seg) + 0.0005
+    rc = r_out * np.cos(np.pi / n_seg) - wall / 2            # box centre radius: outer face on the inscribed circle
+    hs = h / 2 / np.cos(taper)
+    rc -= hs * np.sin(taper)
+    for k in range(n_seg):
+        a = 2 * np.pi * k / n_seg
+        qz = np.array([np.cos(a / 2), 0, 0, np.sin(a / 2)])
+        qy = np.array([np.cos(taper / 2), 0, np.sin(taper / 2), 0])
+        q = np.zeros(4)
+        mujoco.mju_mulQuat(q, qz, qy)
+        body.add_geom(name=f'{name}_w{k}', type=mujoco.mjtGeom.mjGEOM_BOX, size=[wall / 2, half_w, hs],
+                      pos=[rc * np.cos(a), rc * np.sin(a), z0 + h / 2], quat=q.tolist(),
+                      friction=[friction, 0.005, 0.0001], condim=4, group=group, rgba=list(rgba), **kw)
+    if bottom:
+        body.add_geom(name=f'{name}_bottom', type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[r_out - 0.0005, wall / 2],
+                      pos=[0, 0, z0 + wall / 2], friction=[friction, 0.005, 0.0001], condim=4, group=group,
+                      rgba=list(rgba), **kw)
+
+
+def ring_mesh(r_out, h, wall, bottom=True, sections=48):
+    """Visual mesh of an open cylinder (bottom at z = 0)."""
+    w = trimesh.creation.annulus(r_min=r_out - wall, r_max=r_out, height=h - (wall if bottom else 0), sections=sections)
+    w.apply_translation([0, 0, (wall if bottom else 0) + (h - (wall if bottom else 0)) / 2])
+    parts = [w]
+    if bottom:
+        b = trimesh.creation.cylinder(radius=r_out, height=wall, sections=sections)
+        b.apply_translation([0, 0, wall / 2])
+        parts.append(b)
+    m = trimesh.util.concatenate(parts)
+    return np.asarray(m.vertices, float), np.asarray(m.faces, int)
+
+
+def build(s: SceneSpec, mjcf_path=None):
+    spec = base_spec(mjcf_path)
+    wb = spec.worldbody
 
     # basket: floor + four walls
     bx, by = s.basket_xy
@@ -170,9 +221,6 @@ def build(s: SceneSpec, mjcf_path=None):
         cup.add_geom(name='cup_handle', type=mujoco.mjtGeom.mjGEOM_BOX, size=list(hs), pos=list(hp),
                      friction=[c.friction, 0.005, 0.0001], group=3, rgba=[1, 0, 0, 0.3])
 
-    wb.add_camera(name='cam', pos=list(s.cam_pos), xyaxes=look_at_xyaxes(s.cam_pos, s.cam_target).tolist(),
-                  fovy=s.cam_fovy)
-    wb.add_camera(name='view', pos=[0.62, -0.42, 0.42], xyaxes=look_at_xyaxes([0.62, -0.42, 0.42], [0.12, 0.05, 0.05]).tolist(),
-                  fovy=45)
+    add_cameras(spec, s.cam_pos, s.cam_target, s.cam_fovy)
     model = spec.compile()
     return model, spec
