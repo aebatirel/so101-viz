@@ -6,7 +6,8 @@ fixed direction. The cup's size, position, rotation, mass and friction, the came
 are all randomised. In the second task the cups arrive on a moving conveyor belt whose speed the robot estimates
 from the camera. The arm's lift, carry and set-down can also follow a motion model fitted to the cup's
 path in the video. On the same 100 cups it is as reliable as Roman's planner (98/100 each), and when the
-demonstration is edited, the robot's motion changes with it (section 4).
+demonstration is edited, the robot's motion changes with it (section 4). Three more manipulations learned from other V2D episodes follow the same pattern (section 5): pouring
+(100/100 fresh trials), taking a lid off and putting it back (98/100) and assembling two slotted boards (99/100).
 
 ```
 human video (V2D Challenge, public ep. 11)             robot (MuJoCo, SO-101 12 V model)
@@ -278,7 +279,58 @@ Caveats for this section:
   One development failure remained: seed 10, where the handle hooked a finger as the gripper retreated after the
   release.
 
-## 5. Run it
+## 5. Three more manipulations from the NVIDIA videos
+
+Roman asked for "two or more different manipulations from the NVIDIA videos ... something which shows utility". We
+picked three public V2D episodes whose motion a 5-axis SO-101 can do from the table: pouring, taking a lid off and
+putting it back, and assembling two slotted boards. `extract_skills.py` turns our challenge pipeline's object tracks
+(head-camera videos only, no motion capture; `data/skills_provenance.json`) into robot-independent numbers:
+`skill_pour.json`, `skill_lid.json`, `skill_slot.json`. Each sim task scales those numbers to its objects, sees the
+scene only through the fixed depth camera, and is scored on 100 fresh randomised seeds never used in development.
+
+| task (episode) | what comes from the video | what the robot adds | fresh result (seeds) | Wilson 95 % |
+|---|---|---|---|---|
+| **Pouring** (ep21 Water_Can_Blue_Cup; ep22 check) | tilt profile (up 1.4 s, hold 0.85 s, back 1.1 s), lip height over the target | pitch pour about the jaw axis, lip held over the target's far half, clearance check of cup and hand, encoder grasp check | **100/100** (16000-16099) | 0.963-1.000 |
+| **Lid off / lid on** (ep2 Pot_with_lid) | set-aside distance (1.31 pot diameters), path shapes, hover 2.5 cm, final descent speed | knob grasp that centres the knob, rim detection of the open pot, retry with jaws swapped | **98/100** (15100-15199) | 0.930-0.995 |
+| **Slot assembly** (ep24 Planter_Stand) | crossing angle (88.3, design 90 deg), line-up height (1.24 board heights), descent profile | second look with B held above A, horizontal admittance on the way down, side search, release that relaxes the arm | **99/100** (17000-17099) | 0.946-0.998 |
+
+All results: cloud-session CPU, $0, about 1-2 minutes of wall time per 100 trials (4 workers). The full development
+history, with every failed variant kept, is in `results/pour/README.md`, `results/slot/README.md` and
+`results/lid/`.
+
+**Pouring** (`sim/pour.py`). 30-45 frictionless beads stand in for a liquid or a granular product. The robot grasps
+the cup from above and pours by pitching the wrist, so the cup turns about the jaws' closing axis and the lip
+stays at a fixed point above the target.
+- **Where we deliberately differ from the video:**
+  - **Peak tilt.** The human's can has a low spout and pours from 81 deg. A straight cup keeps its contents below
+    90 deg: the video's 81 deg poured nothing in 40 of 40 dev trials. The robot tilts until the wall slopes 10 deg
+    down to the lip (92-100 deg).
+  - **Lip position.** The video's lip height (1.3 cup radii) sent beads over the near rim. The robot holds the lip
+    2.5 cm above the rim and 0.6 radii out over the far half of the target.
+- **Fresh run:** poured fraction median 1.0, spilled max 0, no grasp retries.
+
+**Lid off / lid on** (`sim/lid.py`). Lift the lid by its knob, set it down beside the pot, pick it up again and put
+it back.
+- **v1** (9de38f9): 90/100. 7 failures pushed the pot during the knob grasp.
+- **v2** (d46f1ea): the arm moves the fixed pad in while the jaw closes, so the knob is centred without pushing. 98/100.
+- **v2 metrics:** seat offset median 2.0 mm, p95 2.9 mm. The 2 failures are camera-calibration tails: knob or rim
+  detected 7-8 mm off.
+
+**Slot assembly** (`sim/slot.py`). Board A stands in a fixture (the human's other hand held it), slotted from the
+top. The robot picks board B (slotted from the bottom) by its top edge, turns it across A, lines the slots up and
+lowers B until both slots are fully engaged.
+- **Joint:** 1 mm clearance per side and 3 mm lead-ins.
+- **Second look.** B is measured against A's slot in the same image while it hangs above A, so most of the camera
+  calibration error cancels.
+- **Release.** The arm relaxes once and its integral term is reset to its free-air value. Without this, the seated
+  B was turned 6-13 deg in the slots' play as the jaw opened: development runs b-d.
+- **Fresh run:** crossing error median 0.6 deg, max 2.3 deg; slot offset max 1.1 mm; no jams.
+- **The one failure (17046):** the first look was 10.5 mm off, more than the pad clearance, and the pad knocked B
+  over.
+
+**Clips.** One successful trial per task, plus the slot failure. Rendered with `--videos`; kept out of git.
+
+## 6. Run it
 
 ```bash
 pip install mujoco robot_descriptions scikit-fmm scipy trimesh imageio imageio-ffmpeg opencv-python-headless matplotlib
@@ -299,9 +351,15 @@ python compare_carry.py                        # table + figures
 # video + parquet, and our pipeline run folder for the reconstruction overlay (see the script header)
 python make_explainer.py --clips <clips> --v2d <V2D track_3>/public --run <run 20261025-cups-46b8389> --out explainer.mp4
 python make_reel.py /tmp/clips <V2D track_3>/public   # highlights reel; see the script header for the clips it needs
+# section 5: three more skills from the videos, then 100 fresh trials each (add --videos <seed> --workers 1 for a clip)
+python3 extract_skills.py --meshes <v2d-track3>/meshes/library_v2   # -> skill_pour.json, skill_lid.json, skill_slot.json
+MUJOCO_GL=egl python -m sim.run_trials --task pour --n 100 --seed0 16000 --workers 4 --out results/pour/fresh_16000
+MUJOCO_GL=egl python -m sim.run_trials --task lid  --n 100 --seed0 15100 --workers 4 --out results/lid/fresh_15100_v2
+MUJOCO_GL=egl python -m sim.run_trials --task slot --n 100 --seed0 17000 --workers 4 --out results/slot/fresh_17000
+MUJOCO_GL=egl python -m sim.run_trials --task pour --n 40 --seed0 6000 --opt 'peak="video"' --out /tmp/pour_video_peak   # the video's 81 deg
 ```
 
-## 6. Caveats
+## 7. Caveats
 
 - **Simulation only.**
   - The cup is rigid, and its collision shape is a cylinder plus a handle box. The pads are boxes. Contacts are
@@ -314,6 +372,12 @@ python make_reel.py /tmp/clips <V2D track_3>/public   # highlights reel; see the
   - lying or tipped cups;
   - several cups at once, on the table or on the belt;
   - a belt that changes speed, or cups that move on the belt.
+- **Section 5 tasks:**
+  - the beads are frictionless spheres, not a fluid;
+  - the boards are rigid boxes with machined-style lead-ins;
+  - board A is held by a fixture, where the human held it with the other hand;
+  - the pot does not slide unless pushed hard.
+  None of these were tested on hardware.
 - **Not ROS/Gazebo.** We chose MuJoCo for speed. The planner is the same Python as in the ROS 2 package; the
   controller is new.
 - **Licences.**
