@@ -171,11 +171,16 @@ def grasp_knob(rb, det, ok_pts_fn, close_s=0.4, flip=False):
     rb.move_line(g, R, 1.0)
     jc = rb.q_for_gap(2 * kr - SQUEEZE)
     j0 = rb.q_des[5]
-    rb.follow(lambda u: g, lambda u: R, close_s, jaw_fn=lambda u: j0 + min_jerk(u) * (jc - j0))
+    cv = np.array([np.cos(az), np.sin(az)])
+    # centring close: the SO-101 has one moving jaw, so while it closes the arm moves the fixed pad in by the same
+    # clearance; both pads then converge on the detected knob, as with a two-finger gripper, and a detection error
+    # pushes the lid by that error only (not by the clearance plus the error) - the pot does not get shoved
+    g0 = g.copy()
+    g = g0 + np.r_[cv * KNOB_CLEAR, 0]
+    rb.follow(lambda u: g0 + min_jerk(u) * (g - g0), lambda u: R, close_s, jaw_fn=lambda u: j0 + min_jerk(u) * (jc - j0))
     rb.hold(0.3)
     gap = rb.gap_now()
     held = gap > 2 * kr - SQUEEZE + 0.0015
-    cv = np.array([np.cos(az), np.sin(az)])
     if held:
         # lift 1.5 cm and look at the jaw again: once free, the lid is pressed against the fixed pad, its knob centre
         # half the measured jaw gap (joint encoder) inside it, whatever the detection error was
