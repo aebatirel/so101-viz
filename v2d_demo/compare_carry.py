@@ -27,6 +27,13 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, 'results')
 INK, INK2, GRID, SURF = '#191919', '#666666', '#e6e6e6', '#ffffff'
+
+
+def dark_theme():
+    """Switch the figure colours to the dark surface (used by make_explainer.py)."""
+    global INK, INK2, GRID, SURF
+    INK, INK2, GRID, SURF = '#efefef', '#9c9c9c', '#3a3c42', '#111214'
+    COL['learned'] = '#e76624'
 COL = {'planner': '#257de0', 'learned': '#f47230', 'copy': '#00b894'}
 NAMES = {'planner': "Roman's planner", 'learned': 'learned from the video', 'copy': "copy the human's path"}
 DEMOS = {'original': 'demo_ep11.json', 'straight': 'demos_edited/demo_edit_straight.json',
@@ -194,7 +201,7 @@ def fig_modes(stats):
     return out
 
 
-def fig_edits():
+def fig_edits(out=None):
     fig, axs = plt.subplots(2, 3, figsize=(14, 7.6), facecolor=SURF, sharey=True)
     for j, name in enumerate(DEMOS):
         td, Xd, gd = demo_path(name)
@@ -227,7 +234,7 @@ def fig_edits():
     fig.legend(h, ['the demonstration the robot learned from', 'robot, 20 new cups (same cups in every column)'],
                loc='upper center', ncol=2, frameon=False, fontsize=10, labelcolor=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
-    out = os.path.join(RES, 'fig_demo_edits.png')
+    out = out or os.path.join(RES, 'fig_demo_edits.png')
     fig.savefig(out, dpi=150, facecolor=SURF)
     plt.close(fig)
     return out

@@ -295,6 +295,9 @@ MUJOCO_GL=egl python -m sim.run_trials --carry learned --demo demos_edited/demo_
 MUJOCO_GL=egl python -m sim.run_trials --carry learned --demo demos_edited/demo_edit_fast_lower.json --n 30 --seed0 8000 --out results/demo_edits/fast_lower
 MUJOCO_GL=egl python trace_carry.py --n 20 --seed0 8000   # true cup paths for the figures (diagnostic)
 python compare_carry.py                        # table + figures
+# step-by-step explainer video (kept out of git); needs the clips above rendered with --videos, the V2D episode 11
+# video + parquet, and our pipeline run folder for the reconstruction overlay (see the script header)
+python make_explainer.py --clips <clips> --v2d <V2D track_3>/public --run <run 20261025-cups-46b8389> --out explainer.mp4
 python make_reel.py /tmp/clips <V2D track_3>/public   # highlights reel; see the script header for the clips it needs
 ```
 
