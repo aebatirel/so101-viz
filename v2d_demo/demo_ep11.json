@@ -37,6 +37,7 @@
  "lift": {
   "peak_over_H": 1.186,
   "peak_m": 0.206,
+  "clearance_over_container_rim_over_H": 0.227,
   "horizontal_progress_at_peak": 0.573
  },
  "place": {

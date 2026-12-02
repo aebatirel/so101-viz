@@ -117,6 +117,8 @@ def main():
             azimuth_deg_from_container_side=round(float(azim), 1),
             hand_to_cup_hold_m=round(float(d_hold), 3)),
         lift=dict(peak_over_H=round(float(h_rel[peak] / H), 3), peak_m=round(float(h_rel[peak]), 3),
+                  # the human lifted just enough for the cup bottom to clear the container's rim
+                  clearance_over_container_rim_over_H=round(float((h_rel[peak] - CUP_H[a.place]) / H), 3),
                   horizontal_progress_at_peak=round(float((cup[peak, 0] - cup[0, 0]) / (box[0, 0] - cup[0, 0])), 3)),
         place=dict(offset_xy_over_D=[round(float(v / CUP_D[a.pick]), 3) for v in off[:2]],
                    nested_rest_height_m=round(float(nested_h), 3),        # cup bottom above the table when nested

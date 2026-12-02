@@ -1,0 +1,90 @@
+"""Randomised trials: success rate, failure categories, placement precision.
+
+Usage: python -m sim.run_trials --n 100 --out results/static [--workers 4] [--videos 0,1,2] [--video_failures]
+"""
+import argparse
+import json
+import os
+import time
+from multiprocessing import Pool
+
+import numpy as np
+
+from .pick_place import FAILURES, run_trial
+
+
+CFG = {}
+
+
+def one(args):
+    seed, out, video = args
+    t = time.time()
+    rec = None
+    if video:
+        from .video import Recorder
+        rec = Recorder(os.path.join(out, f'trial_{seed:03d}.mp4'), title=f'trial {seed}')
+    try:
+        r = run_trial(seed, recorder=rec, **CFG)
+    except Exception as e:                       # report crashes as failures, never hide them
+        r = dict(success=False, failure='crash', error=repr(e), log={})
+    r['seed'], r['wall_s'] = seed, round(time.time() - t, 1)
+    return r
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--n', type=int, default=100)
+    ap.add_argument('--seed0', type=int, default=1000)
+    ap.add_argument('--out', default='results/static')
+    ap.add_argument('--workers', type=int, default=os.cpu_count())
+    ap.add_argument('--videos', default='', help='comma-separated seeds to render')
+    ap.add_argument('--video_failures', action='store_true', help='re-run failed seeds with video')
+    ap.add_argument('--cal_pos_mm', type=float, default=None, help='camera position calibration error (1 sigma)')
+    ap.add_argument('--cal_target_mm', type=float, default=None, help='camera aim-point error (1 sigma)')
+    ap.add_argument('--max_retries', type=int, default=2)
+    a = ap.parse_args()
+    CFG['max_retries'] = a.max_retries
+    if a.cal_pos_mm is not None:
+        CFG['cal_err'] = dict(pos_mm=a.cal_pos_mm, target_mm=a.cal_target_mm)
+    os.makedirs(a.out, exist_ok=True)
+    vids = {int(v) for v in a.videos.split(',') if v}
+    jobs = [(a.seed0 + i, a.out, (a.seed0 + i) in vids) for i in range(a.n)]
+    t0 = time.time()
+    with Pool(a.workers) as p, open(os.path.join(a.out, 'trials.jsonl'), 'w') as f:
+        res = []
+        for r in p.imap_unordered(one, jobs):
+            res.append(r)
+            f.write(json.dumps(r) + '\n')
+            f.flush()
+            print(f"seed {r['seed']}: {'OK' if r['success'] else r['failure']}"
+                  + (f"  place {r.get('place_err_mm')} mm handle {r.get('handle_err_deg')} deg" if 'place_err_mm' in r else ''),
+                  flush=True)
+    if a.video_failures:
+        fails = [(r['seed'], a.out, True) for r in res if not r['success']]
+        with Pool(a.workers) as p:
+            p.map(one, fails)
+    ok = [r for r in res if r['success']]
+    pe = np.array([r['place_err_mm'] for r in ok]) if ok else np.zeros(0)
+    he = np.array([r['handle_err_deg'] for r in ok]) if ok else np.zeros(0)
+    k = len(ok)
+    n = len(res)
+    # Wilson 95% interval for the success rate
+    z = 1.96
+    centre = (k + z * z / 2) / (n + z * z)
+    half = z * np.sqrt(k * (n - k) / n + z * z / 4) / (n + z * z)
+    summ = dict(n=n, successes=k, success_rate=round(k / n, 4), wilson95=[round(centre - half, 4), round(centre + half, 4)],
+                failures={c: sum(r['failure'] == c for r in res) for c in FAILURES + ('crash',)},
+                place_err_mm=dict(median=float(np.median(pe)) if k else None, p95=float(np.percentile(pe, 95)) if k else None,
+                                  max=float(pe.max()) if k else None),
+                handle_err_deg=dict(median=float(np.median(he)) if k else None, p95=float(np.percentile(he, 95)) if k else None,
+                                    max=float(he.max()) if k else None),
+                detect_center_err_mm=dict(median=float(np.median([e['err_center_mm'] for r in res for e in r.get('log', {}).get('events', []) if e.get('ev') == 'detect'] or [np.nan]))),
+                sim_time_s_median=float(np.median([r['sim_time_s'] for r in res if 'sim_time_s' in r])),
+                retries_used=sum(r.get('attempts', 1) > 1 for r in res),
+                wall_s_total=round(time.time() - t0, 1), workers=a.workers, config=dict(CFG, seed0=a.seed0))
+    json.dump(summ, open(os.path.join(a.out, 'summary.json'), 'w'), indent=1)
+    print(json.dumps(summ, indent=1))
+
+
+if __name__ == '__main__':
+    main()
