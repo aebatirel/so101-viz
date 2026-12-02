@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="scenario_medium">
+    <include><uri>model://ground_plane</uri></include>
+    <include><uri>model://sun</uri></include>
+    <physics type="ode"><max_step_size>0.001</max_step_size><real_time_factor>1.0</real_time_factor><real_time_update_rate>1000</real_time_update_rate></physics>
+    <model name="obs0">
+      <static>true</static>
+      <pose>0.280000 -0.020000 0.040000 0 0 0</pose>
+      <link name="l">
+        <collision name="c"><geometry><sphere><radius>0.018000</radius></sphere></geometry></collision>
+        <visual name="v"><geometry><sphere><radius>0.018000</radius></sphere></geometry><material><ambient>0.7 0.7 0.7 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="obs1">
+      <static>true</static>
+      <pose>0.260000 0.020000 0.060000 0 0 0</pose>
+      <link name="l">
+        <collision name="c"><geometry><sphere><radius>0.016000</radius></sphere></geometry></collision>
+        <visual name="v"><geometry><sphere><radius>0.016000</radius></sphere></geometry><material><ambient>0.7 0.7 0.7 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="obs2">
+      <static>true</static>
+      <pose>0.300000 0.000000 0.080000 0 0 0</pose>
+      <link name="l">
+        <collision name="c"><geometry><sphere><radius>0.015000</radius></sphere></geometry></collision>
+        <visual name="v"><geometry><sphere><radius>0.015000</radius></sphere></geometry><material><ambient>0.7 0.7 0.7 1</ambient></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>
