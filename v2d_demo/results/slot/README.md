@@ -28,3 +28,17 @@ Second-look error (measured minus true offset of B from A's slot, before the cor
 
 Crossing error of successes, run e: median 0.7 / 0.5 deg, max 3.4 / 3.6 deg. The slots have 1 mm clearance per side,
 so a seated B can turn by up to about 16 deg in the play; the release is what holds it square.
+
+## Fresh test (seeds 17000-17099, never used in development)
+
+`MUJOCO_GL=egl python -m sim.run_trials --task slot --n 100 --seed0 17000 --workers 4 --out results/slot/fresh_17000`,
+code at commit c596add (default options, identical to dev run e), cloud-session container CPU, wall time 71.9 s, no cost.
+
+| run | success | Wilson 95% | failures | metrics of successes |
+|---|---|---|---|---|
+| fresh_17000 | 99/100 | [0.946, 0.998] | 1 perception (17046) | crossing error median 0.6 deg, p95 1.7, max 2.3; slot offset median 0.8 mm, max 1.1; B tilt max 0.3 deg; no grasp retries, no jams (no side search needed) |
+
+17046: the first look was off by 10.5 mm at B (8.5 mm at A's slot; a large camera calibration draw), more than the 9 mm
+pad clearance, so the fixed pad came down on B's top edge and knocked it over; B then lay flat and was no longer found.
+Same mode as dev 7519 before the clearance change. Untested idea (hypothesis): stop the descent to the grasp when the
+encoders show the gripper held up (as the insertion already does) and re-look, instead of pushing on.
