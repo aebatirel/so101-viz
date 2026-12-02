@@ -31,12 +31,12 @@ with open(os.path.join(SCRIPT_DIR, 'pick_place_data.json')) as f:
 arm_data['transforms']['pick_place'] = pp['transforms']
 arm_data['tcp']['pick_place'] = pp['tcp']
 
-arm_json = json.dumps(arm_data, separators=(',', ':'))
+arm_json = json.dumps(arm_data, separators=(',', ':')).replace('<', '\\u003c').replace('>', '\\u003e')
 
 # Load trajectory data for easy/medium/hard
 traj_data = {}
 for sc in ['easy', 'medium', 'hard']:
-    d = np.load(os.path.join(PROJ, f'output/so101/trajectory_{sc}.npz'), allow_pickle=True)
+    d = np.load(os.path.join(PROJ, f'output/so101/trajectory_{sc}.npz'))
     Q = d['Q_d']
     T = d['T_real']
     idx = np.linspace(0, len(Q)-1, 101, dtype=int)
@@ -70,7 +70,7 @@ traj_data['pick_place'] = {
     'obj_size': pp['obj_size'],
 }
 
-traj_json = json.dumps(traj_data, separators=(',', ':'))
+traj_json = json.dumps(traj_data, separators=(',', ':')).replace('<', '\\u003c').replace('>', '\\u003e')
 
 HTML = f'''<!doctype html>
 <html><head>

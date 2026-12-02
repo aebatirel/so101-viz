@@ -251,7 +251,7 @@ def main():
     tcp_data = {}
     for sc in ['easy', 'medium', 'hard']:
         print(f"  {sc}...")
-        d = np.load(os.path.join(PROJ, f'output/so101/trajectory_{sc}.npz'), allow_pickle=True)
+        d = np.load(os.path.join(PROJ, f'output/so101/trajectory_{sc}.npz'))
         Q = d['Q_d']
         idx = np.linspace(0, len(Q)-1, 101, dtype=int)
 
