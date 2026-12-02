@@ -91,10 +91,6 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
 
     cam = Camera(m, 'cam')
     Rcal = cam_R(CAM_NOMINAL['pos'], CAM_NOMINAL['target'])
-    bx, by = s.basket_xy
-    ix, iy = s.basket_inner
-    boxes = [(bx - ix / 2 - 0.006, by - iy / 2 - 0.006, 0, bx + ix / 2 + 0.006, by + iy / 2 + 0.006, s.basket_wall_h),
-             ROBOT_BOX]
     result = dict(success=False, failure=None)
 
     for attempt in range(max_retries + 1):
@@ -128,7 +124,6 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
         # ---------- plan the grasp (demo: grasp high on the cup, fingers clear of the handle) ----------
         z_high = H - 0.003 - PAD_HALF_H if task['grasp_high'] else 0.5 * H
         lift_h = s.basket_wall_h + task['rim_clearance_over_H'] * H
-        place_xy = np.array([bx, by]) + np.array(task['place_offset_over_D']) * 2 * R_cup
         best = None
         z_low = max(0.45 * H, PAD_HALF_H + 0.006)
         heights = (z_high, 0.5 * (z_high + z_low), z_low)[attempt:] or (z_low,)     # a retry grasps lower
@@ -140,31 +135,25 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
             cv = np.array([np.cos(c_az), np.sin(c_az)])
             off = -cv * (R_cup + FIXED_CLEAR)                 # fixed-pad face outside the cup wall
             g = np.r_[c + off, z_tcp]
-            c_place = c_az + wrap(HANDLE_TARGET_AZ - handle)  # rotate the cup so its handle ends at the target
-            cvp = np.array([np.cos(c_place), np.sin(c_place)])
-            p_place = np.r_[place_xy - cvp * (R_cup + FIXED_CLEAR), 0.006 + z_tcp]
+            pl = place_pose(rb, s, task, c_az, handle, R_cup, z_tcp)
             seed_q = HOME.copy()
             seed_q[:4] = [-np.arctan2(g[1], g[0]), -0.3, 0.6, 1.2]
             qg, eg, rg = rb.ik(g, topdown_R(c_az), seed_q)
             # pre-grasp: fingertips 8 mm above the rim, gripper vertical (a tilted approach catches the rim)
             qpre, ep_, rpre = rb.ik(np.r_[g[:2], H + PAD_HALF_H + 0.008], topdown_R(c_az), qg)
-            seed_q[0] = -np.arctan2(p_place[1], p_place[0])
-            qp, epl, rpl = rb.ik(p_place, topdown_R(c_place), seed_q)
-            # the lift point and the pre-place point must be reachable with the gripper vertical too
+            # the lift point must be reachable with the gripper vertical too
             _, el, rl = rb.ik(g + [0, 0, lift_h], topdown_R(c_az), qg)
-            p_pre = p_place + [0, 0, s.basket_wall_h + PRE_PLACE_CLEAR - 0.006]
-            _, epp, rpp = rb.ik(p_pre, topdown_R(c_place), qp)
-            ok = max(eg, epl, ep_, el, epp) < 0.003 and max(rg, rpl, rl, rpp, rpre) < 0.05
-            cost = (0 if ok else 10) + abs(qg[4]) + abs(qp[4])
+            ok = pl['ok'] and max(eg, ep_, el) < 0.003 and max(rg, rl, rpre) < 0.05
+            cost = (0 if ok else 10) + abs(qg[4]) + abs(pl['qp'][4])
             if best is None or cost < best[0]:
-                best = (cost, ok, c_az, c_place, g, p_place, qg, qpre, z_tcp, qp)
+                best = (cost, ok, c_az, pl, g, qg, qpre, z_tcp)
             if ok:
                 break
-        _, ok, c_az, c_place, g, p_place, qg, qpre, z_tcp, qp = best
+        _, ok, c_az, pl, g, qg, qpre, z_tcp = best
         if not ok:
             result['failure'] = 'unreachable'
             break
-        Rg, Rp = topdown_R(c_az), topdown_R(c_place)
+        Rg = topdown_R(c_az)
         gap_open = 2 * R_cup + FIXED_CLEAR + 0.02
         rb.move_joints(qpre, 1.6, jaw=rb.q_for_gap(gap_open))
         rb.move_line(g, Rg, 1.0)
@@ -201,7 +190,37 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
         return finish(rb, d, truth, s, log, result, recorder, None)
     result['attempts'] = attempt + 1
 
-    # ---------- carry with Roman's DS, lower slowly, release ----------
+    target = carry_and_place(rb, s, task, log, c, g, c_az, R_cup, H, z_tcp, lift_h, handle, pl)
+    return finish(rb, d, truth, s, log, result, recorder, target)
+
+
+def place_pose(rb, s, task, c_az, handle, R_cup, z_tcp):
+    """Place pose in the basket: centred (demo), handle turned to HANDLE_TARGET_AZ, gripper vertical."""
+    place_xy = np.array(s.basket_xy) + np.array(task['place_offset_over_D']) * 2 * R_cup
+    c_place = c_az + wrap(HANDLE_TARGET_AZ - handle)      # rotate the cup so its handle ends at the target
+    cvp = np.array([np.cos(c_place), np.sin(c_place)])
+    p_place = np.r_[place_xy - cvp * (R_cup + FIXED_CLEAR), 0.006 + z_tcp]
+    seed_q = HOME.copy()
+    seed_q[:4] = [-np.arctan2(p_place[1], p_place[0]), -0.3, 0.6, 1.2]
+    qp, epl, rpl = rb.ik(p_place, topdown_R(c_place), seed_q)
+    p_pre = p_place + [0, 0, s.basket_wall_h + PRE_PLACE_CLEAR - 0.006]
+    _, epp, rpp = rb.ik(p_pre, topdown_R(c_place), qp)
+    return dict(place_xy=place_xy, c_place=c_place, p_place=p_place, qp=qp,
+                ok=max(epl, epp) < 0.003 and max(rpl, rpp) < 0.05)
+
+
+def carry_and_place(rb, s, task, log, c, g, c_az, R_cup, H, z_tcp, lift_h, handle, pl=None):
+    """Carry the lifted cup with Roman's DS, lower it slowly into the basket, release, go home.
+    Returns the placement target (xy, handle azimuth), or None if the place pose is out of reach."""
+    pl = pl or place_pose(rb, s, task, c_az, handle, R_cup, z_tcp)
+    if not pl['ok']:
+        return None
+    place_xy, c_place, p_place, qp = pl['place_xy'], pl['c_place'], pl['p_place'], pl['qp']
+    Rp = topdown_R(c_place)
+    bx, by = s.basket_xy
+    ix, iy = s.basket_inner
+    boxes = [(bx - ix / 2 - 0.006, by - iy / 2 - 0.006, 0, bx + ix / 2 + 0.006, by + iy / 2 + 0.006, s.basket_wall_h),
+             ROBOT_BOX]
     cup_bottom0 = np.r_[c, 0.0]
     tcp_off = g - cup_bottom0
     start = cup_bottom0 + [0, 0, lift_h]
@@ -234,7 +253,7 @@ def run_trial(seed, demo=None, recorder=None, s=None, max_retries=2, cal_err=Non
     rb.move_line(p_place + [0, 0, H - z_tcp + PAD_HALF_H + 0.015], Rp, 0.8, w_rot=0.08)
     rb.move_joints(HOME, 1.6, jaw=HOME[5])
     rb.hold(0.5)
-    return finish(rb, d, truth, s, log, result, recorder, (place_xy, HANDLE_TARGET_AZ))
+    return place_xy, HANDLE_TARGET_AZ
 
 
 def rot_z(a):

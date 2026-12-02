@@ -1,6 +1,6 @@
 """Randomised trials: success rate, failure categories, placement precision.
 
-Usage: python -m sim.run_trials --n 100 --out results/static [--workers 4] [--videos 0,1,2] [--video_failures]
+Usage: python -m sim.run_trials --n 100 --out results/static [--task static|conveyor] [--workers 4] [--videos 0,1,2]
 """
 import argparse
 import json
@@ -24,7 +24,11 @@ def one(args):
         from .video import Recorder
         rec = Recorder(os.path.join(out, f'trial_{seed:03d}.mp4'), title=f'trial {seed}')
     try:
-        r = run_trial(seed, recorder=rec, **CFG)
+        if CFG.get('task') == 'conveyor':
+            from .conveyor import run_conveyor_trial
+            r = run_conveyor_trial(seed, recorder=rec, **{k: v for k, v in CFG.items() if k != 'task'})
+        else:
+            r = run_trial(seed, recorder=rec, **{k: v for k, v in CFG.items() if k != 'task'})
     except Exception as e:                       # report crashes as failures, never hide them
         r = dict(success=False, failure='crash', error=repr(e), log={})
     r['seed'], r['wall_s'] = seed, round(time.time() - t, 1)
@@ -41,9 +45,12 @@ def main():
     ap.add_argument('--video_failures', action='store_true', help='re-run failed seeds with video')
     ap.add_argument('--cal_pos_mm', type=float, default=None, help='camera position calibration error (1 sigma)')
     ap.add_argument('--cal_target_mm', type=float, default=None, help='camera aim-point error (1 sigma)')
-    ap.add_argument('--max_retries', type=int, default=2)
+    ap.add_argument('--max_retries', type=int, default=None, help='default: 2 static, 1 conveyor')
+    ap.add_argument('--task', choices=('static', 'conveyor'), default='static')
     a = ap.parse_args()
-    CFG['max_retries'] = a.max_retries
+    CFG['task'] = a.task
+    if a.max_retries is not None:
+        CFG['max_retries'] = a.max_retries
     if a.cal_pos_mm is not None:
         CFG['cal_err'] = dict(pos_mm=a.cal_pos_mm, target_mm=a.cal_target_mm)
     os.makedirs(a.out, exist_ok=True)
@@ -78,7 +85,7 @@ def main():
                                   max=float(pe.max()) if k else None),
                 handle_err_deg=dict(median=float(np.median(he)) if k else None, p95=float(np.percentile(he, 95)) if k else None,
                                     max=float(he.max()) if k else None),
-                detect_center_err_mm=dict(median=float(np.median([e['err_center_mm'] for r in res for e in r.get('log', {}).get('events', []) if e.get('ev') == 'detect'] or [np.nan]))),
+                detect_center_err_mm=dict(median=float(np.median([e['err_center_mm'] for r in res for e in r.get('log', {}).get('events', []) if e.get('ev') in ('detect', 'track')] or [np.nan]))),
                 sim_time_s_median=float(np.median([r['sim_time_s'] for r in res if 'sim_time_s' in r])),
                 retries_used=sum(r.get('attempts', 1) > 1 for r in res),
                 wall_s_total=round(time.time() - t0, 1), workers=a.workers, config=dict(CFG, seed0=a.seed0))
