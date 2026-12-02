@@ -1,0 +1,15 @@
+{
+ "episode": "NVIDIA V2D Challenge Track 3, public episode 11 (task Cup_Stack), 137 frames at 20 fps",
+ "dataset": "huggingface.co/datasets/nvidia/video_to_data_challenge (track_3), licence CC-BY-4.0",
+ "produced_by": "aebatirel/v2d-track3 challenge pipeline, run 20261025-cups-46b8389 (commit 46b8389): perc2m object tracking (FoundationStereo depth, SAM2+DINOv2 detection, FoundationPose tracking, visual odometry) and hands_mp.py (MediaPipe Hands lifted to 3-D with stereo depth, then hand refinement)",
+ "inputs_used": "the episode's three head-camera videos and the camera calibration only; no motion-capture pose was read to produce these arrays",
+ "world_frame": "rectified-left camera (ego_cam_c) at frame 0, OpenCV axes (x right, y down, z forward), metres",
+ "object_frames": "cup mesh frame of our own reconstructed meshes (library_v2): origin at mid-height, z along the cup axis",
+ "accuracy_vs_mocap": "challenge scorer on this run (mesh-registered): AUC 0.8978, MPPE 1.64 cm, per-object AUC blue 0.862, beige 0.933 (score_registered.json)",
+ "licence_caveat": "FoundationPose and FoundationStereo are under NVIDIA non-commercial licences; these arrays are derived from their outputs. For commercial use, re-derive with licence-clean tools (MediaPipe hands is Apache-2.0).",
+ "source_files_sha256": {
+  "perc2m/ep11/poses_world_vo.npz": "186a1c7591c47f8da2bc89b98f03516c8bba2b01a47e00cdab9f36b144e27f71",
+  "refs/perc2m/ep11/hands_refined.npz": "b865880cda357c5680b89b6d6246e36e17101015e802579f8c662b3d6373c63c",
+  "perc2m/ep11/score_registered.json": "25467c3dac44c97402113bb63673c8256329eea7640868dc57fa4c54f42c5211"
+ }
+}
