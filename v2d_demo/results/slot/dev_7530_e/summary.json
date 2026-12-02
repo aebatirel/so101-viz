@@ -1,0 +1,71 @@
+{
+ "task": "slot",
+ "n": 70,
+ "successes": 69,
+ "success_rate": 0.9857,
+ "wilson95": [
+  0.9234,
+  0.9975
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "jammed": 0,
+  "twisted": 1,
+  "not_seated": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": -0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 0.5,
+   "p95": 2.0,
+   "max": 3.6
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "slot_err_mm": {
+   "median": 0.8,
+   "p95": 1.0,
+   "max": 1.0
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": -0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 0.55,
+   "p95": 2.1099999999999994,
+   "max": 5.3
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "slot_err_mm": {
+   "median": 0.8,
+   "p95": 1.0,
+   "max": 1.0
+  }
+ },
+ "sim_time_s_median": 20.405,
+ "wall_s_total": 52.4,
+ "workers": 4,
+ "config": {
+  "task": "slot",
+  "seed0": 7530
+ }
+}
