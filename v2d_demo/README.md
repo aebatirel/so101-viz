@@ -114,6 +114,14 @@ What this says:
   needs a hand-eye calibration good to about 1–2 mm.
 - **Verify and retry adds about 1 point** (98 → 99 on the same 100 seeds). The median cup-centre error from
   the camera is 2.9 mm (6.0 mm with doubled calibration error).
+- **The one conveyor failure** (seed 7042, see its clip) is the same kind of failure as the static grasp misses.
+  - The camera put this cup's centre 5.5 mm off (twice the median) and its radius 1.3 mm too small. Together these
+    used up the fixed finger's 6 mm clearance, so the finger came down on the rim and tipped the cup.
+  - The gripper then closed on the tilted cup. The jaw check passed because the cup was between the fingers. The
+    camera lift check also passed, because the cup was still hanging in the gripper. It slipped out half a second
+    later.
+  - Hypothesis, not yet tested: a check that the cup is upright in the gripper after the lift would turn this into a
+    retry. Testing it needs new fresh seeds.
 - **The conveyor costs little accuracy.** The belt speed estimate is off by 0.8 mm/s at the median (1.5 mm/s at
   most), and the placement error is about the same as for a static cup. The cycle is 16 s per cup at the median
   (20 s at p95), from the first sighting to the arm back at its home pose. Most of it is waiting for the cup to
@@ -135,6 +143,7 @@ python check_vs_mocap.py --parquet <V2D track_3>/data/chunk-000/episode_000011.p
 MUJOCO_GL=egl python -m sim.run_trials --n 300 --seed0 5000 --out results/static_default
 MUJOCO_GL=egl python -m sim.run_trials --task conveyor --n 100 --seed0 7000 --out results/conveyor
 MUJOCO_GL=egl python -m sim.run_trials --n 3 --seed0 5000 --out /tmp/videos --videos 5000,5001,5002   # keep videos out of git
+python make_reel.py /tmp/clips <V2D track_3>/public   # highlights reel; see the script header for the clips it needs
 ```
 
 ## 5. Caveats
