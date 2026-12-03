@@ -9,7 +9,7 @@ Writes to --out:
   stills/*.png                       head-camera frames with the reconstruction, the 3-D view, a robot frame
 
 Usage: MUJOCO_GL=egl python export_graphics.py --look <capture_look.py npz> --run <ep11 run> --run2 <run, ep2/21/24>
-           --ego <dir with episode_0000NN.mp4, including 11> --meshes <library_v2> --clip <ex_learned_8000 mp4> --out <dir>
+           --ego <dir with episode_0000NN.mp4, including 11> --meshes <library_v2> --clip <clean/cup_learned_8000/view.mp4> --out <dir>
 """
 import argparse
 import csv

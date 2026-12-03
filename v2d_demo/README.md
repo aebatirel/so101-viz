@@ -412,6 +412,13 @@ MUJOCO_GL=egl python capture_look.py --seed 17000 --out look_slot.npz   # depth 
 MUJOCO_GL=egl python make_promo.py --clips <clips> --tasks <task clips> --v2d <V2D track_3>/public --run <ep11 run> \
     --run2 <run with perc2m/ep2,21,24> --ego <head-camera videos> --meshes <v2d-track3>/meshes/library_v2 \
     --narr <narr dir> --look look_slot.npz --out promo.mp4
+# re-edit kit for the short video (kept out of git): clean clips, reconstruction layers, graphics with their data
+MUJOCO_GL=egl python render_clean.py --out <kit>/clean --workers 3   # same seeds, no labels; + robot-camera RGB / depth
+python export_overlays.py --run <run with perc2m/ep2,21,24> --run11 <ep11 run> --ego <head-camera videos> \
+    --meshes <v2d-track3>/meshes/library_v2 --out <kit>/overlays   # fill + matte layers per raw video
+MUJOCO_GL=egl python export_graphics.py --look look_slot.npz --run <ep11 run> --run2 <run with perc2m/ep2,21,24> \
+    --ego <head-camera videos> --meshes <v2d-track3>/meshes/library_v2 --clip <kit>/clean/cup_learned_8000/view.mp4 \
+    --out <kit>/graphics
 ```
 
 ## 7. Caveats
