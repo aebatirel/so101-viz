@@ -356,13 +356,21 @@ trials succeeded; 72 s wall time; code at 750c549 plus this script. Results: `re
 
 ### Short narrated video
 
-`make_promo.py` (about 2 min 40 s, 1080p, kept out of git) is the short version of the explainer, for people outside
-the project:
+`make_promo.py` (about 3 min 35 s, 1080p, kept out of git) is the short version of the explainer, for people
+outside the project:
 - the human video with our 3-D reconstruction and the learned motion;
 - the cup task with the learned motion, and the edited demonstrations;
 - the three section-5 skills, each next to the head-camera video it was learned from, with our reconstruction
   drawn on it (`promo_parts.py`);
-- the test results and the CPU timing above.
+- the test results and the CPU timing above;
+- a closing "under the hood" grid of six live panels:
+  - the reconstruction;
+  - the motion model;
+  - one camera look as a depth image and segmented point cloud (`capture_look.py`, slot seed 17000);
+  - the slot second look;
+  - the conveyor;
+  - the control-step timing;
+- the count of randomised trials recorded under `results/` (2,050 `trials.jsonl` lines).
 
 The narration is in `promo_narration.json`. Every number in it is measured: the results above and in sections 4-5.
 `make_narration.py` voices it locally with Kokoro-82M (Apache-2.0, CPU, no service). The other arms and the real
@@ -400,9 +408,10 @@ MUJOCO_GL=egl python measure_latency.py --seeds 5 --out results/latency.json   #
 # short narrated video (kept out of git): voice, then video; see the script headers for the inputs
 pip install kokoro-onnx soundfile               # + kokoro-v1.0.onnx and voices-v1.0.bin (kokoro-onnx releases)
 python make_narration.py --model <kokoro dir> --out <narr dir>
+MUJOCO_GL=egl python capture_look.py --seed 17000 --out look_slot.npz   # depth + points of one look (panel)
 MUJOCO_GL=egl python make_promo.py --clips <clips> --tasks <task clips> --v2d <V2D track_3>/public --run <ep11 run> \
     --run2 <run with perc2m/ep2,21,24> --ego <head-camera videos> --meshes <v2d-track3>/meshes/library_v2 \
-    --narr <narr dir> --out promo.mp4
+    --narr <narr dir> --look look_slot.npz --out promo.mp4
 ```
 
 ## 7. Caveats

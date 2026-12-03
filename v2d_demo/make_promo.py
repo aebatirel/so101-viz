@@ -9,7 +9,7 @@ Usage:
   python make_narration.py --model <kokoro dir> --out <narr>
   MUJOCO_GL=egl python make_promo.py --clips <old clips> --tasks <task clips> --v2d <V2D track_3/public>
       --run <ep11 pipeline run> --run2 <pipeline run with perc2m/ep{2,21,24}> --ego <dir with episode_0000NN.mp4>
-      --meshes <v2d-track3 meshes/library_v2> --narr <narr> --out promo.mp4
+      --meshes <v2d-track3 meshes/library_v2> --narr <narr> --look <capture_look.py output> --out promo.mp4
 Clips: <clips>/<name>/trial_<seed>.mp4 for ex_learned_8000, ex_learned_8000_demo_edit_straight and
 ex_learned_8000_demo_edit_fast_lower (seed 8000); <tasks>/{pour/trial_16000, lid/trial_15100, slot/trial_17000}.mp4.
 """
@@ -366,11 +366,165 @@ def quarter(x):
     return max(0.75, round(4 * x) / 4)
 
 
+# ---- "under the hood": six live panels -----------------------------------------------------------------------
+TW, TV, TH = 580, 260, 375                  # panel width, visual height, panel height
+
+
+def crop_fit(im, box, size=(TW, TV)):
+    im = Image.fromarray(im) if isinstance(im, np.ndarray) else im
+    return im.crop(box).resize(size, Image.LANCZOS)
+
+
+class LoopFrames:
+    """Frames t0..t1 of a clip at a playback speed, cropped and resized once, then looped."""
+    def __init__(self, path, t0, t1, speed, box, mask=True):
+        r = iio.get_reader(path)
+        fps = r.get_meta_data()['fps']
+        src = [fr for k, fr in enumerate(r) if t0 * fps <= k < t1 * fps]
+        n = int(len(src) / fps / speed * FPS)
+        self.frames = [crop_fit(mask_label(src[min(len(src) - 1, int(i * speed * fps / FPS))]) if mask else
+                                src[min(len(src) - 1, int(i * speed * fps / FPS))], box) for i in range(n)]
+
+    def get(self, i):
+        return self.frames[i % len(self.frames)]
+
+
+class Static:
+    def __init__(self, im):
+        self.im = im
+
+    def get(self, i):
+        return self.im
+
+
+def _dark_fig(size):
+    import matplotlib.pyplot as plt
+    return plt.figure(figsize=(size[0] / 100, size[1] / 100), dpi=100, facecolor='#18191d')
+
+
+def vis_motion(demo_json):
+    """The learned motion model as a small figure: the cup in the video (dots) and the model (line)."""
+    from sim.demo_motion import DemoMotion
+    dm = DemoMotion(json.load(open(demo_json)))
+    sv, prof = dm.demo_profile
+    sg = np.linspace(0, 1, 300)
+    fit_ = dm.profile(sg)[0]
+    fig = _dark_fig((TW, TV))
+    for j, (k, lab) in enumerate(((2, 'height'), (0, 'progress'))):
+        ax = fig.add_axes([0.05 + 0.49 * j, 0.1, 0.42, 0.72], facecolor='#18191d')
+        ax.scatter(sv, prof[:, k], s=9, color='#efefef', zorder=3)
+        ax.plot(sg, fit_[:, k], color='#f5823a', lw=2.6)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_color('#3a3c42')
+        ax.set_title(lab, color='#a0a4ac', fontsize=12, loc='left')
+    return Image.fromarray(fig_to_img(fig))
+
+
+def vis_depth(look_npz):
+    """One camera look: the depth image (left) and the two boards segmented from its point cloud (right)."""
+    import matplotlib.pyplot as plt
+    from sim.tasks_common import clusters
+    z = np.load(look_npz)
+    d = z['depth'][40:360, 60:460].astype(float)
+    d[d == 0] = np.nan
+    fig = _dark_fig((TW, TV))
+    ax = fig.add_axes([0.0, 0.0, 0.5, 1.0])
+    ax.imshow(d, cmap='turbo', vmin=np.nanpercentile(d, 1), vmax=np.nanpercentile(d, 99), aspect='auto')
+    ax.set_axis_off()
+    ax3 = fig.add_axes([0.5, -0.05, 0.5, 1.1], projection='3d', facecolor='#18191d')
+    cl = clusters(z['P'])                                   # largest: the arm's lower part; then the two boards
+    B = cl[1:3]
+    for k, c in enumerate(B):
+        ax3.scatter(c[:, 0], c[:, 1], c[:, 2], s=1.6, color=('#f5823a', '#3cc8ff')[k], depthshade=False)
+    V = np.vstack(B)
+    lo, hi = V.min(0), V.max(0)
+    c3, r3 = (lo + hi) / 2, max(hi[0] - lo[0], hi[1] - lo[1]) / 2 + 0.005
+    ax3.set_xlim(c3[0] - r3, c3[0] + r3)
+    ax3.set_ylim(c3[1] - r3, c3[1] + r3)
+    ax3.set_zlim(0, 1.2 * r3)
+    ax3.set_box_aspect((1, 1, 0.6), zoom=1.45)
+    ax3.view_init(elev=40, azim=-80)
+    ax3.set_axis_off()
+    return Image.fromarray(fig_to_img(fig))
+
+
+def vis_latency(lat):
+    """Control-step time against the 10 ms tick: typical, 99th percentile (worst task) and worst step."""
+    import matplotlib.pyplot as plt
+    med = np.median([v['control_step']['median_ms'] for v in lat.values()])
+    p99 = max(v['control_step']['p99_ms'] for v in lat.values())
+    mx = max(v['control_step']['max_ms'] for v in lat.values())
+    n = sum(v['control_step']['n'] for v in lat.values())
+    fig = _dark_fig((TW, TV))
+    ax = fig.add_axes([0.30, 0.2, 0.62, 0.62], facecolor='#18191d')
+    labels = ['typical step', '99 % of steps', 'worst of %s' % format(n, ',')]
+    vals = [med, p99, mx]
+    ax.barh([2, 1, 0], vals, height=0.5, color='#64a5ff')
+    for y, v in zip([2, 1, 0], vals):
+        txt = '%.1f ms' % v if v >= 1 else '%.2f ms' % v
+        if v > 8:                                           # label inside the bar, clear of the tick line
+            ax.text(v - 0.2, y, txt, va='center', ha='right', color='#0e0f11', fontsize=13, fontweight='bold')
+        else:
+            ax.text(v + 0.15, y, txt, va='center', color='#efefef', fontsize=13)
+    ax.axvline(10, color='#f5823a', lw=2, ls=(0, (4, 3)))
+    ax.text(10, 2.75, '10 ms tick (100 Hz)', color='#f5823a', fontsize=12, ha='right')
+    ax.set_yticks([2, 1, 0])
+    ax.set_yticklabels(labels, color='#d0d0d0', fontsize=13)
+    ax.set_xlim(0, 11.5)
+    ax.set_ylim(-0.5, 3.0)
+    ax.tick_params(axis='x', colors='#a0a4ac', labelsize=11)
+    ax.tick_params(axis='y', length=0)
+    for sp in ('top', 'right', 'left'):
+        ax.spines[sp].set_visible(False)
+    ax.spines['bottom'].set_color('#3a3c42')
+    ax.set_xlabel('compute per control step (ms)', color='#a0a4ac', fontsize=11)
+    return Image.fromarray(fig_to_img(fig))
+
+
+def panel_base(title, l1, l2):
+    im = Image.new('RGB', (TW, TH), BG)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, TW - 1, TH - 1], 16, fill=(24, 25, 29))
+    d.text((20, TV + 14), title, font=F(29, 'Bold'), fill=FG)
+    for y, l, col in ((TV + 54, l1, (205, 208, 214)), (TV + 82, l2, MUTED)):
+        size = 22
+        while d.textlength(l, font=F(size)) > TW - 40 and size > 16:
+            size -= 1
+        d.text((20, y), l, font=F(size), fill=col)
+    return im
+
+
+def under_the_hood(panels, i, t, reveal, active):
+    """panels: [(source with get(i), base image)]; reveal[k]: when panel k appears; active: index lit, or -1 = all."""
+    im = blank()
+    d = ImageDraw.Draw(im)
+    kicker(d, 'Under the hood')
+    for k, (src, base) in enumerate(panels):
+        a = ease((t - reveal[k]) / 0.45)
+        if a <= 0:
+            continue
+        x, y = 60 + (k % 3) * (TW + 30), 100 + (k // 3) * (TH + 25)
+        p = base.copy()
+        v = src.get(i)
+        p.paste(v, (0, 0))
+        pd = ImageDraw.Draw(p)
+        lit = active < 0 or k == active
+        pd.rounded_rectangle([0, 0, TW - 1, TH - 1], 16, outline=ORANGE if k == active else (60, 62, 70),
+                             width=4 if k == active else 2)
+        if not lit:
+            p = Image.blend(Image.new('RGB', p.size, BG), p, 0.5)
+        paste_alpha(im, p, (x, y + int(14 * (1 - a))), a)
+    return im
+
+
 # ------------------------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
     for k in ('clips', 'tasks', 'v2d', 'run', 'run2', 'ego', 'meshes', 'narr', 'out'):
         ap.add_argument('--' + k, required=True)
+    ap.add_argument('--look', required=True, help='npz of one camera look (depth, points), see capture_look.py')
     ap.add_argument('--only', nargs='*', help='render only these segments (preview)')
     a = ap.parse_args()
     nar = json.load(open(os.path.join(HERE, 'promo_narration.json')))
@@ -639,6 +793,55 @@ def main():
 
     # ---- roadmap
     P.segment('next', int(10 * FPS), lambda i, t: roadmap(t, [0.3, 0.6, 0.9, 1.2, 2.2, 4.2, 6.6]), starts=[0.4])
+
+    # ---- under the hood: six live panels, each lit while its line is spoken
+    ego11 = [crop_fit(rc.overlay(frames[min(nA - 1, f + rc.a_off)].copy(), f, trail_from=24, scale=2.0),
+                      (0, 520, 2028, 520 + 909)) for f in range(rc.n)]
+
+    class Ego11:
+        def get(self, i):
+            return ego11[int(i * 20 / FPS) % len(ego11)]
+    conv = os.path.join(a.clips, 'conv7000', 'trial_7000.mp4')
+    panels = [
+        (Ego11(), panel_base('Video to 3-D', 'stereo depth, segmentation, 6-D pose, 42 hand joints',
+                             'cup motion within 3 mm of motion capture')),
+        (Static(vis_motion(os.path.join(HERE, 'demo_ep11.json'))),
+         panel_base('A skill, not a recording', 'dynamical system, 25 basis functions',
+                    "in the objects' frame: rescales to each scene")),
+        (Static(vis_depth(a.look)), panel_base('Depth-only perception', 'point-cloud segmentation, geometric fits',
+                                               'no markers, no training data')),
+        (LoopFrames(TASK['slot'], 9.0, 18.5, 1.5, (0, 130, 960, 560)),
+         panel_base('Millimetre assembly', 'a second look cancels calibration error',
+                    'slot offset at most 1.1 mm in 99 / 100 fresh trials')),
+        (LoopFrames(conv, 1.0, 12.5, 1.5, (0, 150, 960, 580)),
+         panel_base('Moving targets', 'belt speed never given: measured within 2 mm/s',
+                    '99 / 100 cups taken off the moving belt')),
+        (Static(vis_latency(lat)), panel_base('100 Hz control on a CPU', 'encoder grasp checks, retries, compliance',
+                                              '0.1 ms typical control step')),
+    ]
+    sch = P.schedule('tech', [0.3])
+    rv = [sch[k + 1][0] - 0.1 for k in range(6)]
+
+    def r_tech(i, t):
+        act = max([k for k in range(6) if t >= rv[k]], default=-1)
+        if t > sch[-1][1] + 0.4:
+            act = -1
+        return under_the_hood(panels, i, t, rv, act)
+    P.segment('tech', 0, r_tech, starts=[0.3], pad=2.2)
+
+    # ---- scale: counters
+    import glob
+    n_trials = sum(sum(1 for _ in open(f)) for f in glob.glob(os.path.join(HERE, 'results', '**', 'trials.jsonl'),
+                                                             recursive=True))
+
+    def r_scale(i, t):
+        c = ease((t - 0.3) / 1.6)
+        im = tiles(t, [(format(int(round(n_trials * c)), ','), 'randomised trials\nin simulation', ORANGE),
+                       ('4', 'skills\n', ORANGE), ('1', 'video per skill\n', ORANGE),
+                       ('0', 'GPUs on the robot\n', BLUE)],
+                   [0.3, 2.3, 3.2, 4.4], y0=290, h=290, title='At scale')
+        return im
+    P.segment('scale', int(8.5 * FPS), r_scale, starts=[0.3])
 
     # ---- end card
     def r_end(i, t):
