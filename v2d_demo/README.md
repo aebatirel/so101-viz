@@ -356,7 +356,7 @@ trials succeeded; 72 s wall time; code at 750c549 plus this script. Results: `re
 
 ### Short narrated video
 
-`make_promo.py` (about 3 min 35 s, 1080p, kept out of git) is the short version of the explainer, for people
+`make_promo.py` (3 min 37 s, 1080p, kept out of git) is the short version of the explainer, for people
 outside the project:
 - the human video with our 3-D reconstruction and the learned motion;
 - the cup task with the learned motion, and the edited demonstrations;
