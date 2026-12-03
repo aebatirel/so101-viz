@@ -1,0 +1,112 @@
+{
+ "cpu": "x86_64",
+ "python": "3.13.18",
+ "control_hz": 100,
+ "note": "controller computation between ticks, excluding physics (mj_step) and the simulated camera render",
+ "tasks": {
+  "pick_place": {
+   "seeds": [
+    8000,
+    8004
+   ],
+   "control_step": {
+    "n": 7374,
+    "median_ms": 0.106,
+    "p99_ms": 4.821,
+    "max_ms": 7.7
+   },
+   "control_steps_over_10ms": 0,
+   "camera_look": {
+    "n": 10,
+    "median_ms": 61.111,
+    "p99_ms": 128.156,
+    "max_ms": 128.9
+   },
+   "planning_pause": {
+    "n": 15,
+    "median_ms": 253.066,
+    "p99_ms": 791.788,
+    "max_ms": 807.64
+   },
+   "compute_over_sim_time": 0.109
+  },
+  "pour": {
+   "seeds": [
+    16000,
+    16004
+   ],
+   "control_step": {
+    "n": 10210,
+    "median_ms": 0.238,
+    "p99_ms": 4.08,
+    "max_ms": 7.72
+   },
+   "control_steps_over_10ms": 0,
+   "camera_look": {
+    "n": 5,
+    "median_ms": 232.151,
+    "p99_ms": 257.511,
+    "max_ms": 257.85
+   },
+   "planning_pause": {
+    "n": 10,
+    "median_ms": 228.283,
+    "p99_ms": 848.226,
+    "max_ms": 872.53
+   },
+   "compute_over_sim_time": 0.091
+  },
+  "lid": {
+   "seeds": [
+    15100,
+    15104
+   ],
+   "control_step": {
+    "n": 10414,
+    "median_ms": 0.065,
+    "p99_ms": 4.175,
+    "max_ms": 9.32
+   },
+   "control_steps_over_10ms": 0,
+   "camera_look": {
+    "n": 10,
+    "median_ms": 170.8,
+    "p99_ms": 197.52,
+    "max_ms": 198.42
+   },
+   "planning_pause": {
+    "n": 4,
+    "median_ms": 11.436,
+    "p99_ms": 12.322,
+    "max_ms": 12.33
+   },
+   "compute_over_sim_time": 0.062
+  },
+  "slot": {
+   "seeds": [
+    17000,
+    17004
+   ],
+   "control_step": {
+    "n": 10192,
+    "median_ms": 0.079,
+    "p99_ms": 0.32,
+    "max_ms": 4.67
+   },
+   "control_steps_over_10ms": 0,
+   "camera_look": {
+    "n": 10,
+    "median_ms": 153.182,
+    "p99_ms": 196.194,
+    "max_ms": 196.74
+   },
+   "planning_pause": {
+    "n": 5,
+    "median_ms": 73.966,
+    "p99_ms": 140.869,
+    "max_ms": 142.63
+   },
+   "compute_over_sim_time": 0.053
+  }
+ }
+}

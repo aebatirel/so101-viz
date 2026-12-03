@@ -331,6 +331,43 @@ lowers B until both slots are fully engaged.
 **Clips.** One successful trial per task (pour 16000, lid 15100, slot 17000) plus the slot failure (17046), rendered
 with `--videos` and joined by `make_reel_tasks.py` (86 s); kept out of git. Re-rendering reproduced each batch result.
 
+### CPU timing of the robot side
+
+`measure_latency.py` runs whole trials of each task (5 seeds each: pick-and-place with the learned motion 8000-8004,
+pour 16000-16004, lid 15100-15104, slot 17000-17004) and times everything the controller computes between two
+control ticks: IK, the learned motion, perception and planning. It leaves out what a real robot would not run: the
+physics steps and the simulated camera render. Single process, 4-core Intel Xeon 2.1 GHz cloud CPU, no GPU; all 20
+trials succeeded; 72 s wall time; code at 750c549 plus this script. Results: `results/latency.json`, log
+`results/latency.log`.
+
+| task | control step: median / p99 / max | camera look (perception), median | planning pause: median / max | compute / task time |
+|---|---|---|---|---|
+| pick-and-place | 0.11 / 4.8 / 7.7 ms | 61 ms | 253 / 808 ms | 0.109 |
+| pour | 0.24 / 4.1 / 7.7 ms | 232 ms | 228 / 873 ms | 0.091 |
+| lid | 0.07 / 4.2 / 9.3 ms | 171 ms | 11 / 12 ms | 0.062 |
+| slot | 0.08 / 0.3 / 4.7 ms | 153 ms | 74 / 143 ms | 0.053 |
+
+- **Control step:** no step over 10 ms (one 100 Hz tick) in 38 190 steps. The worst, 9.3 ms, is close to the tick.
+- **Camera look and planning pause:** the arm holds still while it looks or plans, as it does now in the trials.
+- **Not measured** (no hardware here): camera capture and transfer, servo-bus reads and writes, operating-system
+  jitter. So this is the computation's share of the latency only, not the robot's end-to-end latency.
+- **Not on the robot:** the 3-D reconstruction of the human video (FoundationStereo, FoundationPose, SAM2,
+  hand tracking) runs once per video, offline, on a GPU.
+
+### Short narrated video
+
+`make_promo.py` (about 2 min 40 s, 1080p, kept out of git) is the short version of the explainer, for people outside
+the project:
+- the human video with our 3-D reconstruction and the learned motion;
+- the cup task with the learned motion, and the edited demonstrations;
+- the three section-5 skills, each next to the head-camera video it was learned from, with our reconstruction
+  drawn on it (`promo_parts.py`);
+- the test results and the CPU timing above.
+
+The narration is in `promo_narration.json`. Every number in it is measured: the results above and in sections 4-5.
+`make_narration.py` voices it locally with Kokoro-82M (Apache-2.0, CPU, no service). The other arms and the real
+SO-101 are shown as next steps only.
+
 ## 6. Run it
 
 ```bash
@@ -359,6 +396,13 @@ MUJOCO_GL=egl python -m sim.run_trials --task lid  --n 100 --seed0 15100 --worke
 MUJOCO_GL=egl python -m sim.run_trials --task slot --n 100 --seed0 17000 --workers 4 --out results/slot/fresh_17000
 MUJOCO_GL=egl python -m sim.run_trials --task pour --n 40 --seed0 6000 --opt 'peak="video"' --out /tmp/pour_video_peak   # the video's 81 deg
 python make_reel_tasks.py <clips dir> three_tasks_reel.mp4   # reel of the section-5 clips; see the script header
+MUJOCO_GL=egl python measure_latency.py --seeds 5 --out results/latency.json   # CPU timing (section 5)
+# short narrated video (kept out of git): voice, then video; see the script headers for the inputs
+pip install kokoro-onnx soundfile               # + kokoro-v1.0.onnx and voices-v1.0.bin (kokoro-onnx releases)
+python make_narration.py --model <kokoro dir> --out <narr dir>
+MUJOCO_GL=egl python make_promo.py --clips <clips> --tasks <task clips> --v2d <V2D track_3>/public --run <ep11 run> \
+    --run2 <run with perc2m/ep2,21,24> --ego <head-camera videos> --meshes <v2d-track3>/meshes/library_v2 \
+    --narr <narr dir> --out promo.mp4
 ```
 
 ## 7. Caveats

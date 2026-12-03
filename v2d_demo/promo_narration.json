@@ -1,0 +1,45 @@
+{
+ "note": "Narration of the short video (make_promo.py). 'text' is shown as subtitles; 'say', when present, is what the voice reads (spelled for the speech engine). Every number is measured; see results/ and README.",
+ "segments": [
+  {"id": "intro", "lines": [
+   {"text": "One person. One video. That is all our robot needs to learn a new skill."}]},
+  {"id": "pipeline", "lines": [
+   {"text": "We watch a single human demonstration, rebuild it in 3-D, turn it into a skill, and run that skill on a robot arm guided by one external camera.",
+    "say": "We watch a single human demonstration, rebuild it in three D, turn it into a skill, and run that skill on a robot arm, guided by one external camera."}]},
+  {"id": "human", "lines": [
+   {"text": "Here, a person puts one cup into another, filmed by a head-worn camera."},
+   {"text": "From the video alone, our pipeline recovers both cups and both hands in 3-D, frame by frame.",
+    "say": "From the video alone, our pipeline recovers both cups and both hands in three D, frame by frame."}]},
+  {"id": "learned", "lines": [
+   {"text": "From the cup's path, the robot learns the motion itself: how it rises, travels and comes down, and when."},
+   {"text": "The skill is stored relative to the objects, so it fits cups it has never seen."}]},
+  {"id": "robot", "lines": [
+   {"text": "Now the robot: an SO-101 arm, in simulation.", "say": "Now the robot: an S O one-oh-one arm, in simulation."},
+   {"text": "A single depth camera finds a new cup. The arm picks it up and moves it along the motion learned from the video."},
+   {"text": "98 of 100 random cups placed.", "say": "Ninety-eight of a hundred random cups, placed."}]},
+  {"id": "edits", "lines": [
+   {"text": "And the motion really is learned: change the demonstration, and the robot moves differently. No reprogramming."}]},
+  {"id": "three", "lines": [
+   {"text": "Same recipe, three new skills, each from one video."}]},
+  {"id": "pour", "lines": [
+   {"text": "Pouring. The robot learns how fast to tip, how long to hold, and how to tip back."},
+   {"text": "100 of 100 random scenes poured, without a spill.", "say": "A hundred of a hundred random scenes poured, without a spill."}]},
+  {"id": "lid", "lines": [
+   {"text": "Lid off, lid on. It learns where to set the lid down, the path, and the slow final approach."},
+   {"text": "98 of 100.", "say": "Ninety-eight of a hundred."}]},
+  {"id": "slot", "lines": [
+   {"text": "Assembly: sliding two slotted boards together. Before inserting, a second look with the camera lines up the slots to the millimetre."},
+   {"text": "99 of 100.", "say": "Ninety-nine of a hundred."}]},
+  {"id": "numbers", "lines": [
+   {"text": "Every result comes from numerical experiments: in each trial the objects, their positions, masses and friction, and the camera's errors are random."}]},
+  {"id": "cpu", "lines": [
+   {"text": "And it is light: everything on the robot side runs on an ordinary CPU.", "say": "And it is light: everything on the robot side runs on an ordinary C P U."},
+   {"text": "A control step takes about a tenth of a millisecond and stays under ten, so it keeps up with a 100-hertz loop. Looking at the scene takes about a fifth of a second.",
+    "say": "A control step takes about a tenth of a millisecond, and stays under ten, so it keeps up with a one-hundred hertz loop. Looking at the scene takes about a fifth of a second."}]},
+  {"id": "next", "lines": [
+   {"text": "Next: the same skills on more robot arms, and on a real SO-101: from real video, to simulation, and back to the real robot.",
+    "say": "Next: the same skills on more robot arms, and on a real S O one-oh-one. From real video, to simulation, and back to the real robot."}]},
+  {"id": "end", "lines": [
+   {"text": "One video. One skill. Learned, not programmed."}]}
+ ]
+}
