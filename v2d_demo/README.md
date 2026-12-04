@@ -376,6 +376,20 @@ The narration is in `promo_narration.json`. Every number in it is measured: the 
 `make_narration.py` voices it locally with Kokoro-82M (Apache-2.0, CPU, no service). The other arms and the real
 SO-101 are shown as next steps only.
 
+### On your own SO-101 with a webcam (home kit)
+
+`home/` runs pick and place on a real LeRobot SO-101 with one ordinary USB webcam. It needs no depth camera, no
+training and no GPU. Five steps:
+1. a joint map from LeRobot's readings to the model;
+2. an optional lens calibration;
+3. the webcam and joint zeros from 8 fingertip touches on paper dots;
+4. teaching the object by one click plus its measured size;
+5. plan, preview, and run.
+
+The carry is the one learned from the video demo above. Every step also runs on a simulated rig (`--sim SEED`),
+and `home/test_lerobot.py` runs the whole flow through LeRobot's own `SO101Follower` class with a simulated serial
+bus. In 100 random simulated scenes it picked and placed the object 93-94 times (93/100 with the focal length estimated, 94/100 with the lens known); objects under 4.5 cm wide succeeded 65-66 of 66 times. It has not been run on a real arm yet. See [`home/README.md`](home/README.md).
+
 ## 6. Run it
 
 ```bash

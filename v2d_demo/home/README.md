@@ -33,7 +33,8 @@ sagging under load, lighting and lens distortion are modelled roughly or not at 
 - **8 small flat markers**, such as white paper dots or round stickers about 1 cm across, on a plain table. Remove
   them after step 3 if you like.
 - **Objects:** one colour that stands out from the table (red, blue, green, yellow; not white, grey or brown on a
-  wood table), upright, cylinder or box shaped. The side the gripper closes on can be up to 5.4 cm wide. Make them
+  wood table), upright, cylinder or box shaped. The side the gripper closes on works best **under 4.5 cm** (see the results); up to 5.4 cm is accepted but
+  holds less securely. Make them
   3-8 cm tall and under 100 g; plastic cups, small cans, spice jars and toy blocks work. You also need a ruler to
   measure them.
 - Optional but recommended: **a printed checkerboard** (OpenCV's 9x6 pattern) taped flat to cardboard, for step 2.
@@ -145,7 +146,7 @@ webcam or the robot moves later, repeat this step.
 Measure the object's height (and width) with a ruler, put it on the table within reach, and run:
 
 ```bash
-python -m home.step4_detect --camera 0 --shape cylinder --height-cm 6.5 --width-cm 5
+python -m home.step4_detect --camera 0 --shape cylinder --height-cm 6.5 --width-cm 4
 ```
 
 For a box use `--shape box --height-cm 5 --width-cm 3 --length-cm 4`. Click once on the object to teach its colour.
@@ -209,7 +210,47 @@ for every trial:
 
 Scoring uses the simulator's true object pose, which the kit itself never sees.
 
-RESULTS_TABLE
+Final run: 100 random scenes, done twice, once with the focal length estimated in step 3 and once as if step 2 had
+measured the lens. Code: so101-viz 53fc3eb. Data: `../results/home_sim/`.
+
+| | Without step 2 (focal length estimated) | With step 2 (lens known) |
+|---|---|---|
+| Picked up and set down within 2 cm of the target, upright | **93 / 100** (95% CI 86-97%) | **94 / 100** (88-97%) |
+| Refused: cylinder wider than the gripper allows | 3 | 3 |
+| Knocked over or dropped | 3 (two 5.0-5.2 cm cylinders slipped while carried; one tall box clipped on the way down) | 2 (the two cylinders) |
+| Set down upright but 25 mm off | 1 | 1 |
+| Where the object ended up (successes): median / 90% / worst | 4.6 / 8.9 / 11.6 mm | 4.4 / 8.6 / 11.3 mm |
+| Object position seen by the webcam, error: median / 90% | 1.9 / 3.6 mm | 1.7 / 3.4 mm |
+| Camera calibration (step 3), leave-one-out: median / 90% | 3.0 / 4.6 mm | 2.6 / 4.2 mm |
+| Joint zeros after step 3: median / 90% error | 0.5° / 2.3° | 0.6° / 2.3° |
+| Planning time / motion time at half speed | 1.0 s / 31 s | 1.0 s / 31 s |
+
+Object size matters more than anything else. In the final run:
+- objects whose gripped side was under 4.5 cm: 65 of 66 succeeded without step 2 and 66 of 66 with it;
+- objects whose gripped side was 4.5-5.4 cm: 28 of 31 in both runs;
+- wider cylinders: refused (3 of 3).
+
+Step 2 made little difference here, but the simulated webcam has no lens distortion and a real one does, so do it
+if you can.
+
+The kit was improved using these trials. An earlier version on the same 100 scenes also scored 93/100 and 94/100,
+with different failures. Changes since:
+- step 3 now also fits the wrist's zero, which the table touches alone could not see;
+- the planner keeps 3.5° away from every joint limit;
+- objects that are too wide are refused instead of attempted;
+- a box that turns in the jaws still counts as held.
+
+Fixed by these changes:
+- in both runs: a cylinder knocked over by a jaw 15 mm off target (wrong wrist zero), and a box let go after it
+  turned in the jaws;
+- one run only: a tall box knocked over, two set down just over 2 cm off, and a stop while backing off.
+
+Newly failing:
+- a 5.0 cm cylinder dropped while carried (both runs);
+- a tall box clipped on the way down (without step 2).
+
+Two 5.4-5.5 cm cylinders that the earlier version happened to carry are now refused, together with the 5.6 cm one it
+dropped.
 
 The LeRobot check (`test_lerobot.py`) runs the same flow through LeRobot 0.7.0's `SO101Follower` with a fake serial
 bus and off-centre calibration ranges. It confirmed:
@@ -217,7 +258,7 @@ bus and off-centre calibration ranges. It confirmed:
 - the degree conversion (reads agree with the simulated arm within 0.05°);
 - the 8° clip.
 
-RESULTS_LEROBOT
+In 5 of 5 full runs through LeRobot's follower (seeds 500-504), the object was set down 3-11 mm from the target.
 
 **Not tested, because it needs the real arm:**
 - how closely the real servos follow (backlash, sag under load, the gripper's grip on slippery objects);

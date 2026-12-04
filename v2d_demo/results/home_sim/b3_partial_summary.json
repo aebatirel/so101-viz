@@ -1,0 +1,301 @@
+{
+ "estimated": {
+  "file": "trials_estimated.jsonl",
+  "trials": 68,
+  "success": 60,
+  "success_pct": 88.2,
+  "success_ci95_pct": [
+   78.5,
+   93.9
+  ],
+  "by_shape": {
+   "cylinder": "27/29",
+   "box": "33/39"
+  },
+  "outcomes": {
+   "done": 62,
+   "grasp_miss": 3,
+   "plan_failed": 2,
+   "aborted": 1
+  },
+  "failures": [
+   {
+    "seed": 202,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 840.7,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 205,
+    "shape": "box",
+    "result": "grasp_miss",
+    "reason": null,
+    "place_err_mm": 189.6,
+    "tilt_deg": 0.0
+   },
+   {
+    "seed": 209,
+    "shape": "box",
+    "result": "grasp_miss",
+    "reason": null,
+    "place_err_mm": 253.9,
+    "tilt_deg": 0.0
+   },
+   {
+    "seed": 243,
+    "shape": "box",
+    "result": "plan_failed",
+    "reason": "unreachable: no grasp with the gripper vertical reaches the object and the place point",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 249,
+    "shape": "box",
+    "result": "aborted",
+    "reason": "joint 2 is 15 deg away from its target during abort: blocked or stalled",
+    "place_err_mm": 95.2,
+    "tilt_deg": 0.2
+   },
+   {
+    "seed": 252,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 25.8,
+    "tilt_deg": 0.0
+   },
+   {
+    "seed": 256,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.7 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 257,
+    "shape": "box",
+    "result": "grasp_miss",
+    "reason": null,
+    "place_err_mm": 180.8,
+    "tilt_deg": 90.0
+   }
+  ],
+  "camera_leave_one_out_median_mm": {
+   "n": 68,
+   "median": 2.8,
+   "p90": 4.6,
+   "max": 5.3
+  },
+  "camera_leave_one_out_worst_mm": {
+   "n": 68,
+   "median": 5.6,
+   "p90": 10.2,
+   "max": 25.2
+  },
+  "focal_err_abs_pct": {
+   "n": 68,
+   "median": 4.8,
+   "p90": 16.9,
+   "max": 47.4
+  },
+  "zero_err_abs_deg_step1": {
+   "n": 340,
+   "median": 1.5,
+   "p90": 3.1,
+   "max": 6.5
+  },
+  "zero_err_abs_deg_step3": {
+   "n": 340,
+   "median": 0.5,
+   "p90": 2.4,
+   "max": 6.5
+  },
+  "detection_err_mm": {
+   "n": 68,
+   "median": 2.1,
+   "p90": 3.7,
+   "max": 13.6
+  },
+  "detection_err_true_camera_mm": {
+   "n": 68,
+   "median": 0.7,
+   "p90": 1.6,
+   "max": 4.0
+  },
+  "place_err_mm_successes": {
+   "n": 60,
+   "median": 4.5,
+   "p90": 9.4,
+   "max": 14.9
+  },
+  "place_err_mm_all_done": {
+   "n": 62,
+   "median": 4.6,
+   "p90": 10.2,
+   "max": 840.7
+  },
+  "verify_err_mm": {
+   "n": 65,
+   "median": 8.8,
+   "p90": 20.6,
+   "max": 249.5
+  },
+  "plan_s": {
+   "n": 68,
+   "median": 1.1,
+   "p90": 1.4,
+   "max": 2.0
+  },
+  "motion_s": {
+   "n": 66,
+   "median": 29.9,
+   "p90": 37.6,
+   "max": 40.0
+  }
+ },
+ "true": {
+  "file": "trials_true.jsonl",
+  "trials": 68,
+  "success": 62,
+  "success_pct": 91.2,
+  "success_ci95_pct": [
+   82.1,
+   95.9
+  ],
+  "by_shape": {
+   "cylinder": "27/29",
+   "box": "35/39"
+  },
+  "outcomes": {
+   "done": 64,
+   "grasp_miss": 2,
+   "plan_failed": 2
+  },
+  "failures": [
+   {
+    "seed": 202,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 995.4,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 205,
+    "shape": "box",
+    "result": "grasp_miss",
+    "reason": null,
+    "place_err_mm": 189.6,
+    "tilt_deg": 0.0
+   },
+   {
+    "seed": 243,
+    "shape": "box",
+    "result": "plan_failed",
+    "reason": "unreachable: no grasp with the gripper vertical reaches the object and the place point",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 252,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 25.2,
+    "tilt_deg": 0.0
+   },
+   {
+    "seed": 256,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.6 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 257,
+    "shape": "box",
+    "result": "grasp_miss",
+    "reason": null,
+    "place_err_mm": 206.5,
+    "tilt_deg": 90.0
+   }
+  ],
+  "camera_leave_one_out_median_mm": {
+   "n": 68,
+   "median": 2.5,
+   "p90": 3.9,
+   "max": 5.0
+  },
+  "camera_leave_one_out_worst_mm": {
+   "n": 68,
+   "median": 4.8,
+   "p90": 7.6,
+   "max": 10.2
+  },
+  "focal_err_abs_pct": {
+   "n": 68,
+   "median": 0.0,
+   "p90": 0.0,
+   "max": 0.0
+  },
+  "zero_err_abs_deg_step1": {
+   "n": 340,
+   "median": 1.5,
+   "p90": 3.1,
+   "max": 6.5
+  },
+  "zero_err_abs_deg_step3": {
+   "n": 340,
+   "median": 0.6,
+   "p90": 2.4,
+   "max": 6.5
+  },
+  "detection_err_mm": {
+   "n": 68,
+   "median": 1.8,
+   "p90": 3.7,
+   "max": 6.6
+  },
+  "detection_err_true_camera_mm": {
+   "n": 68,
+   "median": 0.7,
+   "p90": 1.6,
+   "max": 4.0
+  },
+  "place_err_mm_successes": {
+   "n": 62,
+   "median": 4.3,
+   "p90": 9.4,
+   "max": 15.6
+  },
+  "place_err_mm_all_done": {
+   "n": 64,
+   "median": 4.5,
+   "p90": 9.9,
+   "max": 995.4
+  },
+  "verify_err_mm": {
+   "n": 65,
+   "median": 8.6,
+   "p90": 18.1,
+   "max": 202.7
+  },
+  "plan_s": {
+   "n": 68,
+   "median": 1.0,
+   "p90": 1.5,
+   "max": 1.8
+  },
+  "motion_s": {
+   "n": 66,
+   "median": 30.0,
+   "p90": 37.5,
+   "max": 40.0
+  }
+ }
+}
