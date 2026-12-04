@@ -43,3 +43,7 @@ target/
 .DS_Store
 Thumbs.db
 MUJOCO_LOG.TXT
+
+# --- home kit: per-user calibration and run logs (written by v2d_demo/home/step*.py) ---
+home_calib/
+sim_calib/

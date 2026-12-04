@@ -1,0 +1,257 @@
+"""A simulated stand-in for your rig, so the whole kit can be run and tested without hardware.
+
+- SimArm answers like LeRobot's SO101Follower (degrees, gripper 0..100, send_action with max_relative_target),
+  but its readings follow a hidden joint map: offsets of a few degrees and some joints counting the other way,
+  as a real calibration can. The servos are position-only (no integral), so the arm sags under gravity.
+- SimWebcam renders RGB only (no depth) from a randomly placed camera with unknown intrinsics.
+- ScriptedUser plays you: it moves the limp arm when asked, touches stickers on the table with the fingertip
+  (to within about 1 mm), and clicks on images (to within about 1 px).
+The scoring at the end of a test reads the object's true pose; nothing in the pipeline does.
+"""
+import mujoco
+import numpy as np
+
+from .rig import JAW_RANGE, JointMap, Kin, arm_spec
+from sim.control import topdown_R
+from sim.scene import look_at_xyaxes
+
+REST_POSES = (np.array([0.0, -1.74, 1.57, 1.3, 0.0, 0.0]),    # folded down, gripper hanging in front of the base
+              np.array([0.0, -1.74, 1.2, -1.4, 0.0, 0.0]))    # folded up, gripper pointing up
+REST = REST_POSES[0]
+COLOURS = dict(red=(0.85, 0.12, 0.10), green=(0.15, 0.65, 0.25), blue=(0.15, 0.35, 0.85), yellow=(0.95, 0.80, 0.10),
+               orange=(0.95, 0.45, 0.08), purple=(0.55, 0.2, 0.75))
+
+
+def polar(r, a_deg):
+    return np.array([r * np.cos(np.radians(a_deg)), r * np.sin(np.radians(a_deg))])
+
+
+class SimRig:
+    def __init__(self, seed, shape=None, n_stickers=8, width=1280, height=720):
+        rng = self.rng = np.random.default_rng(seed)
+        self.W, self.H = width, height
+        spec = arm_spec()
+        wb = spec.worldbody
+        # ---- the object ----
+        self.shape = shape or rng.choice(['cylinder', 'box'])
+        self.colour_name = str(rng.choice(list(COLOURS)))
+        h = rng.uniform(0.045, 0.08)
+        if self.shape == 'cylinder':
+            r = rng.uniform(0.016, 0.028)
+            self.dims = dict(height=h, width=2 * r, length=2 * r)
+            gkw = dict(type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[r, h / 2, 0])
+        else:
+            a, b = sorted([rng.uniform(0.025, 0.05), rng.uniform(0.025, 0.07)])
+            self.dims = dict(height=h, width=a, length=b)
+            gkw = dict(type=mujoco.mjtGeom.mjGEOM_BOX, size=[b / 2, a / 2, h / 2])
+        # the arm starts folded (as LeRobot leaves it); objects are never put where the folded arm already is
+        self.rest = REST_POSES[int(rng.integers(2))]
+        rest_xy = Kin().cloud_world(self.rest)[:, :2]
+        clear = lambda p, r: np.linalg.norm(rest_xy - p, axis=1).min() > r + 0.02
+        half = 0.5 * np.hypot(self.dims['width'], self.dims['length'])
+        while True:
+            self.obj_xy = polar(rng.uniform(0.14, 0.25), rng.uniform(-55, 55))
+            self.place_xy = polar(rng.uniform(0.14, 0.25), rng.uniform(-55, 55))
+            if np.linalg.norm(self.obj_xy - self.place_xy) > 0.09 and clear(self.obj_xy, half) \
+                    and clear(self.place_xy, half):
+                break
+        yaw = rng.uniform(-np.pi, np.pi)
+        ob = wb.add_body(name='object', pos=[*self.obj_xy, h / 2 + 0.0005], quat=[np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
+        ob.add_freejoint(name='object')
+        mass = rng.uniform(0.02, 0.08)
+        X, Y = (self.dims['length'], self.dims['width'])
+        ob.explicitinertial = True
+        ob.mass = mass
+        ob.ipos = [0, 0, 0]                 # explicit: left unset, the compiled centre of mass is not the centre
+        ob.inertia = [mass * (Y ** 2 + h ** 2) / 12, mass * (X ** 2 + h ** 2) / 12, mass * (X ** 2 + Y ** 2) / 12]
+        ob.add_geom(name='object', **gkw, rgba=[*COLOURS[self.colour_name], 1], density=0,
+                    friction=[rng.uniform(0.6, 1.0), 0.005, 0.0001], condim=4, group=1)
+        # ---- stickers for the camera calibration: white paper dots, glued flat ----
+        self.stickers = []
+        for k in range(n_stickers):
+            for _ in range(200):
+                p = polar(rng.uniform(0.11, 0.28), rng.uniform(-60, 60))
+                if all(np.linalg.norm(p - q) > 0.06 for q in self.stickers) and np.linalg.norm(p - self.obj_xy) > 0.05:
+                    break
+            self.stickers.append(p)
+            wb.add_geom(name=f'sticker{k}', type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[0.005, 0.0002, 0],
+                        pos=[*p, 0.0002], rgba=[0.97, 0.97, 0.97, 1], contype=0, conaffinity=0, group=1)
+        self.stickers = np.array(self.stickers)
+        # ---- the webcam: somewhere around the workspace, 35-60 cm up, looking down at it ----
+        for _ in range(500):
+            az = np.radians(rng.uniform(-100, 100))
+            dist, up = rng.uniform(0.35, 0.6), rng.uniform(0.32, 0.6)
+            ctr = np.array([0.19, 0.0, 0.0]) + np.r_[rng.normal(0, 0.03, 2), 0]
+            pos = ctr + np.r_[dist * np.cos(az), dist * np.sin(az), up]
+            fovy = rng.uniform(42, 58)
+            if np.hypot(*pos[:2]) < 0.38:
+                continue
+            self._set_cam(pos, ctr, fovy)
+            ws = np.array([np.r_[polar(r, a), z] for r in (0.1, 0.3) for a in (-60, 0, 60) for z in (0, 0.08)])
+            uv = self.project_true(ws)
+            if (uv[:, 0] > 30).all() and (uv[:, 0] < self.W - 30).all() and (uv[:, 1] > 30).all() \
+                    and (uv[:, 1] < self.H - 30).all() and (self.Rcv @ (ws - pos).T)[2].min() > 0.1:
+                break
+        wb.add_camera(name='webcam', pos=list(pos), xyaxes=look_at_xyaxes(pos, ctr).tolist(), fovy=fovy)
+        self.cam_pos, self.fovy = pos, fovy
+        self.m = spec.compile()
+        self.d = mujoco.MjData(self.m)
+        self.d.qpos[:6] = self.rest
+        self.d.ctrl[:6] = self.rest
+        mujoco.mj_forward(self.m, self.d)
+        self.oid = self.m.body('object').id
+        # ---- the hidden joint map (what LeRobot would report) ----
+        flips = rng.random(5) < 0.3
+        closed = rng.uniform(0, 4) if rng.random() < 0.5 else rng.uniform(96, 100)
+        self.truth = JointMap(sign=np.where(flips, -1.0, 1.0).tolist(), zero_deg=rng.normal(0, 4, 5).tolist(),
+                              grip_closed=closed, grip_open=100 - closed)
+        self.kin = Kin()
+        self.renderer = None
+        self.arm, self.cam, self.clock, self.user = SimArm(self), SimWebcam(self), SimClock(self), ScriptedUser(self)
+
+    # ---- true camera (OpenCV convention), for the scripted clicks and for scoring only ----
+    def _set_cam(self, pos, target, fovy):
+        xy = look_at_xyaxes(pos, target)
+        x, y = xy[:3], xy[3:]
+        z = np.cross(x, y)
+        self.Rcv = np.stack([x, -y, -z])                  # world -> OpenCV camera
+        self.tcv = -self.Rcv @ pos
+        f = 0.5 * self.H / np.tan(np.radians(fovy) / 2)
+        self.Ktrue = np.array([[f, 0, self.W / 2 - 0.5], [0, f, self.H / 2 - 0.5], [0, 0, 1]])
+
+    def project_true(self, P):
+        Pc = (self.Rcv @ np.asarray(P, float).reshape(-1, 3).T).T + self.tcv
+        uv = Pc[:, :2] / Pc[:, 2:3]
+        return uv * [self.Ktrue[0, 0], self.Ktrue[1, 1]] + self.Ktrue[:2, 2]
+
+    def object_pose(self):                                  # scoring only
+        return self.d.xpos[self.oid].copy(), self.d.xmat[self.oid].reshape(3, 3).copy()
+
+    def render(self):
+        if self.renderer is None:
+            self.renderer = mujoco.Renderer(self.m, self.H, self.W)
+        self.renderer.update_scene(self.d, camera='webcam')
+        return self.renderer.render()
+
+    def close(self):
+        """Free the offscreen renderer (each one holds a GL context and frame buffers, ~175 MB)."""
+        if self.renderer is not None:
+            self.renderer.close()
+            self.renderer = None
+
+
+class SimArm:
+    """Answers like lerobot.robots.so_follower.SO101Follower(use_degrees=True)."""
+
+    def __init__(self, rig, max_step_deg=8.0):
+        self.rig, self.max_step = rig, max_step_deg
+        self.torque_on = True
+
+    def connect(self):
+        pass
+
+    def read(self):
+        a = self.rig.truth.to_action(self.rig.d.qpos[:6])
+        return {k: round(v / (360 / 4096)) * (360 / 4096) if k != 'gripper.pos' else round(v, 1) for k, v in a.items()}
+
+    def send(self, action):
+        present = self.read()
+        goal = {k: float(np.clip(v, present[k] - self.max_step, present[k] + self.max_step)) for k, v in action.items()}
+        q = self.rig.truth.to_q(goal)
+        q[5] = np.clip(q[5], *JAW_RANGE)
+        self.rig.d.ctrl[:6] = q
+        return goal
+
+    def torque(self, on):
+        self.torque_on = on
+        if on:
+            self.rig.d.ctrl[:6] = self.rig.d.qpos[:6]
+            self.rig.d.qvel[:] = 0
+
+    def disconnect(self):
+        pass
+
+
+class SimClock:
+    def __init__(self, rig):
+        self.rig = rig
+
+    def now(self):
+        return self.rig.d.time
+
+    def sleep_until(self, t):
+        d, m = self.rig.d, self.rig.m
+        while d.time < t - 1e-9:
+            if self.rig.arm.torque_on:
+                mujoco.mj_step(m, d)
+            else:
+                d.time += m.opt.timestep
+
+
+class SimWebcam:
+    def __init__(self, rig):
+        self.rig = rig
+
+    def read(self):
+        rgb = self.rig.render().astype(np.float32)
+        rgb += self.rig.rng.normal(0, 2.5, rgb.shape)                  # sensor noise
+        return np.clip(rgb[..., ::-1], 0, 255).astype(np.uint8)         # BGR, like OpenCV
+
+    def close(self):
+        pass
+
+
+class ScriptedUser:
+    """Does what the steps ask a person to do, with a person's imprecision."""
+
+    def __init__(self, rig):
+        self.rig = rig
+        self.touched = []
+        tk = Kin(rig.kin.m)
+        tk.rb.sid = tk.tip_id                                # IK for the fingertip instead of the TCP
+        self.tip_kin = tk
+
+    def _set(self, q):
+        assert not self.rig.arm.torque_on, 'the scripted person only moves the arm while its torque is off'
+        self.rig.d.qpos[:6] = q
+        self.rig.d.qvel[:] = 0
+        mujoco.mj_forward(self.rig.m, self.rig.d)
+
+    def ask(self, key, msg):
+        rng, q = self.rig.rng, self.rig.d.qpos[:6].copy()
+        if key == 'calib_pose':
+            q[:5] = rng.normal(0, np.radians(2), 5)                       # by eye: within a few degrees
+        elif key.startswith('move:'):
+            j = int(key.split(':')[1])
+            q[j] += rng.uniform(0.4, 0.7)                                 # in the direction the step asked for
+        elif key == 'grip_closed':
+            q[5] = JAW_RANGE[0]
+        elif key == 'grip_open':
+            q[5] = JAW_RANGE[1]
+        elif key == 'rest':
+            q = self.rig.rest.copy()
+        elif key.startswith('touch:'):
+            k = int(key.split(':')[1])
+            p = np.r_[self.rig.stickers[k] + rng.normal(0, 0.0012, 2), rng.uniform(0, 0.0008)]
+            az = np.arctan2(p[1], p[0]) + np.pi / 2
+            seed = np.r_[-np.arctan2(p[1], p[0]), -0.2, 0.8, 1.0, 0.0, 0.0]
+            q, e, _ = self.tip_kin.rb.ik(p, topdown_R(az), seed, w_rot=0.08, iters=200)
+            q[5] = 0.0
+            self.touched.append(k)
+        self._set(q)
+
+    def confirm(self, msg):
+        return True
+
+    def click(self, img, n, msg, key=None):
+        rng = self.rig.rng
+        if key == 'stickers':
+            P = np.c_[self.rig.stickers[self.touched[:n]], np.zeros(n)]
+        elif key == 'object':
+            pos, _ = self.rig.object_pose()
+            P = pos[None]
+        elif key == 'place':
+            P = np.r_[self.rig.place_xy, 0.0][None]
+        else:
+            raise ValueError(key)
+        return self.rig.project_true(P) + rng.normal(0, 1.0, (len(P), 2))

@@ -1,0 +1,257 @@
+# Home kit: your SO-101 and a webcam pick up an object and put it where you click
+
+This folder turns a LeRobot SO-101 follower arm and one ordinary USB webcam into a pick-and-place setup. The
+webcam finds a coloured object on the table, the arm picks it up and sets it down where you click, and the
+camera checks where it landed. It needs no depth camera, no training data and no GPU: about 15 minutes of
+one-time calibration, then each pick and place takes about half a minute.
+
+It uses the same pieces as the simulation in `../sim`: the SO-101 MuJoCo model for kinematics, and the carry
+motion learned from the human video demo (`../demo_ep11.json`). It adds four things you need at home:
+
+| Piece | What it does | File |
+|---|---|---|
+| Joint map | matches LeRobot's joint readings (degrees, gripper 0-100) to the model's joint angles | `procedures.py`, `rig.py` |
+| Webcam calibration | places the webcam in the robot's frame from 6-10 fingertip touches on paper dots | `procedures.py` |
+| Detection | finds the object by colour and fits an upright cylinder or box of its measured height to it | `vision.py` |
+| Plan and run | plans a vertical grasp, the learned carry and a set-down, checks it, then streams it to the arm at 30 Hz | `planner.py`, `executor.py` |
+
+**Status: tested only in simulation.** Nobody has run it on a real arm yet. The simulation randomises everything we
+could think of (see [What was tested](#what-was-tested)), and the hardware code path has been run against LeRobot
+0.7.0's own `SO101Follower` class with a simulated serial bus. A real arm will still surprise it: servo backlash,
+sagging under load, lighting and lens distortion are modelled roughly or not at all. Start slowly (see
+[Safety](#safety)).
+
+## What you need
+
+- **An SO-101 follower arm** that already works with LeRobot and has been calibrated with `lerobot-calibrate`. You
+  need its port (from `lerobot-find-port`) and the `--robot.id` you calibrated it with.
+- **The arm clamped to the table.** Its base must not shift, because everything is measured relative to it.
+- **A USB webcam on a stand, clamp or shelf**, 35-60 cm above the table and looking down at the area in front of the
+  robot (10-30 cm from the base, left to right) from the front or side. A gooseneck phone holder works. Leave it
+  where it is once you have calibrated.
+- **Even light**, without strong shadows or sunlight moving across the table.
+- **8 small flat markers**, such as white paper dots or round stickers about 1 cm across, on a plain table. Remove
+  them after step 3 if you like.
+- **Objects:** one colour that stands out from the table (red, blue, green, yellow; not white, grey or brown on a
+  wood table), upright, cylinder or box shaped. The side the gripper closes on can be up to 5.4 cm wide. Make them
+  3-8 cm tall and under 100 g; plastic cups, small cans, spice jars and toy blocks work. You also need a ruler to
+  measure them.
+- Optional but recommended: **a printed checkerboard** (OpenCV's 9x6 pattern) taped flat to cardboard, for step 2.
+
+## Install
+
+Use Python 3.12 or newer, in the same environment as your LeRobot (or a fresh one):
+
+```bash
+pip install "lerobot[feetech]" mujoco robot_descriptions scipy trimesh
+```
+
+LeRobot installs a build of OpenCV that cannot open windows, and the steps need windows for clicking. Swap it:
+
+```bash
+pip uninstall -y opencv-python-headless opencv-python
+```
+
+```bash
+pip install "opencv-python>=4.9,<4.14"
+```
+
+Get this repository and work from the `v2d_demo` folder:
+
+```bash
+git clone https://github.com/aebatirel/so101-viz.git
+```
+
+```bash
+cd so101-viz/v2d_demo
+```
+
+The first run downloads the SO-101 model files from GitHub (via `robot_descriptions`), so be online for it.
+
+## Try it in simulation first (5 minutes, no robot)
+
+Every step takes `--sim SEED`. It then runs on a simulated arm, table and webcam, and a scripted "person" does the
+hand steps. Images are saved instead of shown. Run the five steps once like this to see what each one asks and
+prints:
+
+```bash
+python -m home.step1_joints --sim 7 --calib-dir sim_calib
+```
+
+```bash
+python -m home.step3_camera --sim 7 --calib-dir sim_calib
+```
+
+```bash
+python -m home.step4_detect --sim 7 --calib-dir sim_calib
+```
+
+```bash
+python -m home.step5_pick_place --sim 7 --calib-dir sim_calib --execute
+```
+
+Then check that the kit works with *your* installed LeRobot. This runs the whole flow through LeRobot's
+`SO101Follower` (its unit conversions and safety clip) on top of a simulated arm. It should end with
+`3/3 succeeded`:
+
+```bash
+python -m home.test_lerobot
+```
+
+On a headless machine, add `MUJOCO_GL=egl` in front of the simulated commands.
+
+## The five steps on your robot
+
+All files go to `home_calib/` (change it with `--calib-dir`). Replace the port, camera index and robot id with
+yours. Steps 1 and 3 make the arm go limp: support it with your hand when the step starts.
+
+### Step 1: joint map (2 minutes, arm limp)
+
+```bash
+python -m home.step1_joints --port /dev/ttyACM0 --robot-id my_awesome_follower_arm
+```
+
+You hold the arm in LeRobot's calibration pose (the "L" pose from `lerobot-calibrate`), move each joint by about 30-40°
+in the direction it names, and open and close the gripper. This tells the kit which way each joint turns and where
+its zero is. Afterwards it shows the fingertip position live. Touch the table with the tip of the fixed jaw:
+**z should read about 0 cm** (within about 1 cm; step 3 refines it).
+
+### Step 2: lens (optional, 3 minutes)
+
+```bash
+python -m home.step2_lens --camera 0 --board 9x6 --square-mm 25
+```
+
+Hold the checkerboard in front of the webcam: tilted, near and far, in every corner of the image. Frames are
+captured automatically. A reprojection error below 0.5 px is good. Without this step, step 3 estimates the focal
+length from the markers instead (see the results below for what that costs).
+
+### Step 3: where the webcam is (5 minutes, arm limp)
+
+Stick 8 markers on the table, spread over the area 10-30 cm in front of the robot, left to right. Then:
+
+```bash
+python -m home.step3_camera --port /dev/ttyACM0 --camera 0 --markers 8
+```
+
+Touch the centre of each marker with the tip of the fixed jaw, pressing Enter at each one. Then fold the arm out of
+the way and click the markers **in the same order** in the webcam image. It prints the camera's accuracy, measured
+by leaving out each marker in turn: **below 5 mm is good**. Look at `home_calib/camera_check.jpg`: the green
+crosses should sit on your red clicks, and the white arcs (every 5 cm from the base) should look plausible. If the
+webcam or the robot moves later, repeat this step.
+
+### Step 4: teach the object (1 minute)
+
+Measure the object's height (and width) with a ruler, put it on the table within reach, and run:
+
+```bash
+python -m home.step4_detect --camera 0 --shape cylinder --height-cm 6.5 --width-cm 5
+```
+
+For a box use `--shape box --height-cm 5 --width-cm 3 --length-cm 4`. Click once on the object to teach its colour.
+A live view follows: move the object around and check that the green outline hugs it and the printed position
+changes sensibly (x is forward from the robot, y is to its left). Press q to quit.
+
+### Step 5: pick and place
+
+Put the arm in its rest pose and the object 14-25 cm from the base (the range tested in simulation). First a dry run, in which **nothing
+moves**:
+
+```bash
+python -m home.step5_pick_place --port /dev/ttyACM0 --camera 0
+```
+
+Click where the object should go. The planned motion is drawn on the webcam image (`home_calib/plan_preview.jpg`):
+- ghosts of the arm at the start (grey), the grasp (green), the lift (orange) and the set-down (blue)
+- the hand's path (cyan)
+- the target (magenta)
+
+**The grey ghost must sit on the real arm.** If it doesn't, redo step 3 (or steps 1 and 3). If the plan is refused,
+the message says why (out of reach, too wide, the gripper would hit something).
+
+When the preview looks right, run it for real:
+
+```bash
+python -m home.step5_pick_place --port /dev/ttyACM0 --camera 0 --execute
+```
+
+You can give the target as robot coordinates in cm instead of clicking, e.g. `--place-cm 20,-12`. Afterwards the
+camera looks again and prints how far from the target the object ended up. A log of each run goes to
+`home_calib/runs/`.
+
+## Safety
+
+- Keep the dry run habit: run step 5 without `--execute` first and look at the preview every time you change
+  something.
+- Keep your hand near the power switch or the USB cable. **Ctrl-C** stops the arm where it is. It is then asked
+  whether to move slowly back to the start pose.
+- The arm runs at half the planned speed by default (`--speed 0.5`). Raise it only after a few clean runs.
+- Every command goes through LeRobot's `max_relative_target` (8 degrees per command), so a wrong value can't
+  make a joint jump. The kit also stops the run if any joint lags its plan by more than 15 degrees, for example
+  when something blocks the arm.
+- If the gripper lands on the object instead of around it, the arm stops, opens and backs off. The same happens if
+  the object is not between the jaws after closing.
+- Keep the workspace clear of anything other than the object, and keep fingers out of the jaws.
+- In steps 1 and 3 the motors are switched off: hold the arm so it doesn't fall.
+
+## What was tested
+
+Everything was tested in simulation (MuJoCo, the official SO-101 model with servo models), with a new random scene
+for every trial:
+- **Object:** cylinder or box, 4.5-8 cm tall, 2.5-7 cm sides, 20-80 g, friction 0.6-1.0, placed 14-25 cm from the
+  base within ±55°, with a random target.
+- **Webcam:** a random position 35-60 cm away and 32-60 cm up, from the front or either side, with a 42-58° field
+  of view and sensor noise.
+- **Arm:** hidden joint-map errors of about ±4° per joint, random joint directions and gripper direction, encoder
+  quantisation, and LeRobot-style clipping.
+- **The scripted person:** holds the calibration pose within ±2°, touches markers within 1.2 mm and clicks within 1
+  pixel.
+
+Scoring uses the simulator's true object pose, which the kit itself never sees.
+
+RESULTS_TABLE
+
+The LeRobot check (`test_lerobot.py`) runs the same flow through LeRobot 0.7.0's `SO101Follower` with a fake serial
+bus and off-centre calibration ranges. It confirmed:
+- the motor names and units;
+- the degree conversion (reads agree with the simulated arm within 0.05°);
+- the 8° clip.
+
+RESULTS_LEROBOT
+
+**Not tested, because it needs the real arm:**
+- how closely the real servos follow (backlash, sag under load, the gripper's grip on slippery objects);
+- your lighting and table colour;
+- your webcam's lens distortion (the simulated webcam has none; step 2 measures it);
+- whether your LeRobot calibration's "L" pose matches the model's zero closely enough for step 1. Step 3 corrects
+  the shoulder, elbow and wrist zeros by up to a few degrees.
+
+## When something goes wrong
+
+| Symptom | Likely cause and fix |
+|---|---|
+| `OpenCV cannot open windows` | the headless OpenCV from LeRobot; see [Install](#install) |
+| step 1: z far from 0 when touching the table | the calibration pose was not held well, or a joint was moved the wrong way; redo step 1 |
+| step 3: leave-one-out error above 5 mm | a marker was clicked out of order or touched off-centre; markers bunched together; do step 2 |
+| step 3: a zero moved by more than 6° | step 1 was off, or the robot is not on the same table as the markers |
+| step 4: "object not found", or the outline is too small | pale or table-coloured object, or shadows; use a brighter object, even light, teach again |
+| step 5: grey ghost not on the arm | the webcam or robot moved since step 3, or step 1 is off; redo step 3 |
+| step 5: "unreachable" | the object or target is too close to the base or too far (14-25 cm was tested), or the side the gripper closes on is wider than 5.4 cm |
+| the gripper misses by about 1 cm | detection or calibration error; check the live view in step 4 against a ruler |
+| `STOPPED: ... lags its plan` | something blocked the arm, or the speed is too high for your servos; use `--speed 0.3` |
+
+## Files
+
+| File | Role |
+|---|---|
+| `step1_joints.py` ... `step5_pick_place.py` | the steps above |
+| `cli.py` | shared flags, the real or simulated rig |
+| `rig.py` | arm model, joint map, LeRobot arm, webcam, keyboard and mouse |
+| `procedures.py` | joint map, marker touches, zero refinement, camera fit, teaching the object |
+| `vision.py` | camera model, colour mask, object detection |
+| `planner.py` | grasp choice, path, carry, checks |
+| `executor.py` | 30 Hz streaming with lag checks, grasp check |
+| `preview.py` | plan drawn on the webcam image |
+| `simrig.py` | the simulated rig: arm, webcam, scripted person (used by `--sim` and the tests) |
+| `test_in_sim.py` | randomised trials: `python -m home.test_in_sim --trials 20 --lens estimated` |
+| `test_lerobot.py` | the same flow through your installed LeRobot |
