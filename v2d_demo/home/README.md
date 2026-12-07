@@ -25,19 +25,67 @@ sagging under load, lighting and lens distortion are modelled roughly or not at 
 
 - **An SO-101 follower arm** that already works with LeRobot and has been calibrated with `lerobot-calibrate`. You
   need its port (from `lerobot-find-port`) and the `--robot.id` you calibrated it with.
-- **The arm clamped to the table.** Its base must not shift, because everything is measured relative to it.
-- **A USB webcam on a stand, clamp or shelf**, 35-60 cm above the table and looking down at the area in front of the
-  robot (10-30 cm from the base, left to right) from the front or side. A gooseneck phone holder works. Leave it
-  where it is once you have calibrated.
-- **Even light**, without strong shadows or sunlight moving across the table.
-- **8 small flat markers**, such as white paper dots or round stickers about 1 cm across, on a plain table. Remove
-  them after step 3 if you like.
-- **Objects:** one colour that stands out from the table (red, blue, green, yellow; not white, grey or brown on a
-  wood table), upright, cylinder or box shaped. The side the gripper closes on works best **under 4.5 cm** (see the results); up to 5.4 cm is accepted but
-  holds less securely. Make them
-  3-8 cm tall and under 100 g; plastic cups, small cans, spice jars and toy blocks work. You also need a ruler to
-  measure them.
-- Optional but recommended: **a printed checkerboard** (OpenCV's 9x6 pattern) taped flat to cardboard, for step 2.
+- **The arm clamped to the table**, with the clamps from its kit or two C-clamps. Its base must not shift, because
+  everything is measured relative to it.
+- **A computer** with Python 3.12 and two free USB ports, one for the arm and one for the webcam.
+- **A USB webcam**, 720p or 1080p; a basic one is fine. If it has autofocus, fix its focus (see
+  [Webcam focus](#webcam-focus)).
+- **A mount that holds the webcam still**, 35-60 cm above the table and 35-60 cm from the work area, from the front
+  or side, looking down at it. The work area is 10-30 cm in front of the robot, left to right; the webcam must see
+  all of it and the arm. A webcam with a narrow view goes at the high, far end of that range. A desk clamp with an
+  arm, a gooseneck holder or a shelf is steadier than a light tripod. A tripod must be tall enough (most tabletop
+  ones are not) and its legs must stay out of the arm's reach, more than 50 cm from the base. Don't bump the mount
+  after step 3.
+- **A plain, matte surface** under the work area, about 60 × 40 cm: black or dark grey poster board, foam board, or a
+  thin cloth taped flat. No wrinkles, gloss or pattern. Keep it thin (under 2 mm), or stand the robot on it too, so
+  that the objects stand at the same level as the robot's base. It must not be the colour of your objects.
+- **Even light**: room light or a desk lamp, without strong shadows, glare on the objects, or sunlight moving across
+  the table.
+- **8 small flat markers**, such as round stickers or punched paper dots about 1 cm across, in a colour that stands
+  out from the surface (white on black) and is not your objects' colour. Remove them after step 3 if you like.
+- **Objects:** see [Choosing objects](#choosing-objects). You also need a ruler or calipers to measure them.
+- **A way to cut power:** plug the arm's power supply into a switched power strip within reach. The arm goes limp
+  when the power goes, so keep your hands clear of it.
+- Optional but recommended: **a printed checkerboard** (OpenCV's 9x6 pattern) taped flat to stiff board, for step 2.
+
+### Choosing objects
+
+The webcam finds the object by its colour, and the gripper closes on its sides from above. So the object should be:
+- **Narrow.** The side the gripper closes on must be under 5.4 cm; under 4.5 cm works best. In the simulated trials,
+  65 of 66 objects under 4.5 cm succeeded, and 28 of 31 at 4.5-5.4 cm. Ordinary drinking or party cups (7-9 cm
+  across) are too wide and are refused.
+- **Straight-sided and upright:** a cylinder or a box, 4.5-8 cm tall. Tapered cups were not tested; if you use one,
+  pick one with little taper.
+- **Rigid and not too light:** 20-80 g was tested; stay under 100 g. The gripper squeezes to 1.5 cm narrower than
+  the object, so a thin plastic cup would crush, and a very light object tips over when a jaw brushes it. Fill a cup
+  with rice, sand or modelling clay.
+- **One strong, matte colour:** red, orange, yellow, bright green or bright blue. Not white, grey, black or brown, and
+  not a colour that also appears on the arm, its cables, the clamps, the camera mount or the markers: the kit takes
+  the largest patch of the taught colour within reach. Give each object its own colour.
+
+Good choices are painted wooden toy blocks and cylinders, wooden dowel offcuts painted with matte acrylic, the
+smallest cups of a stacking-cup set, pill bottles or film canisters wrapped in coloured tape, and 3D-printed
+cylinders in a bright matte filament.
+
+### Webcam focus
+
+Step 3 measures the webcam's focal length, and an autofocus that refocuses (for example when the arm comes into
+view) changes it. A fixed-focus webcam needs nothing. Otherwise turn autofocus off and set the focus by hand on the
+table, before step 2 or 3, each time you plug the webcam in. On Linux, list the controls:
+
+```bash
+v4l2-ctl -d /dev/video0 --list-ctrls
+```
+
+Then switch autofocus off (older systems call the control `focus_auto`) and try focus values until the table looks
+sharp in step 4's live view:
+
+```bash
+v4l2-ctl -d /dev/video0 -c focus_automatic_continuous=0 -c focus_absolute=30
+```
+
+On Windows or macOS, use the webcam maker's app. If the focus changed after step 3, repeat step 3. Locking the
+exposure and white balance the same way also helps, but is less important.
 
 ## Install
 

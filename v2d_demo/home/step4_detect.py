@@ -1,7 +1,8 @@
 """Step 4: teach the object and watch it being found (1 minute, the arm stays where it is).
 
-Use one small object of a single bright colour that stands out from the table: a cup, can, jar or block, 2-6 cm
-wide, 3-8 cm tall, under 100 g. Measure its height (and, if you like, its width). Click on it once; its colour is
+Use one small, rigid object of a single bright colour that stands out from the table: a block, small jar or filled
+cup, under 4.5 cm wide on the side the gripper closes on (5.4 cm at most), 4.5-8 cm tall, under 100 g. See the
+README's "Choosing objects". Measure its height (and, if you like, its width). Click on it once; its colour is
 learned and saved with the size in <calib-dir>/object.json. Then the live view shows where the robot thinks it
 is (robot frame, cm). Move it around to see the estimate follow.
 

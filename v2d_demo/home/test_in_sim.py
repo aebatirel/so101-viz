@@ -47,6 +47,7 @@ CAMERAS = dict(
     kinect1=dict(width=640, height=480, cam_fovy=48.6),            # Kinect v1 colour camera, same placement
     kinect1_far=dict(width=640, height=480, cam_fovy=48.6,         # ... far enough for its depth (>= ~0.75 m)
                      cam_dist=(0.55, 0.75), cam_up=(0.5, 0.65)),
+    narrow=dict(cam_fovy=30.0, cam_dist=(0.55, 0.8), cam_up=(0.45, 0.7)),  # fixed-focus ~55 deg diagonal webcam
 )
 
 
