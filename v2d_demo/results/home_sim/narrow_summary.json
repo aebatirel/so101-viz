@@ -1,0 +1,143 @@
+{
+ "narrow_trials": {
+  "file": "narrow_trials.jsonl",
+  "trials": 100,
+  "success": 94,
+  "success_pct": 94.0,
+  "success_ci95_pct": [
+   87.5,
+   97.2
+  ],
+  "by_shape": {
+   "cylinder": "42/46",
+   "box": "52/54"
+  },
+  "outcomes": {
+   "done": 96,
+   "plan_failed": 2,
+   "aborted": 2
+  },
+  "failures": [
+   {
+    "seed": 202,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 160.9,
+    "tilt_deg": 84.9
+   },
+   {
+    "seed": 256,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.6 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 257,
+    "shape": "box",
+    "result": "aborted",
+    "reason": "joint 2 is 15 deg away from its target during approach: blocked or stalled",
+    "place_err_mm": 201.3,
+    "tilt_deg": 13.2
+   },
+   {
+    "seed": 260,
+    "shape": "box",
+    "result": "aborted",
+    "reason": "joint 3 is 15 deg away from its target during approach: blocked or stalled",
+    "place_err_mm": 161.1,
+    "tilt_deg": 48.9
+   },
+   {
+    "seed": 291,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 122.3,
+    "tilt_deg": 45.0
+   },
+   {
+    "seed": 295,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.4 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   }
+  ],
+  "camera_leave_one_out_median_mm": {
+   "n": 100,
+   "median": 2.8,
+   "p90": 3.8,
+   "max": 4.6
+  },
+  "camera_leave_one_out_worst_mm": {
+   "n": 100,
+   "median": 5.9,
+   "p90": 9.5,
+   "max": 15.2
+  },
+  "focal_err_abs_pct": {
+   "n": 100,
+   "median": 5.9,
+   "p90": 12.6,
+   "max": 40.0
+  },
+  "zero_err_abs_deg_step1": {
+   "n": 500,
+   "median": 1.4,
+   "p90": 3.3,
+   "max": 5.9
+  },
+  "zero_err_abs_deg_step3": {
+   "n": 500,
+   "median": 0.5,
+   "p90": 2.6,
+   "max": 5.9
+  },
+  "detection_err_mm": {
+   "n": 100,
+   "median": 1.7,
+   "p90": 3.6,
+   "max": 5.3
+  },
+  "detection_err_true_camera_mm": {
+   "n": 100,
+   "median": 0.7,
+   "p90": 1.9,
+   "max": 3.4
+  },
+  "place_err_mm_successes": {
+   "n": 94,
+   "median": 4.0,
+   "p90": 8.0,
+   "max": 11.9
+  },
+  "place_err_mm_all_done": {
+   "n": 96,
+   "median": 4.0,
+   "p90": 8.4,
+   "max": 160.9
+  },
+  "verify_err_mm": {
+   "n": 98,
+   "median": 8.0,
+   "p90": 16.2,
+   "max": 191.9
+  },
+  "plan_s": {
+   "n": 100,
+   "median": 1.0,
+   "p90": 1.3,
+   "max": 2.0
+  },
+  "motion_s": {
+   "n": 98,
+   "median": 30.3,
+   "p90": 37.4,
+   "max": 43.2
+  }
+ }
+}

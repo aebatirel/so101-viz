@@ -32,8 +32,8 @@ sagging under load, lighting and lens distortion are modelled roughly or not at 
   [Webcam focus](#webcam-focus)).
 - **A mount that holds the webcam still**, 35-60 cm above the table and 35-60 cm from the work area, from the front
   or side, looking down at it. The work area is 10-30 cm in front of the robot, left to right; the webcam must see
-  all of it and the arm. A webcam with a narrow view goes at the high, far end of that range. A desk clamp with an
-  arm, a gooseneck holder or a shelf is steadier than a light tripod. A tripod must be tall enough (most tabletop
+  all of it and the arm. A webcam with a narrow view (about 55° diagonal, common on basic models) needs to be
+  further: 55-80 cm away and 45-70 cm up. A desk clamp with an arm, a gooseneck holder or a shelf is steadier than a light tripod. A tripod must be tall enough (most tabletop
   ones are not) and its legs must stay out of the arm's reach, more than 50 cm from the base. Don't bump the mount
   after step 3.
 - **A plain, matte surface** under the work area, about 60 × 40 cm: black or dark grey poster board, foam board, or a
@@ -250,7 +250,7 @@ for every trial:
 - **Object:** cylinder or box, 4.5-8 cm tall, 2.5-7 cm sides, 20-80 g, friction 0.6-1.0, placed 14-25 cm from the
   base within ±55°, with a random target.
 - **Webcam:** a random position 35-60 cm away and 32-60 cm up, from the front or either side, with a 42-58° field
-  of view and sensor noise.
+  of view and sensor noise. A separate run tested a basic narrow webcam (see below).
 - **Arm:** hidden joint-map errors of about ±4° per joint, random joint directions and gripper direction, encoder
   quantisation, and LeRobot-style clipping.
 - **The scripted person:** holds the calibration pose within ±2°, touches markers within 1.2 mm and clicks within 1
@@ -305,6 +305,10 @@ bus and off-centre calibration ranges. It confirmed:
 - the motor names and units;
 - the degree conversion (reads agree with the simulated arm within 0.05°);
 - the 8° clip.
+
+A basic narrow webcam (30° vertical field of view, about 55° diagonal at 16:9) placed 55-80 cm away and 45-70 cm up,
+on the same 100 scenes without step 2, scored **94 / 100**: placement median 4.0 mm (90%: 8.0 mm), object seen within
+1.7 mm (median). Data: `../results/home_sim/narrow_*`.
 
 In 5 of 5 full runs through LeRobot's follower (seeds 500-504), the object was set down 3-11 mm from the target.
 
