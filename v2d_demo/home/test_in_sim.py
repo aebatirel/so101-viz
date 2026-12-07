@@ -42,10 +42,18 @@ def effective_error(rig, jm, xy, z):
     return rig.kin.tip(q_true)
 
 
-def trial(seed, lens_mode='estimated', n_markers=8, speed=0.5, save_dir=None, arm_factory=None):
+CAMERAS = dict(
+    webcam={},                                                     # random 1280x720 webcam, 35-60 cm away
+    kinect1=dict(width=640, height=480, cam_fovy=48.6),            # Kinect v1 colour camera, same placement
+    kinect1_far=dict(width=640, height=480, cam_fovy=48.6,         # ... far enough for its depth (>= ~0.75 m)
+                     cam_dist=(0.55, 0.75), cam_up=(0.5, 0.65)),
+)
+
+
+def trial(seed, lens_mode='estimated', n_markers=8, speed=0.5, save_dir=None, arm_factory=None, camera='webcam'):
     """One full run on a new simulated rig. `arm_factory(rig)` may wrap the simulated arm (test_lerobot.py puts
     LeRobot's own SO101Follower in front of it)."""
-    rig = SimRig(seed)
+    rig = SimRig(seed, **CAMERAS[camera])
     try:
         arm = arm_factory(rig) if arm_factory else rig.arm
         return _trial(rig, arm, seed, lens_mode, n_markers, speed, save_dir)
@@ -139,13 +147,14 @@ def main():
     ap.add_argument('--speed', type=float, default=0.5)
     ap.add_argument('--out', default=None)
     ap.add_argument('--seeds', default=None, help='comma-separated seeds instead of --seed0/--trials')
+    ap.add_argument('--camera', default='webcam', choices=list(CAMERAS), help='simulated camera model and placement')
     a = ap.parse_args()
     if a.out:
         os.makedirs(a.out, exist_ok=True)
     rows = []
     seeds = [int(x) for x in a.seeds.split(',')] if a.seeds else range(a.seed0, a.seed0 + a.trials)
     for s in seeds:
-        r = trial(s, a.lens, a.markers, a.speed, a.out)
+        r = trial(s, a.lens, a.markers, a.speed, a.out, camera=a.camera)
         rows.append(r)
         print(json.dumps({k: r.get(k) for k in ('seed', 'shape', 'result', 'success', 'det_err_mm', 'det_err_oracle_mm',
                                                 'place_err_mm', 'tilt_deg', 'reason')}), flush=True)

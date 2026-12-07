@@ -8,6 +8,8 @@ is a new random scene: object, camera, joint-map errors and the scripted person'
 | `final_trials_estimated_lens.jsonl`, `final_trials_known_lens.jsonl` | final run: seeds 200-299, code so101-viz 53fc3eb, one JSON line per trial |
 | `final_summary.json` | summary of the final run (`python -m home.summarize_trials`) |
 | `lerobot_loop_trials.jsonl` | seeds 500-504 through LeRobot 0.7.0's `SO101Follower` with a simulated serial bus (`home/test_lerobot.py`): 5/5 |
+| `kinect1_trials.jsonl`, `kinect1_summary.json` | same seeds, focal length estimated, a Kinect v1 colour camera (640x480, 48.6° vertical field of view) placed like the webcam (0.53-0.84 m from the workspace): 93/100 (`--camera kinect1`) |
+| `kinect1_far_trials.jsonl`, `kinect1_far_summary.json` | the same Kinect placed 0.72-0.99 m away, as its depth sensor would need: 92/100 (`--camera kinect1_far`) |
 | `b2_before_fixes_summary.json` | same seeds, the version before the wrist-zero fit, joint-limit margin, width refusal and turned-box check: 93/100 and 94/100 |
 | `b3_partial_summary.json` | an intermediate version (6° limit margin, no turned-box check), stopped after 68 of 100 seeds: 60/68 and 62/68 |
 

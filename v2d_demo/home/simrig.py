@@ -27,7 +27,10 @@ def polar(r, a_deg):
 
 
 class SimRig:
-    def __init__(self, seed, shape=None, n_stickers=8, width=1280, height=720):
+    def __init__(self, seed, shape=None, n_stickers=8, width=1280, height=720, cam_fovy=None, cam_dist=(0.35, 0.6),
+                 cam_up=(0.32, 0.6)):
+        """cam_fovy: a fixed vertical field of view (degrees) instead of a random webcam's 42-58. cam_dist, cam_up:
+        horizontal distance from the workspace and height of the camera (m). The same seed gives the same scene."""
         rng = self.rng = np.random.default_rng(seed)
         self.W, self.H = width, height
         spec = arm_spec()
@@ -80,10 +83,10 @@ class SimRig:
         # ---- the webcam: somewhere around the workspace, 35-60 cm up, looking down at it ----
         for _ in range(500):
             az = np.radians(rng.uniform(-100, 100))
-            dist, up = rng.uniform(0.35, 0.6), rng.uniform(0.32, 0.6)
+            dist, up = rng.uniform(*cam_dist), rng.uniform(*cam_up)
             ctr = np.array([0.19, 0.0, 0.0]) + np.r_[rng.normal(0, 0.03, 2), 0]
             pos = ctr + np.r_[dist * np.cos(az), dist * np.sin(az), up]
-            fovy = rng.uniform(42, 58)
+            fovy = rng.uniform(42, 58) if cam_fovy is None else cam_fovy
             if np.hypot(*pos[:2]) < 0.38:
                 continue
             self._set_cam(pos, ctr, fovy)
