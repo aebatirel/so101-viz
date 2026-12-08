@@ -1,0 +1,19 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x unreachable
+
+Scene 41000: failure unreachable; scorer: {"seat_offset_mm":1.6,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (2):
+  {"t":2.199999999999997,"ev":"detect","cx":0.1702624465794655,"cy":-0.10339342367533803,"R":0.08307889437264143,"H":0.041752088799239896,"kx":0.16147698959247386,"ky":-0.06269404351304987,"kh":0.022944422799719193,"gz":0.05277780846346654}
+  {"t":2.199999999999997,"ev":"grasp_pre_unreachable"}
+
+Scene 41001: failure unreachable; scorer: {"seat_offset_mm":0.8,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (2):
+  {"t":2.199999999999997,"ev":"detect","cx":0.16410298527929656,"cy":-0.14591365302106774,"R":0.08569729146823184,"H":0.045358904301980286,"kx":0.1562764704768613,"ky":-0.10285922952384531,"kh":0.022270401816251596,"gz":0.055999289361508706}
+  {"t":2.199999999999997,"ev":"grasp_pre_unreachable"}
+
+Scene 41002: failure unreachable; scorer: {"seat_offset_mm":1.5,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (2):
+  {"t":2.199999999999997,"ev":"detect","cx":0.17427566429763777,"cy":-0.07490885110162053,"R":0.07980479362631336,"H":0.04493647254006937,"kx":0.17048069622813167,"ky":-0.034875109008012474,"kh":0.02247087888471775,"gz":0.05578037606572393}
+  {"t":2.199999999999997,"ev":"grasp_pre_unreachable"}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
