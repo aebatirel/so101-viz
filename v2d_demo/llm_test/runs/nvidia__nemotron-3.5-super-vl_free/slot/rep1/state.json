@@ -180,5 +180,15 @@
  "code_version": "61ad0c3",
  "best_round": 5,
  "finished": "2026-12-08 14:30:57",
- "cost": 0
+ "cost": 0,
+ "final": {
+  "success": 0,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_5.py",
+  "failures": {
+   "grasp_miss": 99,
+   "perception": 1
+  }
+ }
 }

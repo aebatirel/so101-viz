@@ -1,0 +1,60 @@
+{
+ "task": "slot_lib",
+ "n": 100,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.037
+ ],
+ "failures": {
+  "perception": 1,
+  "unreachable": 0,
+  "grasp_miss": 99,
+  "dropped": 0,
+  "jammed": 0,
+  "twisted": 0,
+  "not_seated": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": null,
+  "cross_err_deg": null,
+  "b_tilt_deg": null,
+  "slot_err_mm": null
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 37.6,
+   "p95": 83.42,
+   "max": 89.6
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "slot_err_mm": {
+   "median": 102.5,
+   "p95": 123.38999999999999,
+   "max": 138.2
+  }
+ },
+ "sim_time_s_median": 6.6,
+ "wall_s_total": 146.6,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3.5-super-vl_free/slot/rep1/program_5.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 42100
+ }
+}

@@ -126,6 +126,68 @@ python llm_test/run_llm.py final --run llm_test/runs/<model>/<task>/rep1        
 
 The OpenRouter key is injected by the network proxy; it is never in the code or the repository.
 
+## Results, repetition 1: free models (2026-12-08)
+
+`python llm_test/summarise.py` rebuilds the full table (dev rounds, tokens, time) from the run directories; its output
+on this date is in `results_summary.md`.
+
+**Reference programs** (`programs/*.py`, defaults), scored with `score_reference.py`.
+- Final seeds, same conditions as the models' programs: proxy, strict scoring, the time limits, no diagnostics.
+- Code e9e7157 at the start; the commits recorded per task differ only in result files.
+- `programs/`, `actions/` and the runner are identical from e9e7157 to 3fa9ad0.
+
+| task | final (of 100), Wilson 95 % |
+|---|---|
+| slot | 100/100 (0.96-1.00) |
+| lid | 100/100 (0.96-1.00) |
+| pour | 100/100 (0.96-1.00) |
+
+**Models**, the best development round scored once on 100 final seeds:
+
+| model | task | dev successes per round (of 20) | final (of 100), Wilson 95 % | final failures | rounds cut off at 32k |
+|---|---|---|---|---|---|
+| Gemma 4 31B (`gemini/gemma-4-31b-it`) | slot | 0 0 0 0 **5** | **12/100 (0.07-0.20)** | unreachable 72, not_seated 7, grasp_miss 5, dropped 3, jammed 1 | 0 of 5 |
+| | lid | 0 0 0 0 0 | 0/100 (0.00-0.04) | unreachable 99, grasp_miss 1 | 0 of 5 |
+| | pour | 0 0 0 0 0 | 0/100 (0.00-0.04) | knocked_target 99, grasp_miss 1 | 0 of 5 |
+| Nemotron 3.5 Super VL (`nvidia/nemotron-3.5-super-vl:free`) | slot | - - - 0 0 | 0/100 (0.00-0.04) | grasp_miss 99, perception 1 | 2 of 5 (round 3 failed the static check) |
+| | lid | - - - 0 0 | 0/100 (0.00-0.04) | unreachable 100 | 3 of 5 |
+| | pour | - - - 0 0 | 0/100 (0.00-0.04) | unreachable 96, grasp_miss 4 | 3 of 5 |
+| Gemma 4 26B-A4B (`gemini/gemma-4-26b-a4b-it`) | slot | 0 0 **1** 0 0 | being scored | | 0 of 5 |
+| | lid | 0 0 0 0 0 | being scored | | 0 of 5 |
+| | pour | running | | | |
+
+- `-`: a round with no program (cut off at the output limit, or rejected by the static check).
+- **Cost:** $0. Gemma runs on the Gemini API free tier; Nemotron is on OpenRouter's free tier.
+
+**What this shows (measured):**
+- No free model wrote a program that works reliably on any task. The best is Gemma 4 31B on slot: 12/100, against
+  100/100 for the reference program.
+- **Feedback helps, slowly:** every non-zero result came in round 3 or later.
+- **Dev overstates the final:** Gemma 4 31B slot went from 5/20 on dev to 12/100 on final.
+  - Picking the best of 5 rounds on 20 seeds is optimistic.
+  - The two are within each other's intervals: 5/20 has Wilson 0.11-0.47.
+- **Nemotron 3.5 Super VL** used its whole 32k output budget on reasoning in 8 of 15 rounds and returned no program.
+  - It therefore had only 2 rounds with feedback per task.
+
+**Failure modes, from the feedback files and the programs' own logs:**
+- **Crashes from array-shape mistakes** are the most common crash: mixing 2-D (xy) and 3-D points, and matmul
+  shape errors. Also a wrong argument type and an undefined name. 8 of the 27 Gemma rounds so far crashed on every
+  scene.
+- **Reachability:**
+  - In 62 of the 72 unreachable slot scenes, Gemma 4 31B's program stopped at its first grasp pose for B. It tries
+    one gripper yaw, `az_B + 90°`.
+  - The reference program instead enumerates the grasp side and closing direction (`plan_options`) and checks every
+    waypoint before it commits.
+  - The lid program did search six yaws and still failed; which step was out of reach is not traced.
+- **Pour:** the final program knocked the target over in 99 of 100 scenes.
+
+**Hypothesis, untested:**
+- A library primitive that returns the reachable grasp options for a part would lift these scores, because writing
+  that search is where the programs fail. CaP-X reports that success rises with higher-level primitives.
+- Falsifying experiment: a protocol version 2, with that primitive added to the API, run on the dev seeds only with
+  the same models. No change in the rate of `unreachable` failures falsifies it.
+- It needs new final seeds, because the final seeds above are spent.
+
 ## Pilot (2026-12-08, free model, pipeline check only; not part of the comparison)
 
 - **Run:** `nvidia/nemotron-3-ultra-550b-a55b:free`, slot, repetition 0. Output in

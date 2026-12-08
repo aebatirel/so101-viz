@@ -3,3 +3,15 @@ slot: 100/100 {}
 lid: 100/100 {}
 pour: 100/100 {}
 === final gemini__gemma-4-31b-it/slot 15:47:32
+final: 12/100 {'dropped': 3, 'jammed': 1, 'unreachable': 72, 'not_seated': 7, 'grasp_miss': 5}
+=== final gemini__gemma-4-31b-it/lid 15:48:28
+final: 0/100 {'unreachable': 99, 'grasp_miss': 1}
+=== final gemini__gemma-4-31b-it/pour 15:49:21
+final: 0/100 {'grasp_miss': 1, 'knocked_target': 99}
+=== final nvidia__nemotron-3.5-super-vl_free/slot 15:53:47
+final: 0/100 {'grasp_miss': 99, 'perception': 1}
+=== final nvidia__nemotron-3.5-super-vl_free/lid 15:56:14
+final: 0/100 {'unreachable': 100}
+=== final nvidia__nemotron-3.5-super-vl_free/pour 15:57:06
+final: 0/100 {'grasp_miss': 4, 'unreachable': 96}
+FINALSDONE

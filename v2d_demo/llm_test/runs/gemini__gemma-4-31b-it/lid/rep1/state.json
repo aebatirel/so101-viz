@@ -124,5 +124,15 @@
  "code_version": "b0c4ca4",
  "best_round": 5,
  "finished": "2026-12-08 15:24:22",
- "cost": 0
+ "cost": 0,
+ "final": {
+  "success": 0,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_5.py",
+  "failures": {
+   "unreachable": 99,
+   "grasp_miss": 1
+  }
+ }
 }

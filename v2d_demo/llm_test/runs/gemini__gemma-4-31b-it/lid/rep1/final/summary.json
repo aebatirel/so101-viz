@@ -1,0 +1,50 @@
+{
+ "task": "lid_lib",
+ "n": 100,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.037
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 99,
+  "grasp_miss": 1,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 0,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": null,
+  "seat_tilt_deg": null,
+  "aside_err_mm": null
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 1.1,
+   "p95": 2.3,
+   "max": 3.4
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.3
+  },
+  "aside_err_mm": null
+ },
+ "sim_time_s_median": 2.2,
+ "wall_s_total": 52.1,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/gemini__gemma-4-31b-it/lid/rep1/program_5.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 41100
+ }
+}

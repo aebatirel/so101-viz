@@ -1,0 +1,156 @@
+seed 40102: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40100: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40103: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40101: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40104: unreachable  poured_frac 0.029 spilled_frac 0.971 left_frac 0.0 peak_tilt_deg None
+seed 40106: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40107: unreachable  poured_frac 0.024 spilled_frac 0.976 left_frac 0.0 peak_tilt_deg None
+seed 40105: grasp_miss  poured_frac 0.0 spilled_frac 0.132 left_frac 0.868 peak_tilt_deg None
+seed 40110: unreachable  poured_frac 0.032 spilled_frac 0.968 left_frac 0.0 peak_tilt_deg None
+seed 40108: unreachable  poured_frac 0.048 spilled_frac 0.952 left_frac 0.0 peak_tilt_deg None
+seed 40111: unreachable  poured_frac 0.022 spilled_frac 0.978 left_frac 0.0 peak_tilt_deg None
+seed 40109: unreachable  poured_frac 0.022 spilled_frac 0.978 left_frac 0.0 peak_tilt_deg None
+seed 40112: unreachable  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40115: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40113: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40114: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40116: unreachable  poured_frac 0.033 spilled_frac 0.967 left_frac 0.0 peak_tilt_deg None
+seed 40117: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40119: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40118: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40120: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40122: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40121: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40123: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40124: unreachable  poured_frac 0.024 spilled_frac 0.976 left_frac 0.0 peak_tilt_deg None
+seed 40126: unreachable  poured_frac 0.026 spilled_frac 0.974 left_frac 0.0 peak_tilt_deg None
+seed 40127: grasp_miss  poured_frac 0.0 spilled_frac 0.975 left_frac 0.025 peak_tilt_deg None
+seed 40125: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40128: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40130: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40129: unreachable  poured_frac 0.022 spilled_frac 0.978 left_frac 0.0 peak_tilt_deg None
+seed 40131: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40132: unreachable  poured_frac 0.051 spilled_frac 0.949 left_frac 0.0 peak_tilt_deg None
+seed 40136: unreachable  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40134: unreachable  poured_frac 0.044 spilled_frac 0.956 left_frac 0.0 peak_tilt_deg None
+seed 40133: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40135: unreachable  poured_frac 0.032 spilled_frac 0.968 left_frac 0.0 peak_tilt_deg None
+seed 40137: unreachable  poured_frac 0.07 spilled_frac 0.93 left_frac 0.0 peak_tilt_deg None
+seed 40140: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40139: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40138: unreachable  poured_frac 0.048 spilled_frac 0.952 left_frac 0.0 peak_tilt_deg None
+seed 40141: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40142: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40144: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40143: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40145: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40146: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40147: unreachable  poured_frac 0.054 spilled_frac 0.946 left_frac 0.0 peak_tilt_deg None
+seed 40148: unreachable  poured_frac 0.05 spilled_frac 0.95 left_frac 0.0 peak_tilt_deg None
+seed 40149: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40150: unreachable  poured_frac 0.026 spilled_frac 0.974 left_frac 0.0 peak_tilt_deg None
+seed 40151: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40152: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40154: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40153: unreachable  poured_frac 0.023 spilled_frac 0.977 left_frac 0.0 peak_tilt_deg None
+seed 40155: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40156: grasp_miss  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40157: unreachable  poured_frac 0.028 spilled_frac 0.972 left_frac 0.0 peak_tilt_deg None
+seed 40158: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40159: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40160: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40162: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40163: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40161: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40164: unreachable  poured_frac 0.057 spilled_frac 0.943 left_frac 0.0 peak_tilt_deg None
+seed 40165: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40166: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40167: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40168: grasp_miss  poured_frac 0.0 spilled_frac 0.938 left_frac 0.062 peak_tilt_deg None
+seed 40169: unreachable  poured_frac 0.033 spilled_frac 0.967 left_frac 0.0 peak_tilt_deg None
+seed 40170: unreachable  poured_frac 0.022 spilled_frac 0.978 left_frac 0.0 peak_tilt_deg None
+seed 40171: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40172: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40173: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40174: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40175: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40176: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40177: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40178: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40179: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40182: unreachable  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40180: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40181: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40183: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40184: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40186: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40185: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40187: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40188: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40189: unreachable  poured_frac 0.056 spilled_frac 0.917 left_frac 0.028 peak_tilt_deg None
+seed 40190: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40191: unreachable  poured_frac 0.028 spilled_frac 0.972 left_frac 0.0 peak_tilt_deg None
+seed 40192: unreachable  poured_frac 0.029 spilled_frac 0.971 left_frac 0.0 peak_tilt_deg None
+seed 40193: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40194: unreachable  poured_frac 0.031 spilled_frac 0.969 left_frac 0.0 peak_tilt_deg None
+seed 40195: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40196: unreachable  poured_frac 0.07 spilled_frac 0.93 left_frac 0.0 peak_tilt_deg None
+seed 40197: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40198: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+seed 40199: unreachable  poured_frac 0.0 spilled_frac 1.0 left_frac 0.0 peak_tilt_deg None
+{
+ "task": "pour_lib",
+ "n": 100,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.037
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 96,
+  "grasp_miss": 4,
+  "dropped_cup": 0,
+  "knocked_target": 0,
+  "spilled": 0,
+  "not_poured": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "poured_frac": null,
+  "spilled_frac": null,
+  "left_frac": null,
+  "peak_tilt_deg": null
+ },
+ "metrics_all": {
+  "poured_frac": {
+   "median": 0.0,
+   "p95": 0.05114999999999999,
+   "max": 0.07
+  },
+  "spilled_frac": {
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "left_frac": {
+   "median": 0.0,
+   "p95": 0.10229999999999771,
+   "max": 1.0
+  },
+  "peak_tilt_deg": null
+ },
+ "sim_time_s_median": 13.6,
+ "wall_s_total": 123.2,
+ "workers": 4,
+ "config": {
+  "task": "pour_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3.5-super-vl_free/pour/rep1/program_5.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 40100
+ }
+}

@@ -1,0 +1,160 @@
+seed 42103: grasp_miss  seat_height_mm -0.0 cross_err_deg 40.0 b_tilt_deg 0.0 slot_err_mm 109.0
+seed 42101: grasp_miss  seat_height_mm -0.0 cross_err_deg 59.4 b_tilt_deg 0.0 slot_err_mm 114.6
+seed 42102: grasp_miss  seat_height_mm -0.0 cross_err_deg 21.8 b_tilt_deg 0.0 slot_err_mm 84.3
+seed 42100: grasp_miss  seat_height_mm -0.0 cross_err_deg 24.2 b_tilt_deg 0.0 slot_err_mm 101.1
+seed 42104: grasp_miss  seat_height_mm -0.0 cross_err_deg 61.8 b_tilt_deg 0.0 slot_err_mm 95.1
+seed 42105: grasp_miss  seat_height_mm -0.0 cross_err_deg 30.6 b_tilt_deg 0.0 slot_err_mm 115.1
+seed 42106: grasp_miss  seat_height_mm -0.0 cross_err_deg 20.7 b_tilt_deg 0.0 slot_err_mm 92.4
+seed 42107: grasp_miss  seat_height_mm -0.0 cross_err_deg 58.7 b_tilt_deg 0.0 slot_err_mm 112.0
+seed 42109: grasp_miss  seat_height_mm -0.0 cross_err_deg 73.5 b_tilt_deg 0.0 slot_err_mm 112.1
+seed 42108: grasp_miss  seat_height_mm -0.0 cross_err_deg 45.9 b_tilt_deg 0.0 slot_err_mm 105.1
+seed 42110: grasp_miss  seat_height_mm -0.0 cross_err_deg 37.1 b_tilt_deg 0.0 slot_err_mm 121.7
+seed 42111: grasp_miss  seat_height_mm -0.0 cross_err_deg 5.8 b_tilt_deg 0.0 slot_err_mm 94.6
+seed 42113: grasp_miss  seat_height_mm -0.0 cross_err_deg 12.4 b_tilt_deg 0.0 slot_err_mm 78.3
+seed 42112: grasp_miss  seat_height_mm -0.0 cross_err_deg 18.4 b_tilt_deg 0.0 slot_err_mm 107.5
+seed 42114: grasp_miss  seat_height_mm -0.0 cross_err_deg 9.0 b_tilt_deg 0.0 slot_err_mm 84.0
+seed 42115: grasp_miss  seat_height_mm -0.0 cross_err_deg 5.5 b_tilt_deg 0.0 slot_err_mm 103.9
+seed 42116: grasp_miss  seat_height_mm -0.0 cross_err_deg 45.8 b_tilt_deg 0.0 slot_err_mm 79.3
+seed 42118: grasp_miss  seat_height_mm -0.0 cross_err_deg 67.7 b_tilt_deg 0.0 slot_err_mm 111.9
+seed 42117: grasp_miss  seat_height_mm -0.0 cross_err_deg 47.2 b_tilt_deg 0.0 slot_err_mm 87.0
+seed 42119: grasp_miss  seat_height_mm -0.0 cross_err_deg 18.3 b_tilt_deg 0.0 slot_err_mm 86.9
+seed 42120: grasp_miss  seat_height_mm -0.0 cross_err_deg 27.9 b_tilt_deg 0.0 slot_err_mm 106.2
+seed 42122: grasp_miss  seat_height_mm -0.0 cross_err_deg 51.5 b_tilt_deg 0.0 slot_err_mm 97.6
+seed 42121: grasp_miss  seat_height_mm -0.0 cross_err_deg 28.8 b_tilt_deg 0.0 slot_err_mm 103.8
+seed 42123: grasp_miss  seat_height_mm -0.0 cross_err_deg 65.2 b_tilt_deg 0.0 slot_err_mm 99.2
+seed 42124: grasp_miss  seat_height_mm -0.0 cross_err_deg 82.8 b_tilt_deg 0.0 slot_err_mm 120.1
+seed 42125: grasp_miss  seat_height_mm -0.0 cross_err_deg 18.2 b_tilt_deg 0.0 slot_err_mm 122.6
+seed 42126: grasp_miss  seat_height_mm -0.0 cross_err_deg 48.3 b_tilt_deg 0.0 slot_err_mm 102.5
+seed 42127: grasp_miss  seat_height_mm -0.0 cross_err_deg 18.6 b_tilt_deg 0.0 slot_err_mm 100.1
+seed 42128: grasp_miss  seat_height_mm -0.0 cross_err_deg 74.8 b_tilt_deg 0.0 slot_err_mm 125.9
+seed 42130: grasp_miss  seat_height_mm -0.0 cross_err_deg 32.9 b_tilt_deg 0.0 slot_err_mm 110.4
+seed 42129: grasp_miss  seat_height_mm -0.0 cross_err_deg 57.1 b_tilt_deg 0.0 slot_err_mm 101.5
+seed 42131: grasp_miss  seat_height_mm -0.0 cross_err_deg 48.6 b_tilt_deg 0.0 slot_err_mm 92.3
+seed 42132: grasp_miss  seat_height_mm -0.0 cross_err_deg 7.7 b_tilt_deg 0.0 slot_err_mm 112.1
+seed 42133: grasp_miss  seat_height_mm -0.0 cross_err_deg 57.1 b_tilt_deg 0.0 slot_err_mm 104.5
+seed 42134: grasp_miss  seat_height_mm -0.0 cross_err_deg 53.9 b_tilt_deg 0.0 slot_err_mm 103.4
+seed 42135: grasp_miss  seat_height_mm -0.0 cross_err_deg 68.7 b_tilt_deg 0.0 slot_err_mm 73.6
+seed 42136: grasp_miss  seat_height_mm -0.0 cross_err_deg 75.1 b_tilt_deg 0.0 slot_err_mm 90.9
+seed 42137: grasp_miss  seat_height_mm -0.0 cross_err_deg 4.6 b_tilt_deg 0.0 slot_err_mm 97.7
+seed 42138: grasp_miss  seat_height_mm -0.0 cross_err_deg 85.1 b_tilt_deg 0.0 slot_err_mm 86.0
+seed 42139: grasp_miss  seat_height_mm -0.0 cross_err_deg 84.9 b_tilt_deg 0.0 slot_err_mm 100.2
+seed 42140: grasp_miss  seat_height_mm -0.0 cross_err_deg 38.0 b_tilt_deg 0.0 slot_err_mm 100.5
+seed 42141: grasp_miss  seat_height_mm -0.0 cross_err_deg 66.8 b_tilt_deg 0.0 slot_err_mm 120.5
+seed 42142: grasp_miss  seat_height_mm -0.0 cross_err_deg 31.4 b_tilt_deg 0.0 slot_err_mm 105.9
+seed 42143: grasp_miss  seat_height_mm -0.0 cross_err_deg 1.4 b_tilt_deg 0.0 slot_err_mm 95.9
+seed 42144: grasp_miss  seat_height_mm -0.0 cross_err_deg 28.0 b_tilt_deg 0.0 slot_err_mm 109.4
+seed 42145: grasp_miss  seat_height_mm -0.0 cross_err_deg 41.3 b_tilt_deg 0.0 slot_err_mm 90.9
+seed 42146: grasp_miss  seat_height_mm -0.0 cross_err_deg 61.5 b_tilt_deg 0.0 slot_err_mm 81.6
+seed 42147: grasp_miss  seat_height_mm -0.0 cross_err_deg 15.0 b_tilt_deg 0.0 slot_err_mm 97.5
+seed 42149: grasp_miss  seat_height_mm -0.0 cross_err_deg 13.0 b_tilt_deg 0.0 slot_err_mm 96.0
+seed 42148: grasp_miss  seat_height_mm -0.0 cross_err_deg 58.0 b_tilt_deg 0.0 slot_err_mm 89.0
+seed 42150: grasp_miss  seat_height_mm -0.0 cross_err_deg 82.6 b_tilt_deg 0.0 slot_err_mm 75.6
+seed 42151: grasp_miss  seat_height_mm -0.0 cross_err_deg 8.3 b_tilt_deg 0.0 slot_err_mm 72.5
+seed 42152: grasp_miss  seat_height_mm -0.0 cross_err_deg 31.1 b_tilt_deg 0.0 slot_err_mm 106.9
+seed 42154: grasp_miss  seat_height_mm -0.0 cross_err_deg 22.2 b_tilt_deg 0.0 slot_err_mm 98.3
+seed 42153: grasp_miss  seat_height_mm -0.0 cross_err_deg 71.0 b_tilt_deg 0.0 slot_err_mm 102.5
+seed 42155: grasp_miss  seat_height_mm -0.0 cross_err_deg 16.8 b_tilt_deg 0.0 slot_err_mm 71.4
+seed 42156: grasp_miss  seat_height_mm -0.0 cross_err_deg 31.4 b_tilt_deg 0.0 slot_err_mm 88.4
+seed 42157: grasp_miss  seat_height_mm -0.0 cross_err_deg 37.2 b_tilt_deg 0.0 slot_err_mm 85.9
+seed 42158: grasp_miss  seat_height_mm -0.0 cross_err_deg 10.4 b_tilt_deg 0.0 slot_err_mm 77.4
+seed 42159: grasp_miss  seat_height_mm -0.0 cross_err_deg 17.7 b_tilt_deg 0.0 slot_err_mm 108.7
+seed 42162: perception  seat_height_mm -0.0 cross_err_deg 83.4 b_tilt_deg 0.0 slot_err_mm 103.5
+seed 42160: grasp_miss  seat_height_mm -0.0 cross_err_deg 36.7 b_tilt_deg 0.0 slot_err_mm 83.6
+seed 42161: grasp_miss  seat_height_mm -0.0 cross_err_deg 77.2 b_tilt_deg 0.0 slot_err_mm 77.9
+seed 42163: grasp_miss  seat_height_mm -0.0 cross_err_deg 58.5 b_tilt_deg 0.0 slot_err_mm 103.2
+seed 42164: grasp_miss  seat_height_mm -0.0 cross_err_deg 12.9 b_tilt_deg 0.0 slot_err_mm 119.9
+seed 42165: grasp_miss  seat_height_mm -0.0 cross_err_deg 74.9 b_tilt_deg 0.0 slot_err_mm 117.3
+seed 42167: grasp_miss  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 118.7
+seed 42166: grasp_miss  seat_height_mm -0.0 cross_err_deg 89.6 b_tilt_deg 0.0 slot_err_mm 107.6
+seed 42168: grasp_miss  seat_height_mm -0.0 cross_err_deg 4.8 b_tilt_deg 0.0 slot_err_mm 114.4
+seed 42169: grasp_miss  seat_height_mm -0.0 cross_err_deg 87.8 b_tilt_deg 0.0 slot_err_mm 97.0
+seed 42170: grasp_miss  seat_height_mm -0.0 cross_err_deg 22.1 b_tilt_deg 0.0 slot_err_mm 90.4
+seed 42171: grasp_miss  seat_height_mm -0.0 cross_err_deg 67.0 b_tilt_deg 0.0 slot_err_mm 83.1
+seed 42172: grasp_miss  seat_height_mm -0.0 cross_err_deg 71.5 b_tilt_deg 0.0 slot_err_mm 107.3
+seed 42173: grasp_miss  seat_height_mm -0.0 cross_err_deg 28.2 b_tilt_deg 0.0 slot_err_mm 107.5
+seed 42175: grasp_miss  seat_height_mm -0.0 cross_err_deg 47.6 b_tilt_deg 0.0 slot_err_mm 109.1
+seed 42174: grasp_miss  seat_height_mm -0.0 cross_err_deg 4.7 b_tilt_deg 0.0 slot_err_mm 128.2
+seed 42176: grasp_miss  seat_height_mm -0.0 cross_err_deg 38.5 b_tilt_deg 0.0 slot_err_mm 105.9
+seed 42177: grasp_miss  seat_height_mm -0.0 cross_err_deg 51.8 b_tilt_deg 0.0 slot_err_mm 93.5
+seed 42178: grasp_miss  seat_height_mm -0.0 cross_err_deg 60.8 b_tilt_deg 0.0 slot_err_mm 102.2
+seed 42179: grasp_miss  seat_height_mm -0.0 cross_err_deg 23.3 b_tilt_deg 0.0 slot_err_mm 103.4
+seed 42180: grasp_miss  seat_height_mm -0.0 cross_err_deg 54.4 b_tilt_deg 0.0 slot_err_mm 97.1
+seed 42181: grasp_miss  seat_height_mm -0.0 cross_err_deg 76.2 b_tilt_deg 0.0 slot_err_mm 93.9
+seed 42182: grasp_miss  seat_height_mm -0.0 cross_err_deg 11.7 b_tilt_deg 0.0 slot_err_mm 123.3
+seed 42183: grasp_miss  seat_height_mm -0.0 cross_err_deg 29.1 b_tilt_deg 0.0 slot_err_mm 90.7
+seed 42184: grasp_miss  seat_height_mm -0.0 cross_err_deg 67.3 b_tilt_deg 0.0 slot_err_mm 93.0
+seed 42186: grasp_miss  seat_height_mm -0.0 cross_err_deg 83.8 b_tilt_deg 0.0 slot_err_mm 125.1
+seed 42185: grasp_miss  seat_height_mm -0.0 cross_err_deg 11.3 b_tilt_deg 0.0 slot_err_mm 126.1
+seed 42187: grasp_miss  seat_height_mm -0.0 cross_err_deg 30.0 b_tilt_deg 0.0 slot_err_mm 97.0
+seed 42188: grasp_miss  seat_height_mm -0.0 cross_err_deg 30.2 b_tilt_deg 0.0 slot_err_mm 85.6
+seed 42189: grasp_miss  seat_height_mm -0.0 cross_err_deg 33.0 b_tilt_deg 0.0 slot_err_mm 118.8
+seed 42190: grasp_miss  seat_height_mm -0.0 cross_err_deg 19.8 b_tilt_deg 0.0 slot_err_mm 114.5
+seed 42191: grasp_miss  seat_height_mm -0.0 cross_err_deg 4.3 b_tilt_deg 0.0 slot_err_mm 107.8
+seed 42192: grasp_miss  seat_height_mm -0.0 cross_err_deg 38.9 b_tilt_deg 0.0 slot_err_mm 72.2
+seed 42193: grasp_miss  seat_height_mm -0.0 cross_err_deg 46.4 b_tilt_deg 0.0 slot_err_mm 104.5
+seed 42194: grasp_miss  seat_height_mm -0.0 cross_err_deg 59.6 b_tilt_deg 0.0 slot_err_mm 110.0
+seed 42195: grasp_miss  seat_height_mm -0.0 cross_err_deg 18.9 b_tilt_deg 0.0 slot_err_mm 138.2
+seed 42196: grasp_miss  seat_height_mm -0.0 cross_err_deg 44.2 b_tilt_deg 0.0 slot_err_mm 118.3
+seed 42197: grasp_miss  seat_height_mm -0.0 cross_err_deg 12.9 b_tilt_deg 0.0 slot_err_mm 108.8
+seed 42198: grasp_miss  seat_height_mm -0.0 cross_err_deg 74.6 b_tilt_deg 0.0 slot_err_mm 110.4
+seed 42199: grasp_miss  seat_height_mm -0.0 cross_err_deg 34.7 b_tilt_deg 0.0 slot_err_mm 96.2
+{
+ "task": "slot_lib",
+ "n": 100,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.037
+ ],
+ "failures": {
+  "perception": 1,
+  "unreachable": 0,
+  "grasp_miss": 99,
+  "dropped": 0,
+  "jammed": 0,
+  "twisted": 0,
+  "not_seated": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": null,
+  "cross_err_deg": null,
+  "b_tilt_deg": null,
+  "slot_err_mm": null
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 37.6,
+   "p95": 83.42,
+   "max": 89.6
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "slot_err_mm": {
+   "median": 102.5,
+   "p95": 123.38999999999999,
+   "max": 138.2
+  }
+ },
+ "sim_time_s_median": 6.6,
+ "wall_s_total": 146.6,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3.5-super-vl_free/slot/rep1/program_5.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 42100
+ }
+}

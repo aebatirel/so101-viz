@@ -1,0 +1,46 @@
+Development scenes: 0/20 succeeded.
+Failures: 16 x crash, 4 x grasp_miss
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 113, in run
+    p_hover_start = c_t['center'] + np.array([0, 0, 0.1])
+                    ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2,) (3,) 
+```
+
+Scene 40002: failure grasp_miss; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":38.7,"sim_time_s":23.7}
+  your logged events (8):
+  {"t":2.4999999999999907,"ev":"Starting pour task"}
+  {"t":2.4999999999999907,"ev":"Found source cup (r=0.023) and target cup (r=0.033)"}
+  {"t":2.4999999999999907,"ev":"Grasp attempt 1"}
+  {"t":6.599999999999904,"ev":"Grasp failed, backing off"}
+  {"t":9.899999999999833,"ev":"Grasp attempt 2"}
+  {"t":13.999999999999746,"ev":"Grasp failed, backing off"}
+  {"t":16.799999999999827,"ev":"Grasp attempt 3"}
+  {"t":20.900000000000468,"ev":"Grasp failed, backing off"}
+
+Scene 40004: failure grasp_miss; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":35.2,"sim_time_s":23.7}
+  your logged events (8):
+  {"t":2.4999999999999907,"ev":"Starting pour task"}
+  {"t":2.4999999999999907,"ev":"Found source cup (r=0.021) and target cup (r=0.039)"}
+  {"t":2.4999999999999907,"ev":"Grasp attempt 1"}
+  {"t":6.599999999999904,"ev":"Grasp failed, backing off"}
+  {"t":9.899999999999833,"ev":"Grasp attempt 2"}
+  {"t":13.999999999999746,"ev":"Grasp failed, backing off"}
+  {"t":16.799999999999827,"ev":"Grasp attempt 3"}
+  {"t":20.900000000000468,"ev":"Grasp failed, backing off"}
+
+Scene 40012: failure grasp_miss; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":31.9,"sim_time_s":23.7}
+  your logged events (8):
+  {"t":2.4999999999999907,"ev":"Starting pour task"}
+  {"t":2.4999999999999907,"ev":"Found source cup (r=0.020) and target cup (r=0.038)"}
+  {"t":2.4999999999999907,"ev":"Grasp attempt 1"}
+  {"t":6.599999999999904,"ev":"Grasp failed, backing off"}
+  {"t":9.899999999999833,"ev":"Grasp attempt 2"}
+  {"t":13.999999999999746,"ev":"Grasp failed, backing off"}
+  {"t":16.799999999999827,"ev":"Grasp attempt 3"}
+  {"t":20.900000000000468,"ev":"Grasp failed, backing off"}
+
+Send the complete improved program (or the same one if you think it cannot be improved).

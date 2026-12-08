@@ -123,5 +123,15 @@
  "code_version": "2d30df0",
  "best_round": 5,
  "finished": "2026-12-08 15:37:57",
- "cost": 0
+ "cost": 0,
+ "final": {
+  "success": 0,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_5.py",
+  "failures": {
+   "grasp_miss": 1,
+   "knocked_target": 99
+  }
+ }
 }

@@ -129,5 +129,18 @@
  "code_version": "be92036",
  "best_round": 3,
  "finished": "2026-12-08 15:23:31",
- "cost": 0
+ "cost": 0,
+ "final": {
+  "success": 1,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_3.py",
+  "failures": {
+   "grasp_miss": 23,
+   "not_seated": 9,
+   "dropped": 31,
+   "jammed": 17,
+   "unreachable": 19
+  }
+ }
 }
