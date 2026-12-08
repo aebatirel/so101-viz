@@ -1,0 +1,18 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 150, in run
+    g, R, pre, at, closed_at, width, gap_open = attempt_grasp(
+                                                ~~~~~~~~~~~~~^
+        r, lid_center_xy, knob_top_z, knob_radius, az, grasp_heights, pre_lifts)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "program.py", line 72, in attempt_grasp
+    ok1, q, pos_err, rot_err = r.reach(at, R, r.seed(at), iters=100)
+                               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Robot.reach() got an unexpected keyword argument 'iters'
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).

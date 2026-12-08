@@ -150,8 +150,47 @@
    "failures": {
     "grasp_miss": 20
    }
+  },
+  {
+   "round": 5,
+   "usage": {
+    "prompt_tokens": 21591,
+    "completion_tokens": 16070,
+    "total_tokens": 37661,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 8768,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 12761,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "finish": "stop",
+   "wall_s": 707.9,
+   "provider": "Nvidia",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 20
+   }
   }
  ],
  "started": "2026-12-08 13:30:53",
- "code_version": "edc64e7"
+ "code_version": "edc64e7",
+ "best_round": 5,
+ "finished": "2026-12-08 14:09:55",
+ "cost": 0
 }

@@ -157,3 +157,20 @@ The OpenRouter key is injected by the network proxy; it is never in the code or 
 - **`google__gemma-4-31b-it_free/slot/rep1_aborted_429`:** the free Gemma endpoint returned 429 (upstream rate limit)
   five times in a row; stopped. It is retried later.
 
+
+## Pilot, lid task (2026-12-08, free model, pipeline check only; not part of the comparison)
+
+- **Run:** `nvidia/nemotron-3-ultra-550b-a55b:free`, lid, repetition 0. Output in
+  `runs/nvidia__nemotron-3-ultra-550b-a55b_free/lid/rep0/`, log in `pilot_lid_nemotron.log`. Code 4841aed.
+
+| round | dev result | input / output tokens (reasoning) | call time |
+|---|---|---|---|
+| 1 | 0/20, perception (its own log: no pot found) | 6.1k / 29.4k (26.7k) | 754 s |
+| 2 | 0/20, unreachable (finds the pot now; its grasp pose is out of reach) | 9.2k / 7.4k (4.4k) | 202 s |
+| 3 | 0/20, grasp_miss (finds pot, lid and knob; the knob grasp fails before moving) | 13.1k / 9.1k (6.0k) | 276 s |
+| 4 | 0/20, grasp_miss | 17.3k / 9.4k (6.2k) | 294 s |
+| 5 | 0/20, crash | 21.6k / 16.1k (12.8k) | 708 s |
+
+- The pipeline works on lid: the scoring, the feedback, and the program's own log events in the feedback.
+- This model did not write a working lid program in 5 rounds. Lid needs more steps than slot: find the knob, grasp,
+  lift, `r.checkpoint('aside')`, put it back.
