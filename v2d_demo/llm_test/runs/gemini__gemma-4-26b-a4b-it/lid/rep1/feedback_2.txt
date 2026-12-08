@@ -1,0 +1,13 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 82, in run
+    at[2] = grasp_z
+    ~~^^^
+IndexError: index 2 is out of bounds for axis 0 with size 2
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).
