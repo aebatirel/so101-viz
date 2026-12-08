@@ -1,0 +1,14 @@
+Development scenes: 5/20 succeeded.
+Failures: 11 x unreachable, 2 x dropped, 1 x jammed, 1 x not_seated
+
+Scene 42001: failure unreachable; scorer: {"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":73.6,"slot_err_mm":105.5,"sim_time_s":2.2}
+  your logged events (1):
+  {"t":2.199999999999997,"ev":"unreachable","msg":"Board B grasp points"}
+
+Scene 42003: failure dropped; scorer: {"seat_height_mm":3.5,"b_tilt_deg":90.0,"cross_err_deg":1.2,"slot_err_mm":36.8,"sim_time_s":18.62}
+  your logged events (0):
+
+Scene 42004: failure jammed; scorer: {"seat_height_mm":15.4,"b_tilt_deg":27.5,"cross_err_deg":4.4,"slot_err_mm":0.6,"sim_time_s":18.94}
+  your logged events (0):
+
+Send the complete improved program (or the same one if you think it cannot be improved).
