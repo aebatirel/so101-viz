@@ -14,3 +14,5 @@ done: best round 5, cost $0
 [gemini/gemma-4-31b-it lid rep1] round 1: calling the model
   round 1: 0/20  tokens in 6446 out 7350 cost 0.0
 [gemini/gemma-4-31b-it lid rep1] round 2: calling the model
+  round 2: 0/20  tokens in 8474 out 3213 cost 0.0
+[gemini/gemma-4-31b-it lid rep1] round 3: calling the model
