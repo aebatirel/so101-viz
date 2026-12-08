@@ -1,7 +1,9 @@
 """Slot assembly (task program on the action library): pick board B by its top edge, turn it across board A, line
 B's slot up above A's slot and lower it until both slots engage. Same behaviour as sim/slot.py, whose docstring
-explains the choices, except one fix: the second look's search window uses B's measured length (sim/slot.py read
-the board's true length from the scene there).
+explains the choices, except the second look's search window along B. sim/slot.py made it 0.6 x B's TRUE length (read
+from the scene: a ground-truth leak). Here it comes from B's measured length:
+- window='length': 0.6 x the measured length. It cut off B's far end when B hung 5-8 mm out (7 of the 100 fresh seeds).
+- window='far_end': half the measured length plus the largest offset accepted (SHIFT_N_MAX) plus a margin.
 
 From the video (skill_slot.json): how high above its seat B is lined up (in board heights), the descent's shape
 and duration. Task decisions here: which board has the slot (a gap in its top edge), where to grip B (off centre,
@@ -19,6 +21,8 @@ BOARD_ZMAX = 0.075                 # depth points above this are not boards
 SLOT_MIN_GAP = 0.006               # a gap in a top edge wider than this is a slot
 V_CARRY = 0.08
 FAR_PCT = 96                       # B's far end in the second look (only its far half is seen)
+SHIFT_MAX, SHIFT_N_MAX = 0.009, 0.012   # second look: larger offsets along A / along B are implausible
+WINDOW_MARGIN = 0.006              # second look: window='far_end' reaches this far past B's largest accepted far end
 RELEASE_OPEN = 0.010               # open the jaw to B's thickness + this before backing off
 
 
@@ -91,7 +95,7 @@ def plan_options(r, A, B, H, h_al, L):
     return sorted(opts, key=lambda o: o['cost'])
 
 
-def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True):
+def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True, window='length'):
     T = BOARD_T
     for attempt in range(max_retries + 1):
         # 1. see both boards: A has the slot in its top edge (the widest gap); B is the largest other board
@@ -156,7 +160,8 @@ def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=Tr
     uA = (P[:, :2] - A['slot']) @ A['axis']
     wA = (P[:, :2] - A['slot']) @ A['normal']
     w_grip = (grip_xy - A['slot']) @ A['normal']
-    E = P[(wA * np.sign(w_grip) < -0.003) & (np.abs(wA) < 0.6 * B['length']) & (np.abs(uA) < 0.012)
+    reach = 0.6 * B['length'] if window == 'length' else 0.5 * B['length'] + SHIFT_N_MAX + WINDOW_MARGIN
+    E = P[(wA * np.sign(w_grip) < -0.003) & (np.abs(wA) < reach) & (np.abs(uA) < 0.012)
           & (P[:, 2] > A['top'] + 0.006) & (P[:, 2] < b_top + 0.006)]       # B's half away from the hand, above A
     shift, shift_n = 0.0, 0.0
     f = -np.sign(w_grip) * A['normal']                                 # along B, away from the hand
@@ -165,7 +170,7 @@ def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=Tr
         u = (E[:, :2] - A['slot']) @ A['axis']
         shift = float((np.percentile(u, 5) + np.percentile(u, 95)) / 2)
         shift_n = float(np.percentile((E[:, :2] - A['slot']) @ f, FAR_PCT) - B['length'] / 2)
-        if abs(shift) > 0.009 or abs(shift_n) > 0.012 or len(E) < 10:   # implausible: keep the plan
+        if abs(shift) > SHIFT_MAX or abs(shift_n) > SHIFT_N_MAX or len(E) < 10:   # implausible: keep the plan
             shift, shift_n = 0.0, 0.0
     r.log('aligned', n_edge_pts=int(len(E)), shift_mm=round(shift * 1000, 2), shift_n_mm=round(shift_n * 1000, 2),
           along_b=f, track_err_mm=round(r.tracking_error() * 1000, 1))

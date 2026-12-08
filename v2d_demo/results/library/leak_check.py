@@ -18,7 +18,8 @@ from multiprocessing import Pool
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, ROOT)
-OLD, NEW = "np.abs(wA) < 0.6 * B['length']", "np.abs(wA) < 0.6 * TRUE_L"
+OLD, NEW = "reach = 0.6 * B['length'] if", "reach = 0.6 * TRUE_L if"   # with window='length'
+# (written for a81d425, where the line read: np.abs(wA) < 0.6 * B['length'])
 
 
 def patched_slot():
@@ -39,7 +40,7 @@ def one(seed):
     from sim.slot import sample_scene
     from programs.harness import run_trial
     mod.TRUE_L = sample_scene(np.random.default_rng(seed), None).L   # same draw as the harness makes next
-    r = run_trial('slot', seed)
+    r = run_trial('slot', seed, window='length')
     r['seed'] = seed
     return r
 
