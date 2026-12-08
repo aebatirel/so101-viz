@@ -1,0 +1,13 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 87, in run
+    p_tcp = p_lip_world - v_pour_xy * y_rel_peak - np.array([0, 0, z_rel_peak])
+            ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (3,) (2,) 
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).
