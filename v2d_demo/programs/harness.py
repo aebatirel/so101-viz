@@ -6,6 +6,7 @@ scoring, and to add detection errors to the log (diagnostics, after the program 
     python -m sim.run_trials --task pour_lib --n 100 --seed0 16000 --workers 4 --out <dir>
 """
 import importlib
+import signal
 from dataclasses import asdict
 
 import mujoco
@@ -23,11 +24,13 @@ def _err_mm(a, b):
 
 
 def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_friction=None, grip_torsion=0.01,
-              program=None, strict=False, time_limit=None, **opts):
+              program=None, strict=False, time_limit=None, wall_limit=None, diagnostics=True, **opts):
     """program: path of a program file to run instead of programs/<task>.py (it gets a Robot proxy exposing only
-    the public API). strict: lid only, the lid must also have been set down on the table clear of the pot at the
+    the documented API). strict: lid only, the lid must also have been set down on the table clear of the pot at the
     program's 'aside' checkpoint (otherwise a program that never lifts the lid would pass). time_limit: s of
-    simulated time for the program."""
+    simulated time for the program. wall_limit: s of real time for the program (stops endless loops that never move
+    the arm). diagnostics=False: no ground truth is added to the log (for logs shown to a program's writer)."""
+    with_diagnostics = diagnostics
     sim_task = importlib.import_module(f'sim.{task}')
     program_path = program
     program = load_program(program_path) if program_path else importlib.import_module(f'programs.{task}')
@@ -82,11 +85,24 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
             snaps['aside_pot'] = truth('pot')[0].copy()
             snaps['aside_target'] = np.asarray(kw.get('target', snaps['aside'][:2])).copy()
 
-    r = Robot(rb, cam, d, rng, recorder=recorder, events=log['events'], report=result, on_event=diagnostics,
-              on_checkpoint=checkpoint)
+    r = Robot(rb, cam, d, rng, recorder=recorder, events=log['events'], report=result,
+              on_event=diagnostics if with_diagnostics else None, on_checkpoint=checkpoint)
     r.time_limit = None if time_limit is None else SETTLE[task] + time_limit
     rb.hold(SETTLE[task], jaw=HOME[5])
-    result['failure'] = program.run(PublicRobot(r) if program_path else r, sk, **opts)
+    if wall_limit:
+        signal.signal(signal.SIGALRM, _wall_limit_hit)
+        signal.setitimer(signal.ITIMER_REAL, wall_limit)
+    try:
+        result['failure'] = program.run(PublicRobot(r) if program_path else r, sk, **opts)
+    except WallLimit:
+        result['failure'] = 'wall_limit'
+    except TimeoutError as e:                     # the simulated-time budget (actions/robot.py)
+        if time_limit is None:
+            raise
+        result['failure'], result['error'] = 'time_limit', repr(e)
+    finally:
+        if wall_limit:
+            signal.setitimer(signal.ITIMER_REAL, 0)
     if result['failure'] is not None:
         result['failure'] = str(result['failure'])[:40]
     ids = {n: m.body(n).id for n in ('vessel', 'target', 'lid', 'pot', 'board_a', 'board_b') if _has(m, n)}
@@ -124,16 +140,31 @@ def _fold90(g, b):
     return (ang + 90) % 180 - 90
 
 
+class WallLimit(BaseException):
+    """The program ran past its real-time limit (BaseException, so a program's `except Exception` cannot catch it)."""
+
+
+def _wall_limit_hit(signum, frame):
+    raise WallLimit('the program ran past its real-time limit')
+
+
+# the Robot API as documented in actions/API.md; nothing else (r.events, for one, holds the harness's diagnostics)
+API_NAMES = frozenset("""
+    look show camera_sees rng t q tcp tcp_measured tracking_error gap jaw fk ik seed reach hand_points
+    move_joints move_line follow follow_points lift hold open home grasp back_off release servo_effort relax
+    descend_compliant insert log report checkpoint""".split())
+
+
 class PublicRobot:
-    """The Robot as a generated program sees it: public attributes only."""
+    """The Robot as a generated program sees it: the documented API only, read-only."""
     __slots__ = ('_r',)
 
     def __init__(self, r):
         object.__setattr__(self, '_r', r)
 
     def __getattr__(self, name):
-        if name.startswith('_'):
-            raise AttributeError(f'{name}: not part of the robot API')
+        if name not in API_NAMES:
+            raise AttributeError(f'r.{name}: not part of the robot API (see API.md)')
         return getattr(object.__getattribute__(self, '_r'), name)
 
     def __setattr__(self, name, value):

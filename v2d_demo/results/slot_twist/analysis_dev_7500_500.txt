@@ -1,0 +1,92 @@
+499 seeds with all phases logged: 495 succeeded, 4 twisted
+
+change of the crossing error between phases (deg): all successes: |median| / p95 / max   | twisted seeds
+        grasp -> aligned     42.44 / 85.66 / 89.89   |  +5.19  +61.71   +1.50  -37.99
+      aligned -> descended    0.14 /  0.46 /  4.43   |  -0.43   -0.23   -0.75   +0.35
+    descended -> relaxed      0.03 /  0.16 /  2.14   |  +0.27   +0.03   +0.45   -0.04
+      relaxed -> opened       0.17 /  1.22 /  5.80   |  -4.00   +6.51   -4.77   -0.72
+       opened -> stepped_off  0.01 /  0.20 /  2.00   |  +0.00   +0.00   -0.26   +0.00
+  stepped_off -> lifted       0.00 /  0.02 /  0.10   |  +0.00   +0.00   +0.00  -11.98
+
+per phase, successes: median / p95 / max of |value|   | twisted seeds
+    aligned b_cross_deg      0.46 /   1.49 /   2.78   |  -1.11   +0.67   -0.13   -1.01
+    aligned b_in_hand_deg    0.01 /   0.04 /   0.14   |  +0.01   -0.00   +0.01   +0.11
+    aligned b_tilt_deg       0.78 /   2.12 /   3.12   |  +0.40   +2.13   +0.94   +1.69
+    aligned b_pitch_deg      0.27 /   1.07 /   2.92   |  -0.13   +0.19   +0.18   +1.66
+    aligned b_lean_deg       0.56 /   2.03 /   3.12   |  +0.37   +2.12   -0.92   -0.31
+  descended b_cross_deg      0.45 /   1.54 /   4.60   |  -1.54   +0.44   -0.88   -0.66
+  descended b_in_hand_deg    0.04 /   0.31 /   4.93   |  +0.32   -0.19   +0.57   -0.09
+  descended b_tilt_deg       0.90 /   4.21 /  20.64   |  +3.51   +9.16   +2.00   +0.45
+  descended b_pitch_deg      0.27 /   3.04 /  19.86   |  +3.51   -9.16   -2.00   -0.34
+  descended b_lean_deg       0.51 /   2.50 /   7.28   |  +0.18   +0.19   -0.16   -0.30
+    relaxed b_cross_deg      0.44 /   1.46 /   3.12   |  -1.27   +0.47   -0.43   -0.70
+    relaxed b_in_hand_deg    0.01 /   0.18 /   2.17   |  -0.07   +0.04   +0.02   -0.08
+    relaxed b_tilt_deg       0.88 /   3.81 /  18.29   |  +3.44   +8.96   +2.10   +0.63
+    relaxed b_pitch_deg      0.23 /   2.93 /  17.79   |  +3.42   -8.89   -2.02   -0.56
+    relaxed b_lean_deg       0.53 /   2.36 /   6.94   |  +0.39   +1.11   -0.58   -0.29
+     opened b_cross_deg      0.52 /   1.83 /   4.48   |  -5.27   +6.98   -5.20   -1.42
+     opened b_in_hand_deg    0.15 /   1.25 /   3.94   |  +4.29   -6.19   +5.25   +1.33
+     opened b_tilt_deg       0.30 /   0.83 /   3.10   |  +0.02   +0.00   +0.42   +0.00
+     opened b_pitch_deg      0.00 /   0.02 /   3.10   |  -0.00   -0.00   +0.42   -0.00
+     opened b_lean_deg       0.29 /   0.83 /   1.84   |  -0.02   -0.00   +0.03   -0.00
+     lifted b_cross_deg      0.53 /   1.97 /   4.48   |  -5.27   +6.98   -5.46  -13.40
+     lifted b_in_hand_deg    0.17 /   1.32 /   4.04   |  +4.12   -6.39   +5.31  +12.64
+     lifted b_tilt_deg       0.00 /   0.27 /   0.47   |  +0.00   +0.00   +0.01   +0.00
+     lifted b_pitch_deg      0.00 /   0.00 /   0.00   |  +0.00   -0.00   -0.00   -0.00
+     lifted b_lean_deg       0.00 /   0.27 /   0.47   |  -0.00   -0.00   +0.01   +0.00
+
+twisted seeds:
+  7560: final cross 5.3 deg, dpsi nan, shift -1.46 / -2.16 mm, jam/search events False
+  7685: final cross 7.0 deg, dpsi nan, shift 0.75 / -1.17 mm, jam/search events False
+  7735: final cross 5.5 deg, dpsi nan, shift 1.38 / -0.1 mm, jam/search events False
+  7797: final cross 13.4 deg, dpsi nan, shift 3.12 / 0.65 mm, jam/search events False
+
+rank of each twisted seed among all seeds, by |value| (1 = largest):
+  descended.b_tilt_deg   7560: 38  7685:  5  7735: 90  7797:345
+  descended.b_pitch_deg  7560: 19  7685:  2  7735: 52  7797:218
+  descended.b_lean_deg   7560:428  7685:417  7735:446  7797:325
+  descended.b_cross_deg  7560: 26  7685:253  7735:108  7797:169
+  relaxed.b_tilt_deg     7560: 34  7685:  4  7735: 87  7797:293
+  relaxed.b_cross_deg    7560: 38  7685:237  7735:258  7797:155
+  aligned.b_cross_deg    7560: 64  7685:160  7735:423  7797: 78
+  dpsi_deg               7560: 61  7685:186  7735:236  7797:298
+correlation |turn at opening| vs |descended.b_tilt_deg|: +0.50 (n=499)
+correlation |turn at opening| vs |relaxed.b_tilt_deg|: +0.51 (n=499)
+correlation |turn at opening| vs |descended.b_pitch_deg|: +0.61 (n=499)
+correlation |turn at opening| vs |descended.b_lean_deg|: +0.10 (n=499)
+
+seed 7560:
+        grasp cross   -6.30  in_hand   -0.01  tilt   +0.23  pitch   +0.07  lean   +0.22
+      aligned cross   -1.11  in_hand   +0.01  tilt   +0.40  pitch   -0.13  lean   +0.37
+    descended cross   -1.54  in_hand   +0.32  tilt   +3.51  pitch   +3.51  lean   +0.18
+      relaxed cross   -1.27  in_hand   -0.07  tilt   +3.44  pitch   +3.42  lean   +0.39
+       opened cross   -5.27  in_hand   +4.29  tilt   +0.02  pitch   -0.00  lean   -0.02
+  stepped_off cross   -5.27  in_hand   +4.20  tilt   +0.01  pitch   -0.00  lean   -0.01
+       lifted cross   -5.27  in_hand   +4.12  tilt   +0.00  pitch   +0.00  lean   -0.00
+
+seed 7685:
+        grasp cross  -61.04  in_hand   -0.00  tilt   +2.05  pitch   -0.06  lean   +2.05
+      aligned cross   +0.67  in_hand   -0.00  tilt   +2.13  pitch   +0.19  lean   +2.12
+    descended cross   +0.44  in_hand   -0.19  tilt   +9.16  pitch   -9.16  lean   +0.19
+      relaxed cross   +0.47  in_hand   +0.04  tilt   +8.96  pitch   -8.89  lean   +1.11
+       opened cross   +6.98  in_hand   -6.19  tilt   +0.00  pitch   -0.00  lean   -0.00
+  stepped_off cross   +6.98  in_hand   -6.58  tilt   +0.00  pitch   -0.00  lean   -0.00
+       lifted cross   +6.98  in_hand   -6.39  tilt   +0.00  pitch   -0.00  lean   -0.00
+
+seed 7735:
+        grasp cross   -1.63  in_hand   -0.00  tilt   +1.32  pitch   -0.11  lean   -1.32
+      aligned cross   -0.13  in_hand   +0.01  tilt   +0.94  pitch   +0.18  lean   -0.92
+    descended cross   -0.88  in_hand   +0.57  tilt   +2.00  pitch   -2.00  lean   -0.16
+      relaxed cross   -0.43  in_hand   +0.02  tilt   +2.10  pitch   -2.02  lean   -0.58
+       opened cross   -5.20  in_hand   +5.25  tilt   +0.42  pitch   +0.42  lean   +0.03
+  stepped_off cross   -5.46  in_hand   +5.37  tilt   +0.04  pitch   -0.00  lean   +0.04
+       lifted cross   -5.46  in_hand   +5.31  tilt   +0.01  pitch   -0.00  lean   +0.01
+
+seed 7797:
+        grasp cross  +36.98  in_hand   +0.02  tilt   +1.46  pitch   +0.93  lean   -1.13
+      aligned cross   -1.01  in_hand   +0.11  tilt   +1.69  pitch   +1.66  lean   -0.31
+    descended cross   -0.66  in_hand   -0.09  tilt   +0.45  pitch   -0.34  lean   -0.30
+      relaxed cross   -0.70  in_hand   -0.08  tilt   +0.63  pitch   -0.56  lean   -0.29
+       opened cross   -1.42  in_hand   +1.33  tilt   +0.00  pitch   -0.00  lean   -0.00
+  stepped_off cross   -1.42  in_hand   +0.71  tilt   +0.00  pitch   -0.00  lean   -0.00
+       lifted cross  -13.40  in_hand  +12.64  tilt   +0.00  pitch   -0.00  lean   +0.00

@@ -97,7 +97,8 @@ def plan_options(r, A, B, H, h_al, L):
     return sorted(opts, key=lambda o: o['cost'])
 
 
-def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True, window='far_end'):
+def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True, window='far_end',
+        push_max=None):
     T = BOARD_T
     for attempt in range(max_retries + 1):
         # 1. see both boards: A has the slot in its top edge (the widest gap); B is the largest other board
@@ -191,7 +192,8 @@ def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=Tr
     prof_h = (prof_h - prof_h[-1]) / (prof_h[0] - prof_h[-1])           # 1 at the start, 0 when seated
     T_desc = sk['descent_s'] * TIME_SCALE
     seated, off, worst, search = r.insert(o['seat'][:2], o['align'][2], o['seat'][2], T_desc, R2,
-                                          lambda u: np.interp(u, prof_s, prof_h), A['axis'], admittance=admittance)
+                                          lambda u: np.interp(u, prof_s, prof_h), A['axis'], admittance=admittance,
+                                          push_max=push_max)
     r.hold(0.3)
     r.log('descended', T=round(T_desc, 2), worst_track_mm=round(worst * 1000, 1),
           admit_offset_mm=np.round(off * 1000, 2).tolist(), jam_free=not search, search=search)

@@ -280,11 +280,14 @@ class Robot:
         self.move_joints(q_rel[:5], T)
 
     # ------------------------------------------------------------------ contact
-    def descend_compliant(self, xy, z_from, z_to, T, R, h_fn, admittance=True):
+    def descend_compliant(self, xy, z_from, z_to, T, R, h_fn, admittance=True, push_max=None):
         """Lower the TCP at xy from z_from to z_to over T s (height = z_to + (z_from - z_to) h_fn(u)). Horizontal
         admittance from the encoders: when a chamfer or lead-in pushes the part sideways, the command follows.
         Stops if the part is held up (the gripper stays JAM_Z above its command for JAM_T). Returns (reached,
-        last commanded position (z = measured height if held up), admittance offset xy, worst tracking error)."""
+        last commanded position (z = measured height if held up), admittance offset xy, worst tracking error).
+        push_max (m): guarded descent; the command never goes more than push_max below the measured TCP, so a part
+        that is held up is pressed with a bounded force instead of being pivoted in the jaws. Held up then means the
+        command lags the planned height by more than JAM_Z."""
         self._budget(T)
         rb = self._arm
         worst, off, held_up = 0.0, np.zeros(2), 0
@@ -293,6 +296,11 @@ class Robot:
         p = np.r_[xy, z_from]
         for i in range(1, n + 1):
             p = np.r_[xy + off, z_to + (z_from - z_to) * h_fn(i / n)]
+            lag = 0.0
+            if push_max is not None:                     # guarded: stay within push_max of the measured height
+                z_meas = rb.fk(self._d.qpos[:6].copy())[0][2]
+                lag = max(0.0, z_meas - push_max - p[2])
+                p[2] += lag
             q, ep, er = rb.ik(p, R, q)
             rb.tick(q[:5].copy(), rb.q_des[5])
             e = rb.fk(self._d.qpos[:6].copy())[0] - rb.fk(rb.q_des)[0]
@@ -302,17 +310,17 @@ class Robot:
                 off = off + ADMIT_GAIN * e_xy * (1 - ADMIT_DEADBAND / np.linalg.norm(e_xy))
                 if np.linalg.norm(off) > ADMIT_MAX:
                     off = off * ADMIT_MAX / np.linalg.norm(off)
-            held_up = held_up + 1 if e[2] > JAM_Z else 0
+            held_up = held_up + 1 if (e[2] if push_max is None else e[2] + lag) > JAM_Z else 0
             if held_up * rb.ctrl_dt > JAM_T and p[2] > z_to + 0.003:
                 return False, p + np.r_[0, 0, e[2]], off, worst
         return True, p, off, worst
 
     def insert(self, xy, z_from, z_to, T, R, h_fn, search_axis, admittance=True,
-               steps=(0.0025, -0.0025, 0.005, -0.005), backup=0.006):
+               steps=(0.0025, -0.0025, 0.005, -0.005), backup=0.006, push_max=None):
         """descend_compliant, and if the part is held up: back up `backup`, shift along search_axis by each of
         `steps` in turn (from the admitted position) and go down again (1.5 s, minimum jerk). Returns (seated,
         final offset from xy, worst tracking error, search log)."""
-        seated, p_end, off, worst = self.descend_compliant(xy, z_from, z_to, T, R, h_fn, admittance)
+        seated, p_end, off, worst = self.descend_compliant(xy, z_from, z_to, T, R, h_fn, admittance, push_max)
         search = []
         for dx in steps:
             if seated:
@@ -323,7 +331,7 @@ class Robot:
             xy_try = xy + off + search_axis * dx
             self.move_line(np.r_[xy_try, z_jam + backup], R, 0.4)
             seated, p_end, off2, w2 = self.descend_compliant(xy_try, z_jam + backup, z_to, 1.5, R,
-                                                             lambda u: 1 - min_jerk(u), admittance)
+                                                             lambda u: 1 - min_jerk(u), admittance, push_max)
             off, worst = (xy_try - xy) + off2, max(worst, w2)
             search.append(dict(dx_mm=dx * 1000, seated=bool(seated), z_jam_mm=round(z_jam * 1000, 1)))
         return seated, off, worst, search
