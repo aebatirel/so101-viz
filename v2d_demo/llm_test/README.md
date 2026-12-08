@@ -73,6 +73,19 @@ narrower, practical question for this arm and these contact tasks. See
 
 **Pilot, pipeline check only (not part of the comparison):** free models, repetition number 0.
 
+**Fixed so far (2026-12-08), open-weight models that can run on edge hardware, chosen by the owner:**
+
+| OpenRouter id | weights | params | price $/M in / out (2026-12-08) |
+|---|---|---|---|
+| `qwen/qwen3.8-27b` | Qwen/Qwen3.8-27B | 27B dense | 0.06 / 1.96 |
+| `qwen/qwen4-35b-a3b` | Qwen/Qwen4-35B-A3B | 35B total, 3B active (MoE) | 0.06 / 0.36 |
+
+- Expected cost: 3 tasks × 2 repetitions per model. The worst case is 5 rounds × 32k output tokens per run: about
+  $0.32 per run for Qwen 3.8 27B and $0.06 for Qwen 4 35B-A3B. So at most about $2.30 for both, likely under $1.
+- Caveat: OpenRouter serves these through third-party providers whose quantization may differ from a local edge
+  deployment.
+- The rest of the list follows the review of open models (in progress).
+
 ## Measured per run (`runs/<model>/<task>/rep<k>/state.json`)
 
 - **Per round:** development successes and failure labels, tokens in and out, cost, latency, static-check

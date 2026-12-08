@@ -1,0 +1,33 @@
+500 seeds in common
+
+dev_7500_500                 495/500 (Wilson 95 % 0.977-0.996)  |cross| ok: med 0.50 p95 2.00 max 4.50  sim time med 20.4 p95 20.7 s  corrections 0
+    perception: [7864]
+    twisted: [7560, 7685, 7735, 7797]
+dev_7500_step5               496/500 (Wilson 95 % 0.980-0.997)  |cross| ok: med 0.50 p95 1.92 max 4.50  sim time med 20.4 p95 20.7 s  corrections 0
+    perception: [7864]
+    twisted: [7560, 7685, 7735]
+dev_7500_step5_verify        496/500 (Wilson 95 % 0.980-0.997)  |cross| ok: med 0.50 p95 1.70 max 4.20  sim time med 20.4 p95 20.8 s  corrections 16
+    perception: [7864]
+    twisted: [7519, 7716, 7820]
+dev_7500_step5_verify4       498/500 (Wilson 95 % 0.986-0.999)  |cross| ok: med 0.50 p95 1.90 max 4.00  sim time med 20.4 p95 20.7 s  corrections 4
+    perception: [7864]
+    twisted: [7716]
+
+dev_7500_step5 vs dev_7500_500: 1 seeds with a different outcome
+    7797: twisted -> OK (cross 13.4 -> 1.4)
+
+dev_7500_step5_verify vs dev_7500_500: 7 seeds with a different outcome
+    7519: OK -> twisted (cross 3.4 -> 12.3)
+    7560: twisted -> OK (cross 5.3 -> 1.2)
+    7685: twisted -> OK (cross 7.0 -> 0.6)
+    7716: OK -> twisted (cross 4.5 -> 8.7)
+    7735: twisted -> OK (cross 5.5 -> 1.2)
+    7797: twisted -> OK (cross 13.4 -> 0.5)
+    7820: OK -> twisted (cross 4.0 -> 14.1)
+
+dev_7500_step5_verify4 vs dev_7500_500: 5 seeds with a different outcome
+    7560: twisted -> OK (cross 5.3 -> 1.2)
+    7685: twisted -> OK (cross 7.0 -> 0.6)
+    7716: OK -> twisted (cross 4.5 -> 8.7)
+    7735: twisted -> OK (cross 5.5 -> 1.2)
+    7797: twisted -> OK (cross 13.4 -> 1.4)
