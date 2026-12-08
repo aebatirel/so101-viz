@@ -1,6 +1,7 @@
 """Randomised trials: success rate, failure categories, placement precision.
 
-Usage: python -m sim.run_trials --n 100 --out results/static [--task static|conveyor|lid|pour|slot] [--workers 4]
+Usage: python -m sim.run_trials --n 100 --out results/static [--task static|conveyor|lid|pour|slot|lid_lib|pour_lib|slot_lib]
+       [--workers 4]
        [--videos 0,1,2] [--carry planner|learned|copy] [--demo demo.json] [--opt key=value ...]
 """
 import argparse
@@ -15,11 +16,13 @@ from .pick_place import FAILURES, load_demo, run_trial
 
 CFG = {}
 NEW_TASKS = {'lid': ('lid', 'run_lid_trial'), 'pour': ('pour', 'run_pour_trial'), 'slot': ('slot', 'run_slot_trial')}
+# the same tasks as programs on the action library (programs/<task>.py, scored by the same sim/<task>.finish)
+LIB_TASKS = {f'{t}_lib': t for t in NEW_TASKS}
 
 
 def task_module(name):
     import importlib
-    return importlib.import_module(f'.{NEW_TASKS[name][0]}', __package__)
+    return importlib.import_module(f'.{NEW_TASKS[LIB_TASKS.get(name, name)][0]}', __package__)
 
 
 def one(args):
@@ -33,7 +36,10 @@ def one(args):
     if CFG.get('demo_path'):
         kw['demo'] = load_demo(CFG['demo_path'])
     try:
-        if CFG.get('task') in NEW_TASKS:
+        if CFG.get('task') in LIB_TASKS:
+            from programs.harness import run_trial as run_program
+            r = run_program(LIB_TASKS[CFG['task']], seed, recorder=rec, **kw)
+        elif CFG.get('task') in NEW_TASKS:
             r = getattr(task_module(CFG['task']), NEW_TASKS[CFG['task']][1])(seed, recorder=rec, **kw)
         elif CFG.get('task') == 'conveyor':
             from .conveyor import run_conveyor_trial
@@ -57,7 +63,7 @@ def main():
     ap.add_argument('--cal_pos_mm', type=float, default=None, help='camera position calibration error (1 sigma)')
     ap.add_argument('--cal_target_mm', type=float, default=None, help='camera aim-point error (1 sigma)')
     ap.add_argument('--max_retries', type=int, default=None, help='default: 2 static, 1 conveyor')
-    ap.add_argument('--task', choices=('static', 'conveyor') + tuple(NEW_TASKS), default='static')
+    ap.add_argument('--task', choices=('static', 'conveyor') + tuple(NEW_TASKS) + tuple(LIB_TASKS), default='static')
     ap.add_argument('--opt', nargs='*', default=[], help='extra keyword options for the new tasks, key=value (JSON value)')
     ap.add_argument('--carry', choices=('planner', 'learned', 'copy'), default='planner',
                     help="static task: Roman's planner, the motion learned from the video, or the copied human path")
@@ -86,7 +92,7 @@ def main():
             res.append(r)
             f.write(json.dumps(r) + '\n')
             f.flush()
-            if a.task in NEW_TASKS:
+            if a.task in NEW_TASKS or a.task in LIB_TASKS:
                 print(f"seed {r['seed']}: {'OK' if r['success'] else r['failure']}  "
                       + ' '.join(f'{k} {r.get(k)}' for k in task_module(a.task).METRICS), flush=True)
                 continue
@@ -97,7 +103,7 @@ def main():
         fails = [(r['seed'], a.out, True) for r in res if not r['success']]
         with Pool(a.workers) as p:
             p.map(one, fails)
-    if a.task in NEW_TASKS:
+    if a.task in NEW_TASKS or a.task in LIB_TASKS:
         summarise_new(a, res, t0)
         return
     ok = [r for r in res if r['success']]

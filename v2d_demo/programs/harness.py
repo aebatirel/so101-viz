@@ -1,0 +1,83 @@
+"""Test harness for the task programs in this folder: builds the same random scenes as the original tasks
+(sim/<task>.py: sample_scene, build), runs the program on a Robot from the action library, and scores the result
+with the original scoring (sim/<task>.py: finish). Only this harness reads the simulator's object state: for
+scoring, and to add detection errors to the log (diagnostics, after the program has used its own measurement).
+
+    python -m sim.run_trials --task pour_lib --n 100 --seed0 16000 --workers 4 --out <dir>
+"""
+import importlib
+from dataclasses import asdict
+
+import mujoco
+import numpy as np
+
+from actions import Robot, load_skill
+from sim.pick_place import HOME
+from sim.tasks_common import start_sim
+
+SETTLE = dict(pour=0.6, lid=0.3, slot=0.3)       # s, before the program starts (the beads settle)
+
+
+def _err_mm(a, b):
+    return float(np.linalg.norm(np.asarray(a) - b[:2]) * 1000)
+
+
+def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_friction=None, grip_torsion=0.01,
+              **opts):
+    sim_task = importlib.import_module(f'sim.{task}')
+    program = importlib.import_module(f'programs.{task}')
+    rng = np.random.default_rng(seed)
+    sk = (skill or load_skill(task))['main']
+    s = s or sim_task.sample_scene(rng, cal_err)
+    m = sim_task.build(s)
+    result = dict(success=False, failure=None)
+    if grip_friction is not None:                 # pour only: one friction coefficient at the grasp (see sim/pour.py)
+        mu = float(np.random.default_rng([seed, 7]).uniform(*grip_friction))
+        vb = m.body('vessel').id
+        for g in range(m.ngeom):
+            if (m.geom_bodyid[g] == vb and m.geom_contype[g]) or m.geom(g).name in ('pad_fixed', 'pad_moving'):
+                m.geom_friction[g, :2] = [mu, grip_torsion * mu]
+        result['grip_friction'] = round(mu, 3)
+    d, rb, cam = start_sim(m, recorder)
+    truth = lambda name: (d.xpos[m.body(name).id].copy(), d.xmat[m.body(name).id].reshape(3, 3).copy())
+    log = dict(seed=seed, scene=asdict(s), events=[])
+    snaps = {}
+
+    def diagnostics(ev, kw):                      # ground truth, for the log only
+        if task == 'pour' and ev == 'detect':
+            return dict(err_src_mm=_err_mm(kw['src'], truth('vessel')[0]), err_dst_mm=_err_mm(kw['dst'], truth('target')[0]))
+        if task == 'lid' and ev == 'detect_lid':
+            return dict(err_knob_mm=_err_mm(kw['knob'], truth('lid')[0]))
+        if task == 'lid' and ev == 'detect_open_pot':
+            return dict(err_rim_mm=_err_mm(kw['rim_c'], truth('pot')[0]))
+        if task == 'slot' and ev == 'detect':
+            (pa, Ra), (pb, _) = truth('board_a'), truth('board_b')
+            return dict(err_slot_mm=round(_err_mm(kw['a_slot'], pa), 1), err_b_mm=round(_err_mm(kw['b_center'], pb), 1),
+                        err_a_angle_deg=round(float(np.degrees(np.arccos(min(1, abs(kw['a_axis'] @ Ra[:2, 0]))))), 1))
+        if task == 'slot' and ev == 'aligned':
+            (pa, Ra), (pb, _) = truth('board_a'), truth('board_b')
+            return dict(true_off_before_mm=round(float((pb[:2] - pa[:2]) @ Ra[:2, 0] * 1000), 2),
+                        true_off_n_before_mm=round(float((pb[:2] - pa[:2]) @ kw['along_b'] * 1000), 2))
+        return None
+
+    def checkpoint(name, kw):
+        if task == 'lid' and name == 'aside':
+            snaps['aside'] = truth('lid')[0].copy()
+            snaps['aside_target'] = np.asarray(kw['target']).copy()
+
+    r = Robot(rb, cam, d, rng, recorder=recorder, events=log['events'], report=result, on_event=diagnostics,
+              on_checkpoint=checkpoint)
+    rb.hold(SETTLE[task], jaw=HOME[5])
+    result['failure'] = program.run(r, sk, **opts)
+    ids = {n: m.body(n).id for n in ('vessel', 'target', 'lid', 'pot', 'board_a', 'board_b') if _has(m, n)}
+    tr = lambda b: (d.xpos[b].copy(), d.xmat[b].reshape(3, 3).copy())
+    if task == 'pour':
+        beads = [m.body(f'bead{i}').id for i in range(s.n_beads)]
+        return sim_task.finish(rb, d, tr, ids['vessel'], ids['target'], beads, s, log, result, recorder)
+    if task == 'lid':
+        return sim_task.finish(rb, d, tr, ids['lid'], ids['pot'], s, snaps, log, result, recorder)
+    return sim_task.finish(rb, d, tr, ids['board_a'], ids['board_b'], s, log, result, recorder)
+
+
+def _has(m, name):
+    return mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, name) >= 0
