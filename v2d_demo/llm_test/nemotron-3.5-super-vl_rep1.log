@@ -16,3 +16,5 @@ done: best round 5, cost $0
 [nvidia/nemotron-3.5-super-vl:free lid rep1] round 2: calling the model
   round 2: None/20  tokens in 6177 out 32000 cost 0
 [nvidia/nemotron-3.5-super-vl:free lid rep1] round 3: calling the model
+  round 3: None/20  tokens in 6238 out 32000 cost 0
+[nvidia/nemotron-3.5-super-vl:free lid rep1] round 4: calling the model

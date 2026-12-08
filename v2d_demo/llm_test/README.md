@@ -174,3 +174,27 @@ The OpenRouter key is injected by the network proxy; it is never in the code or 
 - The pipeline works on lid: the scoring, the feedback, and the program's own log events in the feedback.
 - This model did not write a working lid program in 5 rounds. Lid needs more steps than slot: find the knob, grasp,
   lift, `r.checkpoint('aside')`, put it back.
+
+## Other providers checked (2026-12-08)
+
+**Replicate:** the owner's key is set for `api.replicate.com` and works.
+- **On Replicate, from our list:** none of the Qwen 3.8, Qwen 4, Inkling, Qwen 3.8 Flash, Kimi K3.1, DeepSeek V4.1
+  or GLM-5.3 models. The only GLM-5.3 listing is an unofficial proxy with 6 runs.
+- **Edge-class language models it has:**
+
+  | model | hardware | price |
+  |---|---|---|
+  | `lucataco/gemma-4-31b-it` | 4-bit nf4 on an L40S | $0.000975/s |
+  | `prunaai/gemma-4-26b-a4b-fast` | H100 | $0.001525/s |
+  | `openai/gpt-oss-20b` | runs in 16 GB | per token, about $0.09 / $0.36 per M |
+  | `openai/gpt-oss-120b` | | per token, about $0.18 / $0.72 per M |
+  | `nvidia/nemotron-3-nano-30b-a3b` | A100 | $0.0014/s |
+
+- **Their API takes a single prompt string, not a chat.** A multi-round run would have to flatten the conversation
+  into one prompt. That is a protocol difference to record if used.
+
+**Hugging Face Inference Providers:**
+- They serve Qwen 3.8 27B (Cerebras, DeepInfra, Nebius, CoreWeave and others) and Qwen 4 35B-A3B (Featherless,
+  Prime Intellect).
+- The current credential covers `huggingface.co` but not `router.huggingface.co`. The owner declined a token for that
+  host, so this route is not used.
