@@ -1,0 +1,13 @@
+Development scenes: 0/20 succeeded.
+Failures: 15 x unreachable, 5 x grasp_miss
+
+Scene 42000: failure unreachable; scorer: {"seat_height_mm":4.7,"b_tilt_deg":41.1,"cross_err_deg":64.5,"slot_err_mm":104.5,"sim_time_s":8.8}
+  your logged events (0):
+
+Scene 42001: failure grasp_miss; scorer: {"seat_height_mm":1.5,"b_tilt_deg":24.8,"cross_err_deg":73.6,"slot_err_mm":107.1,"sim_time_s":9.6}
+  your logged events (0):
+
+Scene 42002: failure unreachable; scorer: {"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":25.4,"slot_err_mm":93.8,"sim_time_s":2.2}
+  your logged events (0):
+
+Send the complete improved program (or the same one if you think it cannot be improved).
