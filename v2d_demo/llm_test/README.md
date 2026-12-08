@@ -88,7 +88,8 @@ narrower, practical question for this arm and these contact tasks. See
 | edge | `thinkingmachines/inkling-2-mini` | 26B / 3.4B | 0.02 / 0.10 | $0.01 / $0.02 |
 | edge (Thor) | `qwen/qwen3.8-flash` | 125B / 6B | 0.11 / 0.38 | $0.03 / $0.07 |
 | edge (Thor) | `nvidia/nemotron-3.5-super-vl:free` | 120B / 12B | free | $0 |
-| edge, floor | `google/gemma-4-31b-it:free` | 31B dense | free | $0 |
+| edge, floor | `google/gemma-4-31b-it:free`, run as `gemini/gemma-4-31b-it` | 31B dense | free | $0 |
+| edge | `gemini/gemma-4-26b-a4b-it` (added 2026-12-08) | 26B / 4B | free | $0 |
 | server | `moonshotai/kimi-k3.1-pro` | 2.8T / 104B | 0.25 / 8.10 | $0.42 / $1.32 |
 | server | `deepseek/deepseek-v4.1-flash-1017` | 552B+ / 16B | 0.02 / 0.20 | $0.01 / $0.03 |
 | server | `z-ai/glm-5.3-flash` | 321B / 18B | 0.04 / 0.08 | $0.01 / $0.02 |
@@ -198,3 +199,20 @@ The OpenRouter key is injected by the network proxy; it is never in the code or 
   Prime Intellect).
 - The current credential covers `huggingface.co` but not `router.huggingface.co`. The owner declined a token for that
   host, so this route is not used.
+
+## Routes (2026-12-08)
+
+The runner picks the route from the model name's prefix (`run_llm.py: _request`).
+
+| prefix | route | key |
+|---|---|---|
+| none | OpenRouter | injected by the proxy |
+| `gemini/` | Google's native Gemini API (`generateContent`) | injected by the proxy as `x-goog-api-key` |
+| `local/` | a self-hosted OpenAI-compatible server at `$LLM_BASE_URL`, e.g. vLLM or llama.cpp on a rented GPU | none |
+
+**Gemini API notes:**
+- It serves Gemma 4 31B and 26B-A4B, multi-turn, with thought parts. Gemma is free on this API, per Google's
+  pricing as I understand it; confirm on the AI Studio usage page.
+- OpenRouter's free Gemma endpoint was rate-limited, so Gemma runs here.
+- Thought parts are logged as `reasoning`. The output tokens counted are candidates plus thoughts.
+

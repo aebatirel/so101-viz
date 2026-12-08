@@ -4,6 +4,10 @@ models: llm_test/README.md (fixed before the runs).
 
     # development rounds for one model, task and repetition (OpenRouter; the key is injected by the network proxy)
     python llm_test/run_llm.py dev --model <provider/model> --task slot --rep 1
+    # other routes, by model prefix: Google's Gemini API (Gemma models; key injected by the proxy), or a self-hosted
+    # OpenAI-compatible server (vLLM / llama.cpp on a rented GPU) at $LLM_BASE_URL
+    python llm_test/run_llm.py dev --model gemini/gemma-4-31b-it --task slot --rep 1
+    LLM_BASE_URL=http://<host>:<port>/v1 python llm_test/run_llm.py dev --model local/<served-name> --task slot --rep 1
     # final scoring of the selected program on the fresh seeds (no model calls)
     python llm_test/run_llm.py final --run llm_test/runs/<model>/<task>/rep1
 
@@ -52,16 +56,57 @@ def prompt_messages(task):
     return [dict(role='user', content=user)]
 
 
-def call_model(model, messages, log_path):
+GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent'
+
+
+def _request(model, messages):
+    """The HTTP request for one model call, by route (model prefix)."""
+    if model.startswith('gemini/'):       # Google's native API: roles user/model; the key goes in x-goog-api-key
+        body = dict(contents=[dict(role='model' if m['role'] == 'assistant' else 'user', parts=[dict(text=m['content'])])
+                              for m in messages], generationConfig=dict(maxOutputTokens=MAX_TOKENS))
+        return urllib.request.Request(GEMINI_URL.format(model.split('/', 1)[1]), data=json.dumps(body).encode(),
+                                      method='POST', headers={'x-goog-api-key': 'proxy-injected',
+                                                              'Content-Type': 'application/json'})
+    if model.startswith('local/'):        # self-hosted OpenAI-compatible server (no key)
+        body = dict(model=model.split('/', 1)[1], messages=messages, max_tokens=MAX_TOKENS)
+        return urllib.request.Request(os.environ['LLM_BASE_URL'].rstrip('/') + '/chat/completions',
+                                      data=json.dumps(body).encode(), method='POST',
+                                      headers={'Content-Type': 'application/json'})
     body = dict(model=model, messages=messages, max_tokens=MAX_TOKENS, usage=dict(include=True))
-    req = urllib.request.Request(API_URL, data=json.dumps(body).encode(), method='POST', headers={
+    return urllib.request.Request(API_URL, data=json.dumps(body).encode(), method='POST', headers={
         'Authorization': 'Bearer proxy-injected', 'Content-Type': 'application/json',
         'X-Title': 'so101 task-program test'})
+
+
+def _from_gemini(d, model):
+    """A Gemini generateContent reply in the OpenAI shape the runner uses (thought parts become 'reasoning')."""
+    if not d.get('candidates'):
+        raise RuntimeError(f'no candidates: {str(d)[:500]}')
+    c = d['candidates'][0]
+    parts = (c.get('content') or {}).get('parts') or []
+    text = ''.join(p.get('text', '') for p in parts if not p.get('thought'))
+    thought = ''.join(p.get('text', '') for p in parts if p.get('thought'))
+    u = d.get('usageMetadata') or {}
+    out_tok = (u.get('candidatesTokenCount') or 0) + (u.get('thoughtsTokenCount') or 0)
+    finish = {'STOP': 'stop', 'MAX_TOKENS': 'length'}.get(c.get('finishReason'), c.get('finishReason'))
+    return dict(choices=[dict(message=dict(role='assistant', content=text, reasoning=thought), finish_reason=finish)],
+                usage=dict(prompt_tokens=u.get('promptTokenCount'), completion_tokens=out_tok,
+                           completion_tokens_details=dict(reasoning_tokens=u.get('thoughtsTokenCount')),
+                           cost=0.0, cost_note='Gemini API free tier'),
+                provider='google-gemini-api', model=d.get('modelVersion', model), raw=d)
+
+
+def call_model(model, messages, log_path):
+    req = _request(model, messages)
     for attempt in range(6):
         t0 = time.time()
         try:
-            with urllib.request.urlopen(req, timeout=900) as f:
+            with urllib.request.urlopen(req, timeout=1800 if model.startswith('local/') else 900) as f:
                 out = json.loads(f.read())
+            if model.startswith('gemini/'):
+                out = _from_gemini(out, model)
+            if model.startswith('local/'):
+                out['provider'] = 'self-hosted ' + os.environ['LLM_BASE_URL']
             if 'choices' not in out:
                 raise RuntimeError(f'no choices: {str(out)[:500]}')
             out['_wall_s'] = round(time.time() - t0, 1)
