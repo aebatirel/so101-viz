@@ -1,0 +1,55 @@
+{
+ "id": "gen-1796736386-xDOh5dEefyONFMPLuLOY",
+ "object": "chat.completion",
+ "created": 1796736386,
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "provider": "Nvidia",
+ "system_fingerprint": null,
+ "service_tier": null,
+ "choices": [
+  {
+   "index": 0,
+   "logprobs": null,
+   "finish_reason": "stop",
+   "native_finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "```python\nimport numpy as np\nimport math\nfrom actions import *\n\ndef run(r, sk, max_retries=2):\n    \"\"\"\n    Slot assembly: pick board B from holder, cross over board A, lower until slots engage.\n    \"\"\"\n    # -------------------------------------------------------------------------\n    # Perception: find the two upright boards from a top-down depth image\n    # -------------------------------------------------------------------------\n    board_a = board_b = None\n    for attempt in range(max_retries + 1):\n        r.home()\n        rgb, P = r.look()\n        if len(P) == 0:\n            r.log('perception_empty')\n            continue\n\n        objs = clusters(P, cell=0.004, min_pts=80)\n        if len(objs) < 2:\n            r.log('perception_few_clusters', n=len(objs))\n            continue\n\n        cands = []\n        for obj in objs:\n            z_min, z_max = obj[:,2].min(), obj[:,2].max()\n            h = z_max - z_min\n            if not (0.03 < h < 0.06):\n                continue\n            xy_c = obj[:,:2].mean(axis=0)\n            d = np.linalg.norm(xy_c)\n            if not (0.10 < d < 0.25):\n                continue\n            cands.append((obj, h, xy_c))\n\n        if len(cands) < 2:\n            r.log('perception_no_board_cands', n=len(cands))\n            continue\n\n        board_a = board_b = None\n        for obj, h, xy_c in cands:\n            top_pts, centroid, top_z = top_face(obj, band=0.004)\n            if len(top_pts) < 30:\n                continue\n            edge = edge_line(top_pts[:,:2])\n            if edge is None:\n                continue\n            gap_idx, gap_w, gap_mid = largest_gap(edge['u'])\n            if gap_w > 0.006 and board_a is None:\n                board_a = dict(cluster=obj, edge=edge, height=h, gap_mid=gap_mid, centroid=centroid)\n            elif gap_w <= 0.006 and board_b is None:\n                board_b = dict(cluster=obj, edge=edge, height=h, centroid=centroid)\n\n        if board_a and board_b:\n            r.log('perception_success', attempt=attempt)\n            break\n        r.log('perception_ab_not_found', has_a=board_a is not None, has_b=board_b is not None)\n    else:\n        return 'perception'\n\n    # -------------------------------------------------------------------------\n    # Grasp and assembly with retries\n    # -------------------------------------------------------------------------\n    b_edge = board_b['edge']\n    b_center = b_edge['center']           # 2D\n    b_normal_2d = b_edge['normal']        # 2D (xy)\n    H_b = board_b['height']\n\n    a_edge = board_a['edge']\n    a_gap_mid = board_a['gap_mid']        # 2D\n    a_axis_2d = a_edge['axis']            # 2D\n    a_normal_2d = a_edge['normal']        # 2D\n    H_a = board_a['height']\n\n    # Extend 2D vectors to 3D (z=0)\n    b_normal = np.array([b_normal_2d[0], b_normal_2d[1], 0.0])\n    a_axis = np.array([a_axis_2d[0], a_axis_2d[1], 0.0])\n    a_normal = np.array([a_normal_2d[0], a_normal_2d[1], 0.0])\n\n    # Grasp board B at 70% height\n    grasp_z = 0.7 * H_b\n    at_b = np.array([b_center[0], b_center[1], grasp_z])\n    az_b = math.atan2(b_normal_2d[1], b_normal_2d[0])\n    R_b = topdown_R(az_b)\n\n    ok1, q = r.reach(at_b, R_b, r.seed(at_b))\n    pre_z = grasp_z + 0.05\n    ok2, q_pre = r.reach([at_b[0], at_b[1], pre_z], R_b, q)\n    if not (ok1 and ok2):\n        return 'unreachable'\n\n    width_b = 0.007\n    clearance = 0.006\n    gap_open_b = width_b + 2*clearance + 0.008\n    at_fixed = at_b - b_normal * (width_b/2 + clearance)\n    closed_at = at_b - b_normal * (width_b/2)\n\n    # Board B must cross perpendicular to A: B's length along a_normal, B's face normal along \u00b1a_axis\n    # Choose the orientation that is reachable\n    target_b_axis = a_normal\n    target_b_normal = -a_axis\n    az_cross = math.atan2(target_b_normal[1], target_b_normal[0])\n    R_cross = topdown_R(az_cross)\n\n    # Alignment height from video: 1.24 * board_height above seat (seat = table)\n    align_height_bot = 1.24 * H_b\n    grasp_height_align = align_height_bot + 0.7 * H_b\n    target_grasp_pos = np.array([a_gap_mid[0], a_gap_mid[1], grasp_height_align])\n\n    ok3, q_align = r.reach(target_grasp_pos, R_cross, r.seed(target_grasp_pos))\n    if not ok3:\n        # Try opposite normal\n        target_b_normal = a_axis\n        az_cross = math.atan2(target_b_normal[1], target_b_normal[0])\n        R_cross = topdown_R(az_cross)\n        ok3, q_align = r.reach(target_grasp_pos, R_cross, r.seed(target_grasp_pos))\n        if not ok3:\n            return 'unreachable'\n\n    seated_tcp_z = 0.7 * H_b\n    z_from = grasp_height_align\n    z_to = seated_tcp_z\n\n    # Descent profile from video (fraction of height above seat)\n    s_vals = np.array(sk['descent_profile']['s'])\n    h_vals = np.array(sk['descent_profile']['h_over_h0'])\n    def h_frac(u):\n        return np.interp(u, s_vals, h_vals)\n\n    T_descent = sk['descent_s'] * TIME_SCALE\n\n    for grasp_attempt in range(max_retries + 1):\n        # Grasp board B\n        g = r.grasp(q_pre, at_fixed, closed_at, R_b, width_b, gap_open_b,\n                    close_s=0.6, lift=0.015, lift_s=0.5, check_before_lift=True)\n        if not g.held:\n            r.log('grasp_failed', attempt=grasp_attempt)\n            r.back_off(g, set_down=0.002)\n            if grasp_attempt < max_retries:\n                continue\n            return 'grasp_miss'\n\n        # Lift clear of holder (8 mm walls + margin)\n        r.lift(0.06, R_b)\n        r.log('b_lifted', tcp_z=r.tcp()[2])\n\n        # Move to alignment pose above board A's slot\n        r.move_joints(q_align, T=2.0)\n        r.log('aligned_above', tcp=r.tcp())\n\n        # Compliant descent following video profile\n        reached, last_pos, xy_off, worst_track = r.descend_compliant(\n            xy=a_gap_mid,\n            z_from=z_from,\n            z_to=z_to,\n            T=T_descent,\n            R=R_cross,\n            h_fn=h_frac,\n            admittance=True\n        )\n        r.log('descent_done', reached=reached, last_z=last_pos[2], xy_off=xy_off, track=worst_track)\n\n        # Release and retract\n        r.release(R_cross, g.gap_open, up=0.03, T_up=0.8)\n        r.home()\n        return None\n\n    return 'grasp_miss'\n```",
+    "refusal": null,
+    "reasoning": "The error is that `b_normal` is a 2D vector (from `edge_line` which returns `normal` in xy plane), but `at_b` is a 3D vector. Need to extend `b_normal` to 3D with z=0.",
+    "reasoning_details": [
+     {
+      "type": "reasoning.text",
+      "text": "The error is that `b_normal` is a 2D vector (from `edge_line` which returns `normal` in xy plane), but `at_b` is a 3D vector. Need to extend `b_normal` to 3D with z=0.",
+      "format": "unknown",
+      "index": 0
+     }
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 9634,
+  "completion_tokens": 1911,
+  "total_tokens": 11545,
+  "cost": 0,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0,
+   "upstream_inference_prompt_cost": 0,
+   "upstream_inference_completions_cost": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 57,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "_wall_s": 41.8
+}

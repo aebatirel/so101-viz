@@ -6,3 +6,11 @@ seed 7506: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 
 seed 7504: OK  seat_height_mm -0.0 cross_err_deg 0.5 b_tilt_deg 0.0 slot_err_mm 0.4
 seed 7507: OK  seat_height_mm -0.0 cross_err_deg 0.3 b_tilt_deg 0.0 slot_err_mm 0.8
 seed 7505: OK  seat_height_mm -0.0 cross_err_deg 1.2 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 7508: OK  seat_height_mm 0.0 cross_err_deg 0.7 b_tilt_deg 0.2 slot_err_mm 1.1
+seed 7509: OK  seat_height_mm -0.0 cross_err_deg 1.1 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 7511: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 7510: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 7515: OK  seat_height_mm -0.0 cross_err_deg 0.8 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 7514: OK  seat_height_mm -0.0 cross_err_deg 0.8 b_tilt_deg 0.0 slot_err_mm 0.3
+seed 7512: OK  seat_height_mm -0.0 cross_err_deg 0.9 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 7513: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.8
