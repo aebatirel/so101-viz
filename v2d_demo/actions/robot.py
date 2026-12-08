@@ -88,6 +88,7 @@ class Robot:
         self.reported = {} if report is None else report
         self._on_event, self._on_checkpoint = on_event, on_checkpoint
         self._hand, self._dvis = None, None
+        self.time_limit = None             # s of simulated time; set by a test harness, None = no limit
 
     # ------------------------------------------------------------------ sensing
     def look(self, roi=WORKSPACE):
@@ -174,19 +175,27 @@ class Robot:
         return self._hand(q)
 
     # ------------------------------------------------------------------ motion
+    def _budget(self, T):
+        if self.time_limit is not None and not (0 <= T and self.t + T <= self.time_limit):
+            raise TimeoutError(f'simulated time limit {self.time_limit} s reached (t={self.t:.1f} s, next move T={T})')
+
     def hold(self, T, jaw=None):
+        self._budget(T)
         self._arm.hold(T, jaw)
 
     def move_joints(self, q, T, jaw=None):
         """Minimum-jerk move in joint space over T s (jaw: joint value, None = keep)."""
+        self._budget(T)
         self._arm.move_joints(q, T, jaw)
 
     def move_line(self, p, R, T, jaw_fn=None, w_rot=0.25):
         """Straight TCP line to p (minimum-jerk timing) with orientation R. Returns (ok, worst IK error m)."""
+        self._budget(T)
         return self._arm.move_line(p, R, T, jaw_fn, w_rot=w_rot)
 
     def follow(self, p_fn, R_fn, T, jaw_fn=None, max_pos_err=0.004, w_rot=0.25):
         """Track TCP path p_fn(u), R_fn(u), u in [0, 1], over T s. Returns (ok, worst IK error m)."""
+        self._budget(T)
         return self._arm.follow(p_fn, R_fn, T, jaw_fn, max_pos_err=max_pos_err, w_rot=w_rot)
 
     def follow_points(self, s, X, T, R, w_rot=0.08):
@@ -276,6 +285,7 @@ class Robot:
         admittance from the encoders: when a chamfer or lead-in pushes the part sideways, the command follows.
         Stops if the part is held up (the gripper stays JAM_Z above its command for JAM_T). Returns (reached,
         last commanded position (z = measured height if held up), admittance offset xy, worst tracking error)."""
+        self._budget(T)
         rb = self._arm
         worst, off, held_up = 0.0, np.zeros(2), 0
         n = max(1, int(round(T / rb.ctrl_dt)))

@@ -23,9 +23,14 @@ def _err_mm(a, b):
 
 
 def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_friction=None, grip_torsion=0.01,
-              **opts):
+              program=None, strict=False, time_limit=None, **opts):
+    """program: path of a program file to run instead of programs/<task>.py (it gets a Robot proxy exposing only
+    the public API). strict: lid only, the lid must also have been set down on the table clear of the pot at the
+    program's 'aside' checkpoint (otherwise a program that never lifts the lid would pass). time_limit: s of
+    simulated time for the program."""
     sim_task = importlib.import_module(f'sim.{task}')
-    program = importlib.import_module(f'programs.{task}')
+    program_path = program
+    program = load_program(program_path) if program_path else importlib.import_module(f'programs.{task}')
     rng = np.random.default_rng(seed)
     sk = (skill or load_skill(task))['main']
     s = s or sim_task.sample_scene(rng, cal_err)
@@ -74,19 +79,29 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
     def checkpoint(name, kw):
         if task == 'lid' and name == 'aside':
             snaps['aside'] = truth('lid')[0].copy()
-            snaps['aside_target'] = np.asarray(kw['target']).copy()
+            snaps['aside_pot'] = truth('pot')[0].copy()
+            snaps['aside_target'] = np.asarray(kw.get('target', snaps['aside'][:2])).copy()
 
     r = Robot(rb, cam, d, rng, recorder=recorder, events=log['events'], report=result, on_event=diagnostics,
               on_checkpoint=checkpoint)
+    r.time_limit = None if time_limit is None else SETTLE[task] + time_limit
     rb.hold(SETTLE[task], jaw=HOME[5])
-    result['failure'] = program.run(r, sk, **opts)
+    result['failure'] = program.run(PublicRobot(r) if program_path else r, sk, **opts)
+    if result['failure'] is not None:
+        result['failure'] = str(result['failure'])[:40]
     ids = {n: m.body(n).id for n in ('vessel', 'target', 'lid', 'pot', 'board_a', 'board_b') if _has(m, n)}
     tr = lambda b: (d.xpos[b].copy(), d.xmat[b].reshape(3, 3).copy())
     if task == 'pour':
         beads = [m.body(f'bead{i}').id for i in range(s.n_beads)]
         return sim_task.finish(rb, d, tr, ids['vessel'], ids['target'], beads, s, log, result, recorder)
     if task == 'lid':
-        return sim_task.finish(rb, d, tr, ids['lid'], ids['pot'], s, snaps, log, result, recorder)
+        out = sim_task.finish(rb, d, tr, ids['lid'], ids['pot'], s, snaps, log, result, recorder)
+        if strict and out['success']:
+            a = snaps.get('aside')
+            clear = a is not None and np.linalg.norm(a[:2] - snaps['aside_pot'][:2]) > 2 * s.pot_r + 0.006
+            if not (clear and out.get('aside_on_table')):
+                out['success'], out['failure'] = False, 'not_removed'
+        return out
     return sim_task.finish(rb, d, tr, ids['board_a'], ids['board_b'], s, log, result, recorder)
 
 
@@ -107,6 +122,32 @@ def _fold90(g, b):
     g, b = g / np.linalg.norm(g), b / np.linalg.norm(b)
     ang = float(np.degrees(np.arctan2(g[0] * b[1] - g[1] * b[0], g @ b)))
     return (ang + 90) % 180 - 90
+
+
+class PublicRobot:
+    """The Robot as a generated program sees it: public attributes only."""
+    __slots__ = ('_r',)
+
+    def __init__(self, r):
+        object.__setattr__(self, '_r', r)
+
+    def __getattr__(self, name):
+        if name.startswith('_'):
+            raise AttributeError(f'{name}: not part of the robot API')
+        return getattr(object.__getattribute__(self, '_r'), name)
+
+    def __setattr__(self, name, value):
+        raise AttributeError('the robot API is read-only')
+
+
+def load_program(path):
+    import importlib.util
+    import os
+    name = 'generated_' + os.path.splitext(os.path.basename(path))[0].replace('-', '_').replace('.', '_')
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _has(m, name):

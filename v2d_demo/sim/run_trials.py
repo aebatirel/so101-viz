@@ -47,7 +47,8 @@ def one(args):
         else:
             r = run_trial(seed, recorder=rec, **kw)
     except Exception as e:                       # report crashes as failures, never hide them
-        r = dict(success=False, failure='crash', error=repr(e), log={})
+        import traceback
+        r = dict(success=False, failure='crash', error=repr(e), traceback=traceback.format_exc()[-2000:], log={})
     r['seed'], r['wall_s'] = seed, round(time.time() - t, 1)
     return r
 
@@ -137,7 +138,9 @@ def summarise_new(a, res, t0):
     stats = lambda vals: dict(median=float(np.median(vals)), p95=float(np.percentile(vals, 95)), max=float(np.max(vals))) \
         if len(vals) else None
     summ = dict(task=a.task, n=n, successes=k, success_rate=round(k / n, 4), wilson95=wilson(k, n),
-                failures={c: sum(r['failure'] == c for r in res) for c in mod.FAILURES + ('crash',)},
+                failures={c: sum(r['failure'] == c for r in res)
+                          for c in mod.FAILURES + ('crash',) + tuple(sorted({str(r['failure']) for r in res if not r['success']}
+                                                                            - set(mod.FAILURES) - {'crash'}))},
                 metrics_successes={m: stats([r[m] for r in ok if r.get(m) is not None]) for m in mod.METRICS},
                 metrics_all={m: stats([r[m] for r in res if r.get(m) is not None]) for m in mod.METRICS},
                 sim_time_s_median=float(np.median([r['sim_time_s'] for r in res if 'sim_time_s' in r] or [np.nan])),
