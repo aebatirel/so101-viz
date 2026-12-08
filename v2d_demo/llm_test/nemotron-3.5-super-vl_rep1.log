@@ -2,3 +2,5 @@
 [nvidia/nemotron-3.5-super-vl:free slot rep1] round 1: calling the model
   round 1: None/20  tokens in 5198 out 32000 cost 0
 [nvidia/nemotron-3.5-super-vl:free slot rep1] round 2: calling the model
+  round 2: None/20  tokens in 5259 out 32000 cost 0
+[nvidia/nemotron-3.5-super-vl:free slot rep1] round 3: calling the model
