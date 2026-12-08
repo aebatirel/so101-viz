@@ -1,0 +1,40 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x grasp_miss
+
+Scene 42000: failure grasp_miss; scorer: {"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":64.5,"slot_err_mm":106.7,"sim_time_s":6.6}
+  your logged events (9):
+  {"t":2.399999999999993,"ev":"look","n_pts":3277,"attempt":0}
+  {"t":2.399999999999993,"ev":"boards","A_c":[0.14717481273521243,-0.04547404391619459],"B_c":[0.09267029291502571,-0.14204794600130133],"Bh":0.038338598226780846,"Bzhi":0.04434478560405427}
+  {"t":2.399999999999993,"ev":"exception","attempt":0,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+  {"t":4.4999999999999485,"ev":"look","n_pts":3258,"attempt":1}
+  {"t":4.4999999999999485,"ev":"boards","A_c":[0.14726227523771382,-0.04551811937499097],"B_c":[0.09303254191591107,-0.14226990856674304],"Bh":0.037152391376915575,"Bzhi":0.043155802077316306}
+  {"t":4.4999999999999485,"ev":"exception","attempt":1,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+  {"t":6.599999999999904,"ev":"look","n_pts":3355,"attempt":2}
+  {"t":6.599999999999904,"ev":"boards","A_c":[0.14713715142584416,-0.04555326643698199],"B_c":[0.0931624195153913,-0.14234416578890782],"Bh":0.03771338165286752,"Bzhi":0.04371356272960106}
+  {"t":6.599999999999904,"ev":"exception","attempt":2,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+
+Scene 42001: failure grasp_miss; scorer: {"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":73.6,"slot_err_mm":105.5,"sim_time_s":6.6}
+  your logged events (9):
+  {"t":2.399999999999993,"ev":"look","n_pts":3136,"attempt":0}
+  {"t":2.399999999999993,"ev":"boards","A_c":[0.16888755482915693,-0.022249743578146654],"B_c":[0.13573811799978341,0.0835481318990581],"Bh":0.04220060109760037,"Bzhi":0.048212558613519516}
+  {"t":2.399999999999993,"ev":"exception","attempt":0,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+  {"t":4.4999999999999485,"ev":"look","n_pts":3145,"attempt":1}
+  {"t":4.4999999999999485,"ev":"boards","A_c":[0.16884304918447385,-0.02219985394020557],"B_c":[0.13558046657159178,0.08300368736419612],"Bh":0.04086917406545553,"Bzhi":0.04688711916271751}
+  {"t":4.4999999999999485,"ev":"exception","attempt":1,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+  {"t":6.599999999999904,"ev":"look","n_pts":3116,"attempt":2}
+  {"t":6.599999999999904,"ev":"boards","A_c":[0.16887549433897744,-0.02244400139191579],"B_c":[0.13575446815763542,0.08372842813448096],"Bh":0.041617356245657114,"Bzhi":0.04762681417624424}
+  {"t":6.599999999999904,"ev":"exception","attempt":2,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+
+Scene 42002: failure grasp_miss; scorer: {"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":25.4,"slot_err_mm":93.8,"sim_time_s":6.6}
+  your logged events (9):
+  {"t":2.399999999999993,"ev":"look","n_pts":3153,"attempt":0}
+  {"t":2.399999999999993,"ev":"boards","A_c":[0.1489969050822345,-0.04946781566400594],"B_c":[0.11366329821181784,-0.14322226987443282],"Bh":0.03725030626164441,"Bzhi":0.04325555305782479}
+  {"t":2.399999999999993,"ev":"exception","attempt":0,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+  {"t":4.4999999999999485,"ev":"look","n_pts":3114,"attempt":1}
+  {"t":4.4999999999999485,"ev":"boards","A_c":[0.149068024780423,-0.049478047698790426],"B_c":[0.11352453224452548,-0.14326850606529262],"Bh":0.03720032420057499,"Bzhi":0.04320248335751145}
+  {"t":4.4999999999999485,"ev":"exception","attempt":1,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+  {"t":6.599999999999904,"ev":"look","n_pts":3135,"attempt":2}
+  {"t":6.599999999999904,"ev":"boards","A_c":[0.14903189520407858,-0.04949558718449387],"B_c":[0.11353563225840393,-0.14324400852440347],"Bh":0.038616588013361236,"Bzhi":0.04463739589889526}
+  {"t":6.599999999999904,"ev":"exception","attempt":2,"str":"operands could not be broadcast together with shapes (3,) (2,) "}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
