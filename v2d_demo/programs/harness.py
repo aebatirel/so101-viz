@@ -42,6 +42,7 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
     truth = lambda name: (d.xpos[m.body(name).id].copy(), d.xmat[m.body(name).id].reshape(3, 3).copy())
     log = dict(seed=seed, scene=asdict(s), events=[])
     snaps = {}
+    seen = {}                                     # the program's own last measurements, for the offsets below
 
     def diagnostics(ev, kw):                      # ground truth, for the log only
         if task == 'pour' and ev == 'detect':
@@ -51,12 +52,13 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
         if task == 'lid' and ev == 'detect_open_pot':
             return dict(err_rim_mm=_err_mm(kw['rim_c'], truth('pot')[0]))
         if task == 'slot' and ev == 'detect':
+            seen['a_axis'] = np.asarray(kw['a_axis']).copy()
             (pa, Ra), (pb, _) = truth('board_a'), truth('board_b')
             return dict(err_slot_mm=round(_err_mm(kw['a_slot'], pa), 1), err_b_mm=round(_err_mm(kw['b_center'], pb), 1),
                         err_a_angle_deg=round(float(np.degrees(np.arccos(min(1, abs(kw['a_axis'] @ Ra[:2, 0]))))), 1))
-        if task == 'slot' and ev == 'aligned':
-            (pa, Ra), (pb, _) = truth('board_a'), truth('board_b')
-            return dict(true_off_before_mm=round(float((pb[:2] - pa[:2]) @ Ra[:2, 0] * 1000), 2),
+        if task == 'slot' and ev == 'aligned':        # true offsets along the measured A axis and along B (as sim/slot.py)
+            pa, pb = truth('board_a')[0], truth('board_b')[0]
+            return dict(true_off_before_mm=round(float((pb[:2] - pa[:2]) @ seen['a_axis'] * 1000), 2),
                         true_off_n_before_mm=round(float((pb[:2] - pa[:2]) @ kw['along_b'] * 1000), 2))
         return None
 

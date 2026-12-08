@@ -1,0 +1,2 @@
+original_*: sim/pour.py, sim/lid.py, sim/slot.py as at e380e8a (unchanged in a81d425; only sim/run_trials.py changed)
+library_*:  a81d425 (actions/, programs/, sim/run_trials.py with the *_lib tasks); working tree clean apart from results

@@ -390,6 +390,25 @@ The carry is the one learned from the video demo above. Every step also runs on 
 and `home/test_lerobot.py` runs the whole flow through LeRobot's own `SO101Follower` class with a simulated serial
 bus. In 100 random simulated scenes it picked and placed the object 93-94 times (93/100 with the focal length estimated, 94/100 with the lens known); objects under 4.5 cm wide succeeded 65-66 of 66 times. It has not been run on a real arm yet. See [`home/README.md`](home/README.md).
 
+### An action library for task programs
+
+`actions/` is a shared library for SO-101 task programs, and `programs/` holds the three section-5 tasks rewritten on
+it, each as one `run(r, sk)` function. This is the form an LLM would write. `actions/API.md` is the reference such
+a program writer reads.
+- **Contents:** the robot's sensing, encoder state, kinematics, motion, encoder-checked grasp, release, compliant
+  insertion and logging, plus the perception functions.
+- **Ground truth:** a program never reads the simulator's object state. `programs/harness.py` builds the scenes and
+  does the scoring.
+- **Check:** on the published seeds the programs score pour 100/100, lid 98/100 and slot 99/100,
+  the same as the originals. Pour and lid give identical results and logs on every seed.
+- **Size:** the programs are 152-172 code lines, against 241-286 for the same part of the original task files. The
+  library's own code is 274 lines.
+- **Leak fixed:** writing slot this way exposed one ground-truth leak in the original: its second look used the true
+  board length. The program uses the measured length. This changes 7 slot seeds slightly; all 7 still
+  succeed. With that one window put back, slot also matches the original on every seed.
+
+Details: [`results/library/README.md`](results/library/README.md).
+
 ## 6. Run it
 
 ```bash
@@ -419,6 +438,8 @@ MUJOCO_GL=egl python -m sim.run_trials --task slot --n 100 --seed0 17000 --worke
 MUJOCO_GL=egl python -m sim.run_trials --task pour --n 40 --seed0 6000 --opt 'peak="video"' --out /tmp/pour_video_peak   # the video's 81 deg
 python make_reel_tasks.py <clips dir> three_tasks_reel.mp4   # reel of the section-5 clips; see the script header
 MUJOCO_GL=egl python measure_latency.py --seeds 5 --out results/latency.json   # CPU timing (section 5)
+# action library (section 5): the same three tasks as programs on actions/, same seeds; compare with the runs above
+for t in pour:16000 lid:15100 slot:17000; do MUJOCO_GL=egl python -m sim.run_trials --task ${t%:*}_lib --n 100 --seed0 ${t#*:} --workers 4 --out results/library/library_${t%:*}_${t#*:}; done
 # short narrated video (kept out of git): voice, then video; see the script headers for the inputs
 pip install kokoro-onnx soundfile               # + kokoro-v1.0.onnx and voices-v1.0.bin (kokoro-onnx releases)
 python make_narration.py --model <kokoro dir> --out <narr dir>

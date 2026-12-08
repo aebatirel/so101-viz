@@ -1,0 +1,61 @@
+{
+ "task": "lid",
+ "n": 100,
+ "successes": 98,
+ "success_rate": 0.98,
+ "wilson95": [
+  0.93,
+  0.9945
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 1,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 1,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": {
+   "median": 2.0,
+   "p95": 2.9,
+   "max": 2.9
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 8.2,
+   "p95": 12.619999999999994,
+   "max": 14.6
+  }
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 2.05,
+   "p95": 2.9,
+   "max": 6.5
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 6.1
+  },
+  "aside_err_mm": {
+   "median": 8.2,
+   "p95": 12.939999999999998,
+   "max": 14.6
+  }
+ },
+ "sim_time_s_median": 20.86,
+ "wall_s_total": 134.3,
+ "workers": 4,
+ "config": {
+  "task": "lid",
+  "seed0": 15100
+ }
+}
