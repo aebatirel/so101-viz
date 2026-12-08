@@ -25,3 +25,4 @@ done: best round 3, cost $0
 done: best round 5, cost $0
 === pour 15:40:30 code 24f76cb
 [gemini/gemma-4-26b-a4b-it pour rep1] round 1: calling the model
+  model call failed (attempt 1): 502 upstream request failed

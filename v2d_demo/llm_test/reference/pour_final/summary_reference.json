@@ -1,0 +1,13 @@
+{
+ "task": "pour",
+ "program": "programs/pour.py",
+ "seeds": [
+  40100,
+  100
+ ],
+ "success": 100,
+ "n": 100,
+ "failures": {},
+ "returncode": 0,
+ "code_version": "3fa9ad0"
+}
