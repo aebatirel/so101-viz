@@ -136,3 +136,35 @@ code 8c20678).
     beyond 5°.
 - **Fresh confirmation, once:** seeds 17200-17399, never used. The default and the fix both run on them, code a22340b,
   `fresh_17200_default`, `fresh_17200_fix`, `compare_fresh.txt`.
+
+## Fresh confirmation, once (seeds 17200-17399, code a22340b)
+
+| run | success | failures | corrections |
+|---|---|---|---|
+| default (`step_off=0.002`, no check) | 197/200 (Wilson 95 % 0.957-0.995) | perception 17343, not_seated 17374, jammed 17375 | 0 |
+| fix (`step_off=0.005`, `verify`, 4°) | 198/200 (0.964-0.997) | perception 17343, jammed 17375 | 1 |
+
+**What it confirms, and what it does not:**
+- **No regression:** no seed got worse, and the crossing error of successes is unchanged (median 0.50°, max 4.4°).
+  Simulated time is unchanged too (median 20.4 s).
+- **The twist itself:** neither arm had a twisted seed on these 200 fresh seeds (the expected count at the dev rate
+  was about 1.6). So the fresh run cannot show the twist fix working. That evidence is the dev runs: 4 of 4 twisted
+  seeds fixed, one new failure.
+- **The one changed seed, 17374, a partial rescue by the check:**
+  - The search could not get B past A's lead-in, and after the release B leaned about 45°.
+  - The check misread the lean as a 6.5° crossing error: the top edge of a leaning board is not where the line fit
+    assumes. The true error was 3.7°.
+  - The re-grip pushed B into its seat, twisted 8.5°. The second correction brought it to 3.6°: OK.
+  - So the check rescued a `not_seated` seed, partly by chance. It was designed for twist only.
+- **Unchanged failures:** 17343 (perception) and 17375 (jammed) fail the same way in both arms.
+
+## Decision (2026-12-08)
+
+- **Adopted as the program's defaults** (`programs/slot.py`): `step_off=0.005`, `verify=True`, `verify_deg=4.0`.
+  - The new defaults reproduce the fix arm exactly: seeds 17374 and 7685, run with no options, give the recorded
+    results.
+  - The old behaviour stays available as `step_off=0.002, verify=False`.
+- **Open:**
+  - 7716-type cases: a correction that twists a board inside tolerance.
+  - The check's misreading of a leaning board: it could test B's lean first and skip the line fit.
+  - The step-off after a correction is still 2 mm (`straighten`); it was tested only that way.

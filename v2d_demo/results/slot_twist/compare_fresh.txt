@@ -1,0 +1,12 @@
+200 seeds in common
+
+fresh_17200_default          197/200 (Wilson 95 % 0.957-0.995)  |cross| ok: med 0.50 p95 1.82 max 4.40  sim time med 20.4 p95 20.7 s  corrections 0
+    jammed: [17375]
+    not_seated: [17374]
+    perception: [17343]
+fresh_17200_fix              198/200 (Wilson 95 % 0.964-0.997)  |cross| ok: med 0.50 p95 1.81 max 4.40  sim time med 20.4 p95 20.7 s  corrections 1
+    jammed: [17375]
+    perception: [17343]
+
+fresh_17200_fix vs fresh_17200_default: 1 seeds with a different outcome
+    17374: not_seated -> OK (cross 0.1 -> 3.6)

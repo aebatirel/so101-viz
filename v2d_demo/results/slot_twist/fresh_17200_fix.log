@@ -193,3 +193,83 @@ seed 17391: OK  seat_height_mm -0.0 cross_err_deg 1.8 b_tilt_deg 0.0 slot_err_mm
 seed 17392: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.5
 seed 17393: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.2
 seed 17394: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17396: OK  seat_height_mm 0.0 cross_err_deg 0.0 b_tilt_deg 0.2 slot_err_mm 0.9
+seed 17395: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17397: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17398: OK  seat_height_mm -0.0 cross_err_deg 0.3 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17399: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.9
+{
+ "task": "slot_lib",
+ "n": 200,
+ "successes": 198,
+ "success_rate": 0.99,
+ "wilson95": [
+  0.9643,
+  0.9973
+ ],
+ "failures": {
+  "perception": 1,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "jammed": 1,
+  "twisted": 0,
+  "not_seated": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 0.5,
+   "p95": 1.8149999999999977,
+   "max": 4.4
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.2
+  },
+  "slot_err_mm": {
+   "median": 0.8,
+   "p95": 1.0,
+   "max": 1.1
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 15.9
+  },
+  "cross_err_deg": {
+   "median": 0.5,
+   "p95": 1.9049999999999983,
+   "max": 89.8
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 108.8
+  },
+  "slot_err_mm": {
+   "median": 0.8,
+   "p95": 1.0,
+   "max": 120.0
+  }
+ },
+ "sim_time_s_median": 20.405,
+ "wall_s_total": 264.3,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "step_off": 0.005,
+  "verify": true,
+  "verify_deg": 4.0,
+  "seed0": 17200
+ }
+}
+ARMDONE

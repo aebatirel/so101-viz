@@ -6,6 +6,13 @@ from the scene: a ground-truth leak). Here it comes from B's measured length:
   plus a margin. On dev seeds 7500-7699 it gave the same results and logs as the true-length window on every seed.
 - window='length': 0.6 x the measured length (a81d425-9fac21b). It cut off B's far end when B hung 5-8 mm out
   (7 of the 100 fresh seeds 17000-17099, 4 of 200 dev seeds).
+- Release and check (defaults since 2026-12-08, results/slot_twist/README.md):
+  - step_off=0.005: the fixed pad moves 5 mm off B's face before lifting, instead of 2 mm, so it does not drag B
+    round.
+  - verify=True, verify_deg=4.0: after the release, B's crossing is measured from its top edge with the camera,
+    arm at home. Above 4°, B is gripped again and turned back about the joint, at most VERIFY_ROUNDS times.
+  - Dev 7500-7999: 495/500 -> 498/500. Fresh 17200-17399: 197/200 -> 198/200.
+  - The old behaviour is step_off=0.002, verify=False.
 
 From the video (skill_slot.json): how high above its seat B is lined up (in board heights), the descent's shape
 and duration. Task decisions here: which board has the slot (a gap in its top edge), where to grip B (off centre,
@@ -170,7 +177,7 @@ def straighten(r, A, H, psi, c, effort):
 
 
 def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True, window='far_end',
-        push_max=None, verify=False, step_off=0.002, verify_deg=2.5):
+        push_max=None, verify=True, step_off=0.005, verify_deg=4.0):
     T = BOARD_T
     for attempt in range(max_retries + 1):
         # 1. see both boards: A has the slot in its top edge (the widest gap); B is the largest other board
