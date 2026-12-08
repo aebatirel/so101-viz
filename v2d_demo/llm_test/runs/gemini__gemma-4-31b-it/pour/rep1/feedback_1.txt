@@ -1,0 +1,13 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x unreachable
+
+Scene 40000: failure unreachable; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":1.9,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":1.2,"sim_time_s":6.6}
+  your logged events (0):
+
+Scene 40001: failure unreachable; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":1.5,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":2.3,"sim_time_s":6.6}
+  your logged events (0):
+
+Scene 40002: failure unreachable; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":2.2,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":4.6,"sim_time_s":6.6}
+  your logged events (0):
+
+Send the complete improved program (or the same one if you think it cannot be improved).
