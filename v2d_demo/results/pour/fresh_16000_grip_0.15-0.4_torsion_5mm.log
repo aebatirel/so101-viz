@@ -1,0 +1,176 @@
+seed 16000: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16003: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16001: not_poured  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg 96.0
+seed 16002: not_poured  poured_frac 0.025 spilled_frac 0.0 left_frac 0.975 peak_tilt_deg 96.0
+seed 16005: not_poured  poured_frac 0.742 spilled_frac 0.0 left_frac 0.258 peak_tilt_deg 100.0
+seed 16004: OK  poured_frac 0.974 spilled_frac 0.0 left_frac 0.026 peak_tilt_deg 98.0
+seed 16006: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16007: not_poured  poured_frac 0.814 spilled_frac 0.0 left_frac 0.186 peak_tilt_deg 96.0
+seed 16008: OK  poured_frac 0.967 spilled_frac 0.033 left_frac 0.0 peak_tilt_deg 98.0
+seed 16010: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16009: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16011: not_poured  poured_frac 0.857 spilled_frac 0.0 left_frac 0.143 peak_tilt_deg 98.0
+seed 16012: OK  poured_frac 0.978 spilled_frac 0.0 left_frac 0.022 peak_tilt_deg 98.0
+seed 16013: OK  poured_frac 0.973 spilled_frac 0.0 left_frac 0.027 peak_tilt_deg 98.0
+seed 16014: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16015: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16017: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16016: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16019: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16018: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16020: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16021: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16022: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16023: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16024: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16025: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16026: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16027: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16028: not_poured  poured_frac 0.875 spilled_frac 0.0 left_frac 0.125 peak_tilt_deg 96.0
+seed 16029: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16030: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16031: not_poured  poured_frac 0.818 spilled_frac 0.0 left_frac 0.182 peak_tilt_deg 98.0
+seed 16034: OK  poured_frac 0.973 spilled_frac 0.0 left_frac 0.027 peak_tilt_deg 96.0
+seed 16033: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16032: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16035: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16036: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16037: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16038: not_poured  poured_frac 0.1 spilled_frac 0.0 left_frac 0.9 peak_tilt_deg 96.0
+seed 16039: not_poured  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg 100.0
+seed 16040: not_poured  poured_frac 0.273 spilled_frac 0.0 left_frac 0.727 peak_tilt_deg 96.0
+seed 16041: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16042: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16043: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16044: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16045: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16046: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16047: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16048: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16049: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16050: OK  poured_frac 0.949 spilled_frac 0.0 left_frac 0.051 peak_tilt_deg 98.0
+seed 16052: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16053: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16051: not_poured  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg 96.0
+seed 16054: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16055: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16057: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16056: OK  poured_frac 0.912 spilled_frac 0.0 left_frac 0.088 peak_tilt_deg 94.0
+seed 16058: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16059: not_poured  poured_frac 0.579 spilled_frac 0.0 left_frac 0.421 peak_tilt_deg 100.0
+seed 16060: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16061: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16062: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16063: not_poured  poured_frac 0.875 spilled_frac 0.0 left_frac 0.125 peak_tilt_deg 96.0
+seed 16065: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16064: not_poured  poured_frac 0.029 spilled_frac 0.0 left_frac 0.971 peak_tilt_deg 96.0
+seed 16066: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16067: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16068: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16069: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16070: not_poured  poured_frac 0.871 spilled_frac 0.0 left_frac 0.129 peak_tilt_deg 98.0
+seed 16071: not_poured  poured_frac 0.455 spilled_frac 0.0 left_frac 0.545 peak_tilt_deg 98.0
+seed 16072: not_poured  poured_frac 0.659 spilled_frac 0.0 left_frac 0.341 peak_tilt_deg 96.0
+seed 16073: not_poured  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg 96.0
+seed 16074: not_poured  poured_frac 0.733 spilled_frac 0.0 left_frac 0.267 peak_tilt_deg 98.0
+seed 16075: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16077: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16078: not_poured  poured_frac 0.688 spilled_frac 0.0 left_frac 0.312 peak_tilt_deg 98.0
+seed 16076: not_poured  poured_frac 0.209 spilled_frac 0.0 left_frac 0.791 peak_tilt_deg 96.0
+seed 16079: not_poured  poured_frac 0.818 spilled_frac 0.0 left_frac 0.182 peak_tilt_deg 96.0
+seed 16080: OK  poured_frac 0.974 spilled_frac 0.0 left_frac 0.026 peak_tilt_deg 98.0
+seed 16081: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16082: not_poured  poured_frac 0.619 spilled_frac 0.0 left_frac 0.381 peak_tilt_deg 94.0
+seed 16083: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16084: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16085: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16086: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16087: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16088: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16089: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16090: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 100.0
+seed 16091: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16092: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16093: not_poured  poured_frac 0.233 spilled_frac 0.0 left_frac 0.767 peak_tilt_deg 98.0
+seed 16094: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 98.0
+seed 16096: not_poured  poured_frac 0.537 spilled_frac 0.0 left_frac 0.463 peak_tilt_deg 100.0
+seed 16097: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16095: not_poured  poured_frac 0.463 spilled_frac 0.0 left_frac 0.537 peak_tilt_deg 96.0
+seed 16098: OK  poured_frac 1.0 spilled_frac 0.0 left_frac 0.0 peak_tilt_deg 96.0
+seed 16099: not_poured  poured_frac 0.262 spilled_frac 0.0 left_frac 0.738 peak_tilt_deg 96.0
+{
+ "task": "pour",
+ "n": 100,
+ "successes": 73,
+ "success_rate": 0.73,
+ "wilson95": [
+  0.6357,
+  0.8073
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped_cup": 0,
+  "knocked_target": 0,
+  "spilled": 0,
+  "not_poured": 27,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "poured_frac": {
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "spilled_frac": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.033
+  },
+  "left_frac": {
+   "median": 0.0,
+   "p95": 0.02639999999999999,
+   "max": 0.088
+  },
+  "peak_tilt_deg": {
+   "median": 98.0,
+   "p95": 100.0,
+   "max": 100.0
+  }
+ },
+ "metrics_all": {
+  "poured_frac": {
+   "median": 1.0,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "spilled_frac": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.033
+  },
+  "left_frac": {
+   "median": 0.0,
+   "p95": 0.9712,
+   "max": 1.0
+  },
+  "peak_tilt_deg": {
+   "median": 98.0,
+   "p95": 100.0,
+   "max": 100.0
+  }
+ },
+ "sim_time_s_median": 20.605,
+ "wall_s_total": 178.8,
+ "workers": 4,
+ "config": {
+  "task": "pour",
+  "grip_friction": [
+   0.15,
+   0.4
+  ],
+  "grip_torsion": 0.0033,
+  "seed0": 16000
+ }
+}

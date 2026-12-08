@@ -259,11 +259,22 @@ def plan_pour(rb, q0, sc, lip_local, L0, L1, theta_fn, s_grid, Ht, Hv, ct=None, 
 
 # ---------------------------------------------------------------- the trial
 def run_pour_trial(seed, recorder=None, s=None, cal_err=None, skill=None, peak='geometry', max_retries=2,
-                   lip_out=0.6, lip_clear=0.025):
+                   lip_out=0.6, lip_clear=0.025, grip_friction=None, grip_torsion=0.01):
+    """grip_friction: None keeps the original model, where the jaw pads' 1.0 acts at the grasp whatever the cup's
+    friction (MuJoCo uses the larger of two geoms' coefficients). A (low, high) range draws one coefficient (from its
+    own random stream, so the scene stays the same) for the cup and both pads, so that it is the one at the grasp.
+    grip_torsion: with grip_friction, the torsional coefficient per unit of friction (m); 0 leaves only the contact
+    points' spread to stop the cup turning in the jaws."""
     rng = np.random.default_rng(seed)
     sk = (skill or load_skill('pour'))['main']
     s = s or sample_scene(rng, cal_err)
     m = build(s)
+    if grip_friction is not None:
+        mu = float(np.random.default_rng([seed, 7]).uniform(*grip_friction))
+        vb = m.body('vessel').id
+        for g in range(m.ngeom):
+            if (m.geom_bodyid[g] == vb and m.geom_contype[g]) or m.geom(g).name in ('pad_fixed', 'pad_moving'):
+                m.geom_friction[g, :2] = [mu, grip_torsion * mu]
     d, rb, cam = start_sim(m, recorder)
     vid, tid = m.body('vessel').id, m.body('target').id
     bead_ids = [m.body(f'bead{i}').id for i in range(s.n_beads)]
@@ -271,6 +282,8 @@ def run_pour_trial(seed, recorder=None, s=None, cal_err=None, skill=None, peak='
     hand = HandPoints(m)
     log = dict(seed=seed, scene=asdict(s), events=[])
     result = dict(success=False, failure=None)
+    if grip_friction is not None:
+        result['grip_friction'] = round(mu, 3)
     rb.hold(0.6, jaw=HOME[5])                                                  # beads settle
 
     def done(failure):
