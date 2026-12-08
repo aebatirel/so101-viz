@@ -454,6 +454,13 @@ MUJOCO_GL=egl python export_graphics.py --look look_slot.npz --run <ep11 run> --
   - board A is held by a fixture, where the human held it with the other hand;
   - the pot does not slide unless pushed hard.
   None of these were tested on hardware.
+- **Grip model (found 2026-12-08).**
+  - In every task, the jaw pads' friction of 1.0 acted at the grasp, whatever friction the object was given:
+    MuJoCo uses the larger of two coefficients. The pick-and-place, lid and slot results have not been re-measured
+    with that fixed.
+  - The pour turns the cup about the jaws' axis, which only the torsional grip resists. Its 100/100 depends on that
+    unmeasured value (0.01 m per unit friction). At 0.0033 (a ~5 mm contact patch) it scored 73/100; at 0 it scored
+    53-56/100. The cup turned 10-18° in the jaws and did not tip far enough. See `results/pour/README.md`.
 - **Not ROS/Gazebo.** We chose MuJoCo for speed. The planner is the same Python as in the ROS 2 package; the
   controller is new.
 - **Licences.**
