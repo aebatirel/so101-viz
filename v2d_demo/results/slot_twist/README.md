@@ -1,0 +1,63 @@
+# Slot: why board B ends up twisted, and two fixes (2026-12-08, dev seeds only, CPU)
+
+**"Twisted"** means B is seated and engaged, but crosses A more than 5° off square. It was the main slot failure:
+- 3 of the 4 failures on the fresh range 17100-17199;
+- 4 of 500 on dev seeds 7500-7999.
+
+All work below is on dev seeds. The fresh confirmation is a separate, single run, at the end.
+
+## Diagnosis (dev seeds 7500-7999, the program at 1672a6b)
+
+The harness logs B's true pose at each phase of the program, for diagnosis only. The program itself never sees it.
+
+| | |
+|---|---|
+| Run | `dev_7500_500`: 495/500; 7560, 7685, 7735, 7797 twisted; 7864 perception |
+| Per-phase analysis | `analyse_twist.py`, output in `analysis_dev_7500_500.txt` |
+| Tick traces | `trace_descent.py` (the descent), `trace_contacts.py` (B's contacts) |
+
+**Change of the crossing error per phase**, in degrees:
+
+| Step | Successes: abs median / p95 / max | Twisted seeds |
+|---|---|---|
+| aligned → descended | 0.14 / 0.46 / 4.43 | -0.4, -0.2, -0.8, +0.4 |
+| relaxed → opened (jaw opens) | 0.17 / 1.22 / 5.80 | **-4.0, +6.5, -4.8**, -0.7 |
+| stepped_off → lifted | 0.00 / 0.02 / 0.10 | 0, 0, 0, **-12.0** |
+
+### Mechanism 1: B pivots in the jaws on the way down and turns when released (7560, 7685, 7735)
+
+- **Trigger:** the along-A error left after the second look.
+  - It is median 0.8 mm, p90 1.9 mm, max 3.8 mm; the slot's clearance is 1 mm per side.
+  - Beyond 1 mm, B's solid upper half lands on the 45° lead-in of A's slot.
+  - With a residual under 0.5 mm (166 seeds), no seed was held up or turned more than 2°.
+- **The push:**
+  - The descent follows the video's height profile. It pauses about 18-20 mm above the seat, then goes on down.
+  - With B held on the lead-in, the command goes on to 5-12 mm below the gripper. The arm pushes, and
+    `descend_compliant` reports it as tracking error.
+  - Jam detection does not catch it in time: it needs 5 mm for 0.25 s.
+- **The pivot:** the contact is 2.4 cm along B from the grip, which is off centre to clear A. The push turns B about
+  the jaws' closing axis.
+  - Tracking error against B's pitch at 'descended': r = 0.67 over 499 seeds.
+  - Twisted seeds: pitch 2.0-9.2°, tracking error 5.8-10.9 mm. The tracking error's p90 over all seeds is 3.7 mm.
+- **The turn:** B slips past the lead-in and ends the descent pitched and short of its seat. When the jaw opens, B
+  falls flat and seats, and the settling turns it 4-6.5°.
+  - The slots' play allows about ±15° of turn: 9 mm slots on 7 mm boards, over 7 mm of contact. So nothing but the
+    release sets the final angle.
+  - |Turn at opening| against |pitch at 'descended'|: r = 0.61.
+  - Below 2 mm of tracking error (382 seeds), the largest turn at opening is 1.8°.
+
+### Mechanism 2: the fixed pad drags B on the way up (7797)
+
+- The release steps the fixed pad 2 mm off B's face, then lifts.
+- In 7797 the pad touches B's face during the lift: 2.4 N at t = 16.87 s.
+- B turns from 1.4° to 13.4°.
+
+## Fixes tried (options on the program, defaults unchanged until decided)
+
+| Option | Idea | Result on the twisted seeds |
+|---|---|---|
+| `push_max=0.002` (library: `descend_compliant`, `insert`) | guarded descent: the command never goes more than 2 mm below the gripper, so a part that is held up is pressed with a bounded force | 7735 fixed; 7560 still twisted (B pivots even at 2 mm); 7685 becomes `not_seated` (without the push B stays on the lead-in and the search fails) |
+| `verify=True` | after the release, measure B's crossing from its top edge (camera, arm at home); above 2.5°, grip B again and turn it back about the joint; at most 2 corrections | measured vs true: 5.12/5.27, 5.88/6.98, 5.33/5.46, 13.76/13.4°; 7560, 7685, 7735 fixed (final 1.2, 0.6, 1.7°); 7797 not fixed (B does not turn when gripped) |
+| `step_off=0.005` | move the fixed pad 5 mm off B's face before lifting, centring the open jaws (17 mm) on the 7 mm board, instead of 2 mm | 7797 fixed (1.4°; 2.3° with 4 mm) |
+
+The dev runs over all 500 seeds and the decision follow below.
