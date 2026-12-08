@@ -1,0 +1,17 @@
+500 seeds in common
+
+dev_7500_500                 495/500 (Wilson 95 % 0.977-0.996)  |cross| ok: med 0.50 p95 2.00 max 4.50  sim time med 20.4 p95 20.7 s  corrections 0
+    perception: [7864]
+    twisted: [7560, 7685, 7735, 7797]
+dev_7500_push2               492/500 (Wilson 95 % 0.969-0.992)  |cross| ok: med 0.50 p95 2.04 max 4.60  sim time med 20.4 p95 20.9 s  corrections 0
+    not_seated: [7685, 7741, 7919]
+    perception: [7864]
+    twisted: [7560, 7636, 7701, 7797]
+
+dev_7500_push2 vs dev_7500_500: 6 seeds with a different outcome
+    7636: OK -> twisted (cross 0.3 -> 5.5)
+    7685: twisted -> not_seated (cross 7.0 -> 0.7)
+    7701: OK -> twisted (cross 0.6 -> 6.0)
+    7735: twisted -> OK (cross 5.5 -> 0.0)
+    7741: OK -> not_seated (cross 1.2 -> 1.1)
+    7919: OK -> not_seated (cross 0.9 -> 0.1)

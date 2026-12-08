@@ -464,3 +464,110 @@ seed 7962: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 
 seed 7963: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.9
 seed 7964: OK  seat_height_mm -0.0 cross_err_deg 0.8 b_tilt_deg 0.0 slot_err_mm 0.9
 seed 7965: OK  seat_height_mm -0.0 cross_err_deg 1.7 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 7967: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 7966: OK  seat_height_mm -0.0 cross_err_deg 1.1 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7968: OK  seat_height_mm -0.0 cross_err_deg 1.0 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 7969: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 7970: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 7971: OK  seat_height_mm -0.0 cross_err_deg 1.1 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 7973: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 7972: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7974: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7975: OK  seat_height_mm -0.0 cross_err_deg 0.5 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 7977: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 7976: OK  seat_height_mm -0.0 cross_err_deg 0.5 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 7978: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 7980: OK  seat_height_mm -0.0 cross_err_deg 0.3 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7979: OK  seat_height_mm -0.0 cross_err_deg 3.0 b_tilt_deg 0.0 slot_err_mm 0.3
+seed 7981: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.1
+seed 7982: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.3
+seed 7983: OK  seat_height_mm -0.0 cross_err_deg 2.7 b_tilt_deg 0.0 slot_err_mm 0.0
+seed 7985: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 7984: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 7986: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 7989: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 7988: OK  seat_height_mm -0.0 cross_err_deg 1.2 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7987: OK  seat_height_mm -0.0 cross_err_deg 4.6 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 7991: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.2
+seed 7992: OK  seat_height_mm -0.0 cross_err_deg 1.4 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 7990: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 7995: OK  seat_height_mm -0.0 cross_err_deg 0.8 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 7994: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 7993: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7997: OK  seat_height_mm -0.0 cross_err_deg 0.9 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 7998: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 7996: OK  seat_height_mm -0.0 cross_err_deg 1.6 b_tilt_deg 0.0 slot_err_mm 0.2
+seed 7999: OK  seat_height_mm -0.0 cross_err_deg 2.3 b_tilt_deg 0.0 slot_err_mm 0.6
+{
+ "task": "slot_lib",
+ "n": 500,
+ "successes": 492,
+ "success_rate": 0.984,
+ "wilson95": [
+  0.9687,
+  0.9919
+ ],
+ "failures": {
+  "perception": 1,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "jammed": 0,
+  "twisted": 4,
+  "not_seated": 3,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 0.5,
+   "p95": 2.044999999999999,
+   "max": 4.6
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.2
+  },
+  "slot_err_mm": {
+   "median": 0.8,
+   "p95": 1.0,
+   "max": 1.1
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 20.8
+  },
+  "cross_err_deg": {
+   "median": 0.55,
+   "p95": 2.3,
+   "max": 60.9
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 90.0
+  },
+  "slot_err_mm": {
+   "median": 0.8,
+   "p95": 1.0,
+   "max": 148.0
+  }
+ },
+ "sim_time_s_median": 20.41,
+ "wall_s_total": 510.6,
+ "workers": 3,
+ "config": {
+  "task": "slot_lib",
+  "push_max": 0.002,
+  "seed0": 7500
+ }
+}
+PUSHDONE

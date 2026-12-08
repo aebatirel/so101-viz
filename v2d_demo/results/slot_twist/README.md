@@ -61,3 +61,19 @@ The harness logs B's true pose at each phase of the program, for diagnosis only.
 | `step_off=0.005` | move the fixed pad 5 mm off B's face before lifting, centring the open jaws (17 mm) on the 7 mm board, instead of 2 mm | 7797 fixed (1.4°; 2.3° with 4 mm) |
 
 The dev runs over all 500 seeds and the decision follow below.
+
+## Dev runs over all 500 seeds (7500-7999)
+
+### Guarded descent, `push_max=0.002`: rejected (code a1f8a9b, `dev_7500_push2`, `compare_push2.txt`)
+
+| run | success | failures |
+|---|---|---|
+| default | 495/500 (Wilson 95 % 0.977-0.996) | twisted 7560, 7685, 7735, 7797; perception 7864 |
+| `push_max=0.002` | 492/500 (0.969-0.992) | twisted 7560, 7636, 7701, 7797; not_seated 7685, 7741, 7919; perception 7864 |
+
+- 6 seeds changed outcome:
+  - one twisted seed fixed (7735);
+  - one twisted seed and two good seeds now not seated (7685, 7741, 7919);
+  - two good seeds now twisted (7636, 7701).
+- So bounding the push does not stop the pivot, and B needs the push to get past the lead-in. The hypothesis "the
+  push size causes the twist" is falsified as a fix. The pivot happens at small forces too.
