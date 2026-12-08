@@ -1,0 +1,37 @@
+Development scenes: 0/20 succeeded.
+Failures: 11 x crash, 9 x unreachable
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 137, in run
+    res = r.insert(target_xy, z_from, z_to, 3.0, R_assemble,
+                  lambda u: u, search_axis=search_axis)
+  File "actions/robot.py", line 331, in insert
+    xy_try = xy + off + search_axis * dx
+             ~~~~~~~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2,) (3,) 
+```
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 141, in run
+    if seated_pos[2] > z_to + 0.015:
+       ~~~~~~~~~~^^^
+IndexError: index 2 is out of bounds for axis 0 with size 2
+```
+
+Scene 42001: failure unreachable; scorer: {"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":73.6,"slot_err_mm":105.5,"sim_time_s":2.2}
+  your logged events (1):
+  {"t":2.199999999999997,"ev":"unreachable","msg":"Board B grasp points"}
+
+Scene 42002: failure unreachable; scorer: {"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":25.4,"slot_err_mm":93.8,"sim_time_s":2.2}
+  your logged events (1):
+  {"t":2.199999999999997,"ev":"unreachable","msg":"Board B grasp points"}
+
+Scene 42005: failure unreachable; scorer: {"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":11.9,"slot_err_mm":102.7,"sim_time_s":2.2}
+  your logged events (1):
+  {"t":2.199999999999997,"ev":"unreachable","msg":"Board B grasp points"}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
