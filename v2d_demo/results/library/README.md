@@ -34,6 +34,7 @@ MUJOCO_GL=egl python -m sim.run_trials --task slot --n 100 --seed0 17000 --worke
 MUJOCO_GL=egl python -m sim.run_trials --task pour_lib --n 100 --seed0 16000 --workers 4 --out results/library/library_pour_16000
 MUJOCO_GL=egl python -m sim.run_trials --task lid_lib  --n 100 --seed0 15100 --workers 4 --out results/library/library_lid_15100
 MUJOCO_GL=egl python -m sim.run_trials --task slot_lib --n 100 --seed0 17000 --workers 4 --out results/library/library_slot_17000
+MUJOCO_GL=egl python -m sim.run_trials --task slot_lib --n 100 --seed0 17000 --workers 4 --out results/library/library_slot_17000_v2   # harness diagnostic fixed (9b73c1e)
 ```
 
 | task (seeds) | original (rerun today) | library program | per-seed results identical | logs identical |
@@ -53,7 +54,7 @@ program now logs for the harness are ignored: the measured A axis at `detect` an
 **Harness diagnostic fixed after the first slot run.** The harness first computed the log-only diagnostic
 `true_off_before_mm` along the true A axis. The original computes it along the measured axis, which can point the
 other way, so the sign differed. It has no effect on the robot. The harness now uses the measured axis, and slot was
-run again with it: `library_slot_17000_v2/` (V2_RESULT). The table's slot row is the first run (`library_slot_17000/`)
+run again with it: `library_slot_17000_v2/` (99/100; results identical to the first run on all 100 seeds; against the original, logs now differ only on the 7 leak seeds, with that field included). The table's slot row is the first run (`library_slot_17000/`)
 with that one field ignored.
 
 ## Size
