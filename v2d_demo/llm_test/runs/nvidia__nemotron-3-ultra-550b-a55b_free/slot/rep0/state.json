@@ -1,0 +1,49 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "task": "slot",
+ "rep": 0,
+ "seeds_dev": [
+  42000,
+  20
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "usage": {
+    "prompt_tokens": 5198,
+    "completion_tokens": 12375,
+    "total_tokens": 17573,
+    "cost": 0,
+    "is_byok": false,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "cache_write_tokens": 0,
+     "audio_tokens": 0,
+     "video_tokens": 0
+    },
+    "cost_details": {
+     "upstream_inference_cost": 0,
+     "upstream_inference_prompt_cost": 0,
+     "upstream_inference_completions_cost": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 10418,
+     "image_tokens": 0,
+     "audio_tokens": 0
+    }
+   },
+   "finish": "stop",
+   "wall_s": 432.2,
+   "provider": "Nvidia",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 20
+   }
+  }
+ ],
+ "started": "2026-12-08 13:16:53",
+ "code_version": "4841aed"
+}

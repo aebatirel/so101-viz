@@ -23,6 +23,7 @@ def check(src):
     """List of violations (empty = passes)."""
     try:
         tree = ast.parse(src)
+        compile(src, '<program>', 'exec')      # also the compiler's checks (e.g. 'continue' outside a loop)
     except SyntaxError as e:
         return [f'syntax error: {e}']
     out = []

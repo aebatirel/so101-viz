@@ -1,0 +1,26 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "/home/user/so101-viz/v2d_demo/sim/run_trials.py", line 41, in one
+    r = run_program(LIB_TASKS[CFG['task']], seed, recorder=rec, **kw)
+  File "/home/user/so101-viz/v2d_demo/programs/harness.py", line 36, in run_trial
+    program = load_program(program_path) if program_path else importlib.import_module(f'programs.{task}')
+              ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/user/so101-viz/v2d_demo/programs/harness.py", line 180, in load_program
+    spec.loader.exec_module(mod)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "<frozen importlib._bootstrap_external>", line 1023, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1161, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1091, in source_to_code
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3-ultra-550b-a55b_free/slot/rep0/program_1.py", line 99
+    continue
+    ^^^^^^^^
+SyntaxError: 'continue' not properly in loop
+
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).
