@@ -50,6 +50,28 @@
    "failures": {
     "crash": 20
    }
+  },
+  {
+   "round": 3,
+   "usage": {
+    "prompt_tokens": 11068,
+    "completion_tokens": 5981,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3748
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 128.7,
+   "provider": "google-gemini-api",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "grasp_miss": 20
+   }
   }
  ],
  "started": "2026-12-08 15:23:31",

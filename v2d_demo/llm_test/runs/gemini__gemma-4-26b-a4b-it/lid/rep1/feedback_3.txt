@@ -1,0 +1,22 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x grasp_miss
+
+Scene 41000: failure grasp_miss; scorer: {"seat_offset_mm":1.6,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (3):
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_0"}
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_1"}
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_2"}
+
+Scene 41001: failure grasp_miss; scorer: {"seat_offset_mm":0.8,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (3):
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_0"}
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_1"}
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_2"}
+
+Scene 41002: failure grasp_miss; scorer: {"seat_offset_mm":1.5,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (3):
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_0"}
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_1"}
+  {"t":2.199999999999997,"ev":"unreachable_pre_grasp_attempt_2"}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
