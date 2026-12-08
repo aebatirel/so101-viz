@@ -1,0 +1,33 @@
+Development scenes: 0/20 succeeded.
+Failures: 18 x crash, 2 x grasp_miss
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "/home/user/so101-viz/v2d_demo/sim/run_trials.py", line 41, in one
+    r = run_program(LIB_TASKS[CFG['task']], seed, recorder=rec, **kw)
+  File "/home/user/so101-viz/v2d_demo/programs/harness.py", line 96, in run_trial
+    result['failure'] = program.run(PublicRobot(r) if program_path else r, sk, **opts)
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3-ultra-550b-a55b_free/slot/rep0/program_4.py", line 148, in run
+    r.lift(0.06, R_b)
+    ~~~~~~^^^^^^^^^^^
+TypeError: Robot.lift() missing 1 required positional argument: 'T'
+
+```
+
+Scene 42003: failure grasp_miss; scorer: {"seat_height_mm":3.3,"b_tilt_deg":71.6,"cross_err_deg":71.1,"slot_err_mm":128.0,"sim_time_s":24.7}
+  your logged events (4):
+  {"t":2.199999999999997,"ev":"perception_success","attempt":0}
+  {"t":6.399999999999908,"ev":"grasp_failed","attempt":0}
+  {"t":13.899999999999748,"ev":"grasp_failed","attempt":1}
+  {"t":21.400000000000546,"ev":"grasp_failed","attempt":2}
+
+Scene 42015: failure grasp_miss; scorer: {"seat_height_mm":11.3,"b_tilt_deg":89.6,"cross_err_deg":42.5,"slot_err_mm":146.9,"sim_time_s":24.7}
+  your logged events (4):
+  {"t":2.199999999999997,"ev":"perception_success","attempt":0}
+  {"t":6.399999999999908,"ev":"grasp_failed","attempt":0}
+  {"t":13.899999999999748,"ev":"grasp_failed","attempt":1}
+  {"t":21.400000000000546,"ev":"grasp_failed","attempt":2}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
