@@ -1,0 +1,7 @@
+seed 41002: perception  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 41003: perception  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 41001: perception  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41000: perception  seat_offset_mm 1.6 seat_tilt_deg 0.0 aside_err_mm None
+seed 41004: perception  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm None
+seed 41005: perception  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41006: perception  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm None
