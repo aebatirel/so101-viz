@@ -1,0 +1,13 @@
+{
+ "task": "slot",
+ "program": "programs/slot.py",
+ "seeds": [
+  42100,
+  100
+ ],
+ "success": 100,
+ "n": 100,
+ "failures": {},
+ "returncode": 0,
+ "code_version": "437c680"
+}
