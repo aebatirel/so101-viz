@@ -1,0 +1,66 @@
+{
+ "task": "lid_lib",
+ "n": 100,
+ "successes": 100,
+ "success_rate": 1.0,
+ "wilson95": [
+  0.963,
+  1.0
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 0,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": {
+   "median": 1.9,
+   "p95": 2.9,
+   "max": 3.0
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 7.55,
+   "p95": 12.224999999999998,
+   "max": 14.5
+  }
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 1.9,
+   "p95": 2.9,
+   "max": 3.0
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 7.55,
+   "p95": 12.224999999999998,
+   "max": 14.5
+  }
+ },
+ "sim_time_s_median": 20.86,
+ "wall_s_total": 122.7,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/home/user/so101-viz/v2d_demo/programs/lid.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 41100
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "task": "lid",
+ "program": "programs/lid.py",
+ "seeds": [
+  41100,
+  100
+ ],
+ "success": 100,
+ "n": 100,
+ "failures": {},
+ "returncode": 0,
+ "code_version": "cf03668"
+}
