@@ -1,2 +1,4 @@
 === slot 14:59:44 code be92036
 [gemini/gemma-4-26b-a4b-it slot rep1] round 1: calling the model
+  round 1: 0/20  tokens in 5522 out 14044 cost 0.0
+[gemini/gemma-4-26b-a4b-it slot rep1] round 2: calling the model
