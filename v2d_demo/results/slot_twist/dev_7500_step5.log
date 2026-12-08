@@ -346,3 +346,13 @@ seed 7845: OK  seat_height_mm -0.0 cross_err_deg 2.5 b_tilt_deg 0.0 slot_err_mm 
 seed 7846: OK  seat_height_mm -0.0 cross_err_deg 0.5 b_tilt_deg 0.0 slot_err_mm 1.0
 seed 7843: OK  seat_height_mm -0.0 cross_err_deg 2.2 b_tilt_deg 0.0 slot_err_mm 0.3
 seed 7847: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 7848: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 7849: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7850: OK  seat_height_mm -0.0 cross_err_deg 1.7 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7851: OK  seat_height_mm -0.0 cross_err_deg 2.5 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 7852: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.3
+seed 7853: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 7854: OK  seat_height_mm -0.0 cross_err_deg 0.3 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 7855: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 7856: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.0
+seed 7857: OK  seat_height_mm -0.0 cross_err_deg 1.1 b_tilt_deg 0.0 slot_err_mm 0.8
