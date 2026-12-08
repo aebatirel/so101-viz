@@ -1,0 +1,13 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x knocked_target
+
+Scene 40000: failure knocked_target; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":98.0,"cup_back_err_mm":41.2,"sim_time_s":21.0}
+  your logged events (0):
+
+Scene 40001: failure knocked_target; scorer: {"poured_frac":0.067,"left_frac":0.044,"spilled_frac":0.889,"cup_tilt_deg":90.0,"target_tilt_deg":0.0,"target_shift_mm":155.8,"cup_back_err_mm":44.3,"sim_time_s":21.0}
+  your logged events (0):
+
+Scene 40002: failure knocked_target; scorer: {"poured_frac":0.0,"left_frac":0.116,"spilled_frac":0.884,"cup_tilt_deg":90.0,"target_tilt_deg":0.0,"target_shift_mm":115.9,"cup_back_err_mm":54.9,"sim_time_s":21.0}
+  your logged events (0):
+
+Send the complete improved program (or the same one if you think it cannot be improved).

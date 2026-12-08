@@ -2,3 +2,75 @@ seed 40000: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_
 seed 40003: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
 seed 40002: knocked_target  poured_frac 0.0 spilled_frac 0.884 left_frac 0.116 peak_tilt_deg None
 seed 40001: knocked_target  poured_frac 0.067 spilled_frac 0.889 left_frac 0.044 peak_tilt_deg None
+seed 40004: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40005: knocked_target  poured_frac 0.0 spilled_frac 0.857 left_frac 0.143 peak_tilt_deg None
+seed 40006: knocked_target  poured_frac 0.0 spilled_frac 0.889 left_frac 0.111 peak_tilt_deg None
+seed 40007: knocked_target  poured_frac 0.0 spilled_frac 0.875 left_frac 0.125 peak_tilt_deg None
+seed 40008: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40009: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40010: knocked_target  poured_frac 0.0 spilled_frac 0.886 left_frac 0.114 peak_tilt_deg None
+seed 40011: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40012: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40013: knocked_target  poured_frac 0.0 spilled_frac 0.878 left_frac 0.122 peak_tilt_deg None
+seed 40014: knocked_target  poured_frac 0.0 spilled_frac 0.875 left_frac 0.125 peak_tilt_deg None
+seed 40015: knocked_target  poured_frac 0.0 spilled_frac 0.878 left_frac 0.122 peak_tilt_deg None
+seed 40016: knocked_target  poured_frac 0.0 spilled_frac 0.878 left_frac 0.122 peak_tilt_deg None
+seed 40017: knocked_target  poured_frac 0.0 spilled_frac 0.585 left_frac 0.415 peak_tilt_deg None
+seed 40018: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+seed 40019: knocked_target  poured_frac 0.0 spilled_frac 0.0 left_frac 1.0 peak_tilt_deg None
+{
+ "task": "pour_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped_cup": 0,
+  "knocked_target": 20,
+  "spilled": 0,
+  "not_poured": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "poured_frac": null,
+  "spilled_frac": null,
+  "left_frac": null,
+  "peak_tilt_deg": null
+ },
+ "metrics_all": {
+  "poured_frac": {
+   "median": 0.0,
+   "p95": 0.003350000000000048,
+   "max": 0.067
+  },
+  "spilled_frac": {
+   "median": 0.721,
+   "p95": 0.889,
+   "max": 0.889
+  },
+  "left_frac": {
+   "median": 0.27899999999999997,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "peak_tilt_deg": null
+ },
+ "sim_time_s_median": 21.0,
+ "wall_s_total": 64.0,
+ "workers": 4,
+ "config": {
+  "task": "pour_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/gemini__gemma-4-31b-it/pour/rep1/program_5.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 40000
+ }
+}
