@@ -51,6 +51,28 @@
     "grasp_miss": 13,
     "unreachable": 7
    }
+  },
+  {
+   "round": 3,
+   "usage": {
+    "prompt_tokens": 10704,
+    "completion_tokens": 4841,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3071
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 134.5,
+   "provider": "google-gemini-api",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 20
+   }
   }
  ],
  "started": "2026-12-08 15:24:22",
