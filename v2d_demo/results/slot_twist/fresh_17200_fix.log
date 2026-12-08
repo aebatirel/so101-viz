@@ -1,0 +1,3 @@
+seed 17201: OK  seat_height_mm -0.0 cross_err_deg 0.3 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17200: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17203: OK  seat_height_mm -0.0 cross_err_deg 2.8 b_tilt_deg 0.0 slot_err_mm 0.0
