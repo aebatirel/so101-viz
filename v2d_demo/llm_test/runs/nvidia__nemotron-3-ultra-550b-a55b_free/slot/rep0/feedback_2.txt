@@ -1,0 +1,19 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "/home/user/so101-viz/v2d_demo/sim/run_trials.py", line 41, in one
+    r = run_program(LIB_TASKS[CFG['task']], seed, recorder=rec, **kw)
+  File "/home/user/so101-viz/v2d_demo/programs/harness.py", line 96, in run_trial
+    result['failure'] = program.run(PublicRobot(r) if program_path else r, sk, **opts)
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3-ultra-550b-a55b_free/slot/rep0/program_2.py", line 91, in run
+    at_fixed = at_b - b_normal * (width_b/2 + clearance)
+               ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (3,) (2,) 
+
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).

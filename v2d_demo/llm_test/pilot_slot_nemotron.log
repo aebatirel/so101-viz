@@ -1,3 +1,5 @@
 [nvidia/nemotron-3-ultra-550b-a55b:free slot rep0] round 1: calling the model
   round 1: 0/20  tokens in 5198 out 12375 cost 0
 [nvidia/nemotron-3-ultra-550b-a55b:free slot rep0] round 2: calling the model
+  round 2: 0/20  tokens in 7587 out 3888 cost 0
+[nvidia/nemotron-3-ultra-550b-a55b:free slot rep0] round 3: calling the model

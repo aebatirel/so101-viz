@@ -100,6 +100,19 @@ def short(v, n=300):
     return s if len(s) <= n else s[:n] + '...'
 
 
+def _program_frames(tb):
+    """The traceback from the program's first frame on (the harness's own frames say nothing to the writer)."""
+    if not tb:
+        return tb
+    lines = tb.splitlines()
+    k = next((i for i, l in enumerate(lines) if '/program_' in l and l.lstrip().startswith('File')), None)
+    if k is None:
+        return tb
+    out = '\n'.join(['Traceback (most recent call last):'] + lines[k:])
+    out = re.sub(r'File "[^"]*/program_\d+\.py"', 'File "program.py"', out)
+    return out.replace(ROOT + '/', '')
+
+
 def feedback(res, violations=None):
     if violations:
         return ('Your program was not run: it failed the static check.\n' + '\n'.join(f'- {v}' for v in violations)
@@ -115,8 +128,9 @@ def feedback(res, violations=None):
         lines.append('Failures: ' + ', '.join(f'{c} x {l}' for l, c in sorted(labels.items(), key=lambda x: -x[1])))
     tbs = []
     for r in res:
-        if r.get('traceback') and r['traceback'] not in tbs:
-            tbs.append(r['traceback'])
+        tb = _program_frames(r.get('traceback'))
+        if tb and tb not in tbs:
+            tbs.append(tb)
     for tb in tbs[:2]:
         lines.append(f'\nTraceback (one of the crashes):\n```\n{tb[-1500:]}\n```')
     fails = [r for r in res if not r['success'] and r['failure'] != 'crash']
