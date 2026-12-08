@@ -26,6 +26,8 @@ FAR_PCT = 96                       # B's far end in the second look (only its fa
 SHIFT_MAX, SHIFT_N_MAX = 0.009, 0.012   # second look: larger offsets along A / along B are implausible
 WINDOW_MARGIN = 0.006              # second look: window='far_end' reaches this far past B's largest accepted far end
 RELEASE_OPEN = 0.010               # open the jaw to B's thickness + this before backing off
+VERIFY_MAX = np.radians(2.5)       # verify=True: correct B when its crossing, measured after release, is off by more
+VERIFY_ROUNDS = 2                  # verify=True: at most this many corrections
 
 
 def detect_boards(P):
@@ -97,8 +99,79 @@ def plan_options(r, A, B, H, h_al, L):
     return sorted(opts, key=lambda o: o['cost'])
 
 
+def measure_crossing(P, A, H):
+    """B's crossing after the release, from its top edge on both sides of A (A's top edge left out). Returns
+    (psi, crossing point xy, n): psi = B's direction's angle from A's normal about +z (rad; 0 = square), or None."""
+    P = P[(P[:, 2] < BOARD_ZMAX) & (np.abs(P[:, 2] - H) < 0.004)]
+    v = (P[:, :2] - A['slot']) @ A['normal']                         # across A
+    u = (P[:, :2] - A['slot']) @ A['axis']                           # along A
+    m = (np.abs(v) > BOARD_T / 2 + 0.003) & (np.abs(v) < 0.08) & (np.abs(u) < 0.004 + np.abs(v) * np.tan(np.radians(20)))
+    if m.sum() < 20:
+        return None
+    v, u = v[m], u[m]
+    keep = np.ones(len(v), bool)
+    for _ in range(3):                                                 # line fit, dropping points off the edge
+        b, a = np.polyfit(v[keep], u[keep], 1)
+        keep = np.abs(u - (a + b * v)) < 0.0015
+        if keep.sum() < 20:
+            return None
+    e1, e2 = A['normal'], A['axis']
+    d = (e1 + b * e2) / np.hypot(1, b)
+    psi = float(np.arctan2(e1[0] * d[1] - e1[1] * d[0], e1 @ d))
+    return psi, A['slot'] + e2 * a, int(keep.sum())
+
+
+def straighten(r, A, H, psi, c, effort):
+    """Grip the seated board B by its top edge again and turn it by -psi about the joint (the slots' play lets it
+    turn), then release as after the insertion. Returns False if no reachable grip was found."""
+    T = BOARD_T
+    e1, e2 = A['normal'], A['axis']
+    dB = np.cos(psi) * e1 + np.sin(psi) * np.array([-e1[1], e1[0]])  # B's direction now
+    nB = np.array([-dB[1], dB[0]])
+    zg = H - GRIP_BELOW_TOP
+    for sg in (1, -1):
+        for sc in (1, -1):
+            cv = sc * nB
+            az = np.arctan2(cv[1], cv[0])
+            grip_pt = c + sg * GRIP_OFF * dB
+            g = np.r_[grip_pt - cv * (T / 2 + PAD_CLEAR), zg]
+            g_c = np.r_[grip_pt - cv * T / 2, zg]
+            pre = g + [0, 0, GRIP_BELOW_TOP + PAD_HALF_H + 0.008]
+            rot2 = lambda x, a_: np.array([[np.cos(a_), -np.sin(a_)], [np.sin(a_), np.cos(a_)]]) @ x
+            end = np.r_[c + rot2(g_c[:2] - c, -psi), zg]
+            q, ok = r.seed(g), True
+            qs = []
+            for p_, R_ in [(g, topdown_R(az)), (pre, topdown_R(az)), (g_c, topdown_R(az)), (end, topdown_R(az - psi)),
+                           (end + [0, 0, 0.035], topdown_R(az - psi))]:
+                ok_i, q = r.reach(p_, R_, q)
+                ok &= ok_i
+                qs.append(q.copy())
+            if not ok:
+                continue
+            gr = r.grasp(qs[1], g, g_c, topdown_R(az), T, T + PAD_CLEAR + 0.008, close_s=0.5, lift=0.0, lift_s=0.2,
+                         track_max=None)
+            if not gr.closed:
+                r.open(T + PAD_CLEAR + 0.008, 0.3)
+                r.move_line(r.tcp() + [0, 0, 0.035], topdown_R(az), 1.0)
+                return False
+            p0 = g_c
+            r.follow(lambda u_: np.r_[c + rot2(p0[:2] - c, -psi * min_jerk(u_)), zg],
+                     lambda u_: topdown_R(az - psi * min_jerk(u_)), max(0.8, abs(psi) / np.radians(10)))
+            R2 = topdown_R(az - psi)
+            r.hold(0.2)
+            r.log('corrected', turn_deg=round(float(np.degrees(-psi)), 2))
+            r.relax(R2, effort=effort)
+            r.open(T + RELEASE_OPEN, 0.5)
+            r.hold(0.2)
+            p_ = r.tcp()
+            r.move_line(p_ - np.r_[R2[:2, 0] * 0.002, 0], R2, 0.3)
+            r.move_line(p_ - np.r_[R2[:2, 0] * 0.002, 0] + [0, 0, 0.035], R2, 1.4)
+            return True
+    return False
+
+
 def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True, window='far_end',
-        push_max=None):
+        push_max=None, verify=False, step_off=0.002):
     T = BOARD_T
     for attempt in range(max_retries + 1):
         # 1. see both boards: A has the slot in its top edge (the widest gap); B is the largest other board
@@ -208,9 +281,23 @@ def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=Tr
     r.hold(0.2)
     r.log('opened', gap=round(r.gap(), 4))
     p = r.tcp()
-    r.move_line(p - np.r_[R2[:2, 0] * 0.002, 0], R2, 0.3)
+    r.move_line(p - np.r_[R2[:2, 0] * step_off, 0], R2, 0.3)          # the fixed pad off B's face
     r.log('stepped_off')
-    r.move_line(p - np.r_[R2[:2, 0] * 0.002, 0] + [0, 0, 0.035], R2, 1.4)
+    r.move_line(p - np.r_[R2[:2, 0] * step_off, 0] + [0, 0, 0.035], R2, 1.4)
     r.log('lifted')
     r.home(1.6, settle=0.8)
+
+    # 8. (verify=True) check B's crossing with the camera; if it turned in the slots' play, grip it and turn it back
+    if verify:
+        for k in range(VERIFY_ROUNDS + 1):
+            rgb, P = r.look()
+            m = measure_crossing(P, A, H)
+            r.log('verified', round=k, cross_deg=None if m is None else round(float(np.degrees(m[0])), 2),
+                  n_pts=0 if m is None else m[2])
+            if m is None or abs(m[0]) <= VERIFY_MAX or k == VERIFY_ROUNDS:
+                break
+            done = straighten(r, A, H, m[0], m[1], effort_free)
+            r.home(1.6, settle=0.8)
+            if not done:
+                break
     return None

@@ -121,7 +121,7 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
     return sim_task.finish(rb, d, tr, ids['board_a'], ids['board_b'], s, log, result, recorder)
 
 
-SLOT_PHASES = ('grasp', 'aligned', 'descended', 'relaxed', 'opened', 'stepped_off', 'lifted')
+SLOT_PHASES = ('grasp', 'aligned', 'descended', 'relaxed', 'opened', 'stepped_off', 'lifted', 'verified', 'corrected')
 
 
 def _cross_signed(a, b):
