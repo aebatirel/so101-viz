@@ -26,7 +26,6 @@ FAR_PCT = 96                       # B's far end in the second look (only its fa
 SHIFT_MAX, SHIFT_N_MAX = 0.009, 0.012   # second look: larger offsets along A / along B are implausible
 WINDOW_MARGIN = 0.006              # second look: window='far_end' reaches this far past B's largest accepted far end
 RELEASE_OPEN = 0.010               # open the jaw to B's thickness + this before backing off
-VERIFY_MAX = np.radians(2.5)       # verify=True: correct B when its crossing, measured after release, is off by more
 VERIFY_ROUNDS = 2                  # verify=True: at most this many corrections
 
 
@@ -171,7 +170,7 @@ def straighten(r, A, H, psi, c, effort):
 
 
 def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True, window='far_end',
-        push_max=None, verify=False, step_off=0.002):
+        push_max=None, verify=False, step_off=0.002, verify_deg=2.5):
     T = BOARD_T
     for attempt in range(max_retries + 1):
         # 1. see both boards: A has the slot in its top edge (the widest gap); B is the largest other board
@@ -294,7 +293,7 @@ def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=Tr
             m = measure_crossing(P, A, H)
             r.log('verified', round=k, cross_deg=None if m is None else round(float(np.degrees(m[0])), 2),
                   n_pts=0 if m is None else m[2])
-            if m is None or abs(m[0]) <= VERIFY_MAX or k == VERIFY_ROUNDS:
+            if m is None or abs(m[0]) <= np.radians(verify_deg) or k == VERIFY_ROUNDS:
                 break
             done = straighten(r, A, H, m[0], m[1], effort_free)
             r.home(1.6, settle=0.8)
