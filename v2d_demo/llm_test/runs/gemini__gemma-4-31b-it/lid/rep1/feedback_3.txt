@@ -1,0 +1,22 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 28, in run
+    dists = np.linalg.norm(knob_pts - knob_xy, axis=1)
+                           ~~~~~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (206,3) (2,) 
+```
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 28, in run
+    dists = np.linalg.norm(knob_pts - knob_xy, axis=1)
+                           ~~~~~~~~~^~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (337,3) (2,) 
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).
