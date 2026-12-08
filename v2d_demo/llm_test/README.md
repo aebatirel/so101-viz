@@ -1,0 +1,93 @@
+# LLM model test: can a model write these task programs? (protocol fixed 2026-12-08, before any paid run)
+
+**Question.** Which language models can write the pour, lid and slot programs on the action library? Each writes from
+`actions/API.md` plus a task spec, with feedback from development scenes. What does a working program cost?
+
+**Prior work.** CaP-X (arXiv 2603.22435) benchmarks models writing robot code in general. This test answers a
+narrower, practical question for this arm and these contact tasks. See
+`v2d-track3/docs/research/novelty-action-library-2026-12-08.md`.
+
+## What a model gets
+
+- **One user message:**
+  - `specs/common.md`: the job, the rules, the evaluation and the reply format;
+  - `actions/API.md`;
+  - `specs/<task>.md`: the parts, the scene ranges, the scoring and the failure labels, and the meaning of the
+    video's numbers;
+  - the task's `skill_<task>.json` (`main`).
+- **Not given:**
+  - the reference programs (`programs/*.py`) or any of their design choices;
+  - the simulator code.
+- **The rounds:**
+  - The model replies with a program. It is checked statically (`check_program.py`), then run on the 20 development
+    scenes.
+  - The feedback (`run_llm.py: feedback`) goes back as the next user message, with the whole conversation kept.
+  - Up to 5 programs. The run stops early at 20/20.
+- **The feedback** has:
+  - the success count and the failure labels;
+  - up to 2 crash tracebacks;
+  - for up to 3 failed scenes (one per label first): the scorer's result fields and the program's own `r.log` events
+    (the last 30).
+- **What the feedback never shows:**
+  - the scene description in the log;
+  - ground truth from the harness (`diagnostics=False`);
+  - the final scenes.
+
+## What a program can touch
+
+- **Robot proxy:** a proxy exposing only the names documented in API.md (`programs/harness.py`, `PublicRobot`).
+  `r.events`, for one, is not reachable.
+- **Static check:**
+  - imports only numpy, math, itertools, functools, collections, typing, dataclasses and `actions`;
+  - no `_`-prefixed or frame attributes;
+  - no getattr, eval, exec, open or file I/O.
+- **Limits:** 60 s of simulated time per scene (motions past it raise TimeoutError) and 180 s of real time
+  (`wall_limit`).
+- **Lid scoring is strict:** the program must call `r.checkpoint('aside', target=xy)` with the lid released on the
+  table, clear of the pot. Otherwise a program that never lifts the lid would pass.
+- **Checks:**
+  - the reference programs pass all of this unchanged: lid 15100-15101 and slot 17000 succeed through the proxy;
+  - a program reading `r.events` is refused;
+  - an endless loop is stopped (`wall_limit`);
+  - an endless hold stops at the simulated-time budget.
+
+## Seeds (never used for anything else)
+
+| task | development (feedback) | final (scored once) |
+|---|---|---|
+| pour | 40000-40019 | 40100-40199 |
+| lid | 41000-41019 | 41100-41199 |
+| slot | 42000-42019 | 42100-42199 |
+
+- **The reference programs** (`programs/*.py`, the defaults at the commit of the final runs) are scored on the same
+  final seeds, for comparison.
+- **Selection:** the best development round (the later one on ties) is the program scored on the final seeds, once.
+
+## Models and repetitions
+
+- **Planned:** about 13 models across providers and price tiers, each task twice (2 repetitions, independent
+  conversations).
+- **Settings:** provider default sampling and reasoning; `max_tokens` 32000.
+- **Logged:** every request's usage and cost (OpenRouter `usage.include`).
+- **The model list is fixed before the paid runs** and written here with the date.
+
+**Pilot, pipeline check only (not part of the comparison):** free models, repetition number 0.
+
+## Measured per run (`runs/<model>/<task>/rep<k>/state.json`)
+
+- **Per round:** development successes and failure labels, tokens in and out, cost, latency, static-check
+  violations.
+- **Final:** successes out of 100 and failure labels.
+- **Then:**
+  - per model: success on each task (Wilson 95 % intervals), the rounds needed, and the cost per run and per working
+    program;
+  - a person reads every program that scores well, for integrity (no reading of hidden state, no hard-coded scene).
+
+## Commands
+
+```bash
+python llm_test/run_llm.py dev --model <provider/model> --task slot --rep 1     # development rounds
+python llm_test/run_llm.py final --run llm_test/runs/<model>/<task>/rep1        # final scoring, once
+```
+
+The OpenRouter key is injected by the network proxy; it is never in the code or the repository.

@@ -91,7 +91,7 @@ def main():
         res = []
         for r in p.imap_unordered(one, jobs):
             res.append(r)
-            f.write(json.dumps(r) + '\n')
+            f.write(json.dumps(r, default=str) + '\n')
             f.flush()
             if a.task in NEW_TASKS or a.task in LIB_TASKS:
                 print(f"seed {r['seed']}: {'OK' if r['success'] else r['failure']}  "
