@@ -1,0 +1,76 @@
+{
+ "task": "slot_lib",
+ "n": 20,
+ "successes": 11,
+ "success_rate": 0.55,
+ "wilson95": [
+  0.3421,
+  0.7418
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 4,
+  "jammed": 2,
+  "twisted": 0,
+  "not_seated": 3,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "cross_err_deg": {
+   "median": 0.6,
+   "p95": 3.75,
+   "max": 4.4
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.30000000000000004,
+   "max": 0.4
+  },
+  "slot_err_mm": {
+   "median": 0.5,
+   "p95": 0.9,
+   "max": 0.9
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 27.92000000000001,
+   "max": 39.7
+  },
+  "cross_err_deg": {
+   "median": 2.15,
+   "p95": 71.03000000000002,
+   "max": 83.0
+  },
+  "b_tilt_deg": {
+   "median": 0.1,
+   "p95": 124.51000000000002,
+   "max": 147.5
+  },
+  "slot_err_mm": {
+   "median": 0.9,
+   "p95": 109.24000000000002,
+   "max": 134.7
+  }
+ },
+ "sim_time_s_median": 15.835,
+ "wall_s_total": 24.8,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3-ultra-550b-a55b_free/slot/rep0/program_5.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 42000
+ }
+}

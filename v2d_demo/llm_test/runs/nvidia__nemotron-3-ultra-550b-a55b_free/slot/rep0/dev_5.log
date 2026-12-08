@@ -1,0 +1,96 @@
+seed 42000: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 42001: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 42003: dropped  seat_height_mm -0.0 cross_err_deg 1.7 b_tilt_deg 0.0 slot_err_mm 39.8
+seed 42005: OK  seat_height_mm -0.0 cross_err_deg 1.4 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 42002: dropped  seat_height_mm 3.5 cross_err_deg 69.2 b_tilt_deg 90.0 slot_err_mm 48.5
+seed 42004: jammed  seat_height_mm 16.0 cross_err_deg 4.2 b_tilt_deg 28.7 slot_err_mm 5.6
+seed 42006: jammed  seat_height_mm 14.8 cross_err_deg 7.9 b_tilt_deg 17.7 slot_err_mm 2.5
+seed 42007: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 42008: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 42009: not_seated  seat_height_mm 27.3 cross_err_deg 1.2 b_tilt_deg 123.3 slot_err_mm 22.1
+seed 42010: not_seated  seat_height_mm 20.0 cross_err_deg 83.0 b_tilt_deg 113.6 slot_err_mm 36.1
+seed 42011: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 42012: OK  seat_height_mm -0.0 cross_err_deg 1.8 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 42013: not_seated  seat_height_mm 39.7 cross_err_deg 29.8 b_tilt_deg 147.5 slot_err_mm 36.8
+seed 42016: OK  seat_height_mm 0.0 cross_err_deg 0.1 b_tilt_deg 0.2 slot_err_mm 0.2
+seed 42014: OK  seat_height_mm -0.0 cross_err_deg 3.1 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 42015: dropped  seat_height_mm 5.2 cross_err_deg 41.1 b_tilt_deg 90.1 slot_err_mm 134.7
+seed 42017: dropped  seat_height_mm 3.4 cross_err_deg 70.4 b_tilt_deg 78.6 slot_err_mm 107.9
+seed 42018: OK  seat_height_mm -0.0 cross_err_deg 2.5 b_tilt_deg 0.0 slot_err_mm 0.2
+seed 42019: OK  seat_height_mm 0.0 cross_err_deg 4.4 b_tilt_deg 0.4 slot_err_mm 0.9
+{
+ "task": "slot_lib",
+ "n": 20,
+ "successes": 11,
+ "success_rate": 0.55,
+ "wilson95": [
+  0.3421,
+  0.7418
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 4,
+  "jammed": 2,
+  "twisted": 0,
+  "not_seated": 3,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "cross_err_deg": {
+   "median": 0.6,
+   "p95": 3.75,
+   "max": 4.4
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.30000000000000004,
+   "max": 0.4
+  },
+  "slot_err_mm": {
+   "median": 0.5,
+   "p95": 0.9,
+   "max": 0.9
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 27.92000000000001,
+   "max": 39.7
+  },
+  "cross_err_deg": {
+   "median": 2.15,
+   "p95": 71.03000000000002,
+   "max": 83.0
+  },
+  "b_tilt_deg": {
+   "median": 0.1,
+   "p95": 124.51000000000002,
+   "max": 147.5
+  },
+  "slot_err_mm": {
+   "median": 0.9,
+   "p95": 109.24000000000002,
+   "max": 134.7
+  }
+ },
+ "sim_time_s_median": 15.835,
+ "wall_s_total": 24.8,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3-ultra-550b-a55b_free/slot/rep0/program_5.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 42000
+ }
+}

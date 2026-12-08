@@ -1,0 +1,25 @@
+Development scenes: 11/20 succeeded.
+Failures: 4 x dropped, 3 x not_seated, 2 x jammed
+
+Scene 42002: failure dropped; scorer: {"seat_height_mm":3.5,"b_tilt_deg":90.0,"cross_err_deg":69.2,"slot_err_mm":48.5,"sim_time_s":15.72}
+  your logged events (4):
+  {"t":2.199999999999997,"ev":"perception_success","attempt":0}
+  {"t":7.399999999999887,"ev":"b_lifted","tcp_z":0.10089972314393136}
+  {"t":9.399999999999844,"ev":"aligned_above","tcp":[0.1497,-0.0469,0.0723]}
+  {"t":12.519999999999778,"ev":"descent_done","reached":false,"last_z":0.05649145444363362,"xy_off":[0.0019,-0.0013],"track":0.008888687277164771}
+
+Scene 42004: failure jammed; scorer: {"seat_height_mm":16.0,"b_tilt_deg":28.7,"cross_err_deg":4.2,"slot_err_mm":5.6,"sim_time_s":15.85}
+  your logged events (4):
+  {"t":2.199999999999997,"ev":"perception_success","attempt":0}
+  {"t":7.399999999999887,"ev":"b_lifted","tcp_z":0.10204426001693688}
+  {"t":9.399999999999844,"ev":"aligned_above","tcp":[0.1672,-0.0762,0.0751]}
+  {"t":12.649999999999775,"ev":"descent_done","reached":false,"last_z":0.056354144409299485,"xy_off":[0.0028,-0.0015],"track":0.008269953907465658}
+
+Scene 42009: failure not_seated; scorer: {"seat_height_mm":27.3,"b_tilt_deg":123.3,"cross_err_deg":1.2,"slot_err_mm":22.1,"sim_time_s":15.22}
+  your logged events (4):
+  {"t":2.199999999999997,"ev":"perception_success","attempt":0}
+  {"t":7.399999999999887,"ev":"b_lifted","tcp_z":0.1048821582070817}
+  {"t":9.399999999999844,"ev":"aligned_above","tcp":[0.1816,-0.0065,0.0835]}
+  {"t":12.019999999999788,"ev":"descent_done","reached":false,"last_z":0.06967663527149653,"xy_off":[0.0011,0.0012],"track":0.006598684387649701}
+
+Send the complete improved program (or the same one if you think it cannot be improved).

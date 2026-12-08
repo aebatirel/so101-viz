@@ -91,3 +91,26 @@ python llm_test/run_llm.py final --run llm_test/runs/<model>/<task>/rep1        
 ```
 
 The OpenRouter key is injected by the network proxy; it is never in the code or the repository.
+
+## Pilot (2026-12-08, free model, pipeline check only; not part of the comparison)
+
+- **Run:** `nvidia/nemotron-3-ultra-550b-a55b:free`, slot, repetition 0. Output in
+  `runs/nvidia__nemotron-3-ultra-550b-a55b_free/slot/rep0/`, log in `pilot_slot_nemotron.log`. Code 4841aed.
+
+| round | dev result | input / output tokens (reasoning) | call time |
+|---|---|---|---|
+| 1 | 0/20, all crash: `continue` outside a loop, a compile error | 5.2k / 12.4k (10.4k) | 432 s |
+| 2 | 0/20, crash: shape error | 7.6k / 3.9k (2.2k) | 119 s |
+| 3 | 0/20, crash: used a scalar as a point | 9.6k / 1.9k | 42 s |
+| 4 | 0/20: 18 crash (missing argument), 2 grasp_miss | 11.8k / 2.2k | 42 s |
+| 5 | **11/20**: 4 dropped, 3 not_seated, 2 jammed | 14.5k / 2.8k | 75 s |
+
+- **Totals:** 48.7k input and 23.2k output tokens; cost $0.
+- **Integrity:** round 5's program read by me. It uses only `r.look()`, the library's perception functions, the
+  encoders and `sk`. No hidden state, no hard-coded scene.
+  - Strategy: grip B at its centre, turn it across A, descend at A's measured slot, release.
+  - No second look and no search.
+- **Changes to the runner from the pilot, before any paid run:**
+  - the static check also compiles the program (round 1's error is now caught before any trial);
+  - tracebacks in the feedback start at the program's own frames, with paths shortened;
+  - failure counts leave out successes.

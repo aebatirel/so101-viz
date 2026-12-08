@@ -186,7 +186,8 @@ def dev(a):
                 res, rc = run_trials(a.task, path, SEEDS[a.task]['dev'], N_DEV, f'{out}/dev_{k}')
                 ok = sum(r['success'] for r in res)
                 rnd.update(success=ok, n=len(res), returncode=rc,
-                           failures={l: sum(r['failure'] == l for r in res) for l in {r['failure'] for r in res}})
+                           failures={l: sum(r['failure'] == l for r in res if not r['success'])
+                                        for l in {r['failure'] for r in res if not r['success']}})
                 fb = feedback(res)
         open(f'{out}/feedback_{k}.txt', 'w').write(fb)
         state['rounds'].append(rnd)
@@ -214,7 +215,8 @@ def final(a):
     res, rc = run_trials(state['task'], prog, SEEDS[state['task']]['final'], N_FINAL, f'{a.run}/final')
     k = sum(r['success'] for r in res)
     state['final'] = dict(success=k, n=len(res), returncode=rc, program=os.path.basename(prog),
-                          failures={l: sum(r['failure'] == l for r in res) for l in {r['failure'] for r in res}})
+                          failures={l: sum(r['failure'] == l for r in res if not r['success'])
+                                        for l in {r['failure'] for r in res if not r['success']}})
     json.dump(state, open(f'{a.run}/state.json', 'w'), indent=1)
     print(f'final: {k}/{len(res)}', state['final']['failures'])
 
