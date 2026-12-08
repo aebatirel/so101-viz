@@ -63,9 +63,10 @@ The webcam finds the object by its colour, and the gripper closes on its sides f
   not a colour that also appears on the arm, its cables, the clamps, the camera mount or the markers: the kit takes
   the largest patch of the taught colour within reach. Give each object its own colour.
 
-Good choices are painted wooden toy blocks and cylinders, wooden dowel offcuts painted with matte acrylic, the
-smallest cups of a stacking-cup set, pill bottles or film canisters wrapped in coloured tape, and 3D-printed
-cylinders in a bright matte filament.
+If you have a 3D printer, **[`printables/`](printables/)** has three cups, a peg and a block sized for the gripper,
+with print settings and the step-4 command for each. Otherwise, good choices are painted wooden toy blocks and
+cylinders, wooden dowel offcuts painted with matte acrylic, the smallest cups of a stacking-cup set, and pill
+bottles or film canisters wrapped in coloured tape.
 
 ### Webcam focus
 
@@ -247,8 +248,10 @@ camera looks again and prints how far from the target the object ended up. A log
 
 Everything was tested in simulation (MuJoCo, the official SO-101 model with servo models), with a new random scene
 for every trial:
-- **Object:** cylinder or box, 4.5-8 cm tall, 2.5-7 cm sides, 20-80 g, friction 0.6-1.0, placed 14-25 cm from the
-  base within ±55°, with a random target.
+- **Object:** cylinder or box, 4.5-8 cm tall, 2.5-7 cm sides, 20-80 g, placed 14-25 cm from the base within ±55°,
+  with a random target. Its friction was drawn from 0.6-1.0, but that only acted against the table. At the jaws, the
+  pads' 1.0 acted in every trial, because MuJoCo uses the larger of two coefficients. Lower friction at the jaws was
+  tested separately (see below).
 - **Webcam:** a random position 35-60 cm away and 32-60 cm up, from the front or either side, with a 42-58° field
   of view and sensor noise. A separate run tested a basic narrow webcam (see below).
 - **Arm:** hidden joint-map errors of about ±4° per joint, random joint directions and gripper direction, encoder
