@@ -114,3 +114,25 @@ code 8c20678).
   moves.
 - So it should fix 7560, 7685, 7735 (measured 5.0-5.9°) and still break 7716 (measured 4.6°): 498/500.
 - Running it to check: `dev_7500_step5_verify4`.
+
+### Step-off 5 mm plus `verify` at 4° (code 8c20678, `dev_7500_step5_verify4`, `compare_all_dev.txt`)
+
+| run | success | failures | corrections | crossing error of successes: median / p95 / max |
+|---|---|---|---|---|
+| default | 495/500 (0.977-0.996) | twisted 7560, 7685, 7735, 7797; perception 7864 | 0 | 0.50 / 2.00 / 4.50° |
+| `step_off=0.005` | 496/500 (0.980-0.997) | twisted 7560, 7685, 7735; perception 7864 | 0 | 0.50 / 1.92 / 4.50° |
+| + `verify` 2.5° | 496/500 (0.980-0.997) | twisted 7519, 7716, 7820; perception 7864 | 16 | 0.50 / 1.70 / 4.20° |
+| **+ `verify` 4°** | **498/500 (0.986-0.999)** | twisted 7716; perception 7864 | 4 | 0.50 / 1.90 / 4.00° |
+
+- **As predicted:** 7560, 7685, 7735 and 7797 are fixed. 7716 breaks: measured 4.6°, true 4.5°, so it was corrected,
+  and it ends at 8.7°.
+- **Simulated time:** unchanged, median 20.4 s. The check is one look from home; a correction adds a few seconds on the
+  4 seeds that need it.
+- **Decision:** adopt `step_off=0.005` with `verify=True`, `verify_deg=4.0`. It is the best dev arm, and its effect was
+  predicted before the run.
+- **Known risk:** a correction can itself twist B, as in 7716. The re-grip tilts the seated board.
+  - Hypothesis for a next fix, untested: turn B by pushing its top edge with the open jaw instead of gripping it.
+  - The test that would falsify it: run on the 16 seeds that `verify` at 2.5° corrected and count the ones that end
+    beyond 5°.
+- **Fresh confirmation, once:** seeds 17200-17399, never used. The default and the fix both run on them, code a22340b,
+  `fresh_17200_default`, `fresh_17200_fix`, `compare_fresh.txt`.
