@@ -56,11 +56,20 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
             (pa, Ra), (pb, _) = truth('board_a'), truth('board_b')
             return dict(err_slot_mm=round(_err_mm(kw['a_slot'], pa), 1), err_b_mm=round(_err_mm(kw['b_center'], pb), 1),
                         err_a_angle_deg=round(float(np.degrees(np.arccos(min(1, abs(kw['a_axis'] @ Ra[:2, 0]))))), 1))
+        out = {}
         if task == 'slot' and ev == 'aligned':        # true offsets along the measured A axis and along B (as sim/slot.py)
             pa, pb = truth('board_a')[0], truth('board_b')[0]
-            return dict(true_off_before_mm=round(float((pb[:2] - pa[:2]) @ seen['a_axis'] * 1000), 2),
-                        true_off_n_before_mm=round(float((pb[:2] - pa[:2]) @ kw['along_b'] * 1000), 2))
-        return None
+            out = dict(true_off_before_mm=round(float((pb[:2] - pa[:2]) @ seen['a_axis'] * 1000), 2),
+                       true_off_n_before_mm=round(float((pb[:2] - pa[:2]) @ kw['along_b'] * 1000), 2))
+        if task == 'slot' and ev in SLOT_PHASES:      # B's true crossing error against A and its angle in the gripper
+            (_, Ra), (_, Rb) = truth('board_a'), truth('board_b')
+            _, Rg = rb.fk(d.qpos[:6].copy())
+            out.update(b_cross_deg=round(_cross_signed(Ra[:2, 0], Rb[:2, 0]), 2),
+                       b_in_hand_deg=round(_fold90(Rg[:2, 1], Rb[:2, 0]), 2),
+                       b_tilt_deg=round(float(np.degrees(np.arccos(min(1.0, abs(Rb[2, 2]))))), 2),
+                       b_pitch_deg=round(float(np.degrees(np.arcsin(np.clip(Rb[2, 0], -1, 1)))), 2),   # length axis slope
+                       b_lean_deg=round(float(np.degrees(np.arcsin(np.clip(Rb[2, 1], -1, 1)))), 2))    # across its faces
+        return out or None
 
     def checkpoint(name, kw):
         if task == 'lid' and name == 'aside':
@@ -79,6 +88,25 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
     if task == 'lid':
         return sim_task.finish(rb, d, tr, ids['lid'], ids['pot'], s, snaps, log, result, recorder)
     return sim_task.finish(rb, d, tr, ids['board_a'], ids['board_b'], s, log, result, recorder)
+
+
+SLOT_PHASES = ('grasp', 'aligned', 'descended', 'relaxed', 'opened', 'stepped_off', 'lifted')
+
+
+def _cross_signed(a, b):
+    """Signed deviation (deg) of horizontal direction b from perpendicular to a; 0 = square."""
+    a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
+    c = a[0] * b[1] - a[1] * b[0]
+    if c < 0:
+        b, c = -b, -c
+    return float(np.degrees(np.arctan2(a @ b, c)))
+
+
+def _fold90(g, b):
+    """Signed angle (deg) from direction g to the line along b, folded to [-90, 90)."""
+    g, b = g / np.linalg.norm(g), b / np.linalg.norm(b)
+    ang = float(np.degrees(np.arctan2(g[0] * b[1] - g[1] * b[0], g @ b)))
+    return (ang + 90) % 180 - 90
 
 
 def _has(m, name):

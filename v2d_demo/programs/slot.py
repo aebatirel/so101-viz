@@ -199,12 +199,16 @@ def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=Tr
     # 7. release: stop pushing (relax), open a little, move the fixed pad off B's face, lift straight up, go home
     if soft_release:
         r.relax(R2, effort=effort_free)
+        r.log('relaxed', track_err_mm=round(r.tracking_error() * 1000, 1))
         r.open(T + RELEASE_OPEN, 0.5)
     else:
         r.open(T + RELEASE_OPEN, 0.4)
     r.hold(0.2)
+    r.log('opened', gap=round(r.gap(), 4))
     p = r.tcp()
     r.move_line(p - np.r_[R2[:2, 0] * 0.002, 0], R2, 0.3)
+    r.log('stepped_off')
     r.move_line(p - np.r_[R2[:2, 0] * 0.002, 0] + [0, 0, 0.035], R2, 1.4)
+    r.log('lifted')
     r.home(1.6, settle=0.8)
     return None
