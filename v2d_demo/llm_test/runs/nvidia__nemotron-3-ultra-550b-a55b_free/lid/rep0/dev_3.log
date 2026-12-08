@@ -1,0 +1,8 @@
+seed 41003: grasp_miss  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 41001: grasp_miss  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41000: grasp_miss  seat_offset_mm 1.6 seat_tilt_deg 0.0 aside_err_mm None
+seed 41002: grasp_miss  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 41004: grasp_miss  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm None
+seed 41005: grasp_miss  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41006: grasp_miss  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm None
+seed 41007: grasp_miss  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm None

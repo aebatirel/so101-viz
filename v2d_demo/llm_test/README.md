@@ -85,6 +85,9 @@ narrower, practical question for this arm and these contact tasks. See
 - Caveat: OpenRouter serves these through third-party providers whose quantization may differ from a local edge
   deployment.
 - The rest of the list follows the review of open models (in progress).
+- **First attempt, 2026-12-08 13:51 (code 18c870a), refused:** every call returned `402 requires more credits`; the
+  key's balance is $0. Nothing ran and nothing was scored. Logs: `qwen4-35b-a3b_rep1_refused402.log`,
+  `qwen3.8-27b_rep1_refused402.log`. The runs restart under the same repetition number once credit is added.
 
 ## Measured per run (`runs/<model>/<task>/rep<k>/state.json`)
 

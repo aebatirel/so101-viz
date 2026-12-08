@@ -157,7 +157,7 @@ def dev(a):
     out = f'{HERE}/runs/{slug(a.model)}/{a.task}/rep{a.rep}'
     if os.path.exists(f'{out}/state.json'):
         raise SystemExit(f'{out} exists: runs are never overwritten')
-    os.makedirs(out)
+    os.makedirs(out, exist_ok=True)     # a run refused before its first round (e.g. 402) leaves only the prompt
     msgs = prompt_messages(a.task)
     state = dict(model=a.model, task=a.task, rep=a.rep, seeds_dev=[SEEDS[a.task]['dev'], N_DEV], rounds=[],
                  started=time.strftime('%Y-%m-%d %H:%M:%S'), code_version=_git_rev())
