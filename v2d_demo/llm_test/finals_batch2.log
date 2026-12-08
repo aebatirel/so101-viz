@@ -1,3 +1,8 @@
 === final gemini__gemma-4-26b-a4b-it/slot 15:59:24 code 3537e1e
 final: 1/100 {'grasp_miss': 23, 'not_seated': 9, 'dropped': 31, 'jammed': 17, 'unreachable': 19}
 === final gemini__gemma-4-26b-a4b-it/lid 16:00:31 code 3537e1e
+final: 0/100 {'grasp_miss': 100}
+FINALSDONE
+=== final gemini__gemma-4-26b-a4b-it/pour 16:06:52 code 9104d8b
+final: 0/100 {'unreachable': 92, 'grasp_miss': 8}
+FINALSDONE

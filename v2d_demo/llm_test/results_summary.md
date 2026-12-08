@@ -1,7 +1,7 @@
 | model | task | rep | dev successes per round (of 20) | best round | final (of 100), Wilson 95 % | final failures | rounds cut off | tokens in / out | model wall time |
 |---|---|---|---|---|---|---|---|---|---|
-| `gemini/gemma-4-26b-a4b-it` | lid | 1 | 0 0 0 0 0 | 5 | not run |  | 0 of 5 | 57k / 44k | 16 min |
-| `gemini/gemma-4-26b-a4b-it` | pour | 1 | 0 0 | None | dev running |  | 0 of 2 | 16k / 24k | 8 min |
+| `gemini/gemma-4-26b-a4b-it` | lid | 1 | 0 0 0 0 0 | 5 | 0/100 (0.00-0.04) | grasp_miss 100 | 0 of 5 | 57k / 44k | 16 min |
+| `gemini/gemma-4-26b-a4b-it` | pour | 1 | 0 0 0 0 - | 4 | 0/100 (0.00-0.04) | unreachable 92, grasp_miss 8 | 0 of 5 | 63k / 42k | 18 min |
 | `gemini/gemma-4-26b-a4b-it` | slot | 1 | 0 0 1 0 0 | 3 | 1/100 (0.00-0.05) | dropped 31, grasp_miss 23, unreachable 19, jammed 17, not_seated 9 | 0 of 5 | 46k / 49k | 17 min |
 | `gemini/gemma-4-31b-it` | lid | 1 | 0 0 0 0 0 | 5 | 0/100 (0.00-0.04) | unreachable 99, grasp_miss 1 | 0 of 5 | 54k / 23k | 11 min |
 | `gemini/gemma-4-31b-it` | pour | 1 | 0 0 0 0 0 | 5 | 0/100 (0.00-0.04) | knocked_target 99, grasp_miss 1 | 0 of 5 | 53k / 24k | 11 min |

@@ -51,8 +51,85 @@
    "failures": {
     "grasp_miss": 20
    }
+  },
+  {
+   "round": 3,
+   "usage": {
+    "prompt_tokens": 12768,
+    "completion_tokens": 11515,
+    "completion_tokens_details": {
+     "reasoning_tokens": 9702
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 247.3,
+   "provider": "google-gemini-api",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "unreachable": 12,
+    "crash": 6,
+    "grasp_miss": 2
+   }
+  },
+  {
+   "round": 4,
+   "usage": {
+    "prompt_tokens": 15785,
+    "completion_tokens": 6722,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4758
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 142.9,
+   "provider": "google-gemini-api",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "unreachable": 16,
+    "grasp_miss": 4
+   }
+  },
+  {
+   "round": 5,
+   "usage": {
+    "prompt_tokens": 18669,
+    "completion_tokens": 0,
+    "completion_tokens_details": {
+     "reasoning_tokens": null
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "MALFORMED_RESPONSE",
+   "wall_s": 194.6,
+   "provider": "google-gemini-api",
+   "success": null,
+   "note": "no code"
   }
  ],
  "started": "2026-12-08 15:40:30",
- "code_version": "24f76cb"
+ "code_version": "24f76cb",
+ "best_round": 4,
+ "finished": "2026-12-08 16:06:35",
+ "cost": 0,
+ "final": {
+  "success": 0,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_4.py",
+  "failures": {
+   "unreachable": 92,
+   "grasp_miss": 8
+  }
+ }
 }

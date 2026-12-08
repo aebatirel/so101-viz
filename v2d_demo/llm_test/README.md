@@ -152,16 +152,21 @@ on this date is in `results_summary.md`.
 | Nemotron 3.5 Super VL (`nvidia/nemotron-3.5-super-vl:free`) | slot | - - - 0 0 | 0/100 (0.00-0.04) | grasp_miss 99, perception 1 | 2 of 5 (round 3 failed the static check) |
 | | lid | - - - 0 0 | 0/100 (0.00-0.04) | unreachable 100 | 3 of 5 |
 | | pour | - - - 0 0 | 0/100 (0.00-0.04) | unreachable 96, grasp_miss 4 | 3 of 5 |
-| Gemma 4 26B-A4B (`gemini/gemma-4-26b-a4b-it`) | slot | 0 0 **1** 0 0 | being scored | | 0 of 5 |
-| | lid | 0 0 0 0 0 | being scored | | 0 of 5 |
-| | pour | running | | | |
+| Gemma 4 26B-A4B (`gemini/gemma-4-26b-a4b-it`) | slot | 0 0 **1** 0 0 | 1/100 (0.00-0.05) | dropped 31, grasp_miss 23, unreachable 19, jammed 17, not_seated 9 | 0 of 5 |
+| | lid | 0 0 0 0 0 | 0/100 (0.00-0.04) | grasp_miss 100 | 0 of 5 |
+| | pour | 0 0 0 0 - | 0/100 (0.00-0.04) | unreachable 92, grasp_miss 8 | 0 of 5 (round 5: Gemini `MALFORMED_RESPONSE`, reasoning but no text) |
 
-- `-`: a round with no program (cut off at the output limit, or rejected by the static check).
+- `-`: a round with no program: cut off at the output limit, rejected by the static check, or an empty reply.
+- **Code:**
+  - dev runs started at 61ad0c3 to 24f76cb; the start commit of each is in its `state.json`;
+  - finals at 3537e1e; logs `finals_batch1.log`, `finals_batch2.log`;
+  - between 61ad0c3 and 3537e1e, `actions/`, `programs/`, the specs and the static check are unchanged. Only
+    `run_llm.py` changed, adding the Gemini and `local/` routes (be92036).
 - **Cost:** $0. Gemma runs on the Gemini API free tier; Nemotron is on OpenRouter's free tier.
 
 **What this shows (measured):**
 - No free model wrote a program that works reliably on any task. The best is Gemma 4 31B on slot: 12/100, against
-  100/100 for the reference program.
+  100/100 for the reference program. The only other non-zero is Gemma 4 26B-A4B on slot, 1/100.
 - **Feedback helps, slowly:** every non-zero result came in round 3 or later.
 - **Dev overstates the final:** Gemma 4 31B slot went from 5/20 on dev to 12/100 on final.
   - Picking the best of 5 rounds on 20 seeds is optimistic.
@@ -171,7 +176,7 @@ on this date is in `results_summary.md`.
 
 **Failure modes, from the feedback files and the programs' own logs:**
 - **Crashes from array-shape mistakes** are the most common crash: mixing 2-D (xy) and 3-D points, and matmul
-  shape errors. Also a wrong argument type and an undefined name. 8 of the 27 Gemma rounds so far crashed on every
+  shape errors. Also a wrong argument type and an undefined name. 8 of the 29 scored Gemma rounds crashed on every
   scene.
 - **Reachability:**
   - In 62 of the 72 unreachable slot scenes, Gemma 4 31B's program stopped at its first grasp pose for B. It tries

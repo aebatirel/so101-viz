@@ -122,5 +122,14 @@
  "code_version": "53f42c8",
  "best_round": 5,
  "finished": "2026-12-08 15:40:30",
- "cost": 0
+ "cost": 0,
+ "final": {
+  "success": 0,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_5.py",
+  "failures": {
+   "grasp_miss": 100
+  }
+ }
 }

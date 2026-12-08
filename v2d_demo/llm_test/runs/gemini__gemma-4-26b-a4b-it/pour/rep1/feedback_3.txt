@@ -1,0 +1,47 @@
+Development scenes: 0/20 succeeded.
+Failures: 12 x unreachable, 6 x crash, 2 x grasp_miss
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 113, in run
+    ok_hover, q_hover = r.reach(p_hover_start, R_s, r.seed(p_hover_start))
+                        ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "actions/robot.py", line 168, in reach
+    q, ep, er = self.ik(p, R, q0, w_rot=0.08 if loose else 0.25)
+                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "actions/robot.py", line 158, in ik
+    return self._arm.ik(p, R, q0, iters=iters, w_rot=w_rot)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sim/control.py", line 67, in ik
+    e = np.r_[p - x, w_rot * rot_err(R, Rc)]
+              ~~^~~
+ValueError: operands could not be broadcast together with shapes (4,) (3,) 
+```
+
+Scene 40000: failure unreachable; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":0.0,"sim_time_s":2.5}
+  your logged events (4):
+  {"t":2.4999999999999907,"ev":"Starting pour task"}
+  {"t":2.4999999999999907,"ev":"Found source cup (r=0.023) and target cup (r=0.034)"}
+  {"t":2.4999999999999907,"ev":"Grasp attempt 1"}
+  {"t":2.4999999999999907,"ev":"Pre-grasp position unreachable"}
+
+Scene 40003: failure grasp_miss; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":31.4,"sim_time_s":23.7}
+  your logged events (8):
+  {"t":2.4999999999999907,"ev":"Starting pour task"}
+  {"t":2.4999999999999907,"ev":"Found source cup (r=0.023) and target cup (r=0.033)"}
+  {"t":2.4999999999999907,"ev":"Grasp attempt 1"}
+  {"t":6.599999999999904,"ev":"Grasp failed, backing off"}
+  {"t":9.899999999999833,"ev":"Grasp attempt 2"}
+  {"t":13.999999999999746,"ev":"Grasp failed, backing off"}
+  {"t":16.799999999999827,"ev":"Grasp attempt 3"}
+  {"t":20.900000000000468,"ev":"Grasp failed, backing off"}
+
+Scene 40001: failure unreachable; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":0.0,"sim_time_s":2.5}
+  your logged events (4):
+  {"t":2.4999999999999907,"ev":"Starting pour task"}
+  {"t":2.4999999999999907,"ev":"Found source cup (r=0.021) and target cup (r=0.038)"}
+  {"t":2.4999999999999907,"ev":"Grasp attempt 1"}
+  {"t":2.4999999999999907,"ev":"Pre-grasp position unreachable"}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
