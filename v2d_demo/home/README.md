@@ -108,10 +108,11 @@ pip uninstall -y opencv-python-headless opencv-python
 pip install "opencv-python>=4.9,<4.14"
 ```
 
-Get this repository and work from the `v2d_demo` folder:
+Get this repository and work from the `v2d_demo` folder. The kit is on the branch `claude/sharp-hawking-6an1uy`;
+`main` does not have it yet:
 
 ```bash
-git clone https://github.com/aebatirel/so101-viz.git
+git clone -b claude/sharp-hawking-6an1uy https://github.com/aebatirel/so101-viz.git
 ```
 
 ```bash
@@ -119,6 +120,21 @@ cd so101-viz/v2d_demo
 ```
 
 The first run downloads the SO-101 model files from GitHub (via `robot_descriptions`), so be online for it.
+
+Checked on 2026-12-08 with a fresh install as above: Python 3.13, LeRobot 0.7.0 (the newest release), MuJoCo 4.1.0,
+OpenCV 4.13. `test_lerobot` passed 3/3.
+
+**Your calibration file.** The kit connects through LeRobot with your `--robot-id`. LeRobot 0.7 reads the
+calibration from `~/.cache/huggingface/lerobot/calibration/robots/so_follower/<robot-id>.json`. Check it is there:
+
+```bash
+ls ~/.cache/huggingface/lerobot/calibration/robots/
+```
+
+- If your file is under `so101_follower/` instead, it was made by an older LeRobot. Copy it into `so_follower/`
+  under the same name, or run `lerobot-calibrate` again with LeRobot 0.7.
+- If LeRobot finds no file, the first step that connects starts LeRobot's own calibration. It switches the motors
+  off and asks you to move the joints. That is safe, but unexpected; stop with Ctrl-C and sort out the file first.
 
 ## Try it in simulation first (5 minutes, no robot)
 
