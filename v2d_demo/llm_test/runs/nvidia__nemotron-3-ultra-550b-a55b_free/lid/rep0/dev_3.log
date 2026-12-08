@@ -6,3 +6,65 @@ seed 41004: grasp_miss  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm None
 seed 41005: grasp_miss  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm None
 seed 41006: grasp_miss  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm None
 seed 41007: grasp_miss  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 41009: grasp_miss  seat_offset_mm 2.0 seat_tilt_deg 0.0 aside_err_mm None
+seed 41008: grasp_miss  seat_offset_mm 0.6 seat_tilt_deg 0.0 aside_err_mm None
+seed 41010: grasp_miss  seat_offset_mm 0.9 seat_tilt_deg 0.0 aside_err_mm None
+seed 41011: grasp_miss  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm None
+seed 41013: grasp_miss  seat_offset_mm 1.4 seat_tilt_deg 0.0 aside_err_mm None
+seed 41012: grasp_miss  seat_offset_mm 0.2 seat_tilt_deg 0.0 aside_err_mm None
+seed 41015: grasp_miss  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 41014: grasp_miss  seat_offset_mm 0.2 seat_tilt_deg 0.0 aside_err_mm None
+seed 41016: grasp_miss  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 41017: grasp_miss  seat_offset_mm 0.1 seat_tilt_deg 0.0 aside_err_mm None
+seed 41018: grasp_miss  seat_offset_mm 1.3 seat_tilt_deg 0.0 aside_err_mm None
+seed 41019: grasp_miss  seat_offset_mm 1.8 seat_tilt_deg 0.0 aside_err_mm None
+{
+ "task": "lid_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 20,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 0,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": null,
+  "seat_tilt_deg": null,
+  "aside_err_mm": null
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 1.1,
+   "p95": 2.105,
+   "max": 2.2
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": null
+ },
+ "sim_time_s_median": 2.2,
+ "wall_s_total": 23.0,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/nvidia__nemotron-3-ultra-550b-a55b_free/lid/rep0/program_3.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 41000
+ }
+}
