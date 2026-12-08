@@ -2,8 +2,10 @@
 B's slot up above A's slot and lower it until both slots engage. Same behaviour as sim/slot.py, whose docstring
 explains the choices, except the second look's search window along B. sim/slot.py made it 0.6 x B's TRUE length (read
 from the scene: a ground-truth leak). Here it comes from B's measured length:
-- window='length': 0.6 x the measured length. It cut off B's far end when B hung 5-8 mm out (7 of the 100 fresh seeds).
-- window='far_end': half the measured length plus the largest offset accepted (SHIFT_N_MAX) plus a margin.
+- window='far_end' (default since 2026-12-08): half the measured length plus the largest offset accepted (SHIFT_N_MAX)
+  plus a margin. On dev seeds 7500-7699 it gave the same results and logs as the true-length window on every seed.
+- window='length': 0.6 x the measured length (a81d425-9fac21b). It cut off B's far end when B hung 5-8 mm out
+  (7 of the 100 fresh seeds 17000-17099, 4 of 200 dev seeds).
 
 From the video (skill_slot.json): how high above its seat B is lined up (in board heights), the descent's shape
 and duration. Task decisions here: which board has the slot (a gap in its top edge), where to grip B (off centre,
@@ -95,7 +97,7 @@ def plan_options(r, A, B, H, h_al, L):
     return sorted(opts, key=lambda o: o['cost'])
 
 
-def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True, window='length'):
+def run(r, sk, max_retries=2, admittance=True, second_look=True, soft_release=True, window='far_end'):
     T = BOARD_T
     for attempt in range(max_retries + 1):
         # 1. see both boards: A has the slot in its top edge (the widest gap); B is the largest other board
