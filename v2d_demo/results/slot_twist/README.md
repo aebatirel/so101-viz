@@ -87,3 +87,30 @@ The dev runs over all 500 seeds and the decision follow below.
 
 - Only one seed changed outcome: 7797, twisted 13.4° → OK 1.4°.
 - No other outcome changed. The crossing error over successes is unchanged: median 0.50°, max 4.5°.
+
+### Step-off 5 mm plus `verify` at 2.5° (code b2c78a0, `dev_7500_step5_verify`, `compare_step5_verify.txt`)
+
+| run | success | failures | corrections |
+|---|---|---|---|
+| `step_off=0.005` | 496/500 | twisted 7560, 7685, 7735; perception 7864 | 0 |
+| `step_off=0.005` + `verify` (2.5°) | 496/500 | twisted 7519, 7716, 7820; perception 7864 | 16 seeds |
+
+**Effect:**
+- It fixed all three twisted seeds of mechanism 1 (final 1.2, 0.6, 1.2°).
+- It broke three seeds that were inside tolerance: 7519 went 3.4 → 12.3°, 7716 4.5 → 8.7°, 7820 4.0 → 14.1°.
+
+**Why the correction can make it worse:** the per-event log of the 16 corrections shows it.
+- The measurement is good: within about 0.5° of the truth, typically.
+- The turn itself works: B is at 0-3° while gripped.
+- But the re-grip, a centring close on a seated board, pushes B's top sideways, tilting it 2-3.8° in the slot play.
+- On release B tips back and turns again, by up to 10° (7519, 7820). That is mechanism 1 again, started by the re-grip.
+- Near 12-14° B wedges in the play, and further corrections do not move it, as in 7797 earlier.
+
+So a correction is itself a risk, and it pays only where B is clearly out of tolerance.
+
+**Next variant:** correct only above 4°, the 5° tolerance minus the about 1° measurement error (`verify_deg=4.0`,
+code 8c20678).
+- Prediction from the logged decisions: every seed is identical up to the check, and below the threshold nothing
+  moves.
+- So it should fix 7560, 7685, 7735 (measured 5.0-5.9°) and still break 7716 (measured 4.6°): 498/500.
+- Running it to check: `dev_7500_step5_verify4`.
