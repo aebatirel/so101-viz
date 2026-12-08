@@ -1,0 +1,16 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x perception
+
+Scene 41000: failure perception; scorer: {"seat_offset_mm":1.6,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (1):
+  {"t":2.199999999999997,"ev":"perception_fail","reason":"no_pot_found"}
+
+Scene 41001: failure perception; scorer: {"seat_offset_mm":0.8,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (1):
+  {"t":2.199999999999997,"ev":"perception_fail","reason":"no_pot_found"}
+
+Scene 41002: failure perception; scorer: {"seat_offset_mm":1.5,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (1):
+  {"t":2.199999999999997,"ev":"perception_fail","reason":"no_pot_found"}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
