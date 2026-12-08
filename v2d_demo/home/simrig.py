@@ -28,25 +28,40 @@ def polar(r, a_deg):
 
 class SimRig:
     def __init__(self, seed, shape=None, n_stickers=8, width=1280, height=720, cam_fovy=None, cam_dist=(0.35, 0.6),
-                 cam_up=(0.32, 0.6)):
+                 cam_up=(0.32, 0.6), objects='random', friction=None):
         """cam_fovy: a fixed vertical field of view (degrees) instead of a random webcam's 42-58. cam_dist, cam_up:
-        horizontal distance from the workspace and height of the camera (m). The same seed gives the same scene."""
+        horizontal distance from the workspace and height of the camera (m). The same seed gives the same scene.
+
+        objects: 'random' (a cylinder or box of random size and mass) or 'printed' (one of home.printables, drawn
+        from its mesh, with its printed mass and inertia).
+        friction: None keeps the original model, where the object's friction (0.6-1.0) only acts on the table: MuJoCo
+        uses the larger of two geoms' coefficients, so the jaw pads' 1.0 wins at the grasp. A (low, high) range draws
+        one coefficient and gives it to the object and both jaw pads, so it is the one acting at the grasp (the pads
+        keep their own contact stiffness). Against the table the larger of it and the table's 0.8 still acts."""
         rng = self.rng = np.random.default_rng(seed)
         self.W, self.H = width, height
         spec = arm_spec()
         wb = spec.worldbody
         # ---- the object ----
-        self.shape = shape or rng.choice(['cylinder', 'box'])
-        self.colour_name = str(rng.choice(list(COLOURS)))
-        h = rng.uniform(0.045, 0.08)
-        if self.shape == 'cylinder':
-            r = rng.uniform(0.016, 0.028)
-            self.dims = dict(height=h, width=2 * r, length=2 * r)
-            gkw = dict(type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[r, h / 2, 0])
+        self.design = None
+        if objects == 'printed':
+            from .printables import DESIGNS, size_m
+            self.design = str(rng.choice(list(DESIGNS)))
+            self.shape, h, w, l = size_m(self.design)
+            self.colour_name = str(rng.choice(list(COLOURS)))
         else:
-            a, b = sorted([rng.uniform(0.025, 0.05), rng.uniform(0.025, 0.07)])
-            self.dims = dict(height=h, width=a, length=b)
-            gkw = dict(type=mujoco.mjtGeom.mjGEOM_BOX, size=[b / 2, a / 2, h / 2])
+            self.shape = shape or rng.choice(['cylinder', 'box'])
+            self.colour_name = str(rng.choice(list(COLOURS)))
+            h = rng.uniform(0.045, 0.08)
+            if self.shape == 'cylinder':
+                w = l = 2 * rng.uniform(0.016, 0.028)
+            else:
+                w, l = sorted([rng.uniform(0.025, 0.05), rng.uniform(0.025, 0.07)])
+        self.dims = dict(height=h, width=w, length=l)
+        if self.shape == 'cylinder':
+            gkw = dict(type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[w / 2, h / 2, 0])
+        else:
+            gkw = dict(type=mujoco.mjtGeom.mjGEOM_BOX, size=[l / 2, w / 2, h / 2])
         # the arm starts folded (as LeRobot leaves it); objects are never put where the folded arm already is
         self.rest = REST_POSES[int(rng.integers(2))]
         rest_xy = Kin().cloud_world(self.rest)[:, :2]
@@ -67,8 +82,28 @@ class SimRig:
         ob.mass = mass
         ob.ipos = [0, 0, 0]                 # explicit: left unset, the compiled centre of mass is not the centre
         ob.inertia = [mass * (Y ** 2 + h ** 2) / 12, mass * (X ** 2 + h ** 2) / 12, mass * (X ** 2 + Y ** 2) / 12]
-        ob.add_geom(name='object', **gkw, rgba=[*COLOURS[self.colour_name], 1], density=0,
-                    friction=[rng.uniform(0.6, 1.0), 0.005, 0.0001], condim=4, group=1)
+        rgba = [*COLOURS[self.colour_name], 1]
+        if self.design is not None:
+            # the printed part as it looks (open cup, chamfers); it collides as its cylinder or box (same outside)
+            from .printables import mesh as design_mesh, printed_mass_g
+            mm = design_mesh(self.design)
+            mm.apply_scale(1e-3)
+            mm.apply_translation([0, 0, -h / 2])
+            ob.mass = mass = printed_mass_g(self.design) / 1000
+            mm.density = mass / mm.volume
+            ob.ipos = mm.center_mass.tolist()
+            ob.inertia = np.diag(mm.moment_inertia).tolist()
+            spec.add_mesh(name='object_mesh', uservert=mm.vertices.ravel().tolist(),
+                          userface=mm.faces.ravel().tolist())
+            ob.add_geom(name='object_visual', type=mujoco.mjtGeom.mjGEOM_MESH, meshname='object_mesh', rgba=rgba,
+                        density=0, contype=0, conaffinity=0, group=1)
+            rgba, group = [0, 0, 0, 0], 3
+        else:
+            group = 1
+        mu = rng.uniform(0.6, 1.0) if friction is None else rng.uniform(*friction)
+        self.mu_grip = max(mu, 1.0) if friction is None else mu      # coefficient acting at the jaws
+        tors = 0.005 if friction is None else 0.005 * mu               # torsional friction scales with the coefficient
+        ob.add_geom(name='object', **gkw, rgba=rgba, density=0, friction=[mu, tors, 0.0001], condim=4, group=group)
         # ---- stickers for the camera calibration: white paper dots, glued flat ----
         self.stickers = []
         for k in range(n_stickers):
@@ -98,6 +133,9 @@ class SimRig:
         wb.add_camera(name='webcam', pos=list(pos), xyaxes=look_at_xyaxes(pos, ctr).tolist(), fovy=fovy)
         self.cam_pos, self.fovy = pos, fovy
         self.m = spec.compile()
+        if friction is not None:
+            for pad in ('pad_fixed', 'pad_moving'):
+                self.m.geom_friction[self.m.geom(pad).id] = [mu, 0.01 * mu, 0.0001]
         self.d = mujoco.MjData(self.m)
         self.d.qpos[:6] = self.rest
         self.d.ctrl[:6] = self.rest

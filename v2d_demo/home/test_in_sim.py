@@ -49,12 +49,22 @@ CAMERAS = dict(
                      cam_dist=(0.55, 0.75), cam_up=(0.5, 0.65)),
     narrow=dict(cam_fovy=30.0, cam_dist=(0.55, 0.8), cam_up=(0.45, 0.7)),  # fixed-focus ~55 deg diagonal webcam
 )
+# friction: coefficient for all the object's contacts (jaws and table); None is the original model (jaws at 1.0).
+# Printed PLA on PLA jaws: static coefficient 0.12-0.38 depending on the filament direction (published tests).
+OBJECTS = dict(
+    random={},                                                          # as in the final run
+    random_mu=dict(friction=(0.6, 1.0)),
+    random_pla=dict(friction=(0.15, 0.4)),
+    printed_pla=dict(objects='printed', friction=(0.15, 0.4)),          # home.printables, smooth PLA on PLA jaws
+    printed_grip=dict(objects='printed', friction=(0.6, 1.0)),          # ... with grip tape on the jaws
+)
 
 
-def trial(seed, lens_mode='estimated', n_markers=8, speed=0.5, save_dir=None, arm_factory=None, camera='webcam'):
+def trial(seed, lens_mode='estimated', n_markers=8, speed=0.5, save_dir=None, arm_factory=None, camera='webcam',
+          objects='random'):
     """One full run on a new simulated rig. `arm_factory(rig)` may wrap the simulated arm (test_lerobot.py puts
     LeRobot's own SO101Follower in front of it)."""
-    rig = SimRig(seed, **CAMERAS[camera])
+    rig = SimRig(seed, **CAMERAS[camera], **OBJECTS[objects])
     try:
         arm = arm_factory(rig) if arm_factory else rig.arm
         return _trial(rig, arm, seed, lens_mode, n_markers, speed, save_dir)
@@ -65,7 +75,8 @@ def trial(seed, lens_mode='estimated', n_markers=8, speed=0.5, save_dir=None, ar
 def _trial(rig, arm, seed, lens_mode, n_markers, speed, save_dir):
     t0 = time.time()
     quiet = lambda *a: None
-    r = dict(seed=seed, shape=rig.shape, colour=rig.colour_name, dims={k: round(v, 4) for k, v in rig.dims.items()},
+    r = dict(seed=seed, shape=rig.shape, design=rig.design, mu_grip=round(rig.mu_grip, 3), colour=rig.colour_name,
+             dims={k: round(v, 4) for k, v in rig.dims.items()},
              object_xy=rig.obj_xy.round(4).tolist(), place_xy=rig.place_xy.round(4).tolist(),
              cam_pos=rig.cam_pos.round(3).tolist(), fovy=round(rig.fovy, 1))
     # step 1
@@ -149,13 +160,14 @@ def main():
     ap.add_argument('--out', default=None)
     ap.add_argument('--seeds', default=None, help='comma-separated seeds instead of --seed0/--trials')
     ap.add_argument('--camera', default='webcam', choices=list(CAMERAS), help='simulated camera model and placement')
+    ap.add_argument('--objects', default='random', choices=list(OBJECTS), help='simulated objects and friction')
     a = ap.parse_args()
     if a.out:
         os.makedirs(a.out, exist_ok=True)
     rows = []
     seeds = [int(x) for x in a.seeds.split(',')] if a.seeds else range(a.seed0, a.seed0 + a.trials)
     for s in seeds:
-        r = trial(s, a.lens, a.markers, a.speed, a.out, camera=a.camera)
+        r = trial(s, a.lens, a.markers, a.speed, a.out, camera=a.camera, objects=a.objects)
         rows.append(r)
         print(json.dumps({k: r.get(k) for k in ('seed', 'shape', 'result', 'success', 'det_err_mm', 'det_err_oracle_mm',
                                                 'place_err_mm', 'tilt_deg', 'reason')}), flush=True)
