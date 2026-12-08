@@ -454,6 +454,11 @@ MUJOCO_GL=egl python export_graphics.py --look look_slot.npz --run <ep11 run> --
   - board A is held by a fixture, where the human held it with the other hand;
   - the pot does not slide unless pushed hard.
   None of these were tested on hardware.
+- **How much the demonstration matters (measured 2026-12-08).** Every number the pour, lid and slot tasks take from
+  the video was replaced by a round value chosen without it. On the same fresh seeds the results were unchanged:
+  pour 100/100, lid 98/100, slot 99/100, with the same accuracy. The video sets the motion's style and timing (as
+  section 4 shows for the cup) and named the task. Success comes from the task programs. See
+  `results/demo_effect/README.md`.
 - **Grip model (found 2026-12-08).**
   - In every task, the jaw pads' friction of 1.0 acted at the grasp, whatever friction the object was given:
     MuJoCo uses the larger of two coefficients. The pick-and-place, lid and slot results have not been re-measured
