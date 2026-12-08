@@ -56,7 +56,40 @@ measurement only, not a way to run the task.
   all three windows select the same points.
 - **Decision:** `far_end` became the default (4de795e).
 
-FRESH_RESULT
+## Fresh confirmation, run once (seeds 17100-17199, never used before; code 4de795e)
+
+| window | success | failures | along-B error, abs: median / p95 / max |
+|---|---|---|---|
+| true length (reference, leaks) | 96/100 | 17112, 17152, 17162 twisted; 17130 jammed | 0.52 / 1.79 / 4.65 mm |
+| `length` | 96/100 | same | 0.52 / 1.80 / 4.65 mm |
+| **`far_end`** (default) | **96/100** | same | 0.52 / 1.79 / 4.65 mm |
+
+- **Where the windows differ:** 8 of 100 seeds. The along-B error is -0.79 to +1.07 mm with `far_end`, -3.57 to
+  -0.15 mm with `length` (always under-measured) and -0.79 to +1.07 mm with the true length.
+- **`far_end` against the true length:** identical on 6 of the 8 seeds. On the other 2, B hung out so far (8-10 mm)
+  that even the true-length window cut off a few of its far-end points, while `far_end` kept them:
+  - 17172: +0.92 mm with the true length, +0.97 mm with `far_end`;
+  - 17198: -0.55 and +0.78 mm, and the final slot offset 0.4 and 0.9 mm, both successes.
+- **The 4 failures** are the same with every window. The 4.65 mm maximum is a seed where all windows select the
+  same points. So the window affects measurement only, as expected.
+- **Verdict:** the hypothesis held. `far_end` measures as well as the leaking true-length window, without ground
+  truth.
+
+**`far_end` on the published seeds 17000-17099:** 99/100 (17046, perception), the same as the original.
+- Along-B error: median 0.40, p95 1.44, max 2.06 mm, the same as the original's true-length window. The `length`
+  window had a max of 3.44 mm.
+- Results equal the original's on 98 seeds. On the other 2, the wider window saw more of B's far end:
+  - 17073: along-B error -0.71 mm with the original, +0.38 mm with `far_end`;
+  - 17095: +0.09 and +0.34 mm.
+
+**A new measurement of slot itself.** This second fresh range scored 96/100 (Wilson 95 % 0.902-0.984), against
+99/100 on 17000-17099.
+- The failures are 3 twisted and 1 jammed, with every window. Twisted means seated, but turned 6-8 degrees in the
+  slots' play; the limit is 5. Dev seeds 7560 and 7685 fail the same way.
+- The true-length run is the original program apart from the window, so the original `sim/slot.py` would very likely
+  score 96/100 here too.
+- Over both fresh ranges: **195/200 (Wilson 95 % 0.943-0.989)**. That is a better estimate of the slot task than
+  99/100 alone. The twisted failures are a separate issue, not studied here.
 
 ## Limits
 

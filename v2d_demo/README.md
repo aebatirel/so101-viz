@@ -327,6 +327,10 @@ lowers B until both slots are fully engaged.
 - **Fresh run:** crossing error median 0.6 deg, max 2.3 deg; slot offset max 1.1 mm; no jams.
 - **The one failure (17046):** the first look was 10.5 mm off, more than the pad clearance, and the pad knocked B
   over.
+- **Second fresh range (2026-12-08, seeds 17100-17199):** 96/100 (3 twisted: seated but turned 6-8 deg; 1 jammed).
+  This used the library program, which the true-length run shows is the original apart from one window, and every
+  window gave the same failures. Both fresh ranges together: **195/200 (Wilson 95 % 0.943-0.989)**. See
+  `results/slot_window/README.md`.
 
 **Clips.** One successful trial per task (pour 16000, lid 15100, slot 17000) plus the slot failure (17046), rendered
 with `--videos` and joined by `make_reel_tasks.py` (86 s); kept out of git. Re-rendering reproduced each batch result.
@@ -405,7 +409,9 @@ a program writer reads.
   library's own code is 274 lines.
 - **Leak fixed:** writing slot this way exposed one ground-truth leak in the original: its second look used the true
   board length. The program uses the measured length. This changes 7 slot seeds slightly; all 7 still
-  succeed. With that one window put back, slot also matches the original on every seed.
+  succeed. With that one window put back, slot also matches the original on every seed. A window sized from B's far
+  end (`window='far_end'`, now the default) measures as well as the leaking one without ground truth: tested on
+  200 dev seeds, then once on new fresh seeds ([`results/slot_window/README.md`](results/slot_window/README.md)).
 
 Details: [`results/library/README.md`](results/library/README.md).
 
@@ -440,6 +446,7 @@ python make_reel_tasks.py <clips dir> three_tasks_reel.mp4   # reel of the secti
 MUJOCO_GL=egl python measure_latency.py --seeds 5 --out results/latency.json   # CPU timing (section 5)
 # action library (section 5): the same three tasks as programs on actions/, same seeds; compare with the runs above
 for t in pour:16000 lid:15100 slot:17000; do MUJOCO_GL=egl python -m sim.run_trials --task ${t%:*}_lib --n 100 --seed0 ${t#*:} --workers 4 --out results/library/library_${t%:*}_${t#*:}; done
+# slot second-look window (dev, then fresh 17100-17199): commands in results/slot_window/README.md
 # short narrated video (kept out of git): voice, then video; see the script headers for the inputs
 pip install kokoro-onnx soundfile               # + kokoro-v1.0.onnx and voices-v1.0.bin (kokoro-onnx releases)
 python make_narration.py --model <kokoro dir> --out <narr dir>

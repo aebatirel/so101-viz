@@ -104,10 +104,11 @@ scene) to select the points of board B. The program uses the measured length ins
   ```bash
   MUJOCO_GL=egl python results/library/leak_check.py --n 100 --seed0 17000 --workers 4 --out results/library/leak_check_slot_17000
   ```
-- **Possible improvement (hypothesis, not tried):** size the window from B's far end, half the measured length plus
-  the largest plausible offset (12 mm) plus a margin, instead of 0.6 x the length. Test: develop on non-fresh slot
-  seeds; it is falsified if the along-B error on seeds like these does not return to about 1 mm or if any other
-  seed gets worse. Then confirm once on a new fresh range. The published fresh seeds are not used for tuning.
+- **Improvement, done (2026-12-08, `results/slot_window/README.md`):** the window is now sized from B's far end:
+  half the measured length + 12 mm + 6 mm (`window='far_end'`, the default since 4de795e). On dev seeds it matched
+  the true-length window on all 200 seeds. On a new fresh range, 17100-17199, all windows scored 96/100 with the same
+  failures, and its along-B error stayed within about 1 mm. On the published seeds it scores 99/100 with the
+  original's accuracy. The runs above used `window='length'` (a81d425-9815bc7).
 
 ## Limits
 
