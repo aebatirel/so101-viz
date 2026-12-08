@@ -77,3 +77,13 @@ The dev runs over all 500 seeds and the decision follow below.
   - two good seeds now twisted (7636, 7701).
 - So bounding the push does not stop the pivot, and B needs the push to get past the lead-in. The hypothesis "the
   push size causes the twist" is falsified as a fix. The pivot happens at small forces too.
+
+### Release step-off 5 mm, `step_off=0.005` (code b2c78a0, `dev_7500_step5`, `compare_step5.txt`)
+
+| run | success | failures |
+|---|---|---|
+| default | 495/500 (0.977-0.996) | twisted 7560, 7685, 7735, 7797; perception 7864 |
+| `step_off=0.005` | 496/500 (0.980-0.997) | twisted 7560, 7685, 7735; perception 7864 |
+
+- Only one seed changed outcome: 7797, twisted 13.4° → OK 1.4°.
+- No other outcome changed. The crossing error over successes is unchanged: median 0.50°, max 4.5°.
