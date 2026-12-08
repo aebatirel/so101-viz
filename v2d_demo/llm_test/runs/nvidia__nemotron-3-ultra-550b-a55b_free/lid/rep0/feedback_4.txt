@@ -1,0 +1,19 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x grasp_miss
+
+Scene 41000: failure grasp_miss; scorer: {"seat_offset_mm":1.6,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (2):
+  {"t":2.199999999999997,"ev":"perceived","pot_center":[0.16208164514941228,-0.05648675463643656],"pot_outer":0.054962662296416984,"pot_height":0.04688102348831122,"lid_center":[0.16116348354986304,-0.061816812885628666],"knob_center":[0.1603064261114886,-0.06109882858271283],"knob_radius":0.007577153...
+  {"t":2.199999999999997,"ev":"grasp_miss","phase":"knob_initial"}
+
+Scene 41001: failure grasp_miss; scorer: {"seat_offset_mm":0.8,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (2):
+  {"t":2.199999999999997,"ev":"perceived","pot_center":[0.15556363276635482,-0.10241390537442546],"pot_outer":0.05208126772611099,"pot_height":0.05022175414277905,"lid_center":[0.15598044517385537,-0.10198586872873817],"knob_center":[0.15571502651754696,-0.10222356022755041],"knob_radius":0.0085444790...
+  {"t":2.199999999999997,"ev":"grasp_miss","phase":"knob_initial"}
+
+Scene 41002: failure grasp_miss; scorer: {"seat_offset_mm":1.5,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":2.2}
+  your logged events (2):
+  {"t":2.199999999999997,"ev":"perceived","pot_center":[0.170555969398051,-0.036259356297706255],"pot_outer":0.04791522237338439,"pot_height":0.051061903055805796,"lid_center":[0.17038356429720858,-0.0335108457922381],"knob_center":[0.16974875052834,-0.033095049729859286],"knob_radius":0.0089021780616...
+  {"t":2.199999999999997,"ev":"grasp_miss","phase":"knob_initial"}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
