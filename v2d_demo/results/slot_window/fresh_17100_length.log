@@ -14,3 +14,159 @@ seed 17112: twisted  seat_height_mm -0.0 cross_err_deg 7.8 b_tilt_deg 0.0 slot_e
 seed 17113: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.6
 seed 17114: OK  seat_height_mm -0.0 cross_err_deg 0.8 b_tilt_deg 0.0 slot_err_mm 0.6
 seed 17115: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17119: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17117: OK  seat_height_mm -0.0 cross_err_deg 1.4 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17118: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17116: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17121: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17120: OK  seat_height_mm -0.0 cross_err_deg 0.8 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 17122: OK  seat_height_mm -0.0 cross_err_deg 1.4 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17123: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17125: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17124: OK  seat_height_mm -0.0 cross_err_deg 1.4 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 17126: OK  seat_height_mm -0.0 cross_err_deg 0.5 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17127: OK  seat_height_mm -0.0 cross_err_deg 1.2 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17129: OK  seat_height_mm -0.0 cross_err_deg 1.0 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17128: OK  seat_height_mm -0.0 cross_err_deg 0.9 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17130: jammed  seat_height_mm 15.1 cross_err_deg 9.3 b_tilt_deg 27.6 slot_err_mm 1.2
+seed 17131: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17132: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 17133: OK  seat_height_mm -0.0 cross_err_deg 0.9 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17134: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17135: OK  seat_height_mm -0.0 cross_err_deg 1.5 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17137: OK  seat_height_mm -0.0 cross_err_deg 0.5 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17136: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17138: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17139: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17141: OK  seat_height_mm 0.0 cross_err_deg 0.7 b_tilt_deg 0.1 slot_err_mm 0.3
+seed 17140: OK  seat_height_mm -0.0 cross_err_deg 1.8 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17143: OK  seat_height_mm -0.0 cross_err_deg 1.1 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17142: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17144: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17145: OK  seat_height_mm -0.0 cross_err_deg 1.3 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17146: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 17147: OK  seat_height_mm -0.0 cross_err_deg 0.3 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17149: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17148: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17151: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17150: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17152: twisted  seat_height_mm -0.0 cross_err_deg 7.9 b_tilt_deg 0.0 slot_err_mm 0.2
+seed 17153: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.2
+seed 17154: OK  seat_height_mm -0.0 cross_err_deg 1.1 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17155: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17156: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17157: OK  seat_height_mm -0.0 cross_err_deg 0.5 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17158: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.3
+seed 17159: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17160: OK  seat_height_mm -0.0 cross_err_deg 0.8 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17162: twisted  seat_height_mm -0.0 cross_err_deg 6.0 b_tilt_deg 0.0 slot_err_mm 0.3
+seed 17161: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17163: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17164: OK  seat_height_mm -0.0 cross_err_deg 1.3 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17165: OK  seat_height_mm -0.0 cross_err_deg 0.3 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17166: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17167: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17168: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17171: OK  seat_height_mm -0.0 cross_err_deg 1.4 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17169: OK  seat_height_mm -0.0 cross_err_deg 1.5 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17170: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17172: OK  seat_height_mm -0.0 cross_err_deg 1.0 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17173: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17174: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17175: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 17176: OK  seat_height_mm -0.0 cross_err_deg 0.1 b_tilt_deg 0.0 slot_err_mm 0.5
+seed 17178: OK  seat_height_mm -0.0 cross_err_deg 0.0 b_tilt_deg 0.0 slot_err_mm 0.3
+seed 17177: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17179: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17180: OK  seat_height_mm -0.0 cross_err_deg 0.5 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17182: OK  seat_height_mm -0.0 cross_err_deg 2.0 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17181: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 17183: OK  seat_height_mm -0.0 cross_err_deg 0.9 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17184: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.4
+seed 17185: OK  seat_height_mm -0.0 cross_err_deg 1.0 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17186: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17187: OK  seat_height_mm -0.0 cross_err_deg 0.9 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17188: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.8
+seed 17189: OK  seat_height_mm -0.0 cross_err_deg 1.2 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17190: OK  seat_height_mm -0.0 cross_err_deg 0.7 b_tilt_deg 0.0 slot_err_mm 0.9
+seed 17191: OK  seat_height_mm -0.0 cross_err_deg 0.6 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17192: OK  seat_height_mm 0.0 cross_err_deg 1.8 b_tilt_deg 0.1 slot_err_mm 0.2
+seed 17193: OK  seat_height_mm 0.0 cross_err_deg 0.9 b_tilt_deg 0.1 slot_err_mm 0.6
+seed 17195: OK  seat_height_mm -0.0 cross_err_deg 0.9 b_tilt_deg 0.0 slot_err_mm 0.2
+seed 17194: OK  seat_height_mm -0.0 cross_err_deg 1.5 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17196: OK  seat_height_mm -0.0 cross_err_deg 0.8 b_tilt_deg 0.0 slot_err_mm 1.0
+seed 17197: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.7
+seed 17198: OK  seat_height_mm -0.0 cross_err_deg 0.4 b_tilt_deg 0.0 slot_err_mm 0.6
+seed 17199: OK  seat_height_mm -0.0 cross_err_deg 0.2 b_tilt_deg 0.0 slot_err_mm 0.8
+{
+ "task": "slot_lib",
+ "n": 100,
+ "successes": 96,
+ "success_rate": 0.96,
+ "wilson95": [
+  0.9016,
+  0.9843
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "jammed": 1,
+  "twisted": 3,
+  "not_seated": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 0.6,
+   "p95": 1.5,
+   "max": 2.0
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.1
+  },
+  "slot_err_mm": {
+   "median": 0.7,
+   "p95": 1.0,
+   "max": 1.0
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 15.1
+  },
+  "cross_err_deg": {
+   "median": 0.6,
+   "p95": 1.8099999999999994,
+   "max": 9.3
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 27.6
+  },
+  "slot_err_mm": {
+   "median": 0.7,
+   "p95": 1.0,
+   "max": 1.2
+  }
+ },
+ "sim_time_s_median": 20.405,
+ "wall_s_total": 100.0,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "window": "length",
+  "seed0": 17100
+ }
+}
