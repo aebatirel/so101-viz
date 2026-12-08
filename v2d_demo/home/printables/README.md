@@ -50,4 +50,31 @@ python -m home.printables.make
 
 ## Tested in simulation
 
-Running now (100 simulated scenes each); results will be added here.
+The simulator renders the printed shapes themselves (open cups, chamfers), with their printed weight. It runs the
+whole kit on each: calibration, detection, plan and the pick and place. 100 random scenes (seeds 200-299, focal
+length estimated, the standard random webcam), code so101-viz 4ebb1ed:
+
+| Objects | Friction at the jaws | Picked and set down within 2 cm, upright |
+|---|---|---|
+| **These five printed objects** | **0.15-0.4** (smooth PLA on the PLA jaws) | **99 / 100** (95% CI 95-100%) |
+| Random cylinders and boxes, 2.5-7 cm | 0.15-0.4 | 77 / 100 (objects under 4.5 cm: 60 / 66) |
+| Random cylinders and boxes, 2.5-7 cm | 0.6-1.0 | 93 / 100 (objects under 4.5 cm: 65 / 66) |
+
+Published tests put PLA-on-PLA static friction at 0.12-0.38, depending on the direction of the printed lines. So the
+first row is the case for these parts printed plain, with no grip tape or fuzzy skin.
+- **Result:** the printed set held: 99 of 100, set down a median 4.1 mm from the target (90%: 8.3 mm).
+- **The one failure:** a 40x60 cup that the grasp check found not held (seed 288).
+- **Generic shapes did worse at the same friction.** Most of the lost ones swung or slipped in the jaws and fell over
+  at the target. Wide objects (4.5-5.4 cm) failed most: 17 of 32.
+- **Weight and height don't explain it.** Among generic objects under 4.5 cm, the failures were spread over 21-70 g
+  and over all heights. Why the printed set does better is not isolated.
+
+So in simulation you don't need fuzzy skin or grip tape for these parts. A real gripper may behave differently, so
+keep fuzzy skin in mind if the parts slip. Data: `../../results/home_sim/printed_pla_*`, `random_pla_*`,
+`random_mu_*`, `friction_summary.json`.
+
+To reproduce, from `v2d_demo`:
+
+```bash
+python -m home.test_in_sim --trials 100 --seed0 200 --lens estimated --objects printed_pla --out <dir>
+```

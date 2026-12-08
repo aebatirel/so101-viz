@@ -59,6 +59,8 @@ The webcam finds the object by its colour, and the gripper closes on its sides f
 - **Rigid and not too light:** 20-80 g was tested; stay under 100 g. The gripper squeezes to 1.5 cm narrower than
   the object, so a thin plastic cup would crush, and a very light object tips over when a jaw brushes it. Fill a cup
   with rice, sand or modelling clay.
+- **Not slippery:** smooth plastic slips in the printed jaws, above all on wide objects (see
+  [What was tested](#what-was-tested)). Paper, wood, matte paint, or a band of grip tape hold better.
 - **One strong, matte colour:** red, orange, yellow, bright green or bright blue. Not white, grey, black or brown, and
   not a colour that also appears on the arm, its cables, the clamps, the camera mount or the markers: the kit takes
   the largest patch of the taught colour within reach. Give each object its own colour.
@@ -308,6 +310,17 @@ bus and off-centre calibration ranges. It confirmed:
 - the motor names and units;
 - the degree conversion (reads agree with the simulated arm within 0.05°);
 - the 8° clip.
+
+**Friction at the jaws.** In the runs above the jaw pads' friction of 1.0 acted at every grasp. Three more runs on
+the same 100 scenes (focal length estimated) set it properly:
+- random objects at 0.6-1.0: **93 / 100**, the same as above;
+- random objects at 0.15-0.4, like smooth printed plastic on the printed jaws: **77 / 100**. Objects under 4.5 cm
+  scored 60 / 66; objects of 4.5-5.4 cm scored 17 / 32, most of them slipping or swinging in the jaws and falling
+  over at the target;
+- the [printable set](printables/) at 0.15-0.4: **99 / 100**.
+
+So slippery objects are a real risk, above all wide ones. Wrap grip tape around a slippery object or the jaws if
+things slip. Data: `../results/home_sim/friction_summary.json`.
 
 A basic narrow webcam (30° vertical field of view, about 55° diagonal at 16:9) placed 55-80 cm away and 45-70 cm up,
 on the same 100 scenes without step 2, scored **94 / 100**: placement median 4.0 mm (90%: 8.0 mm), object seen within

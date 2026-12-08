@@ -1,0 +1,527 @@
+{
+ "printed_pla_trials": {
+  "file": "printed_pla_trials.jsonl",
+  "trials": 100,
+  "success": 99,
+  "success_pct": 99.0,
+  "success_ci95_pct": [
+   94.6,
+   99.8
+  ],
+  "by_shape": {
+   "cylinder": "80/81",
+   "box": "19/19"
+  },
+  "outcomes": {
+   "done": 99,
+   "grasp_miss": 1
+  },
+  "failures": [
+   {
+    "seed": 288,
+    "shape": "cylinder",
+    "result": "grasp_miss",
+    "reason": null,
+    "place_err_mm": 57.2,
+    "tilt_deg": 89.9
+   }
+  ],
+  "camera_leave_one_out_median_mm": {
+   "n": 100,
+   "median": 2.8,
+   "p90": 4.1,
+   "max": 5.1
+  },
+  "camera_leave_one_out_worst_mm": {
+   "n": 100,
+   "median": 5.4,
+   "p90": 9.6,
+   "max": 12.9
+  },
+  "focal_err_abs_pct": {
+   "n": 100,
+   "median": 6.0,
+   "p90": 14.5,
+   "max": 24.0
+  },
+  "zero_err_abs_deg_step1": {
+   "n": 500,
+   "median": 1.4,
+   "p90": 3.6,
+   "max": 6.7
+  },
+  "zero_err_abs_deg_step3": {
+   "n": 500,
+   "median": 0.6,
+   "p90": 2.7,
+   "max": 6.5
+  },
+  "detection_err_mm": {
+   "n": 100,
+   "median": 1.9,
+   "p90": 4.2,
+   "max": 11.3
+  },
+  "detection_err_true_camera_mm": {
+   "n": 100,
+   "median": 0.7,
+   "p90": 2.1,
+   "max": 7.6
+  },
+  "place_err_mm_successes": {
+   "n": 99,
+   "median": 4.1,
+   "p90": 8.3,
+   "max": 11.6
+  },
+  "place_err_mm_all_done": {
+   "n": 99,
+   "median": 4.1,
+   "p90": 8.3,
+   "max": 11.6
+  },
+  "verify_err_mm": {
+   "n": 100,
+   "median": 7.7,
+   "p90": 15.2,
+   "max": 43.2
+  },
+  "plan_s": {
+   "n": 100,
+   "median": 1.6,
+   "p90": 2.2,
+   "max": 3.1
+  },
+  "motion_s": {
+   "n": 100,
+   "median": 31.0,
+   "p90": 40.5,
+   "max": 48.5
+  }
+ },
+ "random_pla_trials": {
+  "file": "random_pla_trials.jsonl",
+  "trials": 100,
+  "success": 77,
+  "success_pct": 77.0,
+  "success_ci95_pct": [
+   67.8,
+   84.2
+  ],
+  "by_shape": {
+   "cylinder": "29/46",
+   "box": "48/54"
+  },
+  "outcomes": {
+   "done": 97,
+   "plan_failed": 3
+  },
+  "failures": [
+   {
+    "seed": 200,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 38.6,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 202,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 625.8,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 207,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 236.0,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 219,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 847.2,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 221,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 1435.2,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 225,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 84.1,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 236,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 22.0,
+    "tilt_deg": 0.0
+   },
+   {
+    "seed": 239,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 97.9,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 241,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 396.7,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 251,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 511.0,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 252,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 165.2,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 254,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 130.7,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 256,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.7 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 259,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 268.7,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 261,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 1458.6,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 265,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 20.6,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 266,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 174.4,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 268,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 120.4,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 275,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 43.5,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 286,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 39.9,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 288,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.5 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 291,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 398.8,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 295,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.4 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   }
+  ],
+  "camera_leave_one_out_median_mm": {
+   "n": 100,
+   "median": 3.0,
+   "p90": 4.6,
+   "max": 5.3
+  },
+  "camera_leave_one_out_worst_mm": {
+   "n": 100,
+   "median": 5.8,
+   "p90": 10.0,
+   "max": 25.2
+  },
+  "focal_err_abs_pct": {
+   "n": 100,
+   "median": 5.0,
+   "p90": 17.2,
+   "max": 53.8
+  },
+  "zero_err_abs_deg_step1": {
+   "n": 500,
+   "median": 1.4,
+   "p90": 3.2,
+   "max": 6.5
+  },
+  "zero_err_abs_deg_step3": {
+   "n": 500,
+   "median": 0.5,
+   "p90": 2.3,
+   "max": 6.5
+  },
+  "detection_err_mm": {
+   "n": 100,
+   "median": 1.9,
+   "p90": 3.6,
+   "max": 13.6
+  },
+  "detection_err_true_camera_mm": {
+   "n": 100,
+   "median": 0.7,
+   "p90": 1.6,
+   "max": 4.0
+  },
+  "place_err_mm_successes": {
+   "n": 77,
+   "median": 4.1,
+   "p90": 8.0,
+   "max": 15.2
+  },
+  "place_err_mm_all_done": {
+   "n": 97,
+   "median": 5.4,
+   "p90": 168.9,
+   "max": 1458.6
+  },
+  "verify_err_mm": {
+   "n": 88,
+   "median": 8.4,
+   "p90": 33.7,
+   "max": 236.5
+  },
+  "plan_s": {
+   "n": 100,
+   "median": 1.4,
+   "p90": 1.9,
+   "max": 2.5
+  },
+  "motion_s": {
+   "n": 97,
+   "median": 30.3,
+   "p90": 37.8,
+   "max": 43.3
+  }
+ },
+ "random_mu_trials": {
+  "file": "random_mu_trials.jsonl",
+  "trials": 100,
+  "success": 93,
+  "success_pct": 93.0,
+  "success_ci95_pct": [
+   86.3,
+   96.6
+  ],
+  "by_shape": {
+   "cylinder": "41/46",
+   "box": "52/54"
+  },
+  "outcomes": {
+   "done": 96,
+   "plan_failed": 3,
+   "grasp_miss": 1
+  },
+  "failures": [
+   {
+    "seed": 202,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 836.1,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 252,
+    "shape": "box",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 25.5,
+    "tilt_deg": 0.0
+   },
+   {
+    "seed": 256,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.7 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 257,
+    "shape": "box",
+    "result": "grasp_miss",
+    "reason": null,
+    "place_err_mm": 176.6,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 288,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.5 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   },
+   {
+    "seed": 291,
+    "shape": "cylinder",
+    "result": "done",
+    "reason": null,
+    "place_err_mm": 244.3,
+    "tilt_deg": 90.0
+   },
+   {
+    "seed": 295,
+    "shape": "cylinder",
+    "result": "plan_failed",
+    "reason": "too wide for the gripper: 5.4 cm across, at most 5.4 cm (the jaws open to 9 cm and need room either side)",
+    "place_err_mm": null,
+    "tilt_deg": null
+   }
+  ],
+  "camera_leave_one_out_median_mm": {
+   "n": 100,
+   "median": 3.0,
+   "p90": 4.6,
+   "max": 5.3
+  },
+  "camera_leave_one_out_worst_mm": {
+   "n": 100,
+   "median": 5.8,
+   "p90": 10.0,
+   "max": 25.2
+  },
+  "focal_err_abs_pct": {
+   "n": 100,
+   "median": 5.0,
+   "p90": 17.2,
+   "max": 53.8
+  },
+  "zero_err_abs_deg_step1": {
+   "n": 500,
+   "median": 1.4,
+   "p90": 3.2,
+   "max": 6.5
+  },
+  "zero_err_abs_deg_step3": {
+   "n": 500,
+   "median": 0.5,
+   "p90": 2.3,
+   "max": 6.5
+  },
+  "detection_err_mm": {
+   "n": 100,
+   "median": 1.9,
+   "p90": 3.6,
+   "max": 13.6
+  },
+  "detection_err_true_camera_mm": {
+   "n": 100,
+   "median": 0.7,
+   "p90": 1.6,
+   "max": 4.0
+  },
+  "place_err_mm_successes": {
+   "n": 93,
+   "median": 4.3,
+   "p90": 8.6,
+   "max": 11.6
+  },
+  "place_err_mm_all_done": {
+   "n": 96,
+   "median": 4.4,
+   "p90": 8.9,
+   "max": 836.1
+  },
+  "verify_err_mm": {
+   "n": 95,
+   "median": 7.8,
+   "p90": 16.0,
+   "max": 174.2
+  },
+  "plan_s": {
+   "n": 100,
+   "median": 1.4,
+   "p90": 1.9,
+   "max": 2.5
+  },
+  "motion_s": {
+   "n": 97,
+   "median": 30.3,
+   "p90": 37.8,
+   "max": 43.3
+  }
+ }
+}
