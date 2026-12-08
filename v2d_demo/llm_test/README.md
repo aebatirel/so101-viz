@@ -23,6 +23,9 @@ narrower, practical question for this arm and these contact tasks. See
     scenes.
   - The feedback (`run_llm.py: feedback`) goes back as the next user message, with the whole conversation kept.
   - Up to 5 programs. The run stops early at 20/20.
+- **A reply without a program** gets a short note instead of trial results. If the reply was cut off at the output
+  limit, the note says so: reasoning counts toward the limit. This was added 2026-12-08, before any comparison run
+  had a scored round.
 - **The feedback** has:
   - the success count and the failure labels;
   - up to 2 crash tracebacks;
@@ -144,3 +147,13 @@ The OpenRouter key is injected by the network proxy; it is never in the code or 
   - the static check also compiles the program (round 1's error is now caught before any trial);
   - tracebacks in the feedback start at the program's own frames, with paths shortened;
   - failure counts leave out successes.
+
+## Aborted runs (kept, not part of the comparison)
+
+- **`nvidia__nemotron-3.5-super-vl_free/slot/rep1_aborted_truncation_feedback`, code 73feff7:**
+  - Round 1 used all 32000 output tokens on reasoning, so the reply had no program.
+  - The feedback then said only "no code block", and the conversation carried an empty assistant turn.
+  - Stopped there, and the runner fixed as above. The run restarts as rep 1 with the fixed runner.
+- **`google__gemma-4-31b-it_free/slot/rep1_aborted_429`:** the free Gemma endpoint returned 429 (upstream rate limit)
+  five times in a row; stopped. It is retried later.
+

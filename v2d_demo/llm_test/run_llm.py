@@ -167,11 +167,17 @@ def dev(a):
         resp = call_model(a.model, msgs, f'{out}/response_{k}.json')
         msg = resp['choices'][0]['message']
         text = msg.get('content') or ''
+        finish = resp['choices'][0].get('finish_reason')
         usage = resp.get('usage', {})
         code = extract_code(text)
-        rnd = dict(round=k, usage=usage, finish=resp['choices'][0].get('finish_reason'), wall_s=resp['_wall_s'],
+        rnd = dict(round=k, usage=usage, finish=finish, wall_s=resp['_wall_s'],
                    provider=resp.get('provider'))
-        if code is None:
+        if code is None and finish == 'length':      # cut off: say so (reasoning counts toward the limit)
+            fb = (f'Your reply was cut off at the output limit ({MAX_TOKENS} tokens; reasoning counts toward it) '
+                  'before it contained a complete program. Reason more briefly and reply with the complete program '
+                  'in one ```python block.')
+            rnd.update(success=None, note='cut off at the output limit, no code')
+        elif code is None:
             fb = 'Your reply had no ```python code block. Reply with the complete program in one ```python block.'
             rnd.update(success=None, note='no code')
         else:
@@ -196,7 +202,7 @@ def dev(a):
               f'out {usage.get("completion_tokens")} cost {usage.get("cost")}', flush=True)
         if rnd.get('success') == N_DEV:
             break
-        msgs = msgs + [dict(role='assistant', content=text), dict(role='user', content=fb)]
+        msgs = msgs + [dict(role='assistant', content=text or '(no reply text)'), dict(role='user', content=fb)]
     scored = [r for r in state['rounds'] if r.get('success') is not None]
     best = max(scored, key=lambda r: (r['success'], r['round'])) if scored else None
     state.update(best_round=best and best['round'], finished=time.strftime('%Y-%m-%d %H:%M:%S'),
