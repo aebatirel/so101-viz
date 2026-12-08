@@ -1,0 +1,96 @@
+seed 42002: unreachable  seat_height_mm -0.0 cross_err_deg 25.4 b_tilt_deg 0.0 slot_err_mm 93.8
+seed 42003: grasp_miss  seat_height_mm 8.0 cross_err_deg 72.0 b_tilt_deg 0.0 slot_err_mm 96.5
+seed 42001: grasp_miss  seat_height_mm -0.0 cross_err_deg 73.6 b_tilt_deg 0.0 slot_err_mm 106.3
+seed 42000: dropped  seat_height_mm 4.5 cross_err_deg 64.5 b_tilt_deg 39.2 slot_err_mm 104.6
+seed 42006: dropped  seat_height_mm 3.7 cross_err_deg 15.9 b_tilt_deg 34.7 slot_err_mm 113.2
+seed 42004: dropped  seat_height_mm 4.2 cross_err_deg 29.2 b_tilt_deg 37.3 slot_err_mm 116.7
+seed 42007: dropped  seat_height_mm 2.9 cross_err_deg 52.1 b_tilt_deg 30.7 slot_err_mm 90.9
+seed 42008: not_seated  seat_height_mm 14.4 cross_err_deg 6.0 b_tilt_deg 104.4 slot_err_mm 103.7
+seed 42009: dropped  seat_height_mm 2.0 cross_err_deg 56.6 b_tilt_deg 27.0 slot_err_mm 115.1
+seed 42010: not_seated  seat_height_mm 13.2 cross_err_deg 45.6 b_tilt_deg 102.1 slot_err_mm 110.8
+seed 42005: dropped  seat_height_mm 3.0 cross_err_deg 11.9 b_tilt_deg 31.3 slot_err_mm 103.3
+seed 42012: jammed  seat_height_mm 39.2 cross_err_deg 0.8 b_tilt_deg 0.6 slot_err_mm 4.9
+seed 42011: dropped  seat_height_mm 3.6 cross_err_deg 73.1 b_tilt_deg 34.1 slot_err_mm 88.5
+seed 42013: OK  seat_height_mm -0.0 cross_err_deg 2.1 b_tilt_deg 0.0 slot_err_mm 0.2
+seed 42014: not_seated  seat_height_mm 15.5 cross_err_deg 56.6 b_tilt_deg 106.7 slot_err_mm 91.2
+seed 42015: jammed  seat_height_mm 56.7 cross_err_deg 5.7 b_tilt_deg 45.3 slot_err_mm 15.2
+seed 42017: grasp_miss  seat_height_mm 1.5 cross_err_deg 69.8 b_tilt_deg 24.9 slot_err_mm 75.2
+seed 42016: dropped  seat_height_mm 4.3 cross_err_deg 72.4 b_tilt_deg 38.0 slot_err_mm 99.3
+seed 42018: not_seated  seat_height_mm 15.6 cross_err_deg 42.3 b_tilt_deg 107.0 slot_err_mm 87.9
+seed 42019: jammed  seat_height_mm 45.7 cross_err_deg 9.0 b_tilt_deg 59.6 slot_err_mm 31.0
+{
+ "task": "slot_lib",
+ "n": 20,
+ "successes": 1,
+ "success_rate": 0.05,
+ "wilson95": [
+  0.0089,
+  0.2361
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 1,
+  "grasp_miss": 3,
+  "dropped": 8,
+  "jammed": 3,
+  "twisted": 0,
+  "not_seated": 4,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": -0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 2.1,
+   "p95": 2.1,
+   "max": 2.1
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "slot_err_mm": {
+   "median": 0.2,
+   "p95": 0.2,
+   "max": 0.2
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 4.25,
+   "p95": 46.250000000000014,
+   "max": 56.7
+  },
+  "cross_err_deg": {
+   "median": 43.95,
+   "p95": 73.125,
+   "max": 73.6
+  },
+  "b_tilt_deg": {
+   "median": 34.400000000000006,
+   "p95": 106.715,
+   "max": 107.0
+  },
+  "slot_err_mm": {
+   "median": 95.15,
+   "p95": 115.17999999999999,
+   "max": 116.7
+  }
+ },
+ "sim_time_s_median": 14.5,
+ "wall_s_total": 12.1,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/gemini__gemma-4-26b-a4b-it/slot/rep1/program_3.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 42000
+ }
+}

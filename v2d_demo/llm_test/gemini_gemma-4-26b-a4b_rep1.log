@@ -4,3 +4,5 @@
 [gemini/gemma-4-26b-a4b-it slot rep1] round 2: calling the model
   round 2: 0/20  tokens in 7409 out 6487 cost 0.0
 [gemini/gemma-4-26b-a4b-it slot rep1] round 3: calling the model
+  round 3: 1/20  tokens in 9108 out 6027 cost 0.0
+[gemini/gemma-4-26b-a4b-it slot rep1] round 4: calling the model
