@@ -1,0 +1,19 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x unreachable
+
+Scene 40000: failure unreachable; scorer: {"poured_frac":0.0,"left_frac":0.0,"spilled_frac":1.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":86.5,"sim_time_s":13.6}
+  your logged events (2):
+  {"t":6.7999999999998995,"ev":"grasp_ok","held":true}
+  {"t":7.999999999999874,"ev":"pour_unreachable"}
+
+Scene 40001: failure unreachable; scorer: {"poured_frac":0.022,"left_frac":0.0,"spilled_frac":0.978,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":123.8,"sim_time_s":13.6}
+  your logged events (2):
+  {"t":6.7999999999998995,"ev":"grasp_ok","held":true}
+  {"t":7.999999999999874,"ev":"pour_unreachable"}
+
+Scene 40002: failure unreachable; scorer: {"poured_frac":0.0,"left_frac":0.0,"spilled_frac":1.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":81.8,"sim_time_s":13.6}
+  your logged events (2):
+  {"t":6.7999999999998995,"ev":"grasp_ok","held":true}
+  {"t":7.999999999999874,"ev":"pour_unreachable"}
+
+Send the complete improved program (or the same one if you think it cannot be improved).
