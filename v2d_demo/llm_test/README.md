@@ -65,27 +65,41 @@ narrower, practical question for this arm and these contact tasks. See
 
 ## Models and repetitions
 
-- **Planned:** about 13 models across providers and price tiers, each task twice (2 repetitions, independent
-  conversations).
+- **Planned:** the open-weight list below, plus closed models if the owner agrees. Each task twice (2 repetitions,
+  independent conversations).
 - **Settings:** provider default sampling and reasoning; `max_tokens` 32000.
 - **Logged:** every request's usage and cost (OpenRouter `usage.include`).
 - **The model list is fixed before the paid runs** and written here with the date.
 
 **Pilot, pipeline check only (not part of the comparison):** free models, repetition number 0.
 
-**Fixed so far (2026-12-08), open-weight models that can run on edge hardware, chosen by the owner:**
+**Fixed so far (2026-12-08): open-weight models.**
+- Qwen 3.8 and Qwen 4 were chosen by the owner. The rest come from the review
+  `v2d-track3/docs/research/open-models-robot-code-2026-12-08.md`.
+- Prices are OpenRouter's on 2026-12-08, in $/M tokens (in / out).
 
-| OpenRouter id | weights | params | price $/M in / out (2026-12-08) |
-|---|---|---|---|
-| `qwen/qwen3.8-27b` | Qwen/Qwen3.8-27B | 27B dense | 0.06 / 1.96 |
-| `qwen/qwen4-35b-a3b` | Qwen/Qwen4-35B-A3B | 35B total, 3B active (MoE) | 0.06 / 0.36 |
+| class | OpenRouter id | params total / active | price | est. cost per run, typical / worst |
+|---|---|---|---|---|
+| edge | `qwen/qwen4-35b-a3b` | 35B / 3B | 0.06 / 0.36 | $0.02 / $0.06 |
+| edge | `qwen/qwen3.8-27b` | 27B dense | 0.06 / 1.96 | $0.10 / $0.32 |
+| edge | `thinkingmachines/inkling-2-mini` | 26B / 3.4B | 0.02 / 0.10 | $0.01 / $0.02 |
+| edge (Thor) | `qwen/qwen3.8-flash` | 125B / 6B | 0.11 / 0.38 | $0.03 / $0.07 |
+| edge (Thor) | `nvidia/nemotron-3.5-super-vl:free` | 120B / 12B | free | $0 |
+| edge, floor | `google/gemma-4-31b-it:free` | 31B dense | free | $0 |
+| server | `moonshotai/kimi-k3.1-pro` | 2.8T / 104B | 0.25 / 8.10 | $0.42 / $1.32 |
+| server | `deepseek/deepseek-v4.1-flash-1017` | 552B+ / 16B | 0.02 / 0.20 | $0.01 / $0.03 |
+| server | `z-ai/glm-5.3-flash` | 321B / 18B | 0.04 / 0.08 | $0.01 / $0.02 |
 
-- Expected cost: 3 tasks × 2 repetitions per model. The worst case is 5 rounds × 32k output tokens per run: about
-  $0.32 per run for Qwen 3.8 27B and $0.06 for Qwen 4 35B-A3B. So at most about $2.30 for both, likely under $1.
-- Caveat: OpenRouter serves these through third-party providers whose quantization may differ from a local edge
+- **Run size assumed:**
+  - typical: 50k input and 50k output tokens;
+  - worst: 100k input and 160k output, which is 5 rounds at the 32k output limit.
+- **Cost for 3 tasks × 2 repetitions:** typical about $3.50, worst about $11, for all 9 models.
+- **Free models:** 50 requests a day on a key with no purchased credit. A run uses up to 5.
+- **Caveat:** OpenRouter serves these through third-party providers, whose quantization may differ from a local edge
   deployment.
-- The rest of the list follows the review of open models (in progress).
-- **First attempt, 2026-12-08 13:51 (code 18c870a), refused:** every call returned `402 requires more credits`; the
+- **Closed frontier models, for comparison:** proposed earlier, not fixed. They wait for the owner's go-ahead and
+  credit.
+- **Qwen runs, first attempt, 2026-12-08 13:51 (code 18c870a), refused:** every call returned `402 requires more credits`; the
   key's balance is $0. Nothing ran and nothing was scored. Logs: `qwen4-35b-a3b_rep1_refused402.log`,
   `qwen3.8-27b_rep1_refused402.log`. The runs restart under the same repetition number once credit is added.
 
