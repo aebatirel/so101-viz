@@ -1,0 +1,15 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 17, in run
+    cls = clusters(P, r.rng)
+  File "sim/tasks_common.py", line 61, in clusters
+    ij = np.floor(P[:, :2] / cell).astype(int)
+                  ~~~~~~~~~^~~~~~
+TypeError: unsupported operand type(s) for /: 'float' and 'numpy.random._generator.Generator'
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).

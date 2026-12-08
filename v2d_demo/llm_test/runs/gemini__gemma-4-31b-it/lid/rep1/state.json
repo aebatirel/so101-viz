@@ -1,0 +1,35 @@
+{
+ "model": "gemini/gemma-4-31b-it",
+ "task": "lid",
+ "rep": 1,
+ "seeds_dev": [
+  41000,
+  20
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "usage": {
+    "prompt_tokens": 6446,
+    "completion_tokens": 7350,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5487
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 206.1,
+   "provider": "google-gemini-api",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 20
+   }
+  }
+ ],
+ "started": "2026-12-08 15:12:27",
+ "code_version": "b0c4ca4"
+}
