@@ -63,3 +63,6 @@ final: 0/100 {'unreachable': 100}
 [gemini/gemma-4-31b-it pour rep1] reply 15: calling the model
   reply 15: SUBMIT 0/20  tokens in 13032 out 7472 cost 0.0
 done: 10 tests, 4 submissions, best reply 15, cost $0
+final: 0/100 {'unreachable': 100}
+=== lid 14:10:58
+[gemini/gemma-4-31b-it lid rep1] reply 1: calling the model
