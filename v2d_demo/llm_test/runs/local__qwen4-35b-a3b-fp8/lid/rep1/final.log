@@ -1,0 +1,166 @@
+seed 41103: not_seated  seat_offset_mm 12.3 seat_tilt_deg 4.3 aside_err_mm 14.6
+seed 41101: not_seated  seat_offset_mm 11.0 seat_tilt_deg 3.3 aside_err_mm 13.5
+seed 41100: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 12.7
+seed 41102: not_seated  seat_offset_mm 18.1 seat_tilt_deg 2.7 aside_err_mm 12.2
+seed 41104: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 12.4
+seed 41106: not_seated  seat_offset_mm 19.9 seat_tilt_deg 4.8 aside_err_mm 13.1
+seed 41105: not_seated  seat_offset_mm 7.0 seat_tilt_deg 27.5 aside_err_mm 12.8
+seed 41107: OK  seat_offset_mm 2.1 seat_tilt_deg 0.1 aside_err_mm 13.4
+seed 41108: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 13.0
+seed 41110: OK  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm 12.4
+seed 41109: OK  seat_offset_mm 0.3 seat_tilt_deg 0.0 aside_err_mm 16.2
+seed 41112: grasp_miss  seat_offset_mm 0.2 seat_tilt_deg 0.0 aside_err_mm None
+seed 41111: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 14.1
+seed 41113: not_seated  seat_offset_mm 17.4 seat_tilt_deg 1.9 aside_err_mm 12.9
+seed 41114: OK  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm 13.3
+seed 41115: OK  seat_offset_mm 2.0 seat_tilt_deg 0.0 aside_err_mm 13.8
+seed 41116: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 13.0
+seed 41117: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 12.7
+seed 41118: not_seated  seat_offset_mm 55.1 seat_tilt_deg 53.0 aside_err_mm 12.0
+seed 41119: OK  seat_offset_mm 0.9 seat_tilt_deg 0.0 aside_err_mm 14.1
+seed 41120: not_seated  seat_offset_mm 43.0 seat_tilt_deg 41.7 aside_err_mm 13.2
+seed 41121: not_seated  seat_offset_mm 16.1 seat_tilt_deg 2.6 aside_err_mm 12.5
+seed 41122: not_seated  seat_offset_mm 7.1 seat_tilt_deg 6.0 aside_err_mm 13.0
+seed 41123: OK  seat_offset_mm 2.7 seat_tilt_deg 0.0 aside_err_mm 14.2
+seed 41125: grasp_miss  seat_offset_mm 153.4 seat_tilt_deg 0.0 aside_err_mm 12.8
+seed 41124: not_seated  seat_offset_mm 33.0 seat_tilt_deg 22.5 aside_err_mm 11.1
+seed 41126: OK  seat_offset_mm 1.8 seat_tilt_deg 0.0 aside_err_mm 13.0
+seed 41127: not_seated  seat_offset_mm 21.5 seat_tilt_deg 3.3 aside_err_mm 13.7
+seed 41128: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 13.7
+seed 41129: dropped  seat_offset_mm 104.3 seat_tilt_deg 0.0 aside_err_mm 13.1
+seed 41130: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 12.3
+seed 41131: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 12.8
+seed 41132: not_seated  seat_offset_mm 10.9 seat_tilt_deg 3.1 aside_err_mm 13.8
+seed 41134: OK  seat_offset_mm 2.0 seat_tilt_deg 0.0 aside_err_mm 12.7
+seed 41133: not_seated  seat_offset_mm 59.3 seat_tilt_deg 47.9 aside_err_mm 13.1
+seed 41136: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 11.9
+seed 41135: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 12.5
+seed 41137: not_seated  seat_offset_mm 44.8 seat_tilt_deg 68.6 aside_err_mm 12.6
+seed 41138: not_seated  seat_offset_mm 22.0 seat_tilt_deg 3.9 aside_err_mm 12.5
+seed 41140: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 14.4
+seed 41139: OK  seat_offset_mm 2.0 seat_tilt_deg 0.0 aside_err_mm 13.1
+seed 41142: not_seated  seat_offset_mm 15.4 seat_tilt_deg 2.5 aside_err_mm 12.2
+seed 41141: not_seated  seat_offset_mm 16.8 seat_tilt_deg 5.1 aside_err_mm 13.2
+seed 41144: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 13.8
+seed 41146: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 14.2
+seed 41143: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 14.0
+seed 41145: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 13.7
+seed 41148: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 15.0
+seed 41147: OK  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm 12.1
+seed 41149: OK  seat_offset_mm 1.7 seat_tilt_deg 0.0 aside_err_mm 12.7
+seed 41150: not_seated  seat_offset_mm 22.3 seat_tilt_deg 5.6 aside_err_mm 13.8
+seed 41151: not_seated  seat_offset_mm 12.9 seat_tilt_deg 4.8 aside_err_mm 12.9
+seed 41153: OK  seat_offset_mm 2.4 seat_tilt_deg 0.0 aside_err_mm 13.4
+seed 41152: not_seated  seat_offset_mm 47.8 seat_tilt_deg 60.4 aside_err_mm 11.1
+seed 41154: not_seated  seat_offset_mm 24.2 seat_tilt_deg 5.3 aside_err_mm 12.9
+seed 41155: OK  seat_offset_mm 2.0 seat_tilt_deg 0.0 aside_err_mm 14.7
+seed 41156: not_seated  seat_offset_mm 18.4 seat_tilt_deg 4.8 aside_err_mm 13.3
+seed 41157: grasp_miss  seat_offset_mm 126.5 seat_tilt_deg 0.0 aside_err_mm 13.6
+seed 41158: not_seated  seat_offset_mm 14.1 seat_tilt_deg 1.0 aside_err_mm 12.0
+seed 41159: OK  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm 13.7
+seed 41160: OK  seat_offset_mm 2.5 seat_tilt_deg 0.0 aside_err_mm 14.2
+seed 41161: not_seated  seat_offset_mm 12.4 seat_tilt_deg 3.8 aside_err_mm 14.7
+seed 41162: not_seated  seat_offset_mm 42.1 seat_tilt_deg 28.6 aside_err_mm 11.6
+seed 41163: OK  seat_offset_mm 2.0 seat_tilt_deg 0.0 aside_err_mm 11.9
+seed 41164: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 12.2
+seed 41165: OK  seat_offset_mm 2.7 seat_tilt_deg 0.0 aside_err_mm 12.7
+seed 41166: not_seated  seat_offset_mm 30.7 seat_tilt_deg 14.3 aside_err_mm 12.2
+seed 41168: not_seated  seat_offset_mm 13.1 seat_tilt_deg 2.6 aside_err_mm 13.3
+seed 41167: not_seated  seat_offset_mm 20.8 seat_tilt_deg 6.2 aside_err_mm 12.0
+seed 41169: OK  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm 13.3
+seed 41172: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 14.9
+seed 41171: OK  seat_offset_mm 1.7 seat_tilt_deg 0.0 aside_err_mm 13.4
+seed 41170: not_seated  seat_offset_mm 13.2 seat_tilt_deg 3.0 aside_err_mm 13.9
+seed 41173: not_seated  seat_offset_mm 12.9 seat_tilt_deg 1.7 aside_err_mm 12.3
+seed 41174: OK  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm 14.3
+seed 41175: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 12.3
+seed 41176: not_seated  seat_offset_mm 18.4 seat_tilt_deg 2.1 aside_err_mm 13.5
+seed 41177: not_seated  seat_offset_mm 23.9 seat_tilt_deg 2.9 aside_err_mm 12.2
+seed 41178: not_seated  seat_offset_mm 12.0 seat_tilt_deg 4.6 aside_err_mm 12.1
+seed 41180: not_seated  seat_offset_mm 52.0 seat_tilt_deg 26.0 aside_err_mm 14.0
+seed 41179: OK  seat_offset_mm 2.5 seat_tilt_deg 0.0 aside_err_mm 13.7
+seed 41181: OK  seat_offset_mm 1.7 seat_tilt_deg 0.0 aside_err_mm 12.6
+seed 41182: not_seated  seat_offset_mm 8.9 seat_tilt_deg 9.1 aside_err_mm 14.0
+seed 41183: not_seated  seat_offset_mm 20.3 seat_tilt_deg 4.5 aside_err_mm 15.6
+seed 41184: not_seated  seat_offset_mm 55.2 seat_tilt_deg 4.9 aside_err_mm 11.4
+seed 41185: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 14.9
+seed 41187: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 12.4
+seed 41186: not_seated  seat_offset_mm 49.3 seat_tilt_deg 55.5 aside_err_mm 13.4
+seed 41188: not_seated  seat_offset_mm 16.8 seat_tilt_deg 2.4 aside_err_mm 12.5
+seed 41191: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 13.7
+seed 41190: OK  seat_offset_mm 1.1 seat_tilt_deg 0.0 aside_err_mm 14.2
+seed 41189: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 12.7
+seed 41192: not_seated  seat_offset_mm 10.3 seat_tilt_deg 3.7 aside_err_mm 11.5
+seed 41193: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 13.0
+seed 41194: not_seated  seat_offset_mm 14.2 seat_tilt_deg 4.4 aside_err_mm 13.2
+seed 41195: not_seated  seat_offset_mm 26.1 seat_tilt_deg 0.1 aside_err_mm 11.2
+seed 41196: not_seated  seat_offset_mm 7.7 seat_tilt_deg 6.9 aside_err_mm 12.3
+seed 41199: grasp_miss  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm None
+seed 41198: not_seated  seat_offset_mm 21.3 seat_tilt_deg 2.5 aside_err_mm 12.7
+seed 41197: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 13.2
+{
+ "task": "lid_lib",
+ "n": 100,
+ "successes": 50,
+ "success_rate": 0.5,
+ "wilson95": [
+  0.4038,
+  0.5962
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 4,
+  "dropped": 1,
+  "not_removed": 0,
+  "not_seated": 45,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": {
+   "median": 2.1,
+   "p95": 2.7,
+   "max": 2.8
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.1
+  },
+  "aside_err_mm": {
+   "median": 13.3,
+   "p95": 14.9,
+   "max": 16.2
+  }
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 2.8,
+   "p95": 55.105000000000004,
+   "max": 153.4
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 42.009999999999984,
+   "max": 68.6
+  },
+  "aside_err_mm": {
+   "median": 13.05,
+   "p95": 14.729999999999997,
+   "max": 16.2
+  }
+ },
+ "sim_time_s_median": 30.7,
+ "wall_s_total": 219.0,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs/local__qwen4-35b-a3b-fp8/lid/rep1/program_4.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 41100
+ }
+}

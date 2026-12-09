@@ -100,5 +100,14 @@
  "code_version": "aee9323",
  "best_round": 5,
  "finished": "2026-12-09 09:54:48",
- "cost": 0
+ "cost": 0,
+ "final": {
+  "success": 0,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_5.py",
+  "failures": {
+   "crash": 100
+  }
+ }
 }
