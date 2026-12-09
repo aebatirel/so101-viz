@@ -1,0 +1,64 @@
+seed 62002: unreachable  seat_height_mm -0.0 cross_err_deg 12.5 b_tilt_deg 0.0 slot_err_mm 73.0
+seed 62000: unreachable  seat_height_mm -0.0 cross_err_deg 39.6 b_tilt_deg 0.0 slot_err_mm 106.6
+seed 62001: unreachable  seat_height_mm -0.0 cross_err_deg 66.9 b_tilt_deg 0.0 slot_err_mm 95.2
+{
+ "task": "slot_lib",
+ "n": 3,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.5615
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 3,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "jammed": 0,
+  "twisted": 0,
+  "not_seated": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": null,
+  "cross_err_deg": null,
+  "b_tilt_deg": null,
+  "slot_err_mm": null
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": -0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 39.6,
+   "p95": 64.17,
+   "max": 66.9
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "slot_err_mm": {
+   "median": 95.2,
+   "p95": 105.46,
+   "max": 106.6
+  }
+ },
+ "sim_time_s_median": 0.3,
+ "wall_s_total": 2.8,
+ "workers": 3,
+ "config": {
+  "task": "slot_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/slot/rep1/program_8.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 62000
+ }
+}

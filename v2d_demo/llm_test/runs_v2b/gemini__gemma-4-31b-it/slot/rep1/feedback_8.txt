@@ -1,0 +1,35 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure unreachable; scorer: {"attempts_pick":1,"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":39.6,"slot_err_mm":106.6,"sim_time_s":0.3}
+Trace of your run (6 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1902, 0.0072], 'b_center': [0.1262, -0.0784]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=0.3 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'later_unreachable'}
+t=0.3 step "pick_b" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Practice scene 2: failure unreachable; scorer: {"attempts_pick":1,"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":66.9,"slot_err_mm":95.2,"sim_time_s":0.3}
+Trace of your run (6 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1795, -0.0497], 'b_center': [0.0985, -0.1439]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=0.3 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'later_unreachable'}
+t=0.3 step "pick_b" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Practice scene 3: failure unreachable; scorer: {"attempts_pick":1,"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":12.5,"slot_err_mm":73.0,"sim_time_s":0.3}
+Trace of your run (6 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1689, -0.0027], 'b_center': [0.118, -0.0919]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=0.3 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'later_unreachable'}
+t=0.3 step "pick_b" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+Budget left: 2 tests, 5 submissions, 7 replies.
