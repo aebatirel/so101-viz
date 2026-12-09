@@ -38,8 +38,11 @@ CAP_A = np.array([a for _, a in CAPS.values()]) * 100 * TICK           # rad/s^2
 
 # parameters of the servo model; 'official' is the unmodified MJCF (kp 17.8, damping 0.6, armature 0.028,
 # frictionloss 0.052, force 3.35 for every joint), with no motion profile
+# stick-slip (optional): fs = static friction (Nm) while a joint is stuck (|qdot| < v_stick), frictionloss (kinetic)
+# once it moves; None = no stick-slip
 DEFAULT = dict(profile=False, kp_scale=[1.0] * 6, damping=[None] * 6, frictionloss=[None] * 6, force_scale=1.0,
-               payload_kg=0.0, deadband_ticks=0, lag_steps=0, v_scale=1.0, a_scale=1.0)
+               payload_kg=0.0, deadband_ticks=0, lag_steps=0, v_scale=1.0, a_scale=1.0, fs=[None] * 6,
+               v_stick=0.01)
 
 
 def load_rec(run):
@@ -113,6 +116,9 @@ def replay(run, p=None, ki=2.0, i_max_deg=10.0, max_step_deg=8.0):
     data.ctrl[:6] = q0
     mujoco.mj_forward(m, data)
     servo = Servos(q0.copy(), CAP_V * p['v_scale'], CAP_A * p['a_scale'])
+    fk = m.dof_frictionloss[:6].copy()
+    fs = np.array([fk[j] if p['fs'][j] is None else p['fs'][j] for j in range(6)])
+    stick = any(x is not None for x in p['fs'])
     I = np.zeros(N_ARM)
     i_max, step = np.radians(i_max_deg), np.radians(max_step_deg)
     t_sim0 = cmd[0, 0]
@@ -137,6 +143,8 @@ def replay(run, p=None, ki=2.0, i_max_deg=10.0, max_step_deg=8.0):
                 e = s - data.qpos[:6]
                 s = np.where(np.abs(e) < p['deadband_ticks'] * TICK, data.qpos[:6], s)
             data.ctrl[:6] = s
+            if stick:
+                m.dof_frictionloss[:6] = np.where(np.abs(data.qvel[:6]) < p['v_stick'], fs, fk)
             mujoco.mj_step(m, data)
         q = read()
         out_t.append(data.time)
@@ -162,12 +170,33 @@ def replay(run, p=None, ki=2.0, i_max_deg=10.0, max_step_deg=8.0):
 JOINTS = ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_roll']
 
 
+def shake(t, Q, t_plan, Q_plan, win=31, min_speed=np.radians(1.0)):
+    """Per joint: std (deg) of the angle minus its own 1 s smooth fit, at 30 Hz, while the plan moves that joint
+    faster than min_speed. The arm's wiggle (see home/wiggle_metric.py)."""
+    from scipy.signal import savgol_filter
+    tg = np.arange(t[0], t[-1], 1 / HZ)
+    Q = np.stack([np.interp(tg, t, Q[:, j]) for j in range(N_ARM)], 1)
+    hp = Q - savgol_filter(Q, win, 2, axis=0)
+    P = np.stack([np.interp(tg, t_plan, Q_plan[:, j]) for j in range(N_ARM)], 1)
+    v = np.abs(np.gradient(P, tg, axis=0))
+    out = []
+    for j in range(N_ARM):
+        k = v[:, j] > min_speed
+        k[:win] = k[-win:] = False
+        out.append(np.degrees(hp[k, j].std()) if k.sum() > 10 else 0.0)
+    return np.array(out)
+
+
 def score(r):
-    """Per arm joint: RMS and max of sim - real (deg), and of the real tracking error (real - plan), for scale."""
+    """Per arm joint: RMS and max of sim - real (deg), the real tracking error (real - plan) for scale, and the
+    shake (deg) of sim and real."""
     e = np.degrees(r['sim'][:, :N_ARM] - r['real'][:, :N_ARM])
-    c = np.stack([np.interp(r['t'], r['cmd'][:, 0] - r['cmd'][0, 0], r['cmd'][:, j + 1]) for j in range(N_ARM)], 1)
+    tp = r['cmd'][:, 0] - r['cmd'][0, 0]
+    c = np.stack([np.interp(r['t'], tp, r['cmd'][:, j + 1]) for j in range(N_ARM)], 1)
     lag = np.degrees(r['real'][:, :N_ARM] - c)
-    return dict(rms=np.sqrt((e ** 2).mean(0)), max=np.abs(e).max(0), real_lag_rms=np.sqrt((lag ** 2).mean(0)))
+    Qp = r['cmd'][:, 1:1 + N_ARM]
+    return dict(rms=np.sqrt((e ** 2).mean(0)), max=np.abs(e).max(0), real_lag_rms=np.sqrt((lag ** 2).mean(0)),
+                shake_sim=shake(r['t'], r['sim'], tp, Qp), shake_real=shake(r['t'], r['real'], tp, Qp))
 
 
 def main():
