@@ -1,0 +1,65 @@
+seed 60103: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60102: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60101: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60100: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60104: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60105: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60106: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60107: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60108: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60109: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60110: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60111: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60112: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60114: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60113: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60116: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60117: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60115: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60119: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 60118: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+{
+ "task": "pour_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped_cup": 0,
+  "knocked_target": 0,
+  "spilled": 0,
+  "not_poured": 0,
+  "crash": 20
+ },
+ "metrics_successes": {
+  "poured_frac": null,
+  "spilled_frac": null,
+  "left_frac": null,
+  "peak_tilt_deg": null
+ },
+ "metrics_all": {
+  "poured_frac": null,
+  "spilled_frac": null,
+  "left_frac": null,
+  "peak_tilt_deg": null
+ },
+ "sim_time_s_median": NaN,
+ "wall_s_total": 0.1,
+ "workers": 4,
+ "config": {
+  "task": "pour_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/pour/rep1/program_9.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 60100
+ }
+}
