@@ -1,0 +1,106 @@
+{
+ "model": "local/qwen4-35b-a3b-fp8",
+ "task": "pour",
+ "rep": 1,
+ "seeds_dev": [
+  40000,
+  20
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "usage": {
+    "prompt_tokens": 6161,
+    "total_tokens": 38161,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 200.9,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 2,
+   "usage": {
+    "prompt_tokens": 6221,
+    "total_tokens": 38221,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 214.6,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 3,
+   "usage": {
+    "prompt_tokens": 6281,
+    "total_tokens": 38281,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 203.6,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 4,
+   "usage": {
+    "prompt_tokens": 6341,
+    "total_tokens": 28812,
+    "completion_tokens": 22471,
+    "completion_tokens_details": {
+     "reasoning_tokens": 19507
+    }
+   },
+   "finish": "stop",
+   "wall_s": 143.8,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 20
+   }
+  },
+  {
+   "round": 5,
+   "usage": {
+    "prompt_tokens": 9481,
+    "total_tokens": 16077,
+    "completion_tokens": 6596,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3771
+    }
+   },
+   "finish": "stop",
+   "wall_s": 31.9,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 20
+   }
+  }
+ ],
+ "started": "2026-12-09 09:42:18",
+ "code_version": "aee9323",
+ "best_round": 5,
+ "finished": "2026-12-09 09:55:52",
+ "cost": 0
+}

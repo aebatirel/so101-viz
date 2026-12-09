@@ -1,0 +1,15 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 66, in run
+    R0 = _tilt(az, d, 0.0)
+  File "program.py", line 21, in _tilt
+    math.cos(th) * np.array([0.0, 0.0, 1.0]) + math.sin(th) * d)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (3,) (2,) 
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).

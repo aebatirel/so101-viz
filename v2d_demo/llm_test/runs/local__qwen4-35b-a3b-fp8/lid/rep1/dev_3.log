@@ -1,0 +1,118 @@
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 16: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 16: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 12: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 12: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+pci id for fd 18: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 18: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 14: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 14: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+seed 41000: grasp_miss  seat_offset_mm 24.4 seat_tilt_deg 4.8 aside_err_mm None
+seed 41002: grasp_miss  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm None
+seed 41001: grasp_miss  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm None
+seed 41003: grasp_miss  seat_offset_mm 3.0 seat_tilt_deg 0.0 aside_err_mm None
+seed 41006: grasp_miss  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41004: grasp_miss  seat_offset_mm 2.7 seat_tilt_deg 0.0 aside_err_mm None
+seed 41005: grasp_miss  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm None
+seed 41007: grasp_miss  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm None
+seed 41009: crash  seat_offset_mm 3.6 seat_tilt_deg 0.2 aside_err_mm None
+seed 41008: grasp_miss  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41010: grasp_miss  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41011: grasp_miss  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41012: grasp_miss  seat_offset_mm 69.0 seat_tilt_deg 8.9 aside_err_mm None
+seed 41016: grasp_miss  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 41013: grasp_miss  seat_offset_mm 2.7 seat_tilt_deg 0.0 aside_err_mm None
+seed 41015: grasp_miss  seat_offset_mm 49.5 seat_tilt_deg 53.3 aside_err_mm None
+seed 41014: grasp_miss  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 41017: grasp_miss  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm None
+seed 41018: grasp_miss  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm None
+seed 41019: grasp_miss  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm None
+{
+ "task": "lid_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 19,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 0,
+  "pot_moved": 0,
+  "crash": 1
+ },
+ "metrics_successes": {
+  "seat_offset_mm": null,
+  "seat_tilt_deg": null,
+  "aside_err_mm": null
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 2.8499999999999996,
+   "p95": 50.475000000000016,
+   "max": 69.0
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 11.120000000000031,
+   "max": 53.3
+  },
+  "aside_err_mm": null
+ },
+ "sim_time_s_median": 25.4,
+ "wall_s_total": 29.7,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/workspace/so101-viz/v2d_demo/llm_test/runs/local__qwen4-35b-a3b-fp8/lid/rep1/program_3.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 41000
+ }
+}

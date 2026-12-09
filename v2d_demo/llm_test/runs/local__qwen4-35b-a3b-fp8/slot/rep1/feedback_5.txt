@@ -1,0 +1,16 @@
+Development scenes: 0/20 succeeded.
+Failures: 20 x crash
+
+Traceback (one of the crashes):
+```
+Traceback (most recent call last):
+  File "program.py", line 50, in run
+    r.log('start', t=r.t)
+    ~~~~~^^^^^^^^^^^^^^^^
+  File "actions/robot.py", line 343, in log
+    self.events.append(dict(t=self.t, ev=ev, **{k: _plain(v) for k, v in kw.items()}, **(extra or {})))
+                       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: dict() got multiple values for keyword argument 't'
+```
+
+Send the complete improved program (or the same one if you think it cannot be improved).

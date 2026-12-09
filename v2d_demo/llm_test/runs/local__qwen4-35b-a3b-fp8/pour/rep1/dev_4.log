@@ -1,0 +1,112 @@
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 12: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 12: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 18: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 18: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 16: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 14: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+pci id for fd 5: 10de:2bb1, driver (null)
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 16: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+pci id for fd 5: 10de:2bb1, driver (null)
+pci id for fd 14: 10de:2bb1, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 4: 10de:2bb1, driver (null)
+
+seed 40003: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40000: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40002: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40001: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40004: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40005: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40006: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40007: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40008: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40009: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40010: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40011: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40012: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40014: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40013: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40015: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40016: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40018: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40017: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+seed 40019: crash  poured_frac None spilled_frac None left_frac None peak_tilt_deg None
+{
+ "task": "pour_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped_cup": 0,
+  "knocked_target": 0,
+  "spilled": 0,
+  "not_poured": 0,
+  "crash": 20
+ },
+ "metrics_successes": {
+  "poured_frac": null,
+  "spilled_frac": null,
+  "left_frac": null,
+  "peak_tilt_deg": null
+ },
+ "metrics_all": {
+  "poured_frac": null,
+  "spilled_frac": null,
+  "left_frac": null,
+  "peak_tilt_deg": null
+ },
+ "sim_time_s_median": NaN,
+ "wall_s_total": 8.6,
+ "workers": 4,
+ "config": {
+  "task": "pour_lib",
+  "program": "/workspace/so101-viz/v2d_demo/llm_test/runs/local__qwen4-35b-a3b-fp8/pour/rep1/program_4.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 40000
+ }
+}

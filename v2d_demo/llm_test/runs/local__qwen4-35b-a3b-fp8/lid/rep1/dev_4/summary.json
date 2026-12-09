@@ -1,0 +1,66 @@
+{
+ "task": "lid_lib",
+ "n": 20,
+ "successes": 8,
+ "success_rate": 0.4,
+ "wilson95": [
+  0.2188,
+  0.6134
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 1,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 11,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": {
+   "median": 2.4,
+   "p95": 2.7,
+   "max": 2.7
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 13.1,
+   "p95": 14.459999999999999,
+   "max": 14.6
+  }
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 12.0,
+   "p95": 27.475,
+   "max": 30.8
+  },
+  "seat_tilt_deg": {
+   "median": 1.6,
+   "p95": 12.815000000000001,
+   "max": 15.0
+  },
+  "aside_err_mm": {
+   "median": 13.1,
+   "p95": 14.239999999999998,
+   "max": 14.6
+  }
+ },
+ "sim_time_s_median": 30.7,
+ "wall_s_total": 44.1,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/workspace/so101-viz/v2d_demo/llm_test/runs/local__qwen4-35b-a3b-fp8/lid/rep1/program_4.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 41000
+ }
+}

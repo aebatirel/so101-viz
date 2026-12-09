@@ -1,0 +1,115 @@
+{
+ "model": "local/qwen4-35b-a3b-fp8",
+ "task": "lid",
+ "rep": 1,
+ "seeds_dev": [
+  41000,
+  20
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "usage": {
+    "prompt_tokens": 6212,
+    "total_tokens": 38212,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 210.6,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 2,
+   "usage": {
+    "prompt_tokens": 6272,
+    "total_tokens": 38272,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 211.1,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 3,
+   "usage": {
+    "prompt_tokens": 6332,
+    "total_tokens": 34257,
+    "completion_tokens": 27925,
+    "completion_tokens_details": {
+     "reasoning_tokens": 23398
+    }
+   },
+   "finish": "stop",
+   "wall_s": 174.0,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 1,
+    "grasp_miss": 19
+   }
+  },
+  {
+   "round": 4,
+   "usage": {
+    "prompt_tokens": 14016,
+    "total_tokens": 40170,
+    "completion_tokens": 26154,
+    "completion_tokens_details": {
+     "reasoning_tokens": 21681
+    }
+   },
+   "finish": "stop",
+   "wall_s": 155.2,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "violations": [],
+   "success": 8,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "not_seated": 11,
+    "grasp_miss": 1
+   }
+  },
+  {
+   "round": 5,
+   "usage": {
+    "prompt_tokens": 22689,
+    "total_tokens": 50639,
+    "completion_tokens": 27950,
+    "completion_tokens_details": {
+     "reasoning_tokens": 23083
+    }
+   },
+   "finish": "stop",
+   "wall_s": 134.9,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "violations": [],
+   "success": 6,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "timeout": 12,
+    "not_seated": 1,
+    "dropped": 1
+   }
+  }
+ ],
+ "started": "2026-12-09 09:42:18",
+ "code_version": "aee9323",
+ "best_round": 4,
+ "finished": "2026-12-09 09:59:12",
+ "cost": 0
+}

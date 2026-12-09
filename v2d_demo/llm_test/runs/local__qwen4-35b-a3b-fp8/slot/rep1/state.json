@@ -1,0 +1,104 @@
+{
+ "model": "local/qwen4-35b-a3b-fp8",
+ "task": "slot",
+ "rep": 1,
+ "seeds_dev": [
+  42000,
+  20
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "usage": {
+    "prompt_tokens": 5299,
+    "total_tokens": 37299,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 217.2,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 2,
+   "usage": {
+    "prompt_tokens": 5359,
+    "total_tokens": 37359,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 221.7,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 3,
+   "usage": {
+    "prompt_tokens": 5419,
+    "total_tokens": 37419,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 213.5,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 4,
+   "usage": {
+    "prompt_tokens": 5479,
+    "total_tokens": 18180,
+    "completion_tokens": 12701,
+    "completion_tokens_details": {
+     "reasoning_tokens": 9424
+    }
+   },
+   "finish": "stop",
+   "wall_s": 82.0,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "violations": [
+    "line 124: name getattr is not allowed"
+   ],
+   "success": null,
+   "note": "static check failed"
+  },
+  {
+   "round": 5,
+   "usage": {
+    "prompt_tokens": 8798,
+    "total_tokens": 11528,
+    "completion_tokens": 2730,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6
+    }
+   },
+   "finish": "stop",
+   "wall_s": 12.2,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "violations": [],
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 20
+   }
+  }
+ ],
+ "started": "2026-12-09 09:42:18",
+ "code_version": "aee9323",
+ "best_round": 5,
+ "finished": "2026-12-09 09:54:48",
+ "cost": 0
+}
