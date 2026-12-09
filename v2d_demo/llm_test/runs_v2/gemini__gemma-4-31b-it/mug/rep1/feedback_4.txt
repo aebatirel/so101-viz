@@ -1,0 +1,56 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure dropped; scorer: {"attempts_pick":1,"tilt_deg":5.5,"handle_err_deg":39.6,"place_err_mm":214.1,"sim_time_s":9.06}
+Trace of your run (11 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detect {'mug_center': [0.1507, -0.0373], 'handle_angle': -1.3568}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0497, 'width_from_gap_mm': 44.4, 'planned_width_mm': 43.0, 'track_err_mm': 0.8}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1291, -0.0417, 0.0493], 'track_mm': 0.8, 'gap_mm': 49.7}
+t=4.4 step "place" begins
+t=5.7 move_warning {'what': 'move_object', 'worst_ik_mm': 13.9, 'target': [0.1511, -0.0374, 0.08]}
+t=9.1 move_warning {'what': 'move_object', 'worst_ik_mm': 29.7, 'target': [0.02, 0.185, 0.08]}
+t=9.1 check_holding {'ok': False, 'gap_mm': 39.0, 'gap_at_grasp_mm': 49.7, 'margin_mm': -0.0, 'track_mm': 0.7}
+t=9.1 step "place" FAILED: dropped {'dt': 4.66, 'tcp': [0.021, 0.1763, 0.114], 'track_mm': 0.7, 'gap_mm': 39.0}
+```
+
+Practice scene 2: failure handle; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":158.6,"place_err_mm":10.6,"sim_time_s":17.07}
+Trace of your run (14 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detect {'mug_center': [0.1524, -0.0362], 'handle_angle': -1.2332}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0446, 'width_from_gap_mm': 40.2, 'planned_width_mm': 39.1, 'track_err_mm': 1.1}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1347, -0.0436, 0.0454], 'track_mm': 1.1, 'gap_mm': 44.6}
+t=4.4 step "place" begins
+t=5.7 move_warning {'what': 'move_object', 'worst_ik_mm': 7.8, 'target': [0.1526, -0.0374, 0.08]}
+t=9.0 move_warning {'what': 'move_object', 'worst_ik_mm': 23.6, 'target': [0.02, 0.185, 0.08]}
+t=9.0 check_holding {'ok': True, 'gap_mm': 44.4, 'gap_at_grasp_mm': 44.6, 'margin_mm': 9.3, 'track_mm': 0.7}
+t=9.6 move_warning {'what': 'move_object', 'worst_ik_mm': 7.9, 'target': [0.02, 0.185, 0.0795]}
+t=13.6 lower {'target': [0.02, 0.185, 0.004], 'drop_mm': 75.1, 'T': 3.76, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 7.3, 'searches': 0, 'track_mm': 2.8}
+t=14.4 let_go {'gap_mm': 64.5, 'relaxed': True}
+t=17.1 step "place" done {'dt': 12.67, 'tcp': [-0.0395, 0.1152, 0.1449], 'track_mm': 1.0, 'gap_mm': 17.0}
+```
+
+Practice scene 3: failure handle; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":146.0,"place_err_mm":11.2,"sim_time_s":17.56}
+Trace of your run (14 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detect {'mug_center': [0.1373, -0.0912], 'handle_angle': -1.9673}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0462, 'width_from_gap_mm': 41.6, 'planned_width_mm': 41.5, 'track_err_mm': 0.8}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1186, -0.0829, 0.0438], 'track_mm': 0.8, 'gap_mm': 46.2}
+t=4.4 step "place" begins
+t=5.7 move_warning {'what': 'move_object', 'worst_ik_mm': 5.7, 'target': [0.137, -0.0908, 0.08]}
+t=9.5 move_warning {'what': 'move_object', 'worst_ik_mm': 40.3, 'target': [0.02, 0.185, 0.08]}
+t=9.5 check_holding {'ok': True, 'gap_mm': 46.1, 'gap_at_grasp_mm': 46.2, 'margin_mm': 8.6, 'track_mm': 0.6}
+t=10.1 move_warning {'what': 'move_object', 'worst_ik_mm': 5.9, 'target': [0.02, 0.185, 0.0796]}
+t=14.1 lower {'target': [0.02, 0.185, 0.004], 'drop_mm': 75.2, 'T': 3.76, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 5.4, 'searches': 0, 'track_mm': 3.3}
+t=14.9 let_go {'gap_mm': 66.7, 'relaxed': True}
+t=17.6 step "place" done {'dt': 13.16, 'tcp': [-0.0395, 0.1152, 0.1449], 'track_mm': 1.0, 'gap_mm': 17.0}
+```
+Budget left: 6 tests, 5 submissions, 11 replies.
