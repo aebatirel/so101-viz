@@ -10,8 +10,8 @@ phone video of run 224859.)
   1.44°.
 - **Height wiggle:** the simulated gripper wiggles 0.36 mm RMS in height, against 0.37 mm on the real arm. Height is
   what the phone video sees.
-- **3-D wiggle:** 0.45 mm in sim against 0.54 mm real. The missing part is a small sideways buzz of the shoulder pan
-  at 3.5-7.5 Hz, which the model does not yet produce.
+- **3-D wiggle:** 0.45 mm in sim against 0.54 mm real. The missing part is faster buzz at 3.5-7.5 Hz. Shoulder pan
+  buzzes the most, but lift, elbow and wrist buzz too (see "The fast buzz", added later on 2026-12-09).
 
 All numbers below are measured. The split was fixed before any fitting. Cost: CPU only, $0.
 
@@ -136,6 +136,86 @@ What the figure shows:
 
 The bowl's own swing in the jaws (about 3 mm) is also not modelled. The sim holds the bowl rigidly.
 
+## The fast buzz: what it is (later on 2026-12-09)
+
+**Finding:** the pan buzz is real motion at about 5 Hz. It is strongest while pan moves slowly, and it is locked
+to time, not to the joint angle. That fits a lightly damped pan resonance rung by friction. A stiffer pan with more
+rotor inertia (fit v3c) reproduces the buzz's frequency and most of its size. It costs pan tracking accuracy and
+closes only part of the gripper's fast wiggle, because the other joints buzz too. The simulator default stays fit
+v2. Fit v3c is available as `servo='pan_buzz'`. CPU only, $0.
+
+**The real arm, measured on all 9 runs with motion, no model involved** (`probes/cause_probe.py`,
+`probes/spatial_probe.py`; outputs in `probes/*.log`):
+
+- Pan's 3.5-7.5 Hz band (RMS) by planned pan speed:
+
+  | planned pan speed | under 1°/s | 1-5°/s | 5-10°/s | 10-20°/s | 20-40°/s |
+  |---|---|---|---|---|---|
+  | pan band RMS | 0.017° | 0.072° | 0.051° | 0.035° | 0.025° |
+
+- Within 0.3 s of a planned pan reversal: 0.022°. Elsewhere while pan moves: 0.054°.
+- Reading intervals: median 33.4 ms, 5th-95th percentile 29.3-37.3 ms. Band power hardly correlates with speed
+  (r = 0.07) or with interval jitter times speed (r = 0.07).
+- Twelve constant-direction stretches at 3-9°/s:
+  - In time, the per-stretch spectral peaks are mostly 5-6 Hz. The mean spectrum peaks at 5.1-5.2 Hz.
+  - Against the joint angle, the peaks scatter from 0.7 to 5.5 cycles per degree, with no common peak. One motor
+    turn through the 1:345 gearbox would give 0.96 cycles per degree.
+- The other arm joints buzz too. At a planned speed of 1-5°/s: lift 0.044°, elbow 0.038°, wrist flex 0.041°. The
+  v2 sim gives about 0.016-0.02° on every joint.
+
+**Hypotheses and outcomes:**
+
+| hypothesis | test | outcome |
+|---|---|---|
+| H3 (new): reading-time artefact; a late reading of a moving joint looks like a jump | band power should grow with speed and with interval jitter | **falsified**: the band falls with speed; r = 0.07 |
+| H2: backlash in the pan gears | buzz should gather at direction reversals; a 1-3 tick dead band in the sim servo | **against**: the band is weaker near reversals (0.022° vs 0.054°); a dead band gives 0.020-0.030° at 1-5°/s (`probes/sim_bins.py`). The full motor + gap + link model was not built |
+| H5 (new): ripple once per motor turn or gear tooth | a common peak in cycles per degree | **falsified**: the peak is common in time (5-6 Hz), not in angle |
+| H1: pan friction and dynamics differ from the other joints | fit pan's own stiffness, damping, rotor inertia and friction on the fit runs | **supported, as a resonance**; details below |
+
+**Fitting H1 took three tries:**
+
+| version | how | pan buzz, fit runs | frequency |
+|---|---|---|---|
+| v3 (`fit_v3_pan.json`) | Powell from the v2 values, loss = pan tracking + both bands | 0.015° (unchanged) | 3.9 Hz |
+| v3b (`fit_v3b_pan_grid.json`) | same loss, started from the best of an 80-point grid | right size | 3.7 Hz |
+| v3c (`fit_v3c_pan_resonance.json`) | `pan_resonance.py`: 20-point grid scored on size per speed bin, frequency and pan tracking | right size | 5.0 Hz |
+
+- v3 settled on heavily damped pan (damping 0.74). It returned a point with loss 2.86 although it had evaluated
+  one at 1.96. `fit_servo.py` now keeps the best evaluated point.
+- v3c changes pan only. Every other value is fit v2's.
+
+  | pan parameter | official | fit v2 | fit v3c |
+  |---|---|---|---|
+  | stiffness scale | 1.0 | 0.94 | 4 |
+  | damping (Nms/rad) | 0.6 | 0.61 | 0.4 |
+  | rotor inertia (kg m²) | 0.028 | 0.028 | 0.05 |
+
+**Held-out runs** (the same 4 runs with motion as above):
+
+| measure | real | fit v2 | fit v3c |
+|---|---|---|---|
+| pan band at 1-5°/s | 0.082° | 0.018° | 0.048° |
+| pan band at 5-10°/s | 0.038° | 0.018° | 0.042° |
+| pan band above 10°/s | 0.023° | 0.014° | 0.021° |
+| peak frequency | 5.2 Hz | 3.1 Hz | 5.5 Hz |
+| pan tracking RMS | n/a | 0.12° | 0.28° |
+| tracking RMS, mean of 5 joints | n/a | 0.211° | 0.242° |
+| gripper 3-D wiggle | 0.535 mm | 0.453 mm | 0.442 mm |
+| its 3.5-7.5 Hz part (Welch, rough) | 0.21 mm | 0.09 mm | 0.12 mm |
+| gripper height wiggle | 0.371 mm | 0.358 mm | 0.358 mm |
+
+![Gripper wiggle with the pan-buzz model](wiggle_v3c.png)
+
+- A sim buzz with the right statistics still raises tracking RMS, because its phase cannot match the real one.
+  Independent buzzes of this size would add only about 0.02°, though. The rise to 0.28° means the stiff pan also
+  tracks worse in other ways.
+- So the pan resonance explains the pan's buzz, but only about a fifth of the gripper's missing 3.5-7.5 Hz power. The
+  rest comes from lift, elbow and wrist.
+- Next experiment, not run: the same frequency-matched grid for lift, elbow and wrist flex. A cleaner alternative
+  is a servo model that includes the STS3215's own control loop instead of an ideal stiff spring. The hypothesis is
+  that this loop sets the 5 Hz on every joint. It would be falsified if the other joints' buzz peaks at frequencies
+  that do not follow each joint's load.
+
 ## Using the model in the home kit's simulator
 
 - `SimRig(seed, servo='fitted')`, or `python -m home.test_in_sim --servo fitted`, swaps the ideal position servos
@@ -143,6 +223,9 @@ The bowl's own swing in the jaws (about 3 mm) is also not modelled. The sim hold
   - the speed and acceleration caps;
   - the fit v2 stiffness, damping and friction;
   - stick-slip.
+- `servo='pan_buzz'` uses fit v3c instead: the same model with the stiff, lightly damped pan described above. It
+  buzzes like the real pan but tracks pan less closely. Check, seeds 1000-1002: 3/3 placed, median placement error
+  2.7 mm (fit v2: 3/3, 2.9 mm).
 - The default stays the ideal servos. The fitted payload term is left out, because the rig carries real objects.
 - **Check** (2026-12-09), 8° pan step, time to 90%:
 
@@ -166,8 +249,11 @@ Scripts (run from `v2d_demo`, with `MUJOCO_GL=egl`):
 
 - `python -m home.replay_real RUN --model official|caps|fitted --params results/servo_fit/fit_v2_stickslip.json`:
   replay one run.
-- `python -m home.wiggle_eval --runs-dir RUNS --runs ... --v1 ... --v2 ... --out ... --plot ...`: the table and the
-  figure.
+- `python -m home.wiggle_eval --runs-dir RUNS --runs ... --v1 ... --v2 ... [--v3 fit_v3c_pan_resonance.json] --out ...
+  --plot ...`: the table and the figure.
+- `python -m home.fit_servo --stage pan [--grid] --base fit_v2_stickslip.json ...`: fits v3 and v3b.
+- `python -m home.pan_resonance --base results/servo_fit/fit_v2_stickslip.json --runs-dir RUNS --fit ... --test ...
+  --out results/servo_fit/fit_v3c_pan_resonance.json`: v3c.
 
 `RUNS` is `results/owner_arm_2026-12-08/runs` (the recorded commands and encoder readings, in git since 2026-12-09).
 The phone video and webcam frames are not in git.

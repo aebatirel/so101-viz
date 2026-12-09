@@ -1,0 +1,9 @@
+meas interval ms: median 33.40  p5 29.27  p95 37.34  p99 38.67  max 1007.5  n 7198
+3.5-7.5 Hz RMS (deg) by planned joint speed bin (deg/s); n samples in brackets
+  pan      0+: 0.017 [4540]    1+: 0.072 [859]    5+: 0.051 [527]   10+: 0.035 [700]   20+: 0.025 [281]   40+: nan [0]
+  lift     0+: 0.026 [3376]    1+: 0.044 [1761]    5+: 0.040 [392]   10+: 0.024 [247]   20+: 0.026 [772]   40+: 0.036 [359]
+  elbow    0+: 0.021 [2570]    1+: 0.038 [1384]    5+: 0.035 [1102]   10+: 0.029 [798]   20+: 0.020 [808]   40+: 0.026 [245]
+  wflex    0+: 0.020 [3523]    1+: 0.041 [1137]    5+: 0.026 [1263]   10+: 0.024 [984]   20+: nan [0]   40+: nan [0]
+pan band RMS near planned pan reversals: 0.022 deg  n=180
+pan band RMS far  planned pan reversals: 0.054 deg  n=2437
+corr(pan band power, |dt jitter| x |speed|) = 0.066   corr(pan band power, |speed|) = 0.069
