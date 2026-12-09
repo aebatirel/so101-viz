@@ -1,0 +1,65 @@
+seed 63101: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63100: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63104: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63103: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63102: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63106: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63108: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63107: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63110: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63111: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63109: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63112: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63113: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63114: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63115: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63116: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63117: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63118: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63119: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+seed 63105: crash  place_err_mm None handle_err_deg None tilt_deg None sim_time_s None
+{
+ "task": "mug_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "outside_basket": 0,
+  "tipped": 0,
+  "handle": 0,
+  "crash": 20
+ },
+ "metrics_successes": {
+  "place_err_mm": null,
+  "handle_err_deg": null,
+  "tilt_deg": null,
+  "sim_time_s": null
+ },
+ "metrics_all": {
+  "place_err_mm": null,
+  "handle_err_deg": null,
+  "tilt_deg": null,
+  "sim_time_s": null
+ },
+ "sim_time_s_median": NaN,
+ "wall_s_total": 0.1,
+ "workers": 4,
+ "config": {
+  "task": "mug_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/mug/rep1/program_2.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 63100
+ }
+}
