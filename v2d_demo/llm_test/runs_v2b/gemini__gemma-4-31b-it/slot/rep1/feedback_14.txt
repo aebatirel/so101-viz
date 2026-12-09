@@ -1,0 +1,70 @@
+No tests left, so this was run as a SUBMIT.
+SUBMIT on the 20 development scenes: 1/20 succeeded.
+Failures: 10 x not_seated, 6 x dropped, 2 x jammed, 1 x grasp_miss
+
+Development scene 62100: failure grasp_miss; scorer: {"attempts_pick":3,"seat_height_mm":3.5,"b_tilt_deg":90.0,"cross_err_deg":10.4,"slot_err_mm":122.1,"sim_time_s":22.5}
+Trace of your run (11 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1894, 0.0109], 'b_center': [0.1265, -0.1059]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': False, 'closed': True, 'gap': 0.0087, 'width_from_gap_mm': 7.3, 'planned_width_mm': 7.0, 'track_err_mm': 34.1}
+t=4.4 pick_back_off {'attempt': 0, 'closed': True}
+t=11.8 pick {'attempt': 1, 'held': False, 'closed': True, 'gap': 0.0095, 'width_from_gap_mm': 8.5, 'planned_width_mm': 7.0, 'track_err_mm': 33.1}
+t=11.8 pick_back_off {'attempt': 1, 'closed': True}
+t=19.2 pick {'attempt': 2, 'held': False, 'closed': True, 'gap': 0.0095, 'width_from_gap_mm': 8.5, 'planned_width_mm': 7.0, 'track_err_mm': 31.8}
+t=19.2 pick_back_off {'attempt': 2, 'closed': True}
+t=22.5 step "pick_b" FAILED: grasp_miss {'dt': 22.2, 'tcp': [-0.0403, 0.115, 0.1449], 'track_mm': 1.4, 'gap_mm': 17.0}
+```
+
+Development scene 62101: failure not_seated; scorer: {"attempts_pick":2,"seat_height_mm":15.7,"b_tilt_deg":108.0,"cross_err_deg":83.6,"slot_err_mm":72.4,"sim_time_s":28.17}
+Trace of your run (20 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1855, -0.0295], 'b_center': [0.1579, 0.065]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': False, 'closed': True, 'gap': 0.0087, 'width_from_gap_mm': 7.3, 'planned_width_mm': 7.0, 'track_err_mm': 36.5}
+t=4.4 pick_back_off {'attempt': 0, 'closed': True}
+t=11.8 pick {'attempt': 1, 'held': True, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 3.1}
+t=11.8 step "pick_b" done {'dt': 11.5, 'tcp': [0.1801, -0.032, 0.081], 'track_mm': 3.1, 'gap_mm': 5.9}
+t=11.8 step "assemble" begins
+t=13.0 move_warning {'what': 'move_object', 'worst_ik_mm': 54.4, 'target': [0.1847, -0.0298, 0.12]}
+t=15.0 move_warning {'what': 'move_object', 'worst_ik_mm': 70.6, 'target': [0.1855, -0.0295, 0.12]}
+t=15.0 check_holding {'ok': True, 'gap_mm': 5.9, 'gap_at_grasp_mm': 5.9, 'margin_mm': 2.9, 'track_mm': 1.0}
+t=16.4 move_warning {'what': 'move_object', 'worst_ik_mm': 65.7, 'target': [0.1855, -0.0295, 0.04]}
+t=16.4 check_holding {'ok': True, 'gap_mm': 5.9, 'gap_at_grasp_mm': 5.9, 'margin_mm': 2.9, 'track_mm': 2.4}
+t=24.7 lower {'target': [0.1855, -0.0295, 0.0], 'drop_mm': 40.1, 'T': 4.01, 'seated': False, 'offset_mm': [4.3, -2.9], 'worst_mm': 17.9, 'searches': 4, 'track_mm': 17.9}
+t=25.5 let_go {'gap_mm': 32.1, 'relaxed': True}
+t=28.2 step "assemble" done {'dt': 16.37, 'tcp': [-0.0402, 0.1151, 0.1451], 'track_mm': 1.3, 'gap_mm': 17.0}
+t=28.2 step "verify" begins
+t=28.2 check_placed {'target': [0.1855, -0.0295], 'ok': True, 'found': True, 'offset_mm': 2.6, 'top': 0.0416}
+t=28.2 step "verify" done {'dt': 0.0, 'tcp': [-0.0402, 0.1151, 0.1451], 'track_mm': 1.3, 'gap_mm': 17.0}
+```
+
+Development scene 62102: failure dropped; scorer: {"attempts_pick":2,"seat_height_mm":3.5,"b_tilt_deg":90.0,"cross_err_deg":55.5,"slot_err_mm":83.9,"sim_time_s":28.02}
+Trace of your run (20 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1498, -0.013], 'b_center': [0.1247, -0.1129]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': False, 'closed': True, 'gap': 0.0088, 'width_from_gap_mm': 7.5, 'planned_width_mm': 7.0, 'track_err_mm': 24.0}
+t=4.4 pick_back_off {'attempt': 0, 'closed': True}
+t=11.8 pick {'attempt': 1, 'held': True, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 3.4}
+t=11.8 step "pick_b" done {'dt': 11.5, 'tcp': [0.1453, -0.011, 0.0822], 'track_mm': 3.4, 'gap_mm': 5.9}
+t=11.8 step "assemble" begins
+t=13.0 move_warning {'what': 'move_object', 'worst_ik_mm': 49.3, 'target': [0.1497, -0.012, 0.12]}
+t=15.0 move_warning {'what': 'move_object', 'worst_ik_mm': 77.8, 'target': [0.1498, -0.013, 0.12]}
+t=15.0 check_holding {'ok': True, 'gap_mm': 5.9, 'gap_at_grasp_mm': 5.9, 'margin_mm': 2.9, 'track_mm': 0.7}
+t=16.3 move_warning {'what': 'move_object', 'worst_ik_mm': 77.1, 'target': [0.1498, -0.013, 0.04]}
+t=16.3 check_holding {'ok': True, 'gap_mm': 5.9, 'gap_at_grasp_mm': 5.9, 'margin_mm': 2.9, 'track_mm': 2.6}
+t=24.5 lower {'target': [0.1498, -0.013, 0.0], 'drop_mm': 40.0, 'T': 4.0, 'seated': False, 'offset_mm': [-1.8, -1.6], 'worst_mm': 18.5, 'searches': 4, 'track_mm': 18.4}
+t=25.3 let_go {'gap_mm': 24.3, 'relaxed': True}
+t=28.0 step "assemble" done {'dt': 16.22, 'tcp': [-0.0401, 0.1151, 0.1451], 'track_mm': 1.2, 'gap_mm': 17.0}
+t=28.0 step "verify" begins
+t=28.0 check_placed {'target': [0.1498, -0.013], 'ok': True, 'found': True, 'offset_mm': 1.7, 'top': 0.0436}
+t=28.0 step "verify" done {'dt': 0.0, 'tcp': [-0.0401, 0.1151, 0.1451], 'track_mm': 1.2, 'gap_mm': 17.0}
+```
+Budget left: 0 tests, 1 submissions, 1 replies.
