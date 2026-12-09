@@ -1,0 +1,13 @@
+20261208_225243 {'real': 0.416, 'official': 0.157, 'caps': 0.161, 'tracking_fit': 0.175, 'fitted': 0.319}
+20261208_230745 {'real': 0.708, 'official': 0.345, 'caps': 0.54, 'tracking_fit': 0.563, 'fitted': 0.668}
+20261208_233617 {'real': 0.632, 'official': 0.326, 'caps': 0.451, 'tracking_fit': 0.488, 'fitted': 0.588}
+20261208_224421 {'real': 0.384, 'official': 0.137, 'caps': 0.153, 'tracking_fit': 0.157, 'fitted': 0.237}
+/home/user/so101-viz/v2d_demo/home/wiggle_metric.py:31: RuntimeWarning: Mean of empty slice
+  return float(np.sqrt((hp[k] ** 2).sum(1).mean())), hp, k
+/tmp/claude-0/-home-user-v2d-track3/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/so101env/lib/python3.13/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+20261208_230038 {}
+mean wiggle mm {'real': 0.535, 'official': 0.241, 'caps': 0.326, 'tracking_fit': 0.346, 'fitted': 0.453} 
+height only {'real': 0.371, 'official': 0.191, 'caps': 0.267, 'tracking_fit': 0.279, 'fitted': 0.358} 
+peak Hz {'real': 1.25, 'official': 1.25, 'caps': 1.25, 'tracking_fit': 1.25, 'fitted': 1.25}
+wrote results/servo_fit/wiggle_v2.png

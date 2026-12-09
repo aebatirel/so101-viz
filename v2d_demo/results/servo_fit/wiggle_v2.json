@@ -42,6 +42,43 @@
   "tracking_fit": 0.346,
   "fitted": 0.453
  },
+ "height_wiggle_mm": {
+  "20261208_225243": {
+   "real": 0.253,
+   "official": 0.114,
+   "caps": 0.119,
+   "tracking_fit": 0.12,
+   "fitted": 0.22
+  },
+  "20261208_230745": {
+   "real": 0.558,
+   "official": 0.283,
+   "caps": 0.459,
+   "tracking_fit": 0.48,
+   "fitted": 0.554
+  },
+  "20261208_233617": {
+   "real": 0.475,
+   "official": 0.267,
+   "caps": 0.376,
+   "tracking_fit": 0.404,
+   "fitted": 0.486
+  },
+  "20261208_224421": {
+   "real": 0.198,
+   "official": 0.102,
+   "caps": 0.113,
+   "tracking_fit": 0.111,
+   "fitted": 0.174
+  }
+ },
+ "mean_height_wiggle_mm": {
+  "real": 0.371,
+  "official": 0.191,
+  "caps": 0.267,
+  "tracking_fit": 0.279,
+  "fitted": 0.358
+ },
  "psd_freq_hz": [
   0.0,
   0.625,
@@ -214,5 +251,5 @@
   "fitted": 1.25
  },
  "note": "wiggle = RMS of the 3-D TCP position minus its 1 s Savitzky-Golay fit, 30 Hz, while the planned TCP moves faster than 5 mm/s; runs without such motion are left out",
- "code_version": "fd2dc1a"
+ "code_version": "160958f"
 }
