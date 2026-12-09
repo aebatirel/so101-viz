@@ -1,0 +1,23 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure perception; scorer: {"seat_offset_mm":2.4,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":0.3}
+Trace of your run (2 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 step "detect" FAILED: perception {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Practice scene 2: failure perception; scorer: {"seat_offset_mm":2.0,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":0.3}
+Trace of your run (2 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 step "detect" FAILED: perception {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Practice scene 3: failure perception; scorer: {"seat_offset_mm":1.6,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":0.3}
+Trace of your run (2 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 step "detect" FAILED: perception {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+Budget left: 8 tests, 5 submissions, 13 replies.
