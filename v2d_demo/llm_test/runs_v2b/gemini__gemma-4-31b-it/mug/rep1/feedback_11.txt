@@ -1,0 +1,53 @@
+TEST on the 3 practice scenes: 1/3 succeeded.
+
+Practice scene 1: failure dropped; scorer: {"attempts_pick":1,"tilt_deg":89.9,"handle_err_deg":114.9,"place_err_mm":155.9,"sim_time_s":10.48}
+Trace of your run (11 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.1507, -0.0373], 'theta_handle': -1.2948}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=6.3 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0499, 'width_from_gap_mm': 44.6, 'planned_width_mm': 43.0, 'track_err_mm': 0.8}
+t=6.3 step "pick" done {'dt': 4.1, 'tcp': [0.1298, -0.0323, 0.0651], 'track_mm': 0.8, 'gap_mm': 49.9}
+t=6.3 step "place" begins
+t=7.2 move_warning {'what': 'move_object', 'worst_ik_mm': 7.5, 'target': [0.1512, -0.0376, 0.074]}
+t=10.5 move_warning {'what': 'move_object', 'worst_ik_mm': 16.1, 'target': [0.02, 0.185, 0.074]}
+t=10.5 check_holding {'ok': False, 'gap_mm': 39.0, 'gap_at_grasp_mm': 49.9, 'margin_mm': -0.0, 'track_mm': 0.6}
+t=10.5 step "place" FAILED: dropped {'dt': 4.18, 'tcp': [0.0364, 0.197, 0.1085], 'track_mm': 0.6, 'gap_mm': 39.0}
+```
+
+Practice scene 2: failure handle; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":31.0,"place_err_mm":37.7,"sim_time_s":18.67}
+Trace of your run (12 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.1524, -0.0362], 'theta_handle': 2.3866}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=6.3 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0446, 'width_from_gap_mm': 40.2, 'planned_width_mm': 39.1, 'track_err_mm': 0.8}
+t=6.3 step "pick" done {'dt': 4.1, 'tcp': [0.1388, -0.0511, 0.0601], 'track_mm': 0.8, 'gap_mm': 44.6}
+t=6.3 step "place" begins
+t=11.2 move_warning {'what': 'move_object', 'worst_ik_mm': 16.6, 'target': [0.02, 0.185, 0.074]}
+t=11.2 check_holding {'ok': True, 'gap_mm': 44.4, 'gap_at_grasp_mm': 44.6, 'margin_mm': 9.3, 'track_mm': 0.4}
+t=15.5 lower {'target': [0.02, 0.185, 0.004], 'drop_mm': 70.0, 'T': 3.5, 'seated': True, 'offset_mm': [-0.0, -2.4], 'worst_mm': 3.8, 'searches': 0, 'track_mm': 3.2}
+t=16.0 let_go {'gap_mm': 62.5, 'relaxed': False}
+t=18.7 step "place" done {'dt': 12.37, 'tcp': [-0.0395, 0.1156, 0.1453], 'track_mm': 0.8, 'gap_mm': 17.0}
+```
+
+Practice scene 3: SUCCESS; scorer: {"attempts_pick":1,"tilt_deg":0.5,"handle_err_deg":3.5,"place_err_mm":36.8,"sim_time_s":18.42}
+Trace of your run (13 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.1373, -0.0912], 'theta_handle': 0.4251}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=6.3 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0462, 'width_from_gap_mm': 41.6, 'planned_width_mm': 41.5, 'track_err_mm': 0.6}
+t=6.3 step "pick" done {'dt': 4.1, 'tcp': [0.1197, -0.0792, 0.0584], 'track_mm': 0.6, 'gap_mm': 46.2}
+t=6.3 step "place" begins
+t=10.9 move_warning {'what': 'move_object', 'worst_ik_mm': 23.0, 'target': [0.02, 0.185, 0.074]}
+t=10.9 check_holding {'ok': True, 'gap_mm': 46.1, 'gap_at_grasp_mm': 46.2, 'margin_mm': 8.6, 'track_mm': 0.6}
+t=11.5 move_warning {'what': 'move_object', 'worst_ik_mm': 5.4, 'target': [0.02, 0.185, 0.074]}
+t=15.2 lower {'target': [0.02, 0.185, 0.004], 'drop_mm': 70.0, 'T': 3.5, 'seated': True, 'offset_mm': [0.1, 0.1], 'worst_mm': 4.1, 'searches': 0, 'track_mm': 4.0}
+t=15.7 let_go {'gap_mm': 65.7, 'relaxed': False}
+t=18.4 step "place" done {'dt': 12.12, 'tcp': [-0.0395, 0.1156, 0.1453], 'track_mm': 0.8, 'gap_mm': 17.0}
+```
+Budget left: 0 tests, 4 submissions, 4 replies.
