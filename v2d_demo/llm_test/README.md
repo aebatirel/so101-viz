@@ -107,6 +107,21 @@ narrower, practical question for this arm and these contact tasks. See
   key's balance is $0. Nothing ran and nothing was scored. Logs: `qwen4-35b-a3b_rep1_refused402.log`,
   `qwen3.8-27b_rep1_refused402.log`. The runs restart under the same repetition number once credit is added.
 
+- **Qwen route changed, 2026-12-09, before any Qwen round ran:** both models are self-hosted on one rented GPU, as
+  the owner approved (about $2-4 of the existing Vast credit). OpenRouter has no credit, and the Hugging Face router
+  was declined.
+  - Weights: the official FP8 checkpoints, `Qwen/Qwen4-35B-A3B-FP8` and `Qwen/Qwen3.8-27B-FP8`.
+  - Server: vLLM, docker image `vllm/vllm-openai:qwen4`, on one 96 GB RTX PRO 6000. Qwen 4's FP8 release is 60 GB,
+    so the planned 48 GB card does not fit it.
+  - Settings: the model's own sampling defaults (`generation_config.json`) and default reasoning effort; `max_tokens`
+    32000, as for every model.
+  - The reasoning parser keeps the reasoning out of the reply text. Multi-token prediction (speculative decoding,
+    which does not change the output distribution) is tried first for speed.
+  - Run names: `local/qwen4-35b-a3b-fp8` and `local/qwen3.8-27b-fp8`, repetition 1, all three tasks.
+  - The box runs the development rounds. The final scenes are scored off the box (CPU), as for the other models.
+  - Scripts: `llm_test/box/` (`launch.sh`, `onstart.sh`, `job.sh`).
+  - Cost: GPU hours, not tokens. It is logged per run.
+
 ## Measured per run (`runs/<model>/<task>/rep<k>/state.json`)
 
 - **Per round:** development successes and failure labels, tokens in and out, cost, latency, static-check
