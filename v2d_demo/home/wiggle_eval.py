@@ -129,8 +129,8 @@ def plot(out, traces, run, path):
         ax[1].plot(f, out['psd_mm2_per_hz'][n], color=COL[n], lw=2, label=LABEL[n],
                    marker='o', ms=4)
     ax[1].set_xlim(0, 15)
-    ax[1].set_title(f'B. Wiggle spectrum, {len(out["runs"])} held-out runs (gripper position, 3-D). The real arm\'s '
-                    'extra 3.5-7.5 Hz is shoulder pan (sideways)', loc='left')
+    ax[1].set_title(f'B. Wiggle spectrum, {len(out["runs"])} held-out runs (gripper position, 3-D).\n'
+                    'The real arm\'s extra 3.5-7.5 Hz is a sideways buzz of shoulder pan', loc='left')
     ax[1].set_xlabel('frequency (Hz)')
     ax[1].set_ylabel('power (mm²/Hz)')
     ax[1].legend(frameon=False)
@@ -147,7 +147,8 @@ def plot(out, traces, run, path):
     ax[2].set_xlabel('held-out run (time of day)')
     ax[2].set_ylabel('gripper wiggle, RMS (mm)')
     ax[2].set_title('C. Wiggle size per held-out run', loc='left')
-    ax[2].legend(frameon=False, fontsize=8)
+    ax[2].set_ylim(0, 1.0)
+    ax[2].legend(frameon=False, fontsize=8, loc='upper left')
     ax[2].grid(axis='y', color='#e5e5e5', lw=0.6)
     fig.tight_layout()
     fig.savefig(path, dpi=110)
