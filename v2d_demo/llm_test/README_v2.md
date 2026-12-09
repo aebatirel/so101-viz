@@ -135,3 +135,41 @@ python llm_test/run_llm2.py final --run llm_test/runs_v2/gemini__gemma-4-31b-it/
 scenes were seen by the model in that conversation only. The v2b runs use the same seeds and start fresh.
 
 **Self-test in v2b mode:** `selftest_v2.py compact` gives TEST 3/3 and SUBMIT 18/20, as in v2 mode.
+
+## Results (2026-12-09)
+
+Gemma 4 31B (`gemini/gemma-4-31b-it`), protocol v2b, repetition 1. Reference programs: library v2.1
+(`programs/v2/<task>.py`), scored with `ref_final.py` (code version e2785e9) on the same final seeds and harness
+options.
+
+| task | Gemma: final (100) | Gemma: best submission (20 dev) | Gemma: tests passed (of 30 scenes) | reference: final (100) | Gemma under v1 (100) |
+|---|---|---|---|---|---|
+| mug (held out) | 0 (100 unreachable) | 0 | 11 | 99 (1 tipped, 63202) | – |
+| pour | 0 (100 unreachable) | 0 | 0 | 100 | 0 |
+| lid | 0 (100 crash) | 0 | 0 | 100 | 0 |
+| slot | **18** (36 dropped, 32 not seated, 11 jammed, 3 twisted) | 4 (reply 12) | 5 | 100 | 12 |
+
+- **Files:**
+  - model runs: `runs_v2b/gemini__gemma-4-31b-it/<task>/rep1/` and log `gemini_gemma-4-31b_v2b_rep1.log`;
+  - references: `runs_v2/reference_final/<task>/`, `<task>_summary.json` and `ref_final_v2.log`.
+- **Usage and cost:**
+  - 60 model replies: 682k input tokens, 330k output tokens, about 2.6 h of model time.
+  - Cost $0 (Gemini API free tier).
+- **Amendment v2b hypothesis held:** no run was stopped by the quota. The largest request was 14.1k input tokens.
+- **What the runs show** (one repetition, so only large effects count):
+  - The model used its whole test budget on every task and its submissions near the end.
+    - Pour: one reply failed the static check (`nonlocal` misuse), so it made only 4 submissions.
+  - Practice passes did not carry over:
+    - mug: tests passed 1-2 of 3 scenes, yet every submission failed all 20 development scenes as unreachable;
+    - slot: reply 11 submitted the program that had passed 2 of 3, edited first (approach raised from 8 to
+      12 cm), and scored 0/20 unreachable.
+  - Most failures are planning (unreachable later poses) and the program's own perception, not crashes.
+    - The library's input checks turned type errors into messages, and the model fixed most of them within one
+      reply.
+- **Selection rule flaw, seen on lid:** every submission scored 0, so "the later one on ties" sent reply 15 to the
+  final, and it crashes on every scene. Reply 14 reached placing the lid. A tie-break on fewer crashes would be a v3
+  amendment, written before any v3 run. The v2b numbers above stay as measured.
+- **Comparison with v1:**
+  - Slot moved from 12 to 18. With one repetition each, that is within run-to-run variation.
+  - Pour and lid stayed at 0.
+  - The held-out mug task has no v1 number.

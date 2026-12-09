@@ -1,0 +1,12 @@
+{
+ "task": "mug",
+ "program": "programs/v2/mug.py",
+ "seed0": 63200,
+ "n": 100,
+ "success": 99,
+ "failures": {
+  "tipped": 1
+ },
+ "returncode": 0,
+ "code_version": "2b694c4"
+}
