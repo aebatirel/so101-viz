@@ -30,3 +30,6 @@
 [gemini/gemma-4-31b-it mug rep1] reply 15: calling the model
   reply 15: SUBMIT 0/20  tokens in 11020 out 5270 cost 0.0
 done: 10 tests, 5 submissions, best reply 15, cost $0
+final: 0/100 {'unreachable': 100}
+=== pour 13:24:51
+[gemini/gemma-4-31b-it pour rep1] reply 1: calling the model

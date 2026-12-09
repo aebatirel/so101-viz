@@ -22,3 +22,140 @@ seed 63220: unreachable  place_err_mm 262.0 handle_err_deg 81.0 tilt_deg 0.0 sim
 seed 63221: unreachable  place_err_mm 276.5 handle_err_deg 71.3 tilt_deg 0.0 sim_time_s 2.2
 seed 63223: unreachable  place_err_mm 279.0 handle_err_deg 53.6 tilt_deg 0.0 sim_time_s 2.2
 seed 63222: unreachable  place_err_mm 287.8 handle_err_deg 42.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63225: unreachable  place_err_mm 251.9 handle_err_deg 1.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63224: unreachable  place_err_mm 241.7 handle_err_deg 136.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63226: unreachable  place_err_mm 294.8 handle_err_deg 1.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63227: unreachable  place_err_mm 232.4 handle_err_deg 108.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63228: unreachable  place_err_mm 263.4 handle_err_deg 175.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63229: unreachable  place_err_mm 270.7 handle_err_deg 91.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63230: unreachable  place_err_mm 327.0 handle_err_deg 147.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63231: unreachable  place_err_mm 235.8 handle_err_deg 163.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63233: unreachable  place_err_mm 300.1 handle_err_deg 66.9 tilt_deg 0.0 sim_time_s 2.2
+seed 63232: unreachable  place_err_mm 304.3 handle_err_deg 63.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63234: unreachable  place_err_mm 216.5 handle_err_deg 118.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63235: unreachable  place_err_mm 226.4 handle_err_deg 58.9 tilt_deg 0.0 sim_time_s 2.2
+seed 63236: unreachable  place_err_mm 254.6 handle_err_deg 51.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63237: unreachable  place_err_mm 209.5 handle_err_deg 79.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63238: unreachable  place_err_mm 275.3 handle_err_deg 7.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63239: unreachable  place_err_mm 261.0 handle_err_deg 132.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63241: unreachable  place_err_mm 238.9 handle_err_deg 173.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63240: unreachable  place_err_mm 263.8 handle_err_deg 119.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63242: unreachable  place_err_mm 208.5 handle_err_deg 42.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63243: unreachable  place_err_mm 276.5 handle_err_deg 158.6 tilt_deg 0.0 sim_time_s 2.2
+seed 63245: unreachable  place_err_mm 290.4 handle_err_deg 13.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63244: unreachable  place_err_mm 220.0 handle_err_deg 105.0 tilt_deg 0.0 sim_time_s 2.2
+seed 63246: unreachable  place_err_mm 210.3 handle_err_deg 49.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63247: unreachable  place_err_mm 311.0 handle_err_deg 47.9 tilt_deg 0.0 sim_time_s 2.2
+seed 63248: unreachable  place_err_mm 240.8 handle_err_deg 30.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63249: unreachable  place_err_mm 237.5 handle_err_deg 122.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63250: unreachable  place_err_mm 256.8 handle_err_deg 176.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63251: unreachable  place_err_mm 303.0 handle_err_deg 22.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63252: unreachable  place_err_mm 228.1 handle_err_deg 144.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63253: unreachable  place_err_mm 213.9 handle_err_deg 110.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63254: unreachable  place_err_mm 300.9 handle_err_deg 119.6 tilt_deg 0.0 sim_time_s 2.2
+seed 63255: unreachable  place_err_mm 250.4 handle_err_deg 74.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63256: unreachable  place_err_mm 227.0 handle_err_deg 2.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63257: unreachable  place_err_mm 250.0 handle_err_deg 20.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63258: unreachable  place_err_mm 329.7 handle_err_deg 124.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63259: unreachable  place_err_mm 247.6 handle_err_deg 85.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63260: unreachable  place_err_mm 261.0 handle_err_deg 17.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63261: unreachable  place_err_mm 200.0 handle_err_deg 143.9 tilt_deg 0.0 sim_time_s 2.2
+seed 63262: unreachable  place_err_mm 271.3 handle_err_deg 129.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63263: unreachable  place_err_mm 246.8 handle_err_deg 38.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63264: unreachable  place_err_mm 277.0 handle_err_deg 113.0 tilt_deg 0.0 sim_time_s 2.2
+seed 63265: unreachable  place_err_mm 253.4 handle_err_deg 155.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63267: unreachable  place_err_mm 264.5 handle_err_deg 78.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63266: unreachable  place_err_mm 322.9 handle_err_deg 68.0 tilt_deg 0.0 sim_time_s 2.2
+seed 63268: unreachable  place_err_mm 239.8 handle_err_deg 108.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63269: unreachable  place_err_mm 266.1 handle_err_deg 167.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63270: unreachable  place_err_mm 295.2 handle_err_deg 119.0 tilt_deg 0.0 sim_time_s 2.2
+seed 63271: unreachable  place_err_mm 281.5 handle_err_deg 124.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63272: unreachable  place_err_mm 262.1 handle_err_deg 100.6 tilt_deg 0.0 sim_time_s 2.2
+seed 63273: unreachable  place_err_mm 226.1 handle_err_deg 163.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63274: unreachable  place_err_mm 199.1 handle_err_deg 157.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63275: unreachable  place_err_mm 238.0 handle_err_deg 178.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63277: unreachable  place_err_mm 303.0 handle_err_deg 104.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63276: unreachable  place_err_mm 267.3 handle_err_deg 77.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63278: unreachable  place_err_mm 278.5 handle_err_deg 24.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63279: unreachable  place_err_mm 187.0 handle_err_deg 67.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63281: unreachable  place_err_mm 258.7 handle_err_deg 20.6 tilt_deg 0.0 sim_time_s 2.2
+seed 63280: unreachable  place_err_mm 244.4 handle_err_deg 124.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63282: unreachable  place_err_mm 241.5 handle_err_deg 35.9 tilt_deg 0.0 sim_time_s 2.2
+seed 63283: unreachable  place_err_mm 264.6 handle_err_deg 52.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63284: unreachable  place_err_mm 248.4 handle_err_deg 83.8 tilt_deg 0.0 sim_time_s 2.2
+seed 63285: unreachable  place_err_mm 262.1 handle_err_deg 63.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63286: unreachable  place_err_mm 340.0 handle_err_deg 57.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63287: unreachable  place_err_mm 263.2 handle_err_deg 76.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63288: unreachable  place_err_mm 296.8 handle_err_deg 22.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63289: unreachable  place_err_mm 341.1 handle_err_deg 7.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63290: unreachable  place_err_mm 267.3 handle_err_deg 63.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63292: unreachable  place_err_mm 279.2 handle_err_deg 7.9 tilt_deg 0.0 sim_time_s 2.2
+seed 63293: unreachable  place_err_mm 251.7 handle_err_deg 134.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63291: unreachable  place_err_mm 267.0 handle_err_deg 94.0 tilt_deg 0.0 sim_time_s 2.2
+seed 63295: unreachable  place_err_mm 271.0 handle_err_deg 137.0 tilt_deg 0.0 sim_time_s 2.2
+seed 63294: unreachable  place_err_mm 225.0 handle_err_deg 84.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63296: unreachable  place_err_mm 241.2 handle_err_deg 36.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63297: unreachable  place_err_mm 244.4 handle_err_deg 132.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63299: unreachable  place_err_mm 299.4 handle_err_deg 60.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63298: unreachable  place_err_mm 251.2 handle_err_deg 115.6 tilt_deg 0.0 sim_time_s 2.2
+{
+ "task": "mug_lib",
+ "n": 100,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.037
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 100,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "outside_basket": 0,
+  "tipped": 0,
+  "handle": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "place_err_mm": null,
+  "handle_err_deg": null,
+  "tilt_deg": null,
+  "sim_time_s": null
+ },
+ "metrics_all": {
+  "place_err_mm": {
+   "median": 261.45,
+   "p95": 327.115,
+   "max": 341.1
+  },
+  "handle_err_deg": {
+   "median": 80.1,
+   "p95": 171.165,
+   "max": 178.7
+  },
+  "tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "sim_time_s": {
+   "median": 2.2,
+   "p95": 2.2,
+   "max": 2.2
+  }
+ },
+ "sim_time_s_median": 2.2,
+ "wall_s_total": 78.6,
+ "workers": 4,
+ "config": {
+  "task": "mug_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/mug/rep1/program_15.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 63200
+ }
+}
