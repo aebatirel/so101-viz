@@ -147,7 +147,7 @@ def plot(out, traces, run, path):
     ax[2].set_xlabel('held-out run (time of day)')
     ax[2].set_ylabel('gripper wiggle, RMS (mm)')
     ax[2].set_title('C. Wiggle size per held-out run', loc='left')
-    ax[2].set_ylim(0, 1.0)
+    ax[2].set_ylim(0, 1.15)
     ax[2].legend(frameon=False, fontsize=8, loc='upper left')
     ax[2].grid(axis='y', color='#e5e5e5', lw=0.6)
     fig.tight_layout()
