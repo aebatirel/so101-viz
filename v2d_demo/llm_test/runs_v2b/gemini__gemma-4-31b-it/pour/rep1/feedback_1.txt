@@ -1,0 +1,77 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure crash; scorer: {"error":"ValueError('p must be a 3-D point (x, y, z); got 2 numbers [0.0868, -0.1238]: add a height (e.g. np.r_[xy, z])')"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 83, in run
+    held, why = pick(r, find, retries=2, set_down=0.002)
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "actions2/skills.py", line 272, in pick
+    plan = find(attempt)
+  File "program.py", line 76, in find
+    pose(C_s),
+    ~~~~^^^^^
+  File "actions2/skills.py", line 98, in pose
+    return dict(p=point(p), turn=float(turn), loose=bool(loose), tol=float(tol))
+                  ~~~~~^^^
+  File "actions2/robot2.py", line 61, in point
+    raise ValueError(f'{name} must be a 3-D point (x, y, z); got 2 numbers {a.round(4).tolist()}: add a height '
+                     f'(e.g. np.r_[xy, z])')
+ValueError: p must be a 3-D point (x, y, z); got 2 numbers [0.0868, -0.1238]: add a height (e.g. np.r_[xy, z])
+```
+Trace of your run (0 logged events):
+```
+
+```
+
+Practice scene 2: failure crash; scorer: {"error":"ValueError('p must be a 3-D point (x, y, z); got 2 numbers [0.1741, 0.0332]: add a height (e.g. np.r_[xy, z])')"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 83, in run
+    held, why = pick(r, find, retries=2, set_down=0.002)
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "actions2/skills.py", line 272, in pick
+    plan = find(attempt)
+  File "program.py", line 76, in find
+    pose(C_s),
+    ~~~~^^^^^
+  File "actions2/skills.py", line 98, in pose
+    return dict(p=point(p), turn=float(turn), loose=bool(loose), tol=float(tol))
+                  ~~~~~^^^
+  File "actions2/robot2.py", line 61, in point
+    raise ValueError(f'{name} must be a 3-D point (x, y, z); got 2 numbers {a.round(4).tolist()}: add a height '
+                     f'(e.g. np.r_[xy, z])')
+ValueError: p must be a 3-D point (x, y, z); got 2 numbers [0.1741, 0.0332]: add a height (e.g. np.r_[xy, z])
+```
+Trace of your run (0 logged events):
+```
+
+```
+
+Practice scene 3: failure crash; scorer: {"error":"ValueError('p must be a 3-D point (x, y, z); got 2 numbers [0.1317, 0.1104]: add a height (e.g. np.r_[xy, z])')"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 83, in run
+    held, why = pick(r, find, retries=2, set_down=0.002)
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "actions2/skills.py", line 272, in pick
+    plan = find(attempt)
+  File "program.py", line 76, in find
+    pose(C_s),
+    ~~~~^^^^^
+  File "actions2/skills.py", line 98, in pose
+    return dict(p=point(p), turn=float(turn), loose=bool(loose), tol=float(tol))
+                  ~~~~~^^^
+  File "actions2/robot2.py", line 61, in point
+    raise ValueError(f'{name} must be a 3-D point (x, y, z); got 2 numbers {a.round(4).tolist()}: add a height '
+                     f'(e.g. np.r_[xy, z])')
+ValueError: p must be a 3-D point (x, y, z); got 2 numbers [0.1317, 0.1104]: add a height (e.g. np.r_[xy, z])
+```
+Trace of your run (0 logged events):
+```
+
+```
+Budget left: 9 tests, 5 submissions, 14 replies.

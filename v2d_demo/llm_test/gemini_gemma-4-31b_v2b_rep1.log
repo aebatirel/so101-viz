@@ -33,3 +33,5 @@ done: 10 tests, 5 submissions, best reply 15, cost $0
 final: 0/100 {'unreachable': 100}
 === pour 13:24:51
 [gemini/gemma-4-31b-it pour rep1] reply 1: calling the model
+  reply 1: TEST 0/3  tokens in 8189 out 7052 cost 0.0
+[gemini/gemma-4-31b-it pour rep1] reply 2: calling the model
