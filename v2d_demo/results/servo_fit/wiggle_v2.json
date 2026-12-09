@@ -251,5 +251,5 @@
   "fitted": 1.25
  },
  "note": "wiggle = RMS of the 3-D TCP position minus its 1 s Savitzky-Golay fit, 30 Hz, while the planned TCP moves faster than 5 mm/s; runs without such motion are left out",
- "code_version": "160958f"
+ "code_version": "d6a9964"
 }
