@@ -51,3 +51,123 @@ seed 59050: OK  place_err_mm 11.2 handle_err_deg 0.1 tilt_deg 0.0 sim_time_s 15.
 seed 59048: OK  place_err_mm 13.6 handle_err_deg 3.1 tilt_deg 0.0 sim_time_s 14.32
 seed 59051: OK  place_err_mm 10.5 handle_err_deg 1.4 tilt_deg 0.0 sim_time_s 14.95
 seed 59052: OK  place_err_mm 11.3 handle_err_deg 1.0 tilt_deg 0.0 sim_time_s 14.2
+seed 59054: OK  place_err_mm 10.6 handle_err_deg 0.2 tilt_deg 0.0 sim_time_s 13.79
+seed 59053: OK  place_err_mm 10.2 handle_err_deg 1.0 tilt_deg 0.0 sim_time_s 14.18
+seed 59056: OK  place_err_mm 11.4 handle_err_deg 1.8 tilt_deg 0.0 sim_time_s 14.27
+seed 59055: OK  place_err_mm 7.7 handle_err_deg 0.1 tilt_deg 0.0 sim_time_s 14.88
+seed 59059: OK  place_err_mm 2.3 handle_err_deg 1.3 tilt_deg 0.0 sim_time_s 14.26
+seed 59058: OK  place_err_mm 4.3 handle_err_deg 3.1 tilt_deg 0.0 sim_time_s 13.35
+seed 59057: OK  place_err_mm 16.6 handle_err_deg 0.5 tilt_deg 0.0 sim_time_s 14.39
+seed 59060: OK  place_err_mm 19.1 handle_err_deg 2.0 tilt_deg 0.0 sim_time_s 14.65
+seed 59062: OK  place_err_mm 11.0 handle_err_deg 1.7 tilt_deg 0.0 sim_time_s 14.47
+seed 59061: OK  place_err_mm 21.1 handle_err_deg 1.7 tilt_deg 0.0 sim_time_s 14.65
+seed 59063: OK  place_err_mm 12.7 handle_err_deg 1.4 tilt_deg 0.0 sim_time_s 14.13
+seed 59064: OK  place_err_mm 7.9 handle_err_deg 0.0 tilt_deg 0.0 sim_time_s 14.56
+seed 59065: OK  place_err_mm 15.1 handle_err_deg 0.7 tilt_deg 0.0 sim_time_s 13.83
+seed 59066: OK  place_err_mm 19.0 handle_err_deg 3.0 tilt_deg 0.0 sim_time_s 14.75
+seed 59067: OK  place_err_mm 3.6 handle_err_deg 2.1 tilt_deg 0.0 sim_time_s 14.88
+seed 59068: OK  place_err_mm 12.9 handle_err_deg 0.7 tilt_deg 0.0 sim_time_s 14.74
+seed 59071: OK  place_err_mm 9.8 handle_err_deg 0.5 tilt_deg 0.0 sim_time_s 13.89
+seed 59069: OK  place_err_mm 11.6 handle_err_deg 4.7 tilt_deg 0.0 sim_time_s 14.17
+seed 59070: OK  place_err_mm 20.1 handle_err_deg 1.0 tilt_deg 0.0 sim_time_s 14.7
+seed 59072: OK  place_err_mm 15.3 handle_err_deg 0.4 tilt_deg 0.0 sim_time_s 14.44
+seed 59073: OK  place_err_mm 19.8 handle_err_deg 0.6 tilt_deg 0.0 sim_time_s 14.51
+seed 59075: OK  place_err_mm 12.7 handle_err_deg 0.1 tilt_deg 0.0 sim_time_s 13.32
+seed 59074: OK  place_err_mm 17.6 handle_err_deg 1.6 tilt_deg 0.0 sim_time_s 13.68
+seed 59076: OK  place_err_mm 16.8 handle_err_deg 2.1 tilt_deg 0.0 sim_time_s 14.93
+seed 59078: OK  place_err_mm 8.6 handle_err_deg 0.4 tilt_deg 0.0 sim_time_s 13.93
+seed 59077: OK  place_err_mm 16.6 handle_err_deg 1.5 tilt_deg 0.0 sim_time_s 13.98
+seed 59080: OK  place_err_mm 7.8 handle_err_deg 2.0 tilt_deg 0.0 sim_time_s 13.64
+seed 59079: OK  place_err_mm 9.5 handle_err_deg 1.2 tilt_deg 0.0 sim_time_s 14.3
+seed 59081: OK  place_err_mm 2.9 handle_err_deg 0.2 tilt_deg 0.0 sim_time_s 14.62
+seed 59083: OK  place_err_mm 11.5 handle_err_deg 1.5 tilt_deg 0.0 sim_time_s 13.53
+seed 59082: OK  place_err_mm 13.3 handle_err_deg 0.6 tilt_deg 0.0 sim_time_s 14.83
+seed 59084: OK  place_err_mm 9.2 handle_err_deg 1.1 tilt_deg 0.0 sim_time_s 14.06
+seed 59085: OK  place_err_mm 23.7 handle_err_deg 1.2 tilt_deg 0.0 sim_time_s 13.53
+seed 59086: OK  place_err_mm 6.5 handle_err_deg 0.6 tilt_deg 0.0 sim_time_s 13.19
+seed 59087: OK  place_err_mm 7.5 handle_err_deg 1.6 tilt_deg 0.0 sim_time_s 14.18
+seed 59088: OK  place_err_mm 20.5 handle_err_deg 5.2 tilt_deg 0.0 sim_time_s 14.32
+seed 59089: OK  place_err_mm 13.3 handle_err_deg 0.0 tilt_deg 0.0 sim_time_s 13.43
+seed 59090: OK  place_err_mm 10.6 handle_err_deg 0.9 tilt_deg 0.0 sim_time_s 13.29
+seed 59091: OK  place_err_mm 11.2 handle_err_deg 0.1 tilt_deg 0.0 sim_time_s 13.89
+seed 59092: OK  place_err_mm 10.3 handle_err_deg 1.5 tilt_deg 0.0 sim_time_s 14.04
+seed 59093: OK  place_err_mm 12.4 handle_err_deg 0.7 tilt_deg 0.0 sim_time_s 13.92
+seed 59094: OK  place_err_mm 8.4 handle_err_deg 1.8 tilt_deg 0.0 sim_time_s 13.98
+seed 59096: OK  place_err_mm 9.6 handle_err_deg 3.3 tilt_deg 0.0 sim_time_s 14.02
+seed 59095: OK  place_err_mm 17.5 handle_err_deg 1.3 tilt_deg 0.0 sim_time_s 14.44
+seed 59097: OK  place_err_mm 8.6 handle_err_deg 1.8 tilt_deg 0.0 sim_time_s 13.71
+seed 59098: OK  place_err_mm 16.8 handle_err_deg 1.5 tilt_deg 0.0 sim_time_s 13.98
+seed 59099: OK  place_err_mm 4.6 handle_err_deg 2.6 tilt_deg 0.0 sim_time_s 14.54
+{
+ "task": "mug_lib",
+ "n": 100,
+ "successes": 100,
+ "success_rate": 1.0,
+ "wilson95": [
+  0.963,
+  1.0
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "outside_basket": 0,
+  "tipped": 0,
+  "handle": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "place_err_mm": {
+   "median": 12.7,
+   "p95": 20.72,
+   "max": 26.1
+  },
+  "handle_err_deg": {
+   "median": 1.2,
+   "p95": 3.3049999999999997,
+   "max": 5.2
+  },
+  "tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "sim_time_s": {
+   "median": 14.205,
+   "p95": 14.9015,
+   "max": 15.15
+  }
+ },
+ "metrics_all": {
+  "place_err_mm": {
+   "median": 12.7,
+   "p95": 20.72,
+   "max": 26.1
+  },
+  "handle_err_deg": {
+   "median": 1.2,
+   "p95": 3.3049999999999997,
+   "max": 5.2
+  },
+  "tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "sim_time_s": {
+   "median": 14.205,
+   "p95": 14.9015,
+   "max": 15.15
+  }
+ },
+ "sim_time_s_median": 14.205,
+ "wall_s_total": 121.2,
+ "workers": 4,
+ "config": {
+  "task": "mug_lib",
+  "program": "programs/v2/mug.py",
+  "api": "v2",
+  "seed0": 59000
+ }
+}

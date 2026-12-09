@@ -55,7 +55,7 @@ Lid 54036 and 54074 pass with v2.1 (diagnostic re-run after the fact; 54036 from
 | v21_dev_lid_51000 | 50/50 | the same as c5f8179; only 51039 and 51047 changed: their 2nd grasp is now from the swapped side |
 | v21_dev_mug_56000 | 50/50 | every outcome and metric identical; lowest check_holding margin 1.8 mm |
 | v21_fresh_lid_58000 (new range, once) | **99/100** | 58059 unreachable |
-| v21_fresh_mug_59000 (new range, once) | running | |
+| v21_fresh_mug_59000 (new range, once) | **100/100** | place error median 12.7 mm (max 26.1), handle error median 1.2° (max 5.2°) |
 
 Pour and slot pass `az` explicitly and never call check_holding, so v2.1 does not change them; their c5f8179 fresh
 results stand.
