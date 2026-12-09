@@ -1,0 +1,79 @@
+{
+ "model": "selftest/reference",
+ "task": "mug",
+ "rep": 0,
+ "protocol": "v2",
+ "seeds": {
+  "practice": 63000,
+  "dev": 63100,
+  "final": 63200,
+  "n_practice": 3,
+  "n_dev": 20
+ },
+ "replies": [
+  {
+   "reply": 1,
+   "usage": {
+    "prompt_tokens": 5811,
+    "completion_tokens": 0,
+    "cost": 0.0
+   },
+   "finish": "stop",
+   "wall_s": 0.0,
+   "provider": "selftest (canned replies)",
+   "action_asked": "TEST",
+   "violations": [],
+   "action": "TEST",
+   "success": 3,
+   "n": 3,
+   "returncode": 0,
+   "failures": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "reply": 2,
+   "usage": {
+    "prompt_tokens": 8415,
+    "completion_tokens": 0,
+    "cost": 0.0
+   },
+   "finish": "stop",
+   "wall_s": 0.0,
+   "provider": "selftest (canned replies)",
+   "action_asked": null,
+   "action": null,
+   "note": "no code"
+  },
+  {
+   "reply": 3,
+   "usage": {
+    "prompt_tokens": 8456,
+    "completion_tokens": 0,
+    "cost": 0.0
+   },
+   "finish": "stop",
+   "wall_s": 0.0,
+   "provider": "selftest (canned replies)",
+   "action_asked": "SUBMIT",
+   "violations": [],
+   "action": "SUBMIT",
+   "success": 18,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "perception": 1,
+    "unreachable": 1
+   }
+  }
+ ],
+ "started": "2026-12-09 12:09:36",
+ "code_version": "3a88298",
+ "tests": 1,
+ "submits": 1,
+ "best_reply": 3,
+ "finished": "2026-12-09 12:10:29",
+ "cost": 0
+}

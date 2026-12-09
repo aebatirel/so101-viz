@@ -19,8 +19,10 @@ FORBIDDEN_ATTRS = {'load', 'save', 'savez', 'savez_compressed', 'fromfile', 'tof
 FRAME_PREFIXES = ('gi_', 'cr_', 'ag_', 'f_', 'tb_', 'co_')
 
 
-def check(src):
-    """List of violations (empty = passes)."""
+def check(src, api='v1'):
+    """List of violations (empty = passes). api='v2' (protocol v2): the library is `actions2` instead of `actions`."""
+    lib = 'actions2' if api == 'v2' else 'actions'
+    allowed = ALLOWED_MODULES - {'actions'} | {lib}
     try:
         tree = ast.parse(src)
         compile(src, '<program>', 'exec')      # also the compiler's checks (e.g. 'continue' outside a loop)
@@ -31,13 +33,13 @@ def check(src):
         line = getattr(node, 'lineno', '?')
         if isinstance(node, ast.Import):
             for a in node.names:
-                if a.name.split('.')[0] not in ALLOWED_MODULES:
+                if a.name.split('.')[0] not in allowed:
                     out.append(f'line {line}: import {a.name} is not allowed')
         elif isinstance(node, ast.ImportFrom):
-            if (node.module or '').split('.')[0] not in ALLOWED_MODULES or node.level:
+            if (node.module or '').split('.')[0] not in allowed or node.level:
                 out.append(f'line {line}: from {node.module} import ... is not allowed')
-            elif node.module.split('.')[0] == 'actions' and node.module != 'actions':
-                out.append(f'line {line}: import from the actions package itself (from actions import ...), '
+            elif node.module.split('.')[0] == lib and node.module != lib:
+                out.append(f'line {line}: import from the {lib} package itself (from {lib} import ...), '
                            f'not its submodules')
         elif isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
             out.append(f'line {line}: name {node.id} is not allowed')
@@ -56,6 +58,6 @@ def check(src):
 
 
 if __name__ == '__main__':
-    v = check(open(sys.argv[1]).read())
+    v = check(open(sys.argv[1]).read(), api=sys.argv[2] if len(sys.argv) > 2 else 'v1')
     print('\n'.join(v) if v else 'ok')
     sys.exit(1 if v else 0)

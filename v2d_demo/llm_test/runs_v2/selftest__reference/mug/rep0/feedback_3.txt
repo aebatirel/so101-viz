@@ -1,0 +1,21 @@
+SUBMIT on the 20 development scenes: 18/20 succeeded.
+Failures: 1 x perception, 1 x unreachable
+
+Development scene 63102: failure perception; scorer: {"tilt_deg":0.0,"handle_err_deg":165.5,"place_err_mm":276.0,"sim_time_s":0.3}
+Trace of your run (2 logged events):
+```
+t=0.3 step "look" begins
+t=0.3 step "look" FAILED: perception {'dt': 0.0, 'why': 'no mug', 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Development scene 63115: failure unreachable; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":78.4,"place_err_mm":265.1,"sim_time_s":0.3}
+Trace of your run (6 logged events):
+```
+t=0.3 step "look" begins
+t=0.3 detect {'mug': [0.2005, -0.0154], 'mug_r': 0.025, 'mug_h': 0.0699, 'handle_deg': 78.1, 'handle_reach_mm': 22.7, 'n_handle': 42, 'basket': [0.0273, 0.1848]}
+t=0.3 step "look" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=0.3 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'later_unreachable'}
+t=0.3 step "pick" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+Budget left: 9 tests, 0 submissions, 12 replies.
