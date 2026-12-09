@@ -1,0 +1,60 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure perception; scorer: {"attempts_pick":1,"seat_offset_mm":115.4,"seat_tilt_deg":2.9,"seat_dz_mm":-29.9,"pot_shift_mm":8.0,"sim_time_s":17.0,"aside_err_mm":30.1,"aside_on_table":true}
+Trace of your run (15 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 detected {'pot_center': [0.1538, -0.0154], 'pot_radius': 0.0352, 'pot_rim_height': 0.0405}
+t=0.3 step "detect" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_lid" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0212, 'width_from_gap_mm': 21.4, 'planned_width_mm': 21.4, 'track_err_mm': 6.1}
+t=4.4 step "pick_lid" done {'dt': 4.1, 'tcp': [0.1442, -0.0142, 0.064], 'track_mm': 6.1, 'gap_mm': 21.2}
+t=4.4 step "set_aside" begins
+t=9.7 lower {'target': [0.1657, 0.104, 0.0], 'drop_mm': 60.0, 'T': 3.0, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 7.2}
+t=10.2 let_go {'gap_mm': 41.7, 'relaxed': False}
+t=12.9 step "set_aside" done {'dt': 8.5, 'tcp': [-0.0396, 0.1151, 0.1448], 'track_mm': 1.2, 'gap_mm': 17.0}
+t=12.9 step "repick_lid" begins
+t=17.0 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0212, 'width_from_gap_mm': 21.4, 'planned_width_mm': 22.2, 'track_err_mm': 7.1}
+t=17.0 step "repick_lid" done {'dt': 4.1, 'tcp': [0.1801, 0.091, 0.0324], 'track_mm': 7.1, 'gap_mm': 21.2}
+t=17.0 step "replace_lid" begins
+t=17.0 step "replace_lid" FAILED: perception {'dt': 0.0, 'tcp': [0.1801, 0.091, 0.0324], 'track_mm': 7.1, 'gap_mm': 21.2}
+```
+
+Practice scene 2: failure perception; scorer: {"attempts_pick":1,"seat_offset_mm":119.5,"seat_tilt_deg":0.0,"seat_dz_mm":-36.0,"pot_shift_mm":5.1,"sim_time_s":12.9,"aside_err_mm":36.7,"aside_on_table":true}
+Trace of your run (13 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 detected {'pot_center': [0.1304, -0.0863], 'pot_radius': 0.0405, 'pot_rim_height': 0.0446}
+t=0.3 step "detect" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_lid" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0219, 'width_from_gap_mm': 22.0, 'planned_width_mm': 21.8, 'track_err_mm': 7.7}
+t=4.4 step "pick_lid" done {'dt': 4.1, 'tcp': [0.125, -0.0827, 0.0671], 'track_mm': 7.7, 'gap_mm': 21.9}
+t=4.4 step "set_aside" begins
+t=9.7 lower {'target': [0.1967, 0.0137, 0.0], 'drop_mm': 60.0, 'T': 3.0, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 7.8}
+t=10.2 let_go {'gap_mm': 43.9, 'relaxed': False}
+t=12.9 step "set_aside" done {'dt': 8.5, 'tcp': [-0.0398, 0.115, 0.1448], 'track_mm': 1.3, 'gap_mm': 17.0}
+t=12.9 step "repick_lid" begins
+t=12.9 pick {'attempt': 0, 'failure': 'perception', 'reason': None}
+t=12.9 step "repick_lid" FAILED: perception {'dt': 0.0, 'tcp': [-0.0398, 0.115, 0.1448], 'track_mm': 1.3, 'gap_mm': 17.0}
+```
+
+Practice scene 3: failure perception; scorer: {"attempts_pick":1,"seat_offset_mm":122.8,"seat_tilt_deg":0.8,"seat_dz_mm":-31.3,"pot_shift_mm":0.2,"sim_time_s":17.0,"aside_err_mm":40.0,"aside_on_table":true}
+Trace of your run (15 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 detected {'pot_center': [0.1629, -0.1007], 'pot_radius': 0.0371, 'pot_rim_height': 0.0399}
+t=0.3 step "detect" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_lid" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.021, 'width_from_gap_mm': 21.3, 'planned_width_mm': 22.1, 'track_err_mm': 5.6}
+t=4.4 step "pick_lid" done {'dt': 4.1, 'tcp': [0.1551, -0.0958, 0.0618], 'track_mm': 5.6, 'gap_mm': 21.0}
+t=4.4 step "set_aside" begins
+t=9.7 lower {'target': [0.226, 0.0014, 0.0], 'drop_mm': 60.0, 'T': 3.0, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 9.2}
+t=10.2 let_go {'gap_mm': 46.4, 'relaxed': False}
+t=12.9 step "set_aside" done {'dt': 8.5, 'tcp': [-0.0399, 0.1151, 0.1447], 'track_mm': 1.4, 'gap_mm': 17.0}
+t=12.9 step "repick_lid" begins
+t=17.0 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0209, 'width_from_gap_mm': 21.2, 'planned_width_mm': 22.2, 'track_err_mm': 6.2}
+t=17.0 step "repick_lid" done {'dt': 4.1, 'tcp': [0.2505, -0.0249, 0.0298], 'track_mm': 6.2, 'gap_mm': 20.9}
+t=17.0 step "replace_lid" begins
+t=17.0 step "replace_lid" FAILED: perception {'dt': 0.0, 'tcp': [0.2505, -0.0249, 0.0298], 'track_mm': 6.2, 'gap_mm': 20.9}
+```
+Budget left: 5 tests, 5 submissions, 10 replies.
