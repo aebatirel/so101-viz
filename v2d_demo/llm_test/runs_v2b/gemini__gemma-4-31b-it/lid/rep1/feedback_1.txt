@@ -1,0 +1,41 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure crash; scorer: {"error":"TypeError(\"find_open_containers() missing 1 required positional argument: 'rng'\")"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 34, in run
+    containers = find_open_containers(P)
+TypeError: find_open_containers() missing 1 required positional argument: 'rng'
+```
+Trace of your run (0 logged events):
+```
+
+```
+
+Practice scene 2: failure crash; scorer: {"error":"TypeError(\"find_open_containers() missing 1 required positional argument: 'rng'\")"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 34, in run
+    containers = find_open_containers(P)
+TypeError: find_open_containers() missing 1 required positional argument: 'rng'
+```
+Trace of your run (0 logged events):
+```
+
+```
+
+Practice scene 3: failure crash; scorer: {"error":"TypeError(\"find_open_containers() missing 1 required positional argument: 'rng'\")"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 34, in run
+    containers = find_open_containers(P)
+TypeError: find_open_containers() missing 1 required positional argument: 'rng'
+```
+Trace of your run (0 logged events):
+```
+
+```
+Budget left: 9 tests, 5 submissions, 14 replies.
