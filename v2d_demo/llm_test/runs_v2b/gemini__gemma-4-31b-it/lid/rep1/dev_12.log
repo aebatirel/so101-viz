@@ -1,0 +1,71 @@
+seed 61101: perception  seat_offset_mm 1.1 seat_tilt_deg 0.0 aside_err_mm None
+seed 61100: perception  seat_offset_mm 1.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 61102: perception  seat_offset_mm 1.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 61103: unreachable  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 61105: perception  seat_offset_mm 0.4 seat_tilt_deg 0.0 aside_err_mm None
+seed 61106: perception  seat_offset_mm 1.3 seat_tilt_deg 0.0 aside_err_mm None
+seed 61107: perception  seat_offset_mm 2.0 seat_tilt_deg 0.0 aside_err_mm None
+seed 61104: unreachable  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 61108: perception  seat_offset_mm 0.7 seat_tilt_deg 0.0 aside_err_mm None
+seed 61110: perception  seat_offset_mm 1.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 61112: perception  seat_offset_mm 1.4 seat_tilt_deg 0.0 aside_err_mm None
+seed 61111: perception  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 61109: unreachable  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm None
+seed 61113: perception  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm None
+seed 61114: perception  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm None
+seed 61115: perception  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm None
+seed 61116: perception  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm None
+seed 61117: perception  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm None
+seed 61118: perception  seat_offset_mm 0.4 seat_tilt_deg 0.0 aside_err_mm None
+seed 61119: perception  seat_offset_mm 1.1 seat_tilt_deg 0.0 aside_err_mm None
+{
+ "task": "lid_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 17,
+  "unreachable": 3,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 0,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": null,
+  "seat_tilt_deg": null,
+  "aside_err_mm": null
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 1.35,
+   "p95": 2.105,
+   "max": 2.2
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": null
+ },
+ "sim_time_s_median": 0.3,
+ "wall_s_total": 9.8,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/lid/rep1/program_12.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 61100
+ }
+}

@@ -1,0 +1,29 @@
+No tests left, so this was run as a SUBMIT.
+SUBMIT on the 20 development scenes: 0/20 succeeded.
+Failures: 17 x perception, 3 x unreachable
+
+Development scene 61100: failure perception; scorer: {"seat_offset_mm":1.8,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":0.3}
+Trace of your run (2 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 step "detect" FAILED: perception {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Development scene 61103: failure unreachable; scorer: {"attempts_pick":1,"seat_offset_mm":0.8,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":0.3}
+Trace of your run (6 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 detected {'pot_center': [0.1645, -0.0395], 'pot_radius': 0.0395}
+t=0.3 step "detect" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_lid" begins
+t=0.3 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'grasp_unreachable'}
+t=0.3 step "pick_lid" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Development scene 61101: failure perception; scorer: {"seat_offset_mm":1.1,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":0.3}
+Trace of your run (2 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 step "detect" FAILED: perception {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+Budget left: 0 tests, 3 submissions, 3 replies.
