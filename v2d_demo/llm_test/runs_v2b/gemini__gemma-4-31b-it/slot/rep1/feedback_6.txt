@@ -1,0 +1,68 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure crash; scorer: {"error":"TypeError(\"plan_grasp() got an unexpected keyword argument 'info'\")"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 91, in run
+    held, why = pick(r, find_b_grasp, retries=2, lift=0.05, set_down=0.002)
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "actions2/skills.py", line 272, in pick
+    plan = find(attempt)
+  File "program.py", line 77, in find_b_grasp
+    return plan_grasp(
+        r,
+    ...<7 lines>...
+        info={'turn': turn} # Store the calculated turn in the plan info
+    )
+TypeError: plan_grasp() got an unexpected keyword argument 'info'
+```
+Trace of your run (0 logged events):
+```
+
+```
+
+Practice scene 2: failure crash; scorer: {"error":"TypeError(\"plan_grasp() got an unexpected keyword argument 'info'\")"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 91, in run
+    held, why = pick(r, find_b_grasp, retries=2, lift=0.05, set_down=0.002)
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "actions2/skills.py", line 272, in pick
+    plan = find(attempt)
+  File "program.py", line 77, in find_b_grasp
+    return plan_grasp(
+        r,
+    ...<7 lines>...
+        info={'turn': turn} # Store the calculated turn in the plan info
+    )
+TypeError: plan_grasp() got an unexpected keyword argument 'info'
+```
+Trace of your run (0 logged events):
+```
+
+```
+
+Practice scene 3: failure crash; scorer: {"error":"TypeError(\"plan_grasp() got an unexpected keyword argument 'info'\")"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 91, in run
+    held, why = pick(r, find_b_grasp, retries=2, lift=0.05, set_down=0.002)
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "actions2/skills.py", line 272, in pick
+    plan = find(attempt)
+  File "program.py", line 77, in find_b_grasp
+    return plan_grasp(
+        r,
+    ...<7 lines>...
+        info={'turn': turn} # Store the calculated turn in the plan info
+    )
+TypeError: plan_grasp() got an unexpected keyword argument 'info'
+```
+Trace of your run (0 logged events):
+```
+
+```
+Budget left: 4 tests, 5 submissions, 9 replies.
