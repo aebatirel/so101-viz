@@ -1,0 +1,51 @@
+No tests left, so this was run as a SUBMIT.
+SUBMIT on the 20 development scenes: 0/20 succeeded.
+Failures: 10 x unreachable, 5 x handle, 2 x dropped, 2 x grasp_miss, 1 x tipped
+
+Development scene 63100: failure handle; scorer: {"attempts_pick":3,"tilt_deg":0.0,"handle_err_deg":66.4,"place_err_mm":12.1,"sim_time_s":31.73}
+Trace of your run (15 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.1865, 0.057], 'theta_handle': 0.817}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=6.3 pick {'attempt': 0, 'held': False, 'closed': True, 'gap': 0.0429, 'width_from_gap_mm': 38.8, 'planned_width_mm': 40.8, 'track_err_mm': 8.5}
+t=6.3 pick_back_off {'attempt': 0, 'closed': True}
+t=13.7 pick {'attempt': 1, 'held': False, 'closed': True, 'gap': 0.0431, 'width_from_gap_mm': 39.0, 'planned_width_mm': 40.8, 'track_err_mm': 8.5}
+t=13.7 pick_back_off {'attempt': 1, 'closed': True}
+t=21.1 pick {'attempt': 2, 'held': True, 'closed': True, 'gap': 0.0433, 'width_from_gap_mm': 39.2, 'planned_width_mm': 41.1, 'track_err_mm': 2.2}
+t=21.1 step "pick" done {'dt': 18.9, 'tcp': [0.1795, 0.0446, 0.0789], 'track_mm': 2.2, 'gap_mm': 43.3}
+t=21.1 step "place" begins
+t=24.2 check_holding {'ok': True, 'gap_mm': 43.3, 'gap_at_grasp_mm': 43.3, 'margin_mm': 6.2, 'track_mm': 1.3}
+t=28.5 lower {'target': [0.02, 0.185, 0.004], 'drop_mm': 69.8, 'T': 3.49, 'seated': True, 'offset_mm': [0.2, 1.0], 'worst_mm': 3.8, 'searches': 0, 'track_mm': 2.3}
+t=29.0 let_go {'gap_mm': 65.3, 'relaxed': False}
+t=31.7 step "place" done {'dt': 10.63, 'tcp': [-0.0395, 0.1156, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+```
+
+Development scene 63101: failure unreachable; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":33.6,"place_err_mm":212.4,"sim_time_s":2.2}
+Trace of your run (6 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.1794, 0.0283], 'theta_handle': -0.0668}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=2.2 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'later_unreachable'}
+t=2.2 step "pick" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+```
+
+Development scene 63108: failure dropped; scorer: {"attempts_pick":1,"tilt_deg":1.5,"handle_err_deg":16.1,"place_err_mm":22.0,"sim_time_s":9.31}
+Trace of your run (11 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.1211, 0.0276], 'theta_handle': -0.0928}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=6.3 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0413, 'width_from_gap_mm': 37.5, 'planned_width_mm': 38.5, 'track_err_mm': 1.5}
+t=6.3 step "pick" done {'dt': 4.1, 'tcp': [0.1061, 0.0134, 0.0813], 'track_mm': 1.5, 'gap_mm': 41.3}
+t=6.3 step "place" begins
+t=6.9 move_warning {'what': 'move_object', 'worst_ik_mm': 12.9, 'target': [0.1205, 0.0269, 0.074]}
+t=9.3 move_warning {'what': 'move_object', 'worst_ik_mm': 12.8, 'target': [0.02, 0.185, 0.074]}
+t=9.3 check_holding {'ok': False, 'gap_mm': 37.4, 'gap_at_grasp_mm': 41.3, 'margin_mm': 2.9, 'track_mm': 1.2}
+t=9.3 step "place" FAILED: dropped {'dt': 3.01, 'tcp': [0.0076, 0.1743, 0.1045], 'track_mm': 1.2, 'gap_mm': 37.4}
+```
+Budget left: 0 tests, 2 submissions, 2 replies.
