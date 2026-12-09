@@ -1,0 +1,44 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure crash; scorer: {"error":"ValueError('operands could not be broadcast together with shapes (2219,3) (2,) ')"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 40, in run
+    dists = np.linalg.norm(pts - center, axis=1)
+                           ~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (2219,3) (2,) 
+```
+Trace of your run (0 logged events):
+```
+
+```
+
+Practice scene 2: failure crash; scorer: {"error":"ValueError('operands could not be broadcast together with shapes (1664,3) (2,) ')"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 40, in run
+    dists = np.linalg.norm(pts - center, axis=1)
+                           ~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (1664,3) (2,) 
+```
+Trace of your run (0 logged events):
+```
+
+```
+
+Practice scene 3: failure crash; scorer: {"error":"ValueError('operands could not be broadcast together with shapes (1634,3) (2,) ')"}
+Traceback:
+```
+Traceback (most recent call last):
+  File "program.py", line 40, in run
+    dists = np.linalg.norm(pts - center, axis=1)
+                           ~~~~^~~~~~~~
+ValueError: operands could not be broadcast together with shapes (1634,3) (2,) 
+```
+Trace of your run (0 logged events):
+```
+
+```
+Budget left: 9 tests, 5 submissions, 14 replies.
