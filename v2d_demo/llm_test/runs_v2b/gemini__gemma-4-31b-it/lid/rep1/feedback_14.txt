@@ -1,0 +1,82 @@
+No tests left, so this was run as a SUBMIT.
+SUBMIT on the 20 development scenes: 0/20 succeeded.
+Failures: 12 x not_seated, 8 x unreachable
+
+Development scene 61100: failure not_seated; scorer: {"attempts_pick":1,"seat_offset_mm":142.7,"seat_tilt_deg":0.0,"seat_dz_mm":-33.2,"pot_shift_mm":1.7,"sim_time_s":24.49,"aside_err_mm":40.4,"aside_on_table":true}
+Trace of your run (24 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 detected {'pot_center': [0.1484, -0.0886], 'pot_radius': 0.0428}
+t=0.3 step "detect" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_lid" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0235, 'width_from_gap_mm': 23.3, 'planned_width_mm': 24.1, 'track_err_mm': 7.4}
+t=4.4 step "pick_lid" done {'dt': 4.1, 'tcp': [0.1391, -0.0766, 0.0632], 'track_mm': 7.4, 'gap_mm': 23.5}
+t=4.4 step "set_aside" begins
+t=6.8 move_warning {'what': 'move_object', 'worst_ik_mm': 10.7, 'target': [0.2253, 0.0402, 0.0737]}
+t=7.4 move_warning {'what': 'move_object', 'worst_ik_mm': 19.1, 'target': [0.2253, 0.0402, 0.05]}
+t=10.1 lower {'target': [0.2253, 0.0402, 0.0], 'drop_mm': 50.2, 'T': 2.51, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 9.3}
+t=10.6 let_go {'gap_mm': 50.2, 'relaxed': False}
+t=13.3 step "set_aside" done {'dt': 8.91, 'tcp': [-0.0398, 0.1152, 0.1449], 'track_mm': 1.2, 'gap_mm': 17.0}
+t=13.3 step "repick_lid" begins
+t=17.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0238, 'width_from_gap_mm': 23.5, 'planned_width_mm': 24.6, 'track_err_mm': 7.3}
+t=17.4 step "repick_lid" done {'dt': 4.1, 'tcp': [0.2483, 0.0115, 0.0304], 'track_mm': 7.3, 'gap_mm': 23.8}
+t=17.4 step "replace_lid" begins
+t=18.1 move_warning {'what': 'move_object', 'worst_ik_mm': 13.2, 'target': [0.257, 0.0118, 0.0523]}
+t=18.7 move_warning {'what': 'move_object', 'worst_ik_mm': 21.2, 'target': [0.2568, 0.0073, 0.0523]}
+t=19.3 move_warning {'what': 'move_object', 'worst_ik_mm': 21.2, 'target': [0.2568, 0.0073, 0.0518]}
+t=21.0 lower {'target': [0.2568, 0.0073, 0.0223], 'drop_mm': 29.0, 'T': 1.45, 'seated': True, 'offset_mm': [-4.0, -0.0], 'worst_mm': 3.8, 'searches': 0, 'track_mm': 0.4}
+t=21.8 let_go {'gap_mm': 50.3, 'relaxed': True}
+t=24.5 step "replace_lid" done {'dt': 7.08, 'tcp': [-0.04, 0.1154, 0.145], 'track_mm': 1.2, 'gap_mm': 17.0}
+t=24.5 step "verify" begins
+t=24.5 step "verify" FAILED: not_seated {'dt': 0.0, 'tcp': [-0.04, 0.1154, 0.145], 'track_mm': 1.2, 'gap_mm': 17.0}
+```
+
+Development scene 61101: failure unreachable; scorer: {"attempts_pick":1,"seat_offset_mm":139.7,"seat_tilt_deg":0.0,"seat_dz_mm":-29.0,"pot_shift_mm":2.4,"sim_time_s":13.84,"aside_err_mm":34.3,"aside_on_table":true}
+Trace of your run (16 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 detected {'pot_center': [0.1966, -0.0245], 'pot_radius': 0.0445}
+t=0.3 step "detect" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_lid" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0191, 'width_from_gap_mm': 19.7, 'planned_width_mm': 19.6, 'track_err_mm': 6.4}
+t=4.4 step "pick_lid" done {'dt': 4.1, 'tcp': [0.1867, -0.0155, 0.0601], 'track_mm': 6.4, 'gap_mm': 19.1}
+t=4.4 step "set_aside" begins
+t=6.8 move_warning {'what': 'move_object', 'worst_ik_mm': 27.0, 'target': [0.2151, 0.1244, 0.0707]}
+t=7.4 move_warning {'what': 'move_object', 'worst_ik_mm': 27.2, 'target': [0.2151, 0.1244, 0.05]}
+t=8.0 move_warning {'what': 'move_object', 'worst_ik_mm': 9.6, 'target': [0.2151, 0.1244, 0.0496]}
+t=10.6 lower {'target': [0.2151, 0.1244, 0.0], 'drop_mm': 49.3, 'T': 2.46, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 8.8, 'searches': 0, 'track_mm': 8.2}
+t=11.1 let_go {'gap_mm': 45.5, 'relaxed': False}
+t=13.8 step "set_aside" done {'dt': 9.44, 'tcp': [-0.0398, 0.1154, 0.145], 'track_mm': 1.0, 'gap_mm': 17.0}
+t=13.8 step "repick_lid" begins
+t=13.8 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'grasp_unreachable'}
+t=13.8 step "repick_lid" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0398, 0.1154, 0.145], 'track_mm': 1.0, 'gap_mm': 17.0}
+```
+
+Development scene 61102: failure not_seated; scorer: {"attempts_pick":1,"seat_offset_mm":143.1,"seat_tilt_deg":0.0,"seat_dz_mm":-29.3,"pot_shift_mm":0.3,"sim_time_s":24.54,"aside_err_mm":41.8,"aside_on_table":true}
+Trace of your run (23 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 detected {'pot_center': [0.1502, -0.0505], 'pot_radius': 0.0389}
+t=0.3 step "detect" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_lid" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.025, 'width_from_gap_mm': 24.4, 'planned_width_mm': 25.1, 'track_err_mm': 7.1}
+t=4.4 step "pick_lid" done {'dt': 4.1, 'tcp': [0.1382, -0.0384, 0.0604], 'track_mm': 7.1, 'gap_mm': 25.0}
+t=4.4 step "set_aside" begins
+t=7.4 move_warning {'what': 'move_object', 'worst_ik_mm': 5.5, 'target': [0.198, 0.0917, 0.05]}
+t=10.1 lower {'target': [0.198, 0.0917, 0.0], 'drop_mm': 50.1, 'T': 2.51, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 8.1}
+t=10.6 let_go {'gap_mm': 51.1, 'relaxed': False}
+t=13.3 step "set_aside" done {'dt': 8.89, 'tcp': [-0.0397, 0.1151, 0.1448], 'track_mm': 1.2, 'gap_mm': 17.0}
+t=13.3 step "repick_lid" begins
+t=17.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0247, 'width_from_gap_mm': 24.2, 'planned_width_mm': 25.6, 'track_err_mm': 7.9}
+t=17.4 step "repick_lid" done {'dt': 4.1, 'tcp': [0.2287, 0.0675, 0.0307], 'track_mm': 7.9, 'gap_mm': 24.7}
+t=17.4 step "replace_lid" begins
+t=18.2 move_warning {'what': 'move_object', 'worst_ik_mm': 8.4, 'target': [0.2382, 0.0702, 0.0558]}
+t=18.8 move_warning {'what': 'move_object', 'worst_ik_mm': 16.6, 'target': [0.2391, 0.0658, 0.0558]}
+t=19.4 move_warning {'what': 'move_object', 'worst_ik_mm': 15.9, 'target': [0.2391, 0.0658, 0.0553]}
+t=21.0 lower {'target': [0.2391, 0.0658, 0.0258], 'drop_mm': 28.9, 'T': 1.45, 'seated': True, 'offset_mm': [-3.9, -1.0], 'worst_mm': 3.3, 'searches': 0, 'track_mm': 0.4}
+t=21.8 let_go {'gap_mm': 51.3, 'relaxed': True}
+t=24.5 step "replace_lid" done {'dt': 7.15, 'tcp': [-0.0399, 0.1154, 0.145], 'track_mm': 1.1, 'gap_mm': 17.0}
+t=24.5 step "verify" begins
+t=24.5 step "verify" FAILED: not_seated {'dt': 0.0, 'tcp': [-0.0399, 0.1154, 0.145], 'track_mm': 1.1, 'gap_mm': 17.0}
+```
+Budget left: 0 tests, 1 submissions, 1 replies.

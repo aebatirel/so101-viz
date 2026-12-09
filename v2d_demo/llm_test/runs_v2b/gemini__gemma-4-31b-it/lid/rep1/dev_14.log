@@ -1,0 +1,75 @@
+seed 61101: unreachable  seat_offset_mm 139.7 seat_tilt_deg 0.0 aside_err_mm 34.3
+seed 61102: not_seated  seat_offset_mm 143.1 seat_tilt_deg 0.0 aside_err_mm 41.8
+seed 61103: not_seated  seat_offset_mm 139.4 seat_tilt_deg 0.0 aside_err_mm 41.8
+seed 61100: not_seated  seat_offset_mm 142.7 seat_tilt_deg 0.0 aside_err_mm 40.4
+seed 61105: not_seated  seat_offset_mm 147.0 seat_tilt_deg 0.0 aside_err_mm 38.4
+seed 61107: unreachable  seat_offset_mm 146.8 seat_tilt_deg 0.0 aside_err_mm 36.4
+seed 61104: not_seated  seat_offset_mm 136.3 seat_tilt_deg 0.0 aside_err_mm 37.8
+seed 61106: not_seated  seat_offset_mm 139.1 seat_tilt_deg 0.0 aside_err_mm 40.7
+seed 61110: unreachable  seat_offset_mm 152.1 seat_tilt_deg 0.0 aside_err_mm 34.5
+seed 61108: not_seated  seat_offset_mm 141.1 seat_tilt_deg 0.0 aside_err_mm 40.4
+seed 61109: not_seated  seat_offset_mm 139.4 seat_tilt_deg 0.0 aside_err_mm 39.3
+seed 61111: not_seated  seat_offset_mm 138.0 seat_tilt_deg 0.0 aside_err_mm 41.6
+seed 61112: unreachable  seat_offset_mm 146.5 seat_tilt_deg 0.0 aside_err_mm 34.0
+seed 61113: unreachable  seat_offset_mm 147.3 seat_tilt_deg 0.0 aside_err_mm 34.3
+seed 61114: not_seated  seat_offset_mm 148.3 seat_tilt_deg 0.0 aside_err_mm 34.9
+seed 61115: not_seated  seat_offset_mm 135.4 seat_tilt_deg 0.0 aside_err_mm 42.1
+seed 61116: unreachable  seat_offset_mm 147.7 seat_tilt_deg 0.0 aside_err_mm 33.7
+seed 61118: unreachable  seat_offset_mm 0.4 seat_tilt_deg 0.0 aside_err_mm None
+seed 61117: unreachable  seat_offset_mm 164.0 seat_tilt_deg 0.0 aside_err_mm 34.4
+seed 61119: not_seated  seat_offset_mm 141.4 seat_tilt_deg 0.0 aside_err_mm 40.1
+{
+ "task": "lid_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 8,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 12,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": null,
+  "seat_tilt_deg": null,
+  "aside_err_mm": null
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 142.05,
+   "p95": 152.695,
+   "max": 164.0
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 38.4,
+   "p95": 41.83,
+   "max": 42.1
+  }
+ },
+ "sim_time_s_median": 24.145,
+ "wall_s_total": 40.6,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/lid/rep1/program_14.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 61100
+ }
+}
