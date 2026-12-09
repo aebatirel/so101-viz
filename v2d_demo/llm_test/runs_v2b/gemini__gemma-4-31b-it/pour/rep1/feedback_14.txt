@@ -1,0 +1,58 @@
+SUBMIT on the 20 development scenes: 0/20 succeeded.
+Failures: 9 x knocked_target, 5 x dropped_cup, 3 x not_poured, 3 x unreachable
+
+Development scene 60100: failure knocked_target; scorer: {"attempts_pick":1,"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":22.2,"cup_back_err_mm":45.2,"sim_time_s":29.47}
+Trace of your run (19 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 detect {'source_center': [0.1359, 0.0827], 'target_center': [0.2071, -0.0217], 'at_pour': [0.1963, -0.0205, 0.1117], 'az': 1.4666}
+t=0.6 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+t=0.6 step "pick" begins
+t=4.7 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0479, 'width_from_gap_mm': 43.0, 'planned_width_mm': 43.0, 'track_err_mm': 1.0}
+t=4.7 step "pick" done {'dt': 4.1, 'tcp': [0.1331, 0.0602, 0.0499], 'track_mm': 1.0, 'gap_mm': 47.9}
+t=4.7 step "pour" begins
+t=8.4 move_warning {'what': 'move_object', 'worst_ik_mm': 124.1, 'target': [0.136, 0.0818, 0.2]}
+t=10.7 move_warning {'what': 'move_object', 'worst_ik_mm': 80.5, 'target': [0.1696, -0.0587, 0.2]}
+t=12.4 move_warning {'what': 'move_object', 'worst_ik_mm': 93.2, 'target': [0.1696, -0.0587, 0.1122]}
+t=16.4 check_holding {'ok': True, 'gap_mm': 46.9, 'gap_at_grasp_mm': 47.9, 'margin_mm': 7.9, 'track_mm': 1.5}
+t=16.4 step "pour" done {'dt': 11.75, 'tcp': [0.1738, -0.0382, 0.0774], 'track_mm': 1.5, 'gap_mm': 46.9}
+t=16.4 step "return" begins
+t=19.6 move_warning {'what': 'move_object', 'worst_ik_mm': 103.4, 'target': [0.177, -0.0173, 0.2]}
+t=21.6 move_warning {'what': 'move_object', 'worst_ik_mm': 101.1, 'target': [0.1359, 0.0827, 0.2]}
+t=25.6 move_warning {'what': 'move_object', 'worst_ik_mm': 104.0, 'target': [0.1359, 0.0827, 0.0]}
+t=26.3 lower {'target': [0.1359, 0.0827, 0.0], 'drop_mm': 0.1, 'T': 0.5, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.1, 'searches': 0, 'track_mm': 0.3}
+t=26.8 let_go {'gap_mm': 68.7, 'relaxed': False}
+t=29.5 step "return" done {'dt': 13.02, 'tcp': [-0.0397, 0.1151, 0.145], 'track_mm': 1.0, 'gap_mm': 17.0}
+```
+
+Development scene 60101: failure not_poured; scorer: {"attempts_pick":1,"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":11.7,"cup_back_err_mm":8.3,"sim_time_s":29.68}
+Trace of your run (19 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 detect {'source_center': [0.1497, 0.089], 'target_center': [0.1958, -0.0353], 'at_pour': [0.186, -0.0335, 0.1131], 'az': 1.3926}
+t=0.6 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+t=0.6 step "pick" begins
+t=4.7 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0495, 'width_from_gap_mm': 44.3, 'planned_width_mm': 44.0, 'track_err_mm': 0.7}
+t=4.7 step "pick" done {'dt': 4.1, 'tcp': [0.1457, 0.0675, 0.0495], 'track_mm': 0.7, 'gap_mm': 49.5}
+t=4.7 step "pour" begins
+t=8.4 move_warning {'what': 'move_object', 'worst_ik_mm': 112.4, 'target': [0.1497, 0.0886, 0.2]}
+t=10.9 move_warning {'what': 'move_object', 'worst_ik_mm': 88.1, 'target': [0.1552, -0.0705, 0.2]}
+t=12.6 move_warning {'what': 'move_object', 'worst_ik_mm': 99.7, 'target': [0.1552, -0.0705, 0.1139]}
+t=16.6 check_holding {'ok': True, 'gap_mm': 49.9, 'gap_at_grasp_mm': 49.5, 'margin_mm': 9.9, 'track_mm': 1.9}
+t=16.6 step "pour" done {'dt': 11.91, 'tcp': [0.162, -0.0499, 0.0805], 'track_mm': 1.9, 'gap_mm': 49.9}
+t=16.6 step "return" begins
+t=19.7 move_warning {'what': 'move_object', 'worst_ik_mm': 110.9, 'target': [0.166, -0.0285, 0.2]}
+t=21.8 move_warning {'what': 'move_object', 'worst_ik_mm': 90.9, 'target': [0.1497, 0.089, 0.2]}
+t=25.8 move_warning {'what': 'move_object', 'worst_ik_mm': 91.7, 'target': [0.1497, 0.089, 0.0]}
+t=26.5 lower {'target': [0.1497, 0.089, 0.0], 'drop_mm': 0.1, 'T': 0.5, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.1, 'searches': 0, 'track_mm': 8.9}
+t=27.0 let_go {'gap_mm': 69.8, 'relaxed': False}
+t=29.7 step "return" done {'dt': 13.07, 'tcp': [-0.0397, 0.1151, 0.1449], 'track_mm': 1.1, 'gap_mm': 17.0}
+```
+
+Development scene 60102: failure unreachable; scorer: {"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":0.0,"sim_time_s":0.6}
+Trace of your run (2 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 step "perception" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+```
+Budget left: 0 tests, 2 submissions, 1 replies.
