@@ -1,0 +1,47 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure knocked_target; scorer: {"attempts_pick":1,"poured_frac":0.0,"left_frac":0.909,"spilled_frac":0.091,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":171.4,"cup_back_err_mm":6.0,"sim_time_s":29.87}
+Trace of your run (18 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 detect {'source_center': [0.0868, -0.1238], 'target_center': [0.191, -0.0576], 'source_r': 0.0205, 'source_h': 0.0684}
+t=0.6 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+t=0.6 step "pick" begins
+t=4.7 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0479, 'width_from_gap_mm': 42.9, 'planned_width_mm': 41.0, 'track_err_mm': 1.1}
+t=4.7 step "pick" done {'dt': 4.1, 'tcp': [0.076, -0.1071, 0.0506], 'track_mm': 1.1, 'gap_mm': 47.9}
+t=4.7 step "pour" begins
+t=14.2 check_holding {'ok': True, 'gap_mm': 48.3, 'gap_at_grasp_mm': 47.9, 'margin_mm': 11.3, 'track_mm': 20.7}
+t=14.2 step "pour" done {'dt': 9.47, 'tcp': [0.2169, -0.0863, 0.0881], 'track_mm': 20.7, 'gap_mm': 48.3}
+t=14.2 step "return" begins
+t=17.4 move_warning {'what': 'move_object', 'worst_ik_mm': 63.8, 'target': [0.2158, -0.1027, 0.2]}
+t=18.5 move_warning {'what': 'move_object', 'worst_ik_mm': 71.2, 'target': [0.191, -0.0576, 0.2]}
+t=19.5 move_warning {'what': 'move_object', 'worst_ik_mm': 92.5, 'target': [0.191, -0.0576, 0.15]}
+t=21.7 move_warning {'what': 'move_object', 'worst_ik_mm': 98.7, 'target': [0.0868, -0.1238, 0.2123]}
+t=26.0 move_warning {'what': 'move_object', 'worst_ik_mm': 115.1, 'target': [0.0868, -0.1238, 0.0]}
+t=26.7 lower {'target': [0.0868, -0.1238, 0.0], 'drop_mm': 0.1, 'T': 0.5, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.1, 'searches': 0, 'track_mm': 2.4}
+t=27.2 let_go {'gap_mm': 66.8, 'relaxed': False}
+t=29.9 step "return" done {'dt': 15.7, 'tcp': [-0.0415, 0.1145, 0.145], 'track_mm': 2.6, 'gap_mm': 17.0}
+```
+
+Practice scene 2: failure unreachable; scorer: {"attempts_pick":1,"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":0.0,"sim_time_s":0.6}
+Trace of your run (6 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 detect {'source_center': [0.1741, 0.0332], 'target_center': [0.1952, -0.0914], 'source_r': 0.0222, 'source_h': 0.0692}
+t=0.6 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+t=0.6 step "pick" begins
+t=0.6 pick {'attempt': 0, 'failure': 'unreachable', 'reason': None}
+t=0.6 step "pick" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+```
+
+Practice scene 3: failure unreachable; scorer: {"attempts_pick":1,"poured_frac":0.0,"left_frac":1.0,"spilled_frac":0.0,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":0.0,"cup_back_err_mm":0.0,"sim_time_s":0.6}
+Trace of your run (6 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 detect {'source_center': [0.1317, 0.1104], 'target_center': [0.1907, 0.0051], 'source_r': 0.021, 'source_h': 0.0621}
+t=0.6 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+t=0.6 step "pick" begins
+t=0.6 pick {'attempt': 0, 'failure': 'unreachable', 'reason': None}
+t=0.6 step "pick" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+```
+Budget left: 4 tests, 5 submissions, 9 replies.
