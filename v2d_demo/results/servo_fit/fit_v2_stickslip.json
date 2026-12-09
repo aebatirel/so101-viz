@@ -1,0 +1,1378 @@
+{
+ "stage": "stickslip",
+ "base": "results/servo_fit/fit_v1.json",
+ "fit_runs": [
+  "20261208_213903",
+  "20261208_215926",
+  "20261208_224859",
+  "20261208_225933",
+  "20261208_233458"
+ ],
+ "test_runs": [
+  "20261208_225243",
+  "20261208_230745",
+  "20261208_233617",
+  "20261208_224421",
+  "20261208_230038"
+ ],
+ "fitted": {
+  "fs_pan": 0.1227,
+  "fs_lift": 0.1064,
+  "fs_elbow": 0.1042,
+  "fs_wflex": 0.0806,
+  "fs_wroll": 0.0791,
+  "v_stick": 0.043
+ },
+ "params": {
+  "profile": true,
+  "kp_scale": [
+   0.9357142309299205,
+   0.9415790083376032,
+   0.979534280955471,
+   1.17994927458236,
+   0.919035620652386,
+   1.0
+  ],
+  "damping": [
+   0.6088894771091821,
+   0.6088894771091821,
+   0.6088894771091821,
+   0.6088894771091821,
+   0.6088894771091821,
+   null
+  ],
+  "frictionloss": [
+   0.05697983197513724,
+   0.05697983197513724,
+   0.05697983197513724,
+   0.05697983197513724,
+   0.05697983197513724,
+   null
+  ],
+  "force_scale": 1.0,
+  "payload_kg": 0.011483194281441223,
+  "deadband_ticks": 0,
+  "lag_steps": 0,
+  "v_scale": 1.4060337835676129,
+  "a_scale": 0.9734687505406702,
+  "fs": [
+   0.12269332474205188,
+   0.10637400502247979,
+   0.10415768050217358,
+   0.08064258654899864,
+   0.07909233565143756,
+   null
+  ],
+  "v_stick": 0.04299689437998486
+ },
+ "loss_fit": 1.3178,
+ "evals": 300,
+ "seconds": 216,
+ "code_version": "fd2dc1a",
+ "models": {
+  "official": {
+   "fit": {
+    "20261208_213903": {
+     "rms_deg": {
+      "shoulder_pan": 0.175,
+      "shoulder_lift": 1.254,
+      "elbow_flex": 0.807,
+      "wrist_flex": 0.122,
+      "wrist_roll": 0.59
+     },
+     "max_deg": {
+      "shoulder_pan": 0.81,
+      "shoulder_lift": 4.62,
+      "elbow_flex": 3.0,
+      "wrist_flex": 0.68,
+      "wrist_roll": 2.35
+     },
+     "mean_rms_deg": 0.59,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0255,
+      "shoulder_lift": 0.0626,
+      "elbow_flex": 0.0725,
+      "wrist_flex": 0.0514,
+      "wrist_roll": 0.0417
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0679,
+      "shoulder_lift": 0.0956,
+      "elbow_flex": 0.0802,
+      "wrist_flex": 0.0761,
+      "wrist_roll": 0.0422
+     },
+     "shake_err_deg": 0.0217
+    },
+    "20261208_215926": {
+     "rms_deg": {
+      "shoulder_pan": 0.206,
+      "shoulder_lift": 1.092,
+      "elbow_flex": 0.866,
+      "wrist_flex": 0.115,
+      "wrist_roll": 0.669
+     },
+     "max_deg": {
+      "shoulder_pan": 0.96,
+      "shoulder_lift": 4.2,
+      "elbow_flex": 3.07,
+      "wrist_flex": 0.49,
+      "wrist_roll": 2.49
+     },
+     "mean_rms_deg": 0.59,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0241,
+      "shoulder_lift": 0.0414,
+      "elbow_flex": 0.0628,
+      "wrist_flex": 0.0391,
+      "wrist_roll": 0.0427
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0759,
+      "shoulder_lift": 0.0592,
+      "elbow_flex": 0.0707,
+      "wrist_flex": 0.0644,
+      "wrist_roll": 0.0508
+     },
+     "shake_err_deg": 0.0222
+    },
+    "20261208_224859": {
+     "rms_deg": {
+      "shoulder_pan": 0.2,
+      "shoulder_lift": 1.183,
+      "elbow_flex": 0.74,
+      "wrist_flex": 0.113,
+      "wrist_roll": 0.647
+     },
+     "max_deg": {
+      "shoulder_pan": 0.97,
+      "shoulder_lift": 4.64,
+      "elbow_flex": 2.69,
+      "wrist_flex": 0.51,
+      "wrist_roll": 2.47
+     },
+     "mean_rms_deg": 0.576,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0237,
+      "shoulder_lift": 0.0476,
+      "elbow_flex": 0.051,
+      "wrist_flex": 0.0421,
+      "wrist_roll": 0.0402
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0765,
+      "shoulder_lift": 0.0835,
+      "elbow_flex": 0.0723,
+      "wrist_flex": 0.0636,
+      "wrist_roll": 0.0468
+     },
+     "shake_err_deg": 0.0276
+    },
+    "20261208_225933": {
+     "rms_deg": {
+      "shoulder_pan": 0.581,
+      "shoulder_lift": 3.439,
+      "elbow_flex": 1.723,
+      "wrist_flex": 0.19,
+      "wrist_roll": 2.129
+     },
+     "max_deg": {
+      "shoulder_pan": 2.39,
+      "shoulder_lift": 12.64,
+      "elbow_flex": 6.02,
+      "wrist_flex": 0.63,
+      "wrist_roll": 8.05
+     },
+     "mean_rms_deg": 1.612,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0442,
+      "shoulder_lift": 0.0667,
+      "elbow_flex": 0.1038,
+      "wrist_flex": 0.1049,
+      "wrist_roll": 0.0658
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0823,
+      "shoulder_lift": 0.1375,
+      "elbow_flex": 0.1487,
+      "wrist_flex": 0.1098,
+      "wrist_roll": 0.159
+     },
+     "shake_err_deg": 0.0504
+    },
+    "20261208_233458": {
+     "rms_deg": {
+      "shoulder_pan": 0.674,
+      "shoulder_lift": 2.655,
+      "elbow_flex": 1.74,
+      "wrist_flex": 0.205,
+      "wrist_roll": 2.138
+     },
+     "max_deg": {
+      "shoulder_pan": 2.71,
+      "shoulder_lift": 9.17,
+      "elbow_flex": 5.73,
+      "wrist_flex": 0.62,
+      "wrist_roll": 7.77
+     },
+     "mean_rms_deg": 1.482,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0567,
+      "shoulder_lift": 0.0689,
+      "elbow_flex": 0.1065,
+      "wrist_flex": 0.1111,
+      "wrist_roll": 0.0883
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0796,
+      "shoulder_lift": 0.1196,
+      "elbow_flex": 0.1613,
+      "wrist_flex": 0.1216,
+      "wrist_roll": 0.1592
+     },
+     "shake_err_deg": 0.042
+    }
+   },
+   "test": {
+    "20261208_225243": {
+     "rms_deg": {
+      "shoulder_pan": 0.185,
+      "shoulder_lift": 1.036,
+      "elbow_flex": 0.678,
+      "wrist_flex": 0.111,
+      "wrist_roll": 0.69
+     },
+     "max_deg": {
+      "shoulder_pan": 0.72,
+      "shoulder_lift": 3.48,
+      "elbow_flex": 2.18,
+      "wrist_flex": 0.47,
+      "wrist_roll": 2.4
+     },
+     "mean_rms_deg": 0.54,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.026,
+      "shoulder_lift": 0.0341,
+      "elbow_flex": 0.0411,
+      "wrist_flex": 0.0423,
+      "wrist_roll": 0.0404
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0862,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.0807,
+      "wrist_flex": 0.0611,
+      "wrist_roll": 0.0429
+     },
+     "shake_err_deg": 0.0299
+    },
+    "20261208_230745": {
+     "rms_deg": {
+      "shoulder_pan": 0.577,
+      "shoulder_lift": 3.931,
+      "elbow_flex": 1.974,
+      "wrist_flex": 0.174,
+      "wrist_roll": 2.133
+     },
+     "max_deg": {
+      "shoulder_pan": 2.35,
+      "shoulder_lift": 14.53,
+      "elbow_flex": 6.92,
+      "wrist_flex": 0.53,
+      "wrist_roll": 7.83
+     },
+     "mean_rms_deg": 1.758,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0495,
+      "shoulder_lift": 0.0746,
+      "elbow_flex": 0.114,
+      "wrist_flex": 0.1135,
+      "wrist_roll": 0.077
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0732,
+      "shoulder_lift": 0.1755,
+      "elbow_flex": 0.1657,
+      "wrist_flex": 0.1137,
+      "wrist_roll": 0.1551
+     },
+     "shake_err_deg": 0.0509
+    },
+    "20261208_233617": {
+     "rms_deg": {
+      "shoulder_pan": 0.696,
+      "shoulder_lift": 3.468,
+      "elbow_flex": 1.983,
+      "wrist_flex": 0.18,
+      "wrist_roll": 2.074
+     },
+     "max_deg": {
+      "shoulder_pan": 3.03,
+      "shoulder_lift": 12.75,
+      "elbow_flex": 6.42,
+      "wrist_flex": 0.55,
+      "wrist_roll": 8.05
+     },
+     "mean_rms_deg": 1.68,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0384,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.1051,
+      "wrist_flex": 0.1104,
+      "wrist_roll": 0.0696
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0656,
+      "shoulder_lift": 0.137,
+      "elbow_flex": 0.1492,
+      "wrist_flex": 0.1133,
+      "wrist_roll": 0.1573
+     },
+     "shake_err_deg": 0.0473
+    },
+    "20261208_224421": {
+     "rms_deg": {
+      "shoulder_pan": 0.107,
+      "shoulder_lift": 1.068,
+      "elbow_flex": 0.67,
+      "wrist_flex": 0.092,
+      "wrist_roll": 0.847
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 3.05,
+      "elbow_flex": 1.96,
+      "wrist_flex": 0.34,
+      "wrist_roll": 2.43
+     },
+     "mean_rms_deg": 0.557,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0195,
+      "shoulder_lift": 0.0383,
+      "elbow_flex": 0.0368,
+      "wrist_flex": 0.0336,
+      "wrist_roll": 0.0407
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0994,
+      "shoulder_lift": 0.0573,
+      "elbow_flex": 0.0713,
+      "wrist_flex": 0.0513,
+      "wrist_roll": 0.0435
+     },
+     "shake_err_deg": 0.0308
+    },
+    "20261208_230038": {
+     "rms_deg": {
+      "shoulder_pan": 1.252,
+      "shoulder_lift": 5.283,
+      "elbow_flex": 3.681,
+      "wrist_flex": 0.133,
+      "wrist_roll": 2.981
+     },
+     "max_deg": {
+      "shoulder_pan": 2.57,
+      "shoulder_lift": 12.32,
+      "elbow_flex": 8.33,
+      "wrist_flex": 0.28,
+      "wrist_roll": 6.35
+     },
+     "mean_rms_deg": 2.666,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_err_deg": 0.0
+    }
+   }
+  },
+  "caps": {
+   "fit": {
+    "20261208_213903": {
+     "rms_deg": {
+      "shoulder_pan": 0.101,
+      "shoulder_lift": 0.356,
+      "elbow_flex": 0.212,
+      "wrist_flex": 0.109,
+      "wrist_roll": 0.068
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 1.32,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.51,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.169,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0241,
+      "shoulder_lift": 0.0637,
+      "elbow_flex": 0.076,
+      "wrist_flex": 0.0498,
+      "wrist_roll": 0.0428
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0679,
+      "shoulder_lift": 0.0956,
+      "elbow_flex": 0.0802,
+      "wrist_flex": 0.0761,
+      "wrist_roll": 0.0422
+     },
+     "shake_err_deg": 0.0214
+    },
+    "20261208_215926": {
+     "rms_deg": {
+      "shoulder_pan": 0.108,
+      "shoulder_lift": 0.28,
+      "elbow_flex": 1.084,
+      "wrist_flex": 0.112,
+      "wrist_roll": 0.097
+     },
+     "max_deg": {
+      "shoulder_pan": 0.57,
+      "shoulder_lift": 0.99,
+      "elbow_flex": 3.78,
+      "wrist_flex": 0.49,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.336,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0285,
+      "shoulder_lift": 0.0385,
+      "elbow_flex": 0.0741,
+      "wrist_flex": 0.0412,
+      "wrist_roll": 0.0386
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0759,
+      "shoulder_lift": 0.0592,
+      "elbow_flex": 0.0707,
+      "wrist_flex": 0.0644,
+      "wrist_roll": 0.0508
+     },
+     "shake_err_deg": 0.0214
+    },
+    "20261208_224859": {
+     "rms_deg": {
+      "shoulder_pan": 0.097,
+      "shoulder_lift": 0.339,
+      "elbow_flex": 0.232,
+      "wrist_flex": 0.102,
+      "wrist_roll": 0.086
+     },
+     "max_deg": {
+      "shoulder_pan": 0.49,
+      "shoulder_lift": 1.24,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.42,
+      "wrist_roll": 0.36
+     },
+     "mean_rms_deg": 0.171,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0255,
+      "shoulder_lift": 0.0485,
+      "elbow_flex": 0.0499,
+      "wrist_flex": 0.0411,
+      "wrist_roll": 0.0434
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0765,
+      "shoulder_lift": 0.0835,
+      "elbow_flex": 0.0723,
+      "wrist_flex": 0.0636,
+      "wrist_roll": 0.0468
+     },
+     "shake_err_deg": 0.0269
+    },
+    "20261208_225933": {
+     "rms_deg": {
+      "shoulder_pan": 0.111,
+      "shoulder_lift": 0.545,
+      "elbow_flex": 0.404,
+      "wrist_flex": 0.126,
+      "wrist_roll": 0.333
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 2.82,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 1.89
+     },
+     "mean_rms_deg": 0.304,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0646,
+      "shoulder_lift": 0.1063,
+      "elbow_flex": 0.1181,
+      "wrist_flex": 0.1135,
+      "wrist_roll": 0.1417
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0823,
+      "shoulder_lift": 0.1375,
+      "elbow_flex": 0.1487,
+      "wrist_flex": 0.1098,
+      "wrist_roll": 0.159
+     },
+     "shake_err_deg": 0.0201
+    },
+    "20261208_233458": {
+     "rms_deg": {
+      "shoulder_pan": 0.111,
+      "shoulder_lift": 0.5,
+      "elbow_flex": 0.545,
+      "wrist_flex": 0.11,
+      "wrist_roll": 0.303
+     },
+     "max_deg": {
+      "shoulder_pan": 0.29,
+      "shoulder_lift": 2.44,
+      "elbow_flex": 2.09,
+      "wrist_flex": 0.38,
+      "wrist_roll": 1.75
+     },
+     "mean_rms_deg": 0.314,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0671,
+      "shoulder_lift": 0.0886,
+      "elbow_flex": 0.1208,
+      "wrist_flex": 0.1166,
+      "wrist_roll": 0.1334
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0796,
+      "shoulder_lift": 0.1196,
+      "elbow_flex": 0.1613,
+      "wrist_flex": 0.1216,
+      "wrist_roll": 0.1592
+     },
+     "shake_err_deg": 0.023
+    }
+   },
+   "test": {
+    "20261208_225243": {
+     "rms_deg": {
+      "shoulder_pan": 0.102,
+      "shoulder_lift": 0.319,
+      "elbow_flex": 0.262,
+      "wrist_flex": 0.099,
+      "wrist_roll": 0.09
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.92,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 0.3
+     },
+     "mean_rms_deg": 0.174,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0292,
+      "shoulder_lift": 0.0322,
+      "elbow_flex": 0.0402,
+      "wrist_flex": 0.0444,
+      "wrist_roll": 0.037
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0862,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.0807,
+      "wrist_flex": 0.0611,
+      "wrist_roll": 0.0429
+     },
+     "shake_err_deg": 0.0301
+    },
+    "20261208_230745": {
+     "rms_deg": {
+      "shoulder_pan": 0.115,
+      "shoulder_lift": 0.686,
+      "elbow_flex": 0.417,
+      "wrist_flex": 0.107,
+      "wrist_roll": 0.341
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 3.8,
+      "elbow_flex": 1.31,
+      "wrist_flex": 0.44,
+      "wrist_roll": 1.92
+     },
+     "mean_rms_deg": 0.333,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0695,
+      "shoulder_lift": 0.1522,
+      "elbow_flex": 0.1387,
+      "wrist_flex": 0.1233,
+      "wrist_roll": 0.1345
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0732,
+      "shoulder_lift": 0.1755,
+      "elbow_flex": 0.1657,
+      "wrist_flex": 0.1137,
+      "wrist_roll": 0.1551
+     },
+     "shake_err_deg": 0.0168
+    },
+    "20261208_233617": {
+     "rms_deg": {
+      "shoulder_pan": 0.108,
+      "shoulder_lift": 0.558,
+      "elbow_flex": 0.577,
+      "wrist_flex": 0.107,
+      "wrist_roll": 0.298
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 3.09,
+      "elbow_flex": 2.26,
+      "wrist_flex": 0.44,
+      "wrist_roll": 1.72
+     },
+     "mean_rms_deg": 0.33,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0563,
+      "shoulder_lift": 0.1083,
+      "elbow_flex": 0.1211,
+      "wrist_flex": 0.1176,
+      "wrist_roll": 0.14
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0656,
+      "shoulder_lift": 0.137,
+      "elbow_flex": 0.1492,
+      "wrist_flex": 0.1133,
+      "wrist_roll": 0.1573
+     },
+     "shake_err_deg": 0.0175
+    },
+    "20261208_224421": {
+     "rms_deg": {
+      "shoulder_pan": 0.104,
+      "shoulder_lift": 0.269,
+      "elbow_flex": 0.239,
+      "wrist_flex": 0.091,
+      "wrist_roll": 0.1
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 0.82,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.33,
+      "wrist_roll": 0.32
+     },
+     "mean_rms_deg": 0.16,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0192,
+      "shoulder_lift": 0.0328,
+      "elbow_flex": 0.0378,
+      "wrist_flex": 0.0373,
+      "wrist_roll": 0.0411
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0994,
+      "shoulder_lift": 0.0573,
+      "elbow_flex": 0.0713,
+      "wrist_flex": 0.0513,
+      "wrist_roll": 0.0435
+     },
+     "shake_err_deg": 0.0309
+    },
+    "20261208_230038": {
+     "rms_deg": {
+      "shoulder_pan": 0.112,
+      "shoulder_lift": 0.345,
+      "elbow_flex": 0.45,
+      "wrist_flex": 0.075,
+      "wrist_roll": 0.208
+     },
+     "max_deg": {
+      "shoulder_pan": 0.24,
+      "shoulder_lift": 0.96,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.2,
+      "wrist_roll": 0.66
+     },
+     "mean_rms_deg": 0.238,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_err_deg": 0.0
+    }
+   }
+  },
+  "tracking_fit": {
+   "fit": {
+    "20261208_213903": {
+     "rms_deg": {
+      "shoulder_pan": 0.103,
+      "shoulder_lift": 0.35,
+      "elbow_flex": 0.208,
+      "wrist_flex": 0.112,
+      "wrist_roll": 0.068
+     },
+     "max_deg": {
+      "shoulder_pan": 0.32,
+      "shoulder_lift": 1.41,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.59,
+      "wrist_roll": 0.32
+     },
+     "mean_rms_deg": 0.168,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0254,
+      "shoulder_lift": 0.0621,
+      "elbow_flex": 0.0758,
+      "wrist_flex": 0.0475,
+      "wrist_roll": 0.0405
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0679,
+      "shoulder_lift": 0.0956,
+      "elbow_flex": 0.0802,
+      "wrist_flex": 0.0761,
+      "wrist_roll": 0.0422
+     },
+     "shake_err_deg": 0.0221
+    },
+    "20261208_215926": {
+     "rms_deg": {
+      "shoulder_pan": 0.106,
+      "shoulder_lift": 0.268,
+      "elbow_flex": 1.115,
+      "wrist_flex": 0.107,
+      "wrist_roll": 0.08
+     },
+     "max_deg": {
+      "shoulder_pan": 0.57,
+      "shoulder_lift": 1.05,
+      "elbow_flex": 3.86,
+      "wrist_flex": 0.49,
+      "wrist_roll": 0.23
+     },
+     "mean_rms_deg": 0.335,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0262,
+      "shoulder_lift": 0.0404,
+      "elbow_flex": 0.0778,
+      "wrist_flex": 0.0384,
+      "wrist_roll": 0.0423
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0759,
+      "shoulder_lift": 0.0592,
+      "elbow_flex": 0.0707,
+      "wrist_flex": 0.0644,
+      "wrist_roll": 0.0508
+     },
+     "shake_err_deg": 0.022
+    },
+    "20261208_224859": {
+     "rms_deg": {
+      "shoulder_pan": 0.1,
+      "shoulder_lift": 0.326,
+      "elbow_flex": 0.225,
+      "wrist_flex": 0.104,
+      "wrist_roll": 0.065
+     },
+     "max_deg": {
+      "shoulder_pan": 0.49,
+      "shoulder_lift": 1.25,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.42,
+      "wrist_roll": 0.22
+     },
+     "mean_rms_deg": 0.164,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0241,
+      "shoulder_lift": 0.0471,
+      "elbow_flex": 0.0532,
+      "wrist_flex": 0.0426,
+      "wrist_roll": 0.039
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0765,
+      "shoulder_lift": 0.0835,
+      "elbow_flex": 0.0723,
+      "wrist_flex": 0.0636,
+      "wrist_roll": 0.0468
+     },
+     "shake_err_deg": 0.0273
+    },
+    "20261208_225933": {
+     "rms_deg": {
+      "shoulder_pan": 0.104,
+      "shoulder_lift": 0.494,
+      "elbow_flex": 0.383,
+      "wrist_flex": 0.128,
+      "wrist_roll": 0.135
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 2.39,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 0.68
+     },
+     "mean_rms_deg": 0.249,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0721,
+      "shoulder_lift": 0.1192,
+      "elbow_flex": 0.1225,
+      "wrist_flex": 0.1112,
+      "wrist_roll": 0.1673
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0823,
+      "shoulder_lift": 0.1375,
+      "elbow_flex": 0.1487,
+      "wrist_flex": 0.1098,
+      "wrist_roll": 0.159
+     },
+     "shake_err_deg": 0.0129
+    },
+    "20261208_233458": {
+     "rms_deg": {
+      "shoulder_pan": 0.094,
+      "shoulder_lift": 0.417,
+      "elbow_flex": 0.504,
+      "wrist_flex": 0.118,
+      "wrist_roll": 0.119
+     },
+     "max_deg": {
+      "shoulder_pan": 0.33,
+      "shoulder_lift": 1.47,
+      "elbow_flex": 2.09,
+      "wrist_flex": 0.34,
+      "wrist_roll": 0.55
+     },
+     "mean_rms_deg": 0.25,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0659,
+      "shoulder_lift": 0.0947,
+      "elbow_flex": 0.1247,
+      "wrist_flex": 0.119,
+      "wrist_roll": 0.1589
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0796,
+      "shoulder_lift": 0.1196,
+      "elbow_flex": 0.1613,
+      "wrist_flex": 0.1216,
+      "wrist_roll": 0.1592
+     },
+     "shake_err_deg": 0.0157
+    }
+   },
+   "test": {
+    "20261208_225243": {
+     "rms_deg": {
+      "shoulder_pan": 0.097,
+      "shoulder_lift": 0.311,
+      "elbow_flex": 0.256,
+      "wrist_flex": 0.098,
+      "wrist_roll": 0.076
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.92,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.168,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0328,
+      "shoulder_lift": 0.0338,
+      "elbow_flex": 0.0438,
+      "wrist_flex": 0.0453,
+      "wrist_roll": 0.0354
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0862,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.0807,
+      "wrist_flex": 0.0611,
+      "wrist_roll": 0.0429
+     },
+     "shake_err_deg": 0.0285
+    },
+    "20261208_230745": {
+     "rms_deg": {
+      "shoulder_pan": 0.11,
+      "shoulder_lift": 0.549,
+      "elbow_flex": 0.436,
+      "wrist_flex": 0.111,
+      "wrist_roll": 0.148
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 2.38,
+      "elbow_flex": 1.34,
+      "wrist_flex": 0.44,
+      "wrist_roll": 0.75
+     },
+     "mean_rms_deg": 0.271,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0712,
+      "shoulder_lift": 0.164,
+      "elbow_flex": 0.1414,
+      "wrist_flex": 0.1218,
+      "wrist_roll": 0.1618
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0732,
+      "shoulder_lift": 0.1755,
+      "elbow_flex": 0.1657,
+      "wrist_flex": 0.1137,
+      "wrist_roll": 0.1551
+     },
+     "shake_err_deg": 0.0105
+    },
+    "20261208_233617": {
+     "rms_deg": {
+      "shoulder_pan": 0.105,
+      "shoulder_lift": 0.48,
+      "elbow_flex": 0.528,
+      "wrist_flex": 0.108,
+      "wrist_roll": 0.178
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 1.87,
+      "elbow_flex": 2.26,
+      "wrist_flex": 0.45,
+      "wrist_roll": 0.98
+     },
+     "mean_rms_deg": 0.28,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0583,
+      "shoulder_lift": 0.1189,
+      "elbow_flex": 0.1271,
+      "wrist_flex": 0.1193,
+      "wrist_roll": 0.1671
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0656,
+      "shoulder_lift": 0.137,
+      "elbow_flex": 0.1492,
+      "wrist_flex": 0.1133,
+      "wrist_roll": 0.1573
+     },
+     "shake_err_deg": 0.0127
+    },
+    "20261208_224421": {
+     "rms_deg": {
+      "shoulder_pan": 0.102,
+      "shoulder_lift": 0.253,
+      "elbow_flex": 0.228,
+      "wrist_flex": 0.086,
+      "wrist_roll": 0.081
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 0.82,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.25,
+      "wrist_roll": 0.23
+     },
+     "mean_rms_deg": 0.15,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0191,
+      "shoulder_lift": 0.0361,
+      "elbow_flex": 0.038,
+      "wrist_flex": 0.0384,
+      "wrist_roll": 0.0393
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0994,
+      "shoulder_lift": 0.0573,
+      "elbow_flex": 0.0713,
+      "wrist_flex": 0.0513,
+      "wrist_roll": 0.0435
+     },
+     "shake_err_deg": 0.0304
+    },
+    "20261208_230038": {
+     "rms_deg": {
+      "shoulder_pan": 0.115,
+      "shoulder_lift": 0.119,
+      "elbow_flex": 0.488,
+      "wrist_flex": 0.08,
+      "wrist_roll": 0.112
+     },
+     "max_deg": {
+      "shoulder_pan": 0.24,
+      "shoulder_lift": 0.27,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.2,
+      "wrist_roll": 0.27
+     },
+     "mean_rms_deg": 0.183,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_err_deg": 0.0
+    }
+   }
+  },
+  "fitted": {
+   "fit": {
+    "20261208_213903": {
+     "rms_deg": {
+      "shoulder_pan": 0.114,
+      "shoulder_lift": 0.346,
+      "elbow_flex": 0.202,
+      "wrist_flex": 0.113,
+      "wrist_roll": 0.073
+     },
+     "max_deg": {
+      "shoulder_pan": 0.48,
+      "shoulder_lift": 1.41,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.59,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.17,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0665,
+      "shoulder_lift": 0.0904,
+      "elbow_flex": 0.0905,
+      "wrist_flex": 0.0544,
+      "wrist_roll": 0.0402
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0679,
+      "shoulder_lift": 0.0956,
+      "elbow_flex": 0.0802,
+      "wrist_flex": 0.0761,
+      "wrist_roll": 0.0422
+     },
+     "shake_err_deg": 0.0081
+    },
+    "20261208_215926": {
+     "rms_deg": {
+      "shoulder_pan": 0.127,
+      "shoulder_lift": 0.255,
+      "elbow_flex": 1.115,
+      "wrist_flex": 0.111,
+      "wrist_roll": 0.086
+     },
+     "max_deg": {
+      "shoulder_pan": 0.57,
+      "shoulder_lift": 1.05,
+      "elbow_flex": 3.87,
+      "wrist_flex": 0.49,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.339,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0586,
+      "shoulder_lift": 0.0693,
+      "elbow_flex": 0.0908,
+      "wrist_flex": 0.0494,
+      "wrist_roll": 0.0441
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0759,
+      "shoulder_lift": 0.0592,
+      "elbow_flex": 0.0707,
+      "wrist_flex": 0.0644,
+      "wrist_roll": 0.0508
+     },
+     "shake_err_deg": 0.0139
+    },
+    "20261208_224859": {
+     "rms_deg": {
+      "shoulder_pan": 0.116,
+      "shoulder_lift": 0.325,
+      "elbow_flex": 0.211,
+      "wrist_flex": 0.105,
+      "wrist_roll": 0.066
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 1.25,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.5,
+      "wrist_roll": 0.22
+     },
+     "mean_rms_deg": 0.165,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.069,
+      "shoulder_lift": 0.0692,
+      "elbow_flex": 0.0678,
+      "wrist_flex": 0.0471,
+      "wrist_roll": 0.0409
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0765,
+      "shoulder_lift": 0.0835,
+      "elbow_flex": 0.0723,
+      "wrist_flex": 0.0636,
+      "wrist_roll": 0.0468
+     },
+     "shake_err_deg": 0.0097
+    },
+    "20261208_225933": {
+     "rms_deg": {
+      "shoulder_pan": 0.135,
+      "shoulder_lift": 0.478,
+      "elbow_flex": 0.371,
+      "wrist_flex": 0.13,
+      "wrist_roll": 0.138
+     },
+     "max_deg": {
+      "shoulder_pan": 0.48,
+      "shoulder_lift": 2.39,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.5,
+      "wrist_roll": 0.68
+     },
+     "mean_rms_deg": 0.25,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0907,
+      "shoulder_lift": 0.1356,
+      "elbow_flex": 0.1401,
+      "wrist_flex": 0.1196,
+      "wrist_roll": 0.1677
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0823,
+      "shoulder_lift": 0.1375,
+      "elbow_flex": 0.1487,
+      "wrist_flex": 0.1098,
+      "wrist_roll": 0.159
+     },
+     "shake_err_deg": 0.0075
+    },
+    "20261208_233458": {
+     "rms_deg": {
+      "shoulder_pan": 0.14,
+      "shoulder_lift": 0.42,
+      "elbow_flex": 0.497,
+      "wrist_flex": 0.128,
+      "wrist_roll": 0.117
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 1.47,
+      "elbow_flex": 2.09,
+      "wrist_flex": 0.38,
+      "wrist_roll": 0.55
+     },
+     "mean_rms_deg": 0.26,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.09,
+      "shoulder_lift": 0.1156,
+      "elbow_flex": 0.1448,
+      "wrist_flex": 0.1262,
+      "wrist_roll": 0.1622
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0796,
+      "shoulder_lift": 0.1196,
+      "elbow_flex": 0.1613,
+      "wrist_flex": 0.1216,
+      "wrist_roll": 0.1592
+     },
+     "shake_err_deg": 0.0077
+    }
+   },
+   "test": {
+    "20261208_225243": {
+     "rms_deg": {
+      "shoulder_pan": 0.119,
+      "shoulder_lift": 0.307,
+      "elbow_flex": 0.239,
+      "wrist_flex": 0.097,
+      "wrist_roll": 0.075
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.91,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.167,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0613,
+      "shoulder_lift": 0.0693,
+      "elbow_flex": 0.0686,
+      "wrist_flex": 0.048,
+      "wrist_roll": 0.0393
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0862,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.0807,
+      "wrist_flex": 0.0611,
+      "wrist_roll": 0.0429
+     },
+     "shake_err_deg": 0.0121
+    },
+    "20261208_230745": {
+     "rms_deg": {
+      "shoulder_pan": 0.124,
+      "shoulder_lift": 0.543,
+      "elbow_flex": 0.422,
+      "wrist_flex": 0.115,
+      "wrist_roll": 0.108
+     },
+     "max_deg": {
+      "shoulder_pan": 0.57,
+      "shoulder_lift": 2.39,
+      "elbow_flex": 1.34,
+      "wrist_flex": 0.38,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.262,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0947,
+      "shoulder_lift": 0.1738,
+      "elbow_flex": 0.1632,
+      "wrist_flex": 0.13,
+      "wrist_roll": 0.1629
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0732,
+      "shoulder_lift": 0.1755,
+      "elbow_flex": 0.1657,
+      "wrist_flex": 0.1137,
+      "wrist_roll": 0.1551
+     },
+     "shake_err_deg": 0.01
+    },
+    "20261208_233617": {
+     "rms_deg": {
+      "shoulder_pan": 0.134,
+      "shoulder_lift": 0.475,
+      "elbow_flex": 0.526,
+      "wrist_flex": 0.115,
+      "wrist_roll": 0.183
+     },
+     "max_deg": {
+      "shoulder_pan": 0.56,
+      "shoulder_lift": 1.95,
+      "elbow_flex": 2.26,
+      "wrist_flex": 0.44,
+      "wrist_roll": 1.06
+     },
+     "mean_rms_deg": 0.287,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0794,
+      "shoulder_lift": 0.1362,
+      "elbow_flex": 0.145,
+      "wrist_flex": 0.1255,
+      "wrist_roll": 0.1671
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0656,
+      "shoulder_lift": 0.137,
+      "elbow_flex": 0.1492,
+      "wrist_flex": 0.1133,
+      "wrist_roll": 0.1573
+     },
+     "shake_err_deg": 0.0082
+    },
+    "20261208_224421": {
+     "rms_deg": {
+      "shoulder_pan": 0.114,
+      "shoulder_lift": 0.254,
+      "elbow_flex": 0.224,
+      "wrist_flex": 0.092,
+      "wrist_roll": 0.08
+     },
+     "max_deg": {
+      "shoulder_pan": 0.48,
+      "shoulder_lift": 0.82,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.33,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.153,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0207,
+      "shoulder_lift": 0.0562,
+      "elbow_flex": 0.0582,
+      "wrist_flex": 0.0448,
+      "wrist_roll": 0.0409
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0994,
+      "shoulder_lift": 0.0573,
+      "elbow_flex": 0.0713,
+      "wrist_flex": 0.0513,
+      "wrist_roll": 0.0435
+     },
+     "shake_err_deg": 0.0204
+    },
+    "20261208_230038": {
+     "rms_deg": {
+      "shoulder_pan": 0.122,
+      "shoulder_lift": 0.116,
+      "elbow_flex": 0.511,
+      "wrist_flex": 0.074,
+      "wrist_roll": 0.114
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.29,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.28,
+      "wrist_roll": 0.27
+     },
+     "mean_rms_deg": 0.187,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_err_deg": 0.0
+    }
+   }
+  }
+ }
+}

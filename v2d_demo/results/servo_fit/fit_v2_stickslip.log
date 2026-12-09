@@ -1,0 +1,24 @@
+eval 20: 1.3768 best 1.3747 (17 s)
+eval 40: 1.3741 best 1.3741 (32 s)
+eval 60: 1.3884 best 1.3610 (47 s)
+eval 80: 1.3676 best 1.3610 (61 s)
+eval 100: 1.3427 best 1.3427 (75 s)
+eval 120: 1.3396 best 1.3363 (90 s)
+eval 140: 1.3371 best 1.3317 (102 s)
+eval 160: 1.3355 best 1.3317 (116 s)
+eval 180: 1.3351 best 1.3305 (131 s)
+eval 200: 1.3762 best 1.3295 (144 s)
+eval 220: 1.9209 best 1.3295 (159 s)
+eval 240: 1.3376 best 1.3295 (173 s)
+eval 260: 1.3402 best 1.3295 (188 s)
+eval 280: 1.3234 best 1.3234 (202 s)
+eval 300: 1.7184 best 1.3178 (216 s)
+official     fit  tracking RMS 0.970 deg, shake mismatch 0.0328 deg per run [0.59, 0.59, 0.576, 1.612, 1.482] [0.0217, 0.0222, 0.0276, 0.0504, 0.042]
+official     test tracking RMS 1.440 deg, shake mismatch 0.0318 deg per run [0.54, 1.758, 1.68, 0.557, 2.666] [0.0299, 0.0509, 0.0473, 0.0308, 0.0]
+caps         fit  tracking RMS 0.259 deg, shake mismatch 0.0226 deg per run [0.169, 0.336, 0.171, 0.304, 0.314] [0.0214, 0.0214, 0.0269, 0.0201, 0.023]
+caps         test tracking RMS 0.247 deg, shake mismatch 0.0191 deg per run [0.174, 0.333, 0.33, 0.16, 0.238] [0.0301, 0.0168, 0.0175, 0.0309, 0.0]
+tracking_fit fit  tracking RMS 0.233 deg, shake mismatch 0.0200 deg per run [0.168, 0.335, 0.164, 0.249, 0.25] [0.0221, 0.022, 0.0273, 0.0129, 0.0157]
+tracking_fit test tracking RMS 0.210 deg, shake mismatch 0.0164 deg per run [0.168, 0.271, 0.28, 0.15, 0.183] [0.0285, 0.0105, 0.0127, 0.0304, 0.0]
+fitted       fit  tracking RMS 0.237 deg, shake mismatch 0.0094 deg per run [0.17, 0.339, 0.165, 0.25, 0.26] [0.0081, 0.0139, 0.0097, 0.0075, 0.0077]
+fitted       test tracking RMS 0.211 deg, shake mismatch 0.0101 deg per run [0.167, 0.262, 0.287, 0.153, 0.187] [0.0121, 0.01, 0.0082, 0.0204, 0.0]
+fitted {'fs_pan': 0.1227, 'fs_lift': 0.1064, 'fs_elbow': 0.1042, 'fs_wflex': 0.0806, 'fs_wroll': 0.0791, 'v_stick': 0.043}
