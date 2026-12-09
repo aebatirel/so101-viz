@@ -1,0 +1,77 @@
+{
+ "task": "mug_lib",
+ "n": 3,
+ "successes": 2,
+ "success_rate": 0.6667,
+ "wilson95": [
+  0.2077,
+  0.9385
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 1,
+  "outside_basket": 0,
+  "tipped": 0,
+  "handle": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "place_err_mm": {
+   "median": 6.8,
+   "p95": 6.8,
+   "max": 6.8
+  },
+  "handle_err_deg": {
+   "median": 7.0,
+   "p95": 9.43,
+   "max": 9.7
+  },
+  "tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "sim_time_s": {
+   "median": 15.274999999999999,
+   "p95": 15.5045,
+   "max": 15.53
+  }
+ },
+ "metrics_all": {
+  "place_err_mm": {
+   "median": 6.8,
+   "p95": 136.48999999999998,
+   "max": 150.9
+  },
+  "handle_err_deg": {
+   "median": 9.7,
+   "p95": 49.12,
+   "max": 53.5
+  },
+  "tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "sim_time_s": {
+   "median": 15.02,
+   "p95": 15.479,
+   "max": 15.53
+  }
+ },
+ "sim_time_s_median": 15.02,
+ "wall_s_total": 6.2,
+ "workers": 3,
+ "config": {
+  "task": "mug_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/mug/rep1/program_5.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 63000
+ }
+}

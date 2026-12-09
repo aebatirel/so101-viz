@@ -1,0 +1,59 @@
+TEST on the 3 practice scenes: 2/3 succeeded.
+
+Practice scene 1: failure dropped; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":53.5,"place_err_mm":150.9,"sim_time_s":8.61}
+Trace of your run (10 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detect {'mug_center': [0.1507, -0.0373], 'theta_handle': -1.2948}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0497, 'width_from_gap_mm': 44.4, 'planned_width_mm': 43.0, 'track_err_mm': 1.3}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1291, -0.0434, 0.0491], 'track_mm': 1.3, 'gap_mm': 49.7}
+t=4.4 step "place" begins
+t=8.6 move_warning {'what': 'move_object', 'worst_ik_mm': 15.4, 'target': [0.02, 0.185, 0.064]}
+t=8.6 check_holding {'ok': False, 'gap_mm': 39.0, 'gap_at_grasp_mm': 49.7, 'margin_mm': -0.0, 'track_mm': 0.9}
+t=8.6 step "place" FAILED: dropped {'dt': 4.21, 'tcp': [0.0196, 0.1639, 0.0983], 'track_mm': 0.9, 'gap_mm': 39.0}
+```
+
+Practice scene 2: SUCCESS; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":4.3,"place_err_mm":6.8,"sim_time_s":15.02}
+Trace of your run (16 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detect {'mug_center': [0.1524, -0.0362], 'theta_handle': 2.3866}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0444, 'width_from_gap_mm': 40.1, 'planned_width_mm': 39.1, 'track_err_mm': 0.6}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1655, -0.0236, 0.0446], 'track_mm': 0.6, 'gap_mm': 44.4}
+t=4.4 step "place" begins
+t=8.6 move_warning {'what': 'move_object', 'worst_ik_mm': 10.1, 'target': [0.02, 0.185, 0.064]}
+t=8.6 check_holding {'ok': True, 'gap_mm': 44.4, 'gap_at_grasp_mm': 44.4, 'margin_mm': 9.3, 'track_mm': 1.9}
+t=11.8 lower {'target': [0.02, 0.185, 0.004], 'drop_mm': 60.0, 'T': 3.0, 'seated': True, 'offset_mm': [0.1, 0.4], 'worst_mm': 2.6, 'searches': 0, 'track_mm': 2.3}
+t=12.3 let_go {'gap_mm': 64.5, 'relaxed': False}
+t=15.0 step "place" done {'dt': 10.62, 'tcp': [-0.0396, 0.1155, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+t=15.0 step "verify" begins
+t=15.0 check_placed {'target': [0.02, 0.185], 'ok': False, 'found': False, 'offset_mm': 51.0, 'top': 0.0566}
+t=15.0 verify_fail {'ok': False, 'found': False, 'offset_mm': 51.0, 'top': 0.0566}
+t=15.0 step "verify" done {'dt': 0.0, 'tcp': [-0.0396, 0.1155, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+```
+
+Practice scene 3: SUCCESS; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":9.7,"place_err_mm":6.8,"sim_time_s":15.53}
+Trace of your run (16 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detect {'mug_center': [0.1373, -0.0912], 'theta_handle': 0.4251}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0462, 'width_from_gap_mm': 41.5, 'planned_width_mm': 41.5, 'track_err_mm': 0.7}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1455, -0.1094, 0.0433], 'track_mm': 0.7, 'gap_mm': 46.2}
+t=4.4 step "place" begins
+t=9.1 move_warning {'what': 'move_object', 'worst_ik_mm': 16.7, 'target': [0.02, 0.185, 0.064]}
+t=9.1 check_holding {'ok': True, 'gap_mm': 46.1, 'gap_at_grasp_mm': 46.2, 'margin_mm': 8.6, 'track_mm': 0.7}
+t=12.3 lower {'target': [0.02, 0.185, 0.004], 'drop_mm': 60.0, 'T': 3.0, 'seated': True, 'offset_mm': [-0.1, 0.1], 'worst_mm': 3.2, 'searches': 0, 'track_mm': 3.0}
+t=12.8 let_go {'gap_mm': 66.7, 'relaxed': False}
+t=15.5 step "place" done {'dt': 11.13, 'tcp': [-0.0396, 0.1155, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+t=15.5 step "verify" begins
+t=15.5 check_placed {'target': [0.02, 0.185], 'ok': False, 'found': False, 'offset_mm': 66.5, 'top': 0.0467}
+t=15.5 verify_fail {'ok': False, 'found': False, 'offset_mm': 66.5, 'top': 0.0467}
+t=15.5 step "verify" done {'dt': 0.0, 'tcp': [-0.0396, 0.1155, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+```
+Budget left: 6 tests, 4 submissions, 10 replies.
