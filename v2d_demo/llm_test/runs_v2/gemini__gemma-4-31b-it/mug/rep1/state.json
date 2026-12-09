@@ -171,5 +171,9 @@
  "started": "2026-12-09 12:13:33",
  "code_version": "fe1c671",
  "tests": 6,
- "submits": 0
+ "submits": 0,
+ "stopped": "reply 7: model call failed 6 times",
+ "best_reply": null,
+ "finished": "2026-12-09 12:40:10",
+ "cost": 0
 }

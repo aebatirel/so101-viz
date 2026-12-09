@@ -56,3 +56,8 @@
   "error": {
     "code": 429,
     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_paid_tier_2_input_token_count, limit: 16000, model: gemma-4-31b, description: Generate content input tokens per minute limit exceeded o
+  stopped: model call failed 6 times
+done: 6 tests, 0 submissions, best reply None, cost $0
+no submission was scored
+=== pour 12:40:10
+[gemini/gemma-4-31b-it pour rep1] reply 1: calling the model

@@ -1,0 +1,4 @@
+Stopped by the operator at 12:41 UTC on 2026-12-09, during the first model call (no reply, nothing run).
+Reason: the mug run before it had just been stopped by the provider's quota (16,000 input tokens per minute for
+gemma-4-31b on the Gemini API), which the full-conversation protocol v2 passes after about 6 replies; pour, lid and
+slot would have hit the same limit. See README_v2.md, "Amendment v2b".
