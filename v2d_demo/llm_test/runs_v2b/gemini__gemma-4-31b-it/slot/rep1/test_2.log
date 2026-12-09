@@ -1,0 +1,64 @@
+seed 62002: grasp_miss  seat_height_mm 4.3 cross_err_deg 6.6 b_tilt_deg 75.5 slot_err_mm 110.0
+seed 62000: grasp_miss  seat_height_mm 3.6 cross_err_deg 41.2 b_tilt_deg 76.9 slot_err_mm 79.8
+seed 62001: grasp_miss  seat_height_mm 3.5 cross_err_deg 12.1 b_tilt_deg 90.0 slot_err_mm 180.8
+{
+ "task": "slot_lib",
+ "n": 3,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.5615
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 3,
+  "dropped": 0,
+  "jammed": 0,
+  "twisted": 0,
+  "not_seated": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": null,
+  "cross_err_deg": null,
+  "b_tilt_deg": null,
+  "slot_err_mm": null
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 3.6,
+   "p95": 4.2299999999999995,
+   "max": 4.3
+  },
+  "cross_err_deg": {
+   "median": 12.1,
+   "p95": 38.29,
+   "max": 41.2
+  },
+  "b_tilt_deg": {
+   "median": 76.9,
+   "p95": 88.69,
+   "max": 90.0
+  },
+  "slot_err_mm": {
+   "median": 110.0,
+   "p95": 173.72,
+   "max": 180.8
+  }
+ },
+ "sim_time_s_median": 22.5,
+ "wall_s_total": 5.1,
+ "workers": 3,
+ "config": {
+  "task": "slot_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/slot/rep1/program_2.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 62000
+ }
+}

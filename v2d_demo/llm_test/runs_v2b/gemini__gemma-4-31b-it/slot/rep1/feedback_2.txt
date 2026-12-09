@@ -1,0 +1,50 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure grasp_miss; scorer: {"attempts_pick":3,"seat_height_mm":3.6,"b_tilt_deg":76.9,"cross_err_deg":41.2,"slot_err_mm":79.8,"sim_time_s":22.5}
+Trace of your run (11 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1902, 0.0072], 'b_center': [0.1262, -0.0784]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': False, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 13.9}
+t=4.4 pick_back_off {'attempt': 0, 'closed': True}
+t=11.8 pick {'attempt': 1, 'held': False, 'closed': True, 'gap': 0.0155, 'width_from_gap_mm': 16.0, 'planned_width_mm': 7.0, 'track_err_mm': 8.4}
+t=11.8 pick_back_off {'attempt': 1, 'closed': True}
+t=19.2 pick {'attempt': 2, 'held': False, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 8.7}
+t=19.2 pick_back_off {'attempt': 2, 'closed': True}
+t=22.5 step "pick_b" FAILED: grasp_miss {'dt': 22.2, 'tcp': [-0.0401, 0.1151, 0.145], 'track_mm': 1.3, 'gap_mm': 17.0}
+```
+
+Practice scene 2: failure grasp_miss; scorer: {"attempts_pick":3,"seat_height_mm":3.5,"b_tilt_deg":90.0,"cross_err_deg":12.1,"slot_err_mm":180.8,"sim_time_s":22.5}
+Trace of your run (11 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1795, -0.0497], 'b_center': [0.0985, -0.1439]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': False, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 18.0}
+t=4.4 pick_back_off {'attempt': 0, 'closed': True}
+t=11.8 pick {'attempt': 1, 'held': False, 'closed': True, 'gap': 0.0134, 'width_from_gap_mm': 13.6, 'planned_width_mm': 7.0, 'track_err_mm': 25.6}
+t=11.8 pick_back_off {'attempt': 1, 'closed': True}
+t=19.2 pick {'attempt': 2, 'held': False, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 8.0}
+t=19.2 pick_back_off {'attempt': 2, 'closed': True}
+t=22.5 step "pick_b" FAILED: grasp_miss {'dt': 22.2, 'tcp': [-0.0405, 0.1149, 0.1449], 'track_mm': 1.6, 'gap_mm': 17.0}
+```
+
+Practice scene 3: failure grasp_miss; scorer: {"attempts_pick":3,"seat_height_mm":4.3,"b_tilt_deg":75.5,"cross_err_deg":6.6,"slot_err_mm":110.0,"sim_time_s":22.5}
+Trace of your run (11 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1689, -0.0027], 'b_center': [0.118, -0.0919]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': False, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 17.7}
+t=4.4 pick_back_off {'attempt': 0, 'closed': True}
+t=11.8 pick {'attempt': 1, 'held': False, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 9.3}
+t=11.8 pick_back_off {'attempt': 1, 'closed': True}
+t=19.2 pick {'attempt': 2, 'held': False, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 9.3}
+t=19.2 pick_back_off {'attempt': 2, 'closed': True}
+t=22.5 step "pick_b" FAILED: grasp_miss {'dt': 22.2, 'tcp': [-0.0403, 0.115, 0.1451], 'track_mm': 1.3, 'gap_mm': 17.0}
+```
+Budget left: 8 tests, 5 submissions, 13 replies.
