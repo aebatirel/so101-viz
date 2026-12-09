@@ -377,7 +377,7 @@ In 5 of 5 full runs through LeRobot's follower (seeds 500-504), the object was s
 | `planner.py` | grasp choice, path, carry, checks |
 | `executor.py` | 30 Hz streaming with lag checks, grasp check |
 | `preview.py` | plan drawn on the webcam image |
-| `simrig.py` | the simulated rig: arm, webcam, scripted person (used by `--sim` and the tests) |
+| `simrig.py` | the simulated rig: arm, webcam, scripted person (used by `--sim` and the tests); `servo='fitted'` (`test_in_sim --servo fitted`) gives it the owner's real arm's lag and wiggle (`results/servo_fit/`) |
 | `test_in_sim.py` | randomised trials: `python -m home.test_in_sim --trials 20 --lens estimated` |
 | `test_lerobot.py` | the same flow through your installed LeRobot |
 | `auto.py` | the owner's bowl mover, one command, no clicks (`v2d_demo/bowl`); see below |

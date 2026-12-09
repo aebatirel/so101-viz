@@ -3,6 +3,9 @@
 - SimArm answers like LeRobot's SO101Follower (degrees, gripper 0..100, send_action with max_relative_target),
   but its readings follow a hidden joint map: offsets of a few degrees and some joints counting the other way,
   as a real calibration can. The servos are position-only (no integral), so the arm sags under gravity.
+- servo='fitted' (or a fit JSON path) swaps the ideal position servos for the model fitted to the owner's real arm
+  (results/servo_fit/): the servos' speed and acceleration caps, the fitted stiffness, damping and friction, and
+  stick-slip friction, so the arm lags and wiggles as the real one does. The default (None) is unchanged.
 - SimWebcam renders RGB only (no depth) from a randomly placed camera with unknown intrinsics.
 - ScriptedUser plays you: it moves the limp arm when asked, touches stickers on the table with the fingertip
   (to within about 1 mm), and clicks on images (to within about 1 px).
@@ -28,7 +31,7 @@ def polar(r, a_deg):
 
 class SimRig:
     def __init__(self, seed, shape=None, n_stickers=8, width=1280, height=720, cam_fovy=None, cam_dist=(0.35, 0.6),
-                 cam_up=(0.32, 0.6), objects='random', friction=None):
+                 cam_up=(0.32, 0.6), objects='random', friction=None, servo=None):
         """cam_fovy: a fixed vertical field of view (degrees) instead of a random webcam's 42-58. cam_dist, cam_up:
         horizontal distance from the workspace and height of the camera (m). The same seed gives the same scene.
 
@@ -37,7 +40,8 @@ class SimRig:
         friction: None keeps the original model, where the object's friction (0.6-1.0) only acts on the table: MuJoCo
         uses the larger of two geoms' coefficients, so the jaw pads' 1.0 wins at the grasp. A (low, high) range draws
         one coefficient and gives it to the object and both jaw pads, so it is the one acting at the grasp (the pads
-        keep their own contact stiffness). Against the table the larger of it and the table's 0.8 still acts."""
+        keep their own contact stiffness). Against the table the larger of it and the table's 0.8 still acts.
+        servo: None (ideal position servos) or 'fitted' / a fit JSON (see the module docstring)."""
         rng = self.rng = np.random.default_rng(seed)
         self.W, self.H = width, height
         spec = arm_spec()
@@ -141,6 +145,7 @@ class SimRig:
         self.d.ctrl[:6] = self.rest
         mujoco.mj_forward(self.m, self.d)
         self.oid = self.m.body('object').id
+        self.servo = ServoModel(self.m, servo, self.rest) if servo is not None else None
         # ---- the hidden joint map (what LeRobot would report) ----
         flips = rng.random(5) < 0.3
         closed = rng.uniform(0, 4) if rng.random() < 0.5 else rng.uniform(96, 100)
@@ -181,6 +186,48 @@ class SimRig:
             self.renderer = None
 
 
+class ServoModel:
+    """The servo model fitted to the owner's real arm (results/servo_fit/README.md), on top of the rig's model: each
+    servo's set point follows the goal through its speed and acceleration caps (home.replay_real.Servos, the same
+    code the fit used), the fitted stiffness, damping and kinetic friction replace the official values, and each
+    arm joint's friction switches to its static value while the joint is nearly still (stick-slip). The fitted
+    payload term is left out: the simulated rig carries real objects."""
+
+    def __init__(self, m, servo, q0):
+        import json
+        import os
+        from .replay_real import CAP_A, CAP_V, DEFAULT, Servos
+        if servo == 'fitted':
+            servo = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'results', 'servo_fit',
+                                 'fit_v2_stickslip.json')
+        p = {**DEFAULT, **json.load(open(servo))['params']}
+        for j in range(6):
+            k = m.actuator_gainprm[j, 0] * p['kp_scale'][j]
+            m.actuator_gainprm[j, 0] = k
+            m.actuator_biasprm[j, 1] = -k
+            m.actuator_forcerange[j] *= p['force_scale']
+            if p['damping'][j] is not None:
+                m.dof_damping[j] = p['damping'][j]
+            if p['frictionloss'][j] is not None:
+                m.dof_frictionloss[j] = p['frictionloss'][j]
+        self.p, self.source = p, servo
+        self.fk = m.dof_frictionloss[:6].copy()
+        self.fs = np.array([self.fk[j] if p['fs'][j] is None else p['fs'][j] for j in range(6)])
+        self.stick = any(x is not None for x in p['fs'])
+        self.v_max, self.a_max = CAP_V * p['v_scale'], CAP_A * p['a_scale']
+        self._Servos = Servos
+        self.reset(q0)
+
+    def reset(self, q):
+        self.profile = self._Servos(np.array(q, float), self.v_max, self.a_max)
+        self.goal = np.array(q, float)
+
+    def before_step(self, m, d):
+        d.ctrl[:6] = self.profile.step(self.goal, m.opt.timestep)
+        if self.stick:
+            m.dof_frictionloss[:6] = np.where(np.abs(d.qvel[:6]) < self.p['v_stick'], self.fs, self.fk)
+
+
 class SimArm:
     """Answers like lerobot.robots.so_follower.SO101Follower(use_degrees=True)."""
 
@@ -200,7 +247,10 @@ class SimArm:
         goal = {k: float(np.clip(v, present[k] - self.max_step, present[k] + self.max_step)) for k, v in action.items()}
         q = self.rig.truth.to_q(goal)
         q[5] = np.clip(q[5], *JAW_RANGE)
-        self.rig.d.ctrl[:6] = q
+        if self.rig.servo is not None:
+            self.rig.servo.goal = q                       # the servos' own profile moves the set point (SimClock)
+        else:
+            self.rig.d.ctrl[:6] = q
         return goal
 
     def torque(self, on):
@@ -208,6 +258,8 @@ class SimArm:
         if on:
             self.rig.d.ctrl[:6] = self.rig.d.qpos[:6]
             self.rig.d.qvel[:] = 0
+            if self.rig.servo is not None:
+                self.rig.servo.reset(self.rig.d.qpos[:6])
 
     def disconnect(self):
         pass
@@ -224,6 +276,8 @@ class SimClock:
         d, m = self.rig.d, self.rig.m
         while d.time < t - 1e-9:
             if self.rig.arm.torque_on:
+                if self.rig.servo is not None:
+                    self.rig.servo.before_step(m, d)
                 mujoco.mj_step(m, d)
             else:
                 d.time += m.opt.timestep

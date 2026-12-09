@@ -136,6 +136,30 @@ What the figure shows:
 
 The bowl's own swing in the jaws (about 3 mm) is also not modelled. The sim holds the bowl rigidly.
 
+## Using the model in the home kit's simulator
+
+- `SimRig(seed, servo='fitted')`, or `python -m home.test_in_sim --servo fitted`, swaps the ideal position servos
+  for this model:
+  - the speed and acceleration caps;
+  - the fit v2 stiffness, damping and friction;
+  - stick-slip.
+- The default stays the ideal servos. The fitted payload term is left out, because the rig carries real objects.
+- **Check** (2026-12-09), 8° pan step, time to 90%:
+
+  | servos | time to 90% |
+  |---|---|
+  | ideal | 0.10 s |
+  | fitted | 0.37 s (the acceleration cap) |
+
+- `test_in_sim --trials 10` (seeds 1000-1009), median placement error:
+
+  | servos | success | median placement error |
+  |---|---|---|
+  | ideal | 10/10 | 3.4 mm |
+  | fitted | 10/10 | 3.1 mm |
+
+  The executor's integral correction and windowed stall check absorb the lag.
+
 ## Reproduce
 
 Scripts (run from `v2d_demo`, with `MUJOCO_GL=egl`):

@@ -61,10 +61,10 @@ OBJECTS = dict(
 
 
 def trial(seed, lens_mode='estimated', n_markers=8, speed=0.5, save_dir=None, arm_factory=None, camera='webcam',
-          objects='random'):
+          objects='random', servo=None):
     """One full run on a new simulated rig. `arm_factory(rig)` may wrap the simulated arm (test_lerobot.py puts
     LeRobot's own SO101Follower in front of it)."""
-    rig = SimRig(seed, **CAMERAS[camera], **OBJECTS[objects])
+    rig = SimRig(seed, **CAMERAS[camera], **OBJECTS[objects], servo=servo)
     try:
         arm = arm_factory(rig) if arm_factory else rig.arm
         return _trial(rig, arm, seed, lens_mode, n_markers, speed, save_dir)
@@ -161,13 +161,15 @@ def main():
     ap.add_argument('--seeds', default=None, help='comma-separated seeds instead of --seed0/--trials')
     ap.add_argument('--camera', default='webcam', choices=list(CAMERAS), help='simulated camera model and placement')
     ap.add_argument('--objects', default='random', choices=list(OBJECTS), help='simulated objects and friction')
+    ap.add_argument('--servo', default=None, help="servo model: none (ideal) or 'fitted' / a fit JSON "
+                    "(results/servo_fit/): the owner's real arm's lag and wiggle")
     a = ap.parse_args()
     if a.out:
         os.makedirs(a.out, exist_ok=True)
     rows = []
     seeds = [int(x) for x in a.seeds.split(',')] if a.seeds else range(a.seed0, a.seed0 + a.trials)
     for s in seeds:
-        r = trial(s, a.lens, a.markers, a.speed, a.out, camera=a.camera, objects=a.objects)
+        r = trial(s, a.lens, a.markers, a.speed, a.out, camera=a.camera, objects=a.objects, servo=a.servo)
         rows.append(r)
         print(json.dumps({k: r.get(k) for k in ('seed', 'shape', 'result', 'success', 'det_err_mm', 'det_err_oracle_mm',
                                                 'place_err_mm', 'tilt_deg', 'reason')}), flush=True)
