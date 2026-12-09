@@ -1,0 +1,3073 @@
+{
+ "stage": "pan",
+ "base": "results/servo_fit/fit_v2_stickslip.json",
+ "fit_runs": [
+  "20261208_213903",
+  "20261208_215926",
+  "20261208_224859",
+  "20261208_225933",
+  "20261208_233458"
+ ],
+ "test_runs": [
+  "20261208_225243",
+  "20261208_230745",
+  "20261208_233617",
+  "20261208_224421",
+  "20261208_230038"
+ ],
+ "fitted": {
+  "kp_pan": 1.6605,
+  "damping_pan": 0.7434,
+  "armature_pan": 0.0373,
+  "fs_pan": 0.1116,
+  "fk_pan": 0.2382,
+  "v_stick_pan": 0.0854
+ },
+ "params": {
+  "profile": true,
+  "kp_scale": [
+   1.6605101541227052,
+   0.9415790083376032,
+   0.979534280955471,
+   1.17994927458236,
+   0.919035620652386,
+   1.0
+  ],
+  "damping": [
+   0.7433739544691957,
+   0.6088894771091821,
+   0.6088894771091821,
+   0.6088894771091821,
+   0.6088894771091821,
+   null
+  ],
+  "frictionloss": [
+   0.23818383903360296,
+   0.05697983197513724,
+   0.05697983197513724,
+   0.05697983197513724,
+   0.05697983197513724,
+   null
+  ],
+  "force_scale": 1.0,
+  "payload_kg": 0.011483194281441223,
+  "deadband_ticks": 0,
+  "lag_steps": 0,
+  "v_scale": 1.4060337835676129,
+  "a_scale": 0.9734687505406702,
+  "fs": [
+   0.1115609357277599,
+   0.10637400502247979,
+   0.10415768050217358,
+   0.08064258654899864,
+   0.07909233565143756,
+   null
+  ],
+  "v_stick": [
+   0.08536865934741526,
+   0.04299689437998486,
+   0.04299689437998486,
+   0.04299689437998486,
+   0.04299689437998486,
+   0.04299689437998486
+  ],
+  "armature": [
+   0.03730856771045742,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "loss_fit": 2.8559,
+ "evals": 200,
+ "seconds": 127,
+ "code_version": "e778849",
+ "models": {
+  "official": {
+   "fit": {
+    "20261208_213903": {
+     "rms_deg": {
+      "shoulder_pan": 0.175,
+      "shoulder_lift": 1.254,
+      "elbow_flex": 0.807,
+      "wrist_flex": 0.122,
+      "wrist_roll": 0.59
+     },
+     "max_deg": {
+      "shoulder_pan": 0.81,
+      "shoulder_lift": 4.62,
+      "elbow_flex": 3.0,
+      "wrist_flex": 0.68,
+      "wrist_roll": 2.35
+     },
+     "mean_rms_deg": 0.59,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0255,
+      "shoulder_lift": 0.0626,
+      "elbow_flex": 0.0725,
+      "wrist_flex": 0.0514,
+      "wrist_roll": 0.0417
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0679,
+      "shoulder_lift": 0.0956,
+      "elbow_flex": 0.0802,
+      "wrist_flex": 0.0761,
+      "wrist_roll": 0.0422
+     },
+     "shake_err_deg": 0.0217,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0185,
+       0.1095,
+       0.1473,
+       0.1052,
+       0.0496
+      ],
+      [
+       0.0132,
+       0.0166,
+       0.0165,
+       0.014,
+       0.02
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0377,
+       0.1276,
+       0.1462,
+       0.1145,
+       0.0505
+      ],
+      [
+       0.0557,
+       0.0415,
+       0.0309,
+       0.0346,
+       0.0186
+      ]
+     ]
+    },
+    "20261208_215926": {
+     "rms_deg": {
+      "shoulder_pan": 0.206,
+      "shoulder_lift": 1.092,
+      "elbow_flex": 0.866,
+      "wrist_flex": 0.115,
+      "wrist_roll": 0.669
+     },
+     "max_deg": {
+      "shoulder_pan": 0.96,
+      "shoulder_lift": 4.2,
+      "elbow_flex": 3.07,
+      "wrist_flex": 0.49,
+      "wrist_roll": 2.49
+     },
+     "mean_rms_deg": 0.59,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0241,
+      "shoulder_lift": 0.0414,
+      "elbow_flex": 0.0628,
+      "wrist_flex": 0.0391,
+      "wrist_roll": 0.0427
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0759,
+      "shoulder_lift": 0.0592,
+      "elbow_flex": 0.0707,
+      "wrist_flex": 0.0644,
+      "wrist_roll": 0.0508
+     },
+     "shake_err_deg": 0.0222,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0255,
+       0.0675,
+       0.1479,
+       0.0656,
+       0.054
+      ],
+      [
+       0.0128,
+       0.0174,
+       0.017,
+       0.0145,
+       0.0202
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0489,
+       0.0819,
+       0.1244,
+       0.0738,
+       0.0668
+      ],
+      [
+       0.0606,
+       0.038,
+       0.0297,
+       0.0329,
+       0.0251
+      ]
+     ]
+    },
+    "20261208_224859": {
+     "rms_deg": {
+      "shoulder_pan": 0.2,
+      "shoulder_lift": 1.183,
+      "elbow_flex": 0.74,
+      "wrist_flex": 0.113,
+      "wrist_roll": 0.647
+     },
+     "max_deg": {
+      "shoulder_pan": 0.97,
+      "shoulder_lift": 4.64,
+      "elbow_flex": 2.69,
+      "wrist_flex": 0.51,
+      "wrist_roll": 2.47
+     },
+     "mean_rms_deg": 0.576,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0237,
+      "shoulder_lift": 0.0476,
+      "elbow_flex": 0.051,
+      "wrist_flex": 0.0421,
+      "wrist_roll": 0.0402
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0765,
+      "shoulder_lift": 0.0835,
+      "elbow_flex": 0.0723,
+      "wrist_flex": 0.0636,
+      "wrist_roll": 0.0468
+     },
+     "shake_err_deg": 0.0276,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0252,
+       0.0909,
+       0.1048,
+       0.0803,
+       0.0511
+      ],
+      [
+       0.0134,
+       0.0163,
+       0.0154,
+       0.0148,
+       0.0209
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0398,
+       0.1177,
+       0.1347,
+       0.0792,
+       0.0653
+      ],
+      [
+       0.0633,
+       0.0412,
+       0.0297,
+       0.0312,
+       0.0215
+      ]
+     ]
+    },
+    "20261208_225933": {
+     "rms_deg": {
+      "shoulder_pan": 0.581,
+      "shoulder_lift": 3.439,
+      "elbow_flex": 1.723,
+      "wrist_flex": 0.19,
+      "wrist_roll": 2.129
+     },
+     "max_deg": {
+      "shoulder_pan": 2.39,
+      "shoulder_lift": 12.64,
+      "elbow_flex": 6.02,
+      "wrist_flex": 0.63,
+      "wrist_roll": 8.05
+     },
+     "mean_rms_deg": 1.612,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0442,
+      "shoulder_lift": 0.0667,
+      "elbow_flex": 0.1038,
+      "wrist_flex": 0.1049,
+      "wrist_roll": 0.0658
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0823,
+      "shoulder_lift": 0.1375,
+      "elbow_flex": 0.1487,
+      "wrist_flex": 0.1098,
+      "wrist_roll": 0.159
+     },
+     "shake_err_deg": 0.0504,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0955,
+       0.1937,
+       0.3098,
+       0.3265,
+       0.2139
+      ],
+      [
+       0.0134,
+       0.0156,
+       0.0168,
+       0.0172,
+       0.0216
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.132,
+       0.4301,
+       0.3558,
+       0.316,
+       0.6109
+      ],
+      [
+       0.0466,
+       0.0404,
+       0.0398,
+       0.0271,
+       0.0227
+      ]
+     ]
+    },
+    "20261208_233458": {
+     "rms_deg": {
+      "shoulder_pan": 0.674,
+      "shoulder_lift": 2.655,
+      "elbow_flex": 1.74,
+      "wrist_flex": 0.205,
+      "wrist_roll": 2.138
+     },
+     "max_deg": {
+      "shoulder_pan": 2.71,
+      "shoulder_lift": 9.17,
+      "elbow_flex": 5.73,
+      "wrist_flex": 0.62,
+      "wrist_roll": 7.77
+     },
+     "mean_rms_deg": 1.482,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0567,
+      "shoulder_lift": 0.0689,
+      "elbow_flex": 0.1065,
+      "wrist_flex": 0.1111,
+      "wrist_roll": 0.0883
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0796,
+      "shoulder_lift": 0.1196,
+      "elbow_flex": 0.1613,
+      "wrist_flex": 0.1216,
+      "wrist_roll": 0.1592
+     },
+     "shake_err_deg": 0.042,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0931,
+       0.2038,
+       0.3284,
+       0.3669,
+       0.2158
+      ],
+      [
+       0.0176,
+       0.027,
+       0.0231,
+       0.0165,
+       0.0526
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1284,
+       0.395,
+       0.3744,
+       0.3603,
+       0.6173
+      ],
+      [
+       0.0409,
+       0.0383,
+       0.0341,
+       0.0336,
+       0.0265
+      ]
+     ]
+    }
+   },
+   "test": {
+    "20261208_225243": {
+     "rms_deg": {
+      "shoulder_pan": 0.185,
+      "shoulder_lift": 1.036,
+      "elbow_flex": 0.678,
+      "wrist_flex": 0.111,
+      "wrist_roll": 0.69
+     },
+     "max_deg": {
+      "shoulder_pan": 0.72,
+      "shoulder_lift": 3.48,
+      "elbow_flex": 2.18,
+      "wrist_flex": 0.47,
+      "wrist_roll": 2.4
+     },
+     "mean_rms_deg": 0.54,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.026,
+      "shoulder_lift": 0.0341,
+      "elbow_flex": 0.0411,
+      "wrist_flex": 0.0423,
+      "wrist_roll": 0.0404
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0862,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.0807,
+      "wrist_flex": 0.0611,
+      "wrist_roll": 0.0429
+     },
+     "shake_err_deg": 0.0299,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.025,
+       0.0529,
+       0.0752,
+       0.0681,
+       0.0566
+      ],
+      [
+       0.0136,
+       0.0125,
+       0.0139,
+       0.0145,
+       0.0156
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0523,
+       0.0746,
+       0.129,
+       0.0774,
+       0.0647
+      ],
+      [
+       0.0685,
+       0.037,
+       0.0341,
+       0.03,
+       0.0205
+      ]
+     ]
+    },
+    "20261208_230745": {
+     "rms_deg": {
+      "shoulder_pan": 0.577,
+      "shoulder_lift": 3.931,
+      "elbow_flex": 1.974,
+      "wrist_flex": 0.174,
+      "wrist_roll": 2.133
+     },
+     "max_deg": {
+      "shoulder_pan": 2.35,
+      "shoulder_lift": 14.53,
+      "elbow_flex": 6.92,
+      "wrist_flex": 0.53,
+      "wrist_roll": 7.83
+     },
+     "mean_rms_deg": 1.758,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0495,
+      "shoulder_lift": 0.0746,
+      "elbow_flex": 0.114,
+      "wrist_flex": 0.1135,
+      "wrist_roll": 0.077
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0732,
+      "shoulder_lift": 0.1755,
+      "elbow_flex": 0.1657,
+      "wrist_flex": 0.1137,
+      "wrist_roll": 0.1551
+     },
+     "shake_err_deg": 0.0509,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.101,
+       0.2139,
+       0.3279,
+       0.3323,
+       0.2219
+      ],
+      [
+       0.0146,
+       0.0217,
+       0.0223,
+       0.021,
+       0.038
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1525,
+       0.5015,
+       0.4352,
+       0.3264,
+       0.6037
+      ],
+      [
+       0.0283,
+       0.0361,
+       0.0293,
+       0.0295,
+       0.0227
+      ]
+     ]
+    },
+    "20261208_233617": {
+     "rms_deg": {
+      "shoulder_pan": 0.696,
+      "shoulder_lift": 3.468,
+      "elbow_flex": 1.983,
+      "wrist_flex": 0.18,
+      "wrist_roll": 2.074
+     },
+     "max_deg": {
+      "shoulder_pan": 3.03,
+      "shoulder_lift": 12.75,
+      "elbow_flex": 6.42,
+      "wrist_flex": 0.55,
+      "wrist_roll": 8.05
+     },
+     "mean_rms_deg": 1.68,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0384,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.1051,
+      "wrist_flex": 0.1104,
+      "wrist_roll": 0.0696
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0656,
+      "shoulder_lift": 0.137,
+      "elbow_flex": 0.1492,
+      "wrist_flex": 0.1133,
+      "wrist_roll": 0.1573
+     },
+     "shake_err_deg": 0.0473,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0907,
+       0.1869,
+       0.3156,
+       0.3378,
+       0.2023
+      ],
+      [
+       0.0139,
+       0.0165,
+       0.0181,
+       0.0179,
+       0.0241
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1294,
+       0.4397,
+       0.3756,
+       0.3351,
+       0.601
+      ],
+      [
+       0.0261,
+       0.0417,
+       0.0307,
+       0.0297,
+       0.0186
+      ]
+     ]
+    },
+    "20261208_224421": {
+     "rms_deg": {
+      "shoulder_pan": 0.107,
+      "shoulder_lift": 1.068,
+      "elbow_flex": 0.67,
+      "wrist_flex": 0.092,
+      "wrist_roll": 0.847
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 3.05,
+      "elbow_flex": 1.96,
+      "wrist_flex": 0.34,
+      "wrist_roll": 2.43
+     },
+     "mean_rms_deg": 0.557,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0195,
+      "shoulder_lift": 0.0383,
+      "elbow_flex": 0.0368,
+      "wrist_flex": 0.0336,
+      "wrist_roll": 0.0407
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0994,
+      "shoulder_lift": 0.0573,
+      "elbow_flex": 0.0713,
+      "wrist_flex": 0.0513,
+      "wrist_roll": 0.0435
+     },
+     "shake_err_deg": 0.0308,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.013,
+       0.0632,
+       0.0735,
+       0.0486,
+       0.0539
+      ],
+      [
+       0.0072,
+       0.0168,
+       0.0145,
+       0.0138,
+       0.0216
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0389,
+       0.0762,
+       0.1349,
+       0.0442,
+       0.064
+      ],
+      [
+       0.0809,
+       0.029,
+       0.0249,
+       0.029,
+       0.0236
+      ]
+     ]
+    },
+    "20261208_230038": {
+     "rms_deg": {
+      "shoulder_pan": 1.252,
+      "shoulder_lift": 5.283,
+      "elbow_flex": 3.681,
+      "wrist_flex": 0.133,
+      "wrist_roll": 2.981
+     },
+     "max_deg": {
+      "shoulder_pan": 2.57,
+      "shoulder_lift": 12.32,
+      "elbow_flex": 8.33,
+      "wrist_flex": 0.28,
+      "wrist_roll": 6.35
+     },
+     "mean_rms_deg": 2.666,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_err_deg": 0.0,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "caps": {
+   "fit": {
+    "20261208_213903": {
+     "rms_deg": {
+      "shoulder_pan": 0.101,
+      "shoulder_lift": 0.356,
+      "elbow_flex": 0.212,
+      "wrist_flex": 0.109,
+      "wrist_roll": 0.068
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 1.32,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.51,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.169,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0241,
+      "shoulder_lift": 0.0637,
+      "elbow_flex": 0.076,
+      "wrist_flex": 0.0498,
+      "wrist_roll": 0.0428
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0679,
+      "shoulder_lift": 0.0956,
+      "elbow_flex": 0.0802,
+      "wrist_flex": 0.0761,
+      "wrist_roll": 0.0422
+     },
+     "shake_err_deg": 0.0214,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0256,
+       0.1214,
+       0.1533,
+       0.1061,
+       0.0611
+      ],
+      [
+       0.012,
+       0.0145,
+       0.0129,
+       0.0144,
+       0.0146
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0377,
+       0.1276,
+       0.1462,
+       0.1145,
+       0.0505
+      ],
+      [
+       0.0557,
+       0.0415,
+       0.0309,
+       0.0346,
+       0.0186
+      ]
+     ]
+    },
+    "20261208_215926": {
+     "rms_deg": {
+      "shoulder_pan": 0.108,
+      "shoulder_lift": 0.28,
+      "elbow_flex": 1.084,
+      "wrist_flex": 0.112,
+      "wrist_roll": 0.097
+     },
+     "max_deg": {
+      "shoulder_pan": 0.57,
+      "shoulder_lift": 0.99,
+      "elbow_flex": 3.78,
+      "wrist_flex": 0.49,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.336,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0285,
+      "shoulder_lift": 0.0385,
+      "elbow_flex": 0.0741,
+      "wrist_flex": 0.0412,
+      "wrist_roll": 0.0386
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0759,
+      "shoulder_lift": 0.0592,
+      "elbow_flex": 0.0707,
+      "wrist_flex": 0.0644,
+      "wrist_roll": 0.0508
+     },
+     "shake_err_deg": 0.0214,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0351,
+       0.0795,
+       0.1628,
+       0.0667,
+       0.0602
+      ],
+      [
+       0.0126,
+       0.0124,
+       0.0167,
+       0.016,
+       0.0148
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0489,
+       0.0819,
+       0.1244,
+       0.0738,
+       0.0668
+      ],
+      [
+       0.0606,
+       0.038,
+       0.0297,
+       0.0329,
+       0.0251
+      ]
+     ]
+    },
+    "20261208_224859": {
+     "rms_deg": {
+      "shoulder_pan": 0.097,
+      "shoulder_lift": 0.339,
+      "elbow_flex": 0.232,
+      "wrist_flex": 0.102,
+      "wrist_roll": 0.086
+     },
+     "max_deg": {
+      "shoulder_pan": 0.49,
+      "shoulder_lift": 1.24,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.42,
+      "wrist_roll": 0.36
+     },
+     "mean_rms_deg": 0.171,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0255,
+      "shoulder_lift": 0.0485,
+      "elbow_flex": 0.0499,
+      "wrist_flex": 0.0411,
+      "wrist_roll": 0.0434
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0765,
+      "shoulder_lift": 0.0835,
+      "elbow_flex": 0.0723,
+      "wrist_flex": 0.0636,
+      "wrist_roll": 0.0468
+     },
+     "shake_err_deg": 0.0269,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0323,
+       0.1003,
+       0.109,
+       0.0805,
+       0.0635
+      ],
+      [
+       0.0115,
+       0.0136,
+       0.0133,
+       0.0133,
+       0.0173
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0398,
+       0.1177,
+       0.1347,
+       0.0792,
+       0.0653
+      ],
+      [
+       0.0633,
+       0.0412,
+       0.0297,
+       0.0312,
+       0.0215
+      ]
+     ]
+    },
+    "20261208_225933": {
+     "rms_deg": {
+      "shoulder_pan": 0.111,
+      "shoulder_lift": 0.545,
+      "elbow_flex": 0.404,
+      "wrist_flex": 0.126,
+      "wrist_roll": 0.333
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 2.82,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 1.89
+     },
+     "mean_rms_deg": 0.304,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0646,
+      "shoulder_lift": 0.1063,
+      "elbow_flex": 0.1181,
+      "wrist_flex": 0.1135,
+      "wrist_roll": 0.1417
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0823,
+      "shoulder_lift": 0.1375,
+      "elbow_flex": 0.1487,
+      "wrist_flex": 0.1098,
+      "wrist_roll": 0.159
+     },
+     "shake_err_deg": 0.0201,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1513,
+       0.4106,
+       0.335,
+       0.3309,
+       0.5155
+      ],
+      [
+       0.0108,
+       0.0122,
+       0.0146,
+       0.0145,
+       0.021
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.132,
+       0.4301,
+       0.3558,
+       0.316,
+       0.6109
+      ],
+      [
+       0.0466,
+       0.0404,
+       0.0398,
+       0.0271,
+       0.0227
+      ]
+     ]
+    },
+    "20261208_233458": {
+     "rms_deg": {
+      "shoulder_pan": 0.111,
+      "shoulder_lift": 0.5,
+      "elbow_flex": 0.545,
+      "wrist_flex": 0.11,
+      "wrist_roll": 0.303
+     },
+     "max_deg": {
+      "shoulder_pan": 0.29,
+      "shoulder_lift": 2.44,
+      "elbow_flex": 2.09,
+      "wrist_flex": 0.38,
+      "wrist_roll": 1.75
+     },
+     "mean_rms_deg": 0.314,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0671,
+      "shoulder_lift": 0.0886,
+      "elbow_flex": 0.1208,
+      "wrist_flex": 0.1166,
+      "wrist_roll": 0.1334
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0796,
+      "shoulder_lift": 0.1196,
+      "elbow_flex": 0.1613,
+      "wrist_flex": 0.1216,
+      "wrist_roll": 0.1592
+     },
+     "shake_err_deg": 0.023,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.134,
+       0.3481,
+       0.364,
+       0.362,
+       0.5341
+      ],
+      [
+       0.0151,
+       0.0148,
+       0.0161,
+       0.0162,
+       0.0296
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1284,
+       0.395,
+       0.3744,
+       0.3603,
+       0.6173
+      ],
+      [
+       0.0409,
+       0.0383,
+       0.0341,
+       0.0336,
+       0.0265
+      ]
+     ]
+    }
+   },
+   "test": {
+    "20261208_225243": {
+     "rms_deg": {
+      "shoulder_pan": 0.102,
+      "shoulder_lift": 0.319,
+      "elbow_flex": 0.262,
+      "wrist_flex": 0.099,
+      "wrist_roll": 0.09
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.92,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 0.3
+     },
+     "mean_rms_deg": 0.174,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0292,
+      "shoulder_lift": 0.0322,
+      "elbow_flex": 0.0402,
+      "wrist_flex": 0.0444,
+      "wrist_roll": 0.037
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0862,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.0807,
+      "wrist_flex": 0.0611,
+      "wrist_roll": 0.0429
+     },
+     "shake_err_deg": 0.0301,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0345,
+       0.0622,
+       0.0796,
+       0.0706,
+       0.0529
+      ],
+      [
+       0.0125,
+       0.0128,
+       0.0126,
+       0.0142,
+       0.0165
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0523,
+       0.0746,
+       0.129,
+       0.0774,
+       0.0647
+      ],
+      [
+       0.0685,
+       0.037,
+       0.0341,
+       0.03,
+       0.0205
+      ]
+     ]
+    },
+    "20261208_230745": {
+     "rms_deg": {
+      "shoulder_pan": 0.115,
+      "shoulder_lift": 0.686,
+      "elbow_flex": 0.417,
+      "wrist_flex": 0.107,
+      "wrist_roll": 0.341
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 3.8,
+      "elbow_flex": 1.31,
+      "wrist_flex": 0.44,
+      "wrist_roll": 1.92
+     },
+     "mean_rms_deg": 0.333,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0695,
+      "shoulder_lift": 0.1522,
+      "elbow_flex": 0.1387,
+      "wrist_flex": 0.1233,
+      "wrist_roll": 0.1345
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0732,
+      "shoulder_lift": 0.1755,
+      "elbow_flex": 0.1657,
+      "wrist_flex": 0.1137,
+      "wrist_roll": 0.1551
+     },
+     "shake_err_deg": 0.0168,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1493,
+       0.5177,
+       0.4201,
+       0.3341,
+       0.4996
+      ],
+      [
+       0.011,
+       0.016,
+       0.0162,
+       0.0217,
+       0.0222
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1525,
+       0.5015,
+       0.4352,
+       0.3264,
+       0.6037
+      ],
+      [
+       0.0283,
+       0.0361,
+       0.0293,
+       0.0295,
+       0.0227
+      ]
+     ]
+    },
+    "20261208_233617": {
+     "rms_deg": {
+      "shoulder_pan": 0.108,
+      "shoulder_lift": 0.558,
+      "elbow_flex": 0.577,
+      "wrist_flex": 0.107,
+      "wrist_roll": 0.298
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 3.09,
+      "elbow_flex": 2.26,
+      "wrist_flex": 0.44,
+      "wrist_roll": 1.72
+     },
+     "mean_rms_deg": 0.33,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0563,
+      "shoulder_lift": 0.1083,
+      "elbow_flex": 0.1211,
+      "wrist_flex": 0.1176,
+      "wrist_roll": 0.14
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0656,
+      "shoulder_lift": 0.137,
+      "elbow_flex": 0.1492,
+      "wrist_flex": 0.1133,
+      "wrist_roll": 0.1573
+     },
+     "shake_err_deg": 0.0175,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1301,
+       0.4134,
+       0.3596,
+       0.3357,
+       0.5112
+      ],
+      [
+       0.0129,
+       0.0139,
+       0.0157,
+       0.0189,
+       0.0162
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1294,
+       0.4397,
+       0.3756,
+       0.3351,
+       0.601
+      ],
+      [
+       0.0261,
+       0.0417,
+       0.0307,
+       0.0297,
+       0.0186
+      ]
+     ]
+    },
+    "20261208_224421": {
+     "rms_deg": {
+      "shoulder_pan": 0.104,
+      "shoulder_lift": 0.269,
+      "elbow_flex": 0.239,
+      "wrist_flex": 0.091,
+      "wrist_roll": 0.1
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 0.82,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.33,
+      "wrist_roll": 0.32
+     },
+     "mean_rms_deg": 0.16,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0192,
+      "shoulder_lift": 0.0328,
+      "elbow_flex": 0.0378,
+      "wrist_flex": 0.0373,
+      "wrist_roll": 0.0411
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0994,
+      "shoulder_lift": 0.0573,
+      "elbow_flex": 0.0713,
+      "wrist_flex": 0.0513,
+      "wrist_roll": 0.0435
+     },
+     "shake_err_deg": 0.0309,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0116,
+       0.0707,
+       0.0779,
+       0.0521,
+       0.0579
+      ],
+      [
+       0.0074,
+       0.0125,
+       0.0128,
+       0.0157,
+       0.0182
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0389,
+       0.0762,
+       0.1349,
+       0.0442,
+       0.064
+      ],
+      [
+       0.0809,
+       0.029,
+       0.0249,
+       0.029,
+       0.0236
+      ]
+     ]
+    },
+    "20261208_230038": {
+     "rms_deg": {
+      "shoulder_pan": 0.112,
+      "shoulder_lift": 0.345,
+      "elbow_flex": 0.45,
+      "wrist_flex": 0.075,
+      "wrist_roll": 0.208
+     },
+     "max_deg": {
+      "shoulder_pan": 0.24,
+      "shoulder_lift": 0.96,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.2,
+      "wrist_roll": 0.66
+     },
+     "mean_rms_deg": 0.238,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_err_deg": 0.0,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "stickslip_fit": {
+   "fit": {
+    "20261208_213903": {
+     "rms_deg": {
+      "shoulder_pan": 0.114,
+      "shoulder_lift": 0.346,
+      "elbow_flex": 0.202,
+      "wrist_flex": 0.113,
+      "wrist_roll": 0.073
+     },
+     "max_deg": {
+      "shoulder_pan": 0.48,
+      "shoulder_lift": 1.41,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.59,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.17,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0665,
+      "shoulder_lift": 0.0904,
+      "elbow_flex": 0.0905,
+      "wrist_flex": 0.0544,
+      "wrist_roll": 0.0402
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0679,
+      "shoulder_lift": 0.0956,
+      "elbow_flex": 0.0802,
+      "wrist_flex": 0.0761,
+      "wrist_roll": 0.0422
+     },
+     "shake_err_deg": 0.0081,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0641,
+       0.141,
+       0.1626,
+       0.1064,
+       0.0667
+      ],
+      [
+       0.0137,
+       0.0162,
+       0.0175,
+       0.0175,
+       0.0163
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0377,
+       0.1276,
+       0.1462,
+       0.1145,
+       0.0505
+      ],
+      [
+       0.0557,
+       0.0415,
+       0.0309,
+       0.0346,
+       0.0186
+      ]
+     ]
+    },
+    "20261208_215926": {
+     "rms_deg": {
+      "shoulder_pan": 0.127,
+      "shoulder_lift": 0.255,
+      "elbow_flex": 1.115,
+      "wrist_flex": 0.111,
+      "wrist_roll": 0.086
+     },
+     "max_deg": {
+      "shoulder_pan": 0.57,
+      "shoulder_lift": 1.05,
+      "elbow_flex": 3.87,
+      "wrist_flex": 0.49,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.339,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0586,
+      "shoulder_lift": 0.0693,
+      "elbow_flex": 0.0908,
+      "wrist_flex": 0.0494,
+      "wrist_roll": 0.0441
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0759,
+      "shoulder_lift": 0.0592,
+      "elbow_flex": 0.0707,
+      "wrist_flex": 0.0644,
+      "wrist_roll": 0.0508
+     },
+     "shake_err_deg": 0.0139,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0612,
+       0.1116,
+       0.1783,
+       0.0708,
+       0.0699
+      ],
+      [
+       0.0135,
+       0.0165,
+       0.0199,
+       0.0203,
+       0.0161
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0489,
+       0.0819,
+       0.1244,
+       0.0738,
+       0.0668
+      ],
+      [
+       0.0606,
+       0.038,
+       0.0297,
+       0.0329,
+       0.0251
+      ]
+     ]
+    },
+    "20261208_224859": {
+     "rms_deg": {
+      "shoulder_pan": 0.116,
+      "shoulder_lift": 0.325,
+      "elbow_flex": 0.211,
+      "wrist_flex": 0.105,
+      "wrist_roll": 0.066
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 1.25,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.5,
+      "wrist_roll": 0.22
+     },
+     "mean_rms_deg": 0.165,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.069,
+      "shoulder_lift": 0.0692,
+      "elbow_flex": 0.0678,
+      "wrist_flex": 0.0471,
+      "wrist_roll": 0.0409
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0765,
+      "shoulder_lift": 0.0835,
+      "elbow_flex": 0.0723,
+      "wrist_flex": 0.0636,
+      "wrist_roll": 0.0468
+     },
+     "shake_err_deg": 0.0097,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0659,
+       0.117,
+       0.1249,
+       0.082,
+       0.0679
+      ],
+      [
+       0.0161,
+       0.0147,
+       0.0175,
+       0.0168,
+       0.0159
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0398,
+       0.1177,
+       0.1347,
+       0.0792,
+       0.0653
+      ],
+      [
+       0.0633,
+       0.0412,
+       0.0297,
+       0.0312,
+       0.0215
+      ]
+     ]
+    },
+    "20261208_225933": {
+     "rms_deg": {
+      "shoulder_pan": 0.135,
+      "shoulder_lift": 0.478,
+      "elbow_flex": 0.371,
+      "wrist_flex": 0.13,
+      "wrist_roll": 0.138
+     },
+     "max_deg": {
+      "shoulder_pan": 0.48,
+      "shoulder_lift": 2.39,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.5,
+      "wrist_roll": 0.68
+     },
+     "mean_rms_deg": 0.25,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0907,
+      "shoulder_lift": 0.1356,
+      "elbow_flex": 0.1401,
+      "wrist_flex": 0.1196,
+      "wrist_roll": 0.1677
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0823,
+      "shoulder_lift": 0.1375,
+      "elbow_flex": 0.1487,
+      "wrist_flex": 0.1098,
+      "wrist_roll": 0.159
+     },
+     "shake_err_deg": 0.0075,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1773,
+       0.4316,
+       0.3651,
+       0.3327,
+       0.6303
+      ],
+      [
+       0.017,
+       0.0165,
+       0.0222,
+       0.0208,
+       0.0189
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.132,
+       0.4301,
+       0.3558,
+       0.316,
+       0.6109
+      ],
+      [
+       0.0466,
+       0.0404,
+       0.0398,
+       0.0271,
+       0.0227
+      ]
+     ]
+    },
+    "20261208_233458": {
+     "rms_deg": {
+      "shoulder_pan": 0.14,
+      "shoulder_lift": 0.42,
+      "elbow_flex": 0.497,
+      "wrist_flex": 0.128,
+      "wrist_roll": 0.117
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 1.47,
+      "elbow_flex": 2.09,
+      "wrist_flex": 0.38,
+      "wrist_roll": 0.55
+     },
+     "mean_rms_deg": 0.26,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.09,
+      "shoulder_lift": 0.1156,
+      "elbow_flex": 0.1448,
+      "wrist_flex": 0.1262,
+      "wrist_roll": 0.1622
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0796,
+      "shoulder_lift": 0.1196,
+      "elbow_flex": 0.1613,
+      "wrist_flex": 0.1216,
+      "wrist_roll": 0.1592
+     },
+     "shake_err_deg": 0.0077,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1553,
+       0.3942,
+       0.3927,
+       0.3706,
+       0.629
+      ],
+      [
+       0.019,
+       0.0237,
+       0.0196,
+       0.0193,
+       0.0265
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1284,
+       0.395,
+       0.3744,
+       0.3603,
+       0.6173
+      ],
+      [
+       0.0409,
+       0.0383,
+       0.0341,
+       0.0336,
+       0.0265
+      ]
+     ]
+    }
+   },
+   "test": {
+    "20261208_225243": {
+     "rms_deg": {
+      "shoulder_pan": 0.119,
+      "shoulder_lift": 0.307,
+      "elbow_flex": 0.239,
+      "wrist_flex": 0.097,
+      "wrist_roll": 0.075
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.91,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.167,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0613,
+      "shoulder_lift": 0.0693,
+      "elbow_flex": 0.0686,
+      "wrist_flex": 0.048,
+      "wrist_roll": 0.0393
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0862,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.0807,
+      "wrist_flex": 0.0611,
+      "wrist_roll": 0.0429
+     },
+     "shake_err_deg": 0.0121,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0669,
+       0.0867,
+       0.1078,
+       0.0698,
+       0.0687
+      ],
+      [
+       0.0171,
+       0.0162,
+       0.0189,
+       0.0185,
+       0.0154
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0523,
+       0.0746,
+       0.129,
+       0.0774,
+       0.0647
+      ],
+      [
+       0.0685,
+       0.037,
+       0.0341,
+       0.03,
+       0.0205
+      ]
+     ]
+    },
+    "20261208_230745": {
+     "rms_deg": {
+      "shoulder_pan": 0.124,
+      "shoulder_lift": 0.543,
+      "elbow_flex": 0.422,
+      "wrist_flex": 0.115,
+      "wrist_roll": 0.108
+     },
+     "max_deg": {
+      "shoulder_pan": 0.57,
+      "shoulder_lift": 2.39,
+      "elbow_flex": 1.34,
+      "wrist_flex": 0.38,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.262,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0947,
+      "shoulder_lift": 0.1738,
+      "elbow_flex": 0.1632,
+      "wrist_flex": 0.13,
+      "wrist_roll": 0.1629
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0732,
+      "shoulder_lift": 0.1755,
+      "elbow_flex": 0.1657,
+      "wrist_flex": 0.1137,
+      "wrist_roll": 0.1551
+     },
+     "shake_err_deg": 0.01,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1846,
+       0.5227,
+       0.4545,
+       0.3394,
+       0.6055
+      ],
+      [
+       0.0162,
+       0.0201,
+       0.0231,
+       0.0257,
+       0.0221
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1525,
+       0.5015,
+       0.4352,
+       0.3264,
+       0.6037
+      ],
+      [
+       0.0283,
+       0.0361,
+       0.0293,
+       0.0295,
+       0.0227
+      ]
+     ]
+    },
+    "20261208_233617": {
+     "rms_deg": {
+      "shoulder_pan": 0.134,
+      "shoulder_lift": 0.475,
+      "elbow_flex": 0.526,
+      "wrist_flex": 0.115,
+      "wrist_roll": 0.183
+     },
+     "max_deg": {
+      "shoulder_pan": 0.56,
+      "shoulder_lift": 1.95,
+      "elbow_flex": 2.26,
+      "wrist_flex": 0.44,
+      "wrist_roll": 1.06
+     },
+     "mean_rms_deg": 0.287,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0794,
+      "shoulder_lift": 0.1362,
+      "elbow_flex": 0.145,
+      "wrist_flex": 0.1255,
+      "wrist_roll": 0.1671
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0656,
+      "shoulder_lift": 0.137,
+      "elbow_flex": 0.1492,
+      "wrist_flex": 0.1133,
+      "wrist_roll": 0.1573
+     },
+     "shake_err_deg": 0.0082,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1579,
+       0.4343,
+       0.397,
+       0.3422,
+       0.6249
+      ],
+      [
+       0.0192,
+       0.0181,
+       0.0197,
+       0.0251,
+       0.0234
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1294,
+       0.4397,
+       0.3756,
+       0.3351,
+       0.601
+      ],
+      [
+       0.0261,
+       0.0417,
+       0.0307,
+       0.0297,
+       0.0186
+      ]
+     ]
+    },
+    "20261208_224421": {
+     "rms_deg": {
+      "shoulder_pan": 0.114,
+      "shoulder_lift": 0.254,
+      "elbow_flex": 0.224,
+      "wrist_flex": 0.092,
+      "wrist_roll": 0.08
+     },
+     "max_deg": {
+      "shoulder_pan": 0.48,
+      "shoulder_lift": 0.82,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.33,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.153,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0207,
+      "shoulder_lift": 0.0562,
+      "elbow_flex": 0.0582,
+      "wrist_flex": 0.0448,
+      "wrist_roll": 0.0409
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0994,
+      "shoulder_lift": 0.0573,
+      "elbow_flex": 0.0713,
+      "wrist_flex": 0.0513,
+      "wrist_roll": 0.0435
+     },
+     "shake_err_deg": 0.0204,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0183,
+       0.0878,
+       0.1062,
+       0.0584,
+       0.0643
+      ],
+      [
+       0.0093,
+       0.015,
+       0.0162,
+       0.0192,
+       0.0142
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0389,
+       0.0762,
+       0.1349,
+       0.0442,
+       0.064
+      ],
+      [
+       0.0809,
+       0.029,
+       0.0249,
+       0.029,
+       0.0236
+      ]
+     ]
+    },
+    "20261208_230038": {
+     "rms_deg": {
+      "shoulder_pan": 0.122,
+      "shoulder_lift": 0.116,
+      "elbow_flex": 0.511,
+      "wrist_flex": 0.074,
+      "wrist_roll": 0.114
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.29,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.28,
+      "wrist_roll": 0.27
+     },
+     "mean_rms_deg": 0.187,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_err_deg": 0.0,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  },
+  "fitted": {
+   "fit": {
+    "20261208_213903": {
+     "rms_deg": {
+      "shoulder_pan": 0.113,
+      "shoulder_lift": 0.346,
+      "elbow_flex": 0.202,
+      "wrist_flex": 0.113,
+      "wrist_roll": 0.073
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 1.41,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.59,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.169,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.031,
+      "shoulder_lift": 0.089,
+      "elbow_flex": 0.0905,
+      "wrist_flex": 0.0544,
+      "wrist_roll": 0.0399
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0679,
+      "shoulder_lift": 0.0956,
+      "elbow_flex": 0.0802,
+      "wrist_flex": 0.0761,
+      "wrist_roll": 0.0422
+     },
+     "shake_err_deg": 0.0156,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0378,
+       0.1403,
+       0.1626,
+       0.1064,
+       0.0651
+      ],
+      [
+       0.013,
+       0.0159,
+       0.0175,
+       0.0175,
+       0.0137
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0377,
+       0.1276,
+       0.1462,
+       0.1145,
+       0.0505
+      ],
+      [
+       0.0557,
+       0.0415,
+       0.0309,
+       0.0346,
+       0.0186
+      ]
+     ]
+    },
+    "20261208_215926": {
+     "rms_deg": {
+      "shoulder_pan": 0.119,
+      "shoulder_lift": 0.255,
+      "elbow_flex": 1.115,
+      "wrist_flex": 0.111,
+      "wrist_roll": 0.086
+     },
+     "max_deg": {
+      "shoulder_pan": 0.57,
+      "shoulder_lift": 1.05,
+      "elbow_flex": 3.87,
+      "wrist_flex": 0.49,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.337,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0348,
+      "shoulder_lift": 0.0693,
+      "elbow_flex": 0.0908,
+      "wrist_flex": 0.0494,
+      "wrist_roll": 0.0441
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0759,
+      "shoulder_lift": 0.0592,
+      "elbow_flex": 0.0707,
+      "wrist_flex": 0.0644,
+      "wrist_roll": 0.0508
+     },
+     "shake_err_deg": 0.0186,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0472,
+       0.1116,
+       0.1783,
+       0.0708,
+       0.0699
+      ],
+      [
+       0.0154,
+       0.0165,
+       0.0199,
+       0.0205,
+       0.0161
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0489,
+       0.0819,
+       0.1244,
+       0.0738,
+       0.0668
+      ],
+      [
+       0.0606,
+       0.038,
+       0.0297,
+       0.0329,
+       0.0251
+      ]
+     ]
+    },
+    "20261208_224859": {
+     "rms_deg": {
+      "shoulder_pan": 0.108,
+      "shoulder_lift": 0.325,
+      "elbow_flex": 0.211,
+      "wrist_flex": 0.105,
+      "wrist_roll": 0.066
+     },
+     "max_deg": {
+      "shoulder_pan": 0.49,
+      "shoulder_lift": 1.25,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.5,
+      "wrist_roll": 0.22
+     },
+     "mean_rms_deg": 0.163,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0353,
+      "shoulder_lift": 0.0692,
+      "elbow_flex": 0.0678,
+      "wrist_flex": 0.0471,
+      "wrist_roll": 0.0409
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0765,
+      "shoulder_lift": 0.0835,
+      "elbow_flex": 0.0723,
+      "wrist_flex": 0.0636,
+      "wrist_roll": 0.0468
+     },
+     "shake_err_deg": 0.0165,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0413,
+       0.117,
+       0.1249,
+       0.082,
+       0.0679
+      ],
+      [
+       0.0149,
+       0.0147,
+       0.0175,
+       0.0168,
+       0.0159
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0398,
+       0.1177,
+       0.1347,
+       0.0792,
+       0.0653
+      ],
+      [
+       0.0633,
+       0.0412,
+       0.0297,
+       0.0312,
+       0.0215
+      ]
+     ]
+    },
+    "20261208_225933": {
+     "rms_deg": {
+      "shoulder_pan": 0.109,
+      "shoulder_lift": 0.478,
+      "elbow_flex": 0.373,
+      "wrist_flex": 0.13,
+      "wrist_roll": 0.138
+     },
+     "max_deg": {
+      "shoulder_pan": 0.48,
+      "shoulder_lift": 2.39,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.5,
+      "wrist_roll": 0.67
+     },
+     "mean_rms_deg": 0.246,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0603,
+      "shoulder_lift": 0.1356,
+      "elbow_flex": 0.1394,
+      "wrist_flex": 0.1196,
+      "wrist_roll": 0.1682
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0823,
+      "shoulder_lift": 0.1375,
+      "elbow_flex": 0.1487,
+      "wrist_flex": 0.1098,
+      "wrist_roll": 0.159
+     },
+     "shake_err_deg": 0.0104,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.13,
+       0.4316,
+       0.3646,
+       0.3327,
+       0.628
+      ],
+      [
+       0.0162,
+       0.0165,
+       0.0224,
+       0.021,
+       0.0178
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.132,
+       0.4301,
+       0.3558,
+       0.316,
+       0.6109
+      ],
+      [
+       0.0466,
+       0.0404,
+       0.0398,
+       0.0271,
+       0.0227
+      ]
+     ]
+    },
+    "20261208_233458": {
+     "rms_deg": {
+      "shoulder_pan": 0.113,
+      "shoulder_lift": 0.42,
+      "elbow_flex": 0.497,
+      "wrist_flex": 0.128,
+      "wrist_roll": 0.117
+     },
+     "max_deg": {
+      "shoulder_pan": 0.5,
+      "shoulder_lift": 1.47,
+      "elbow_flex": 2.09,
+      "wrist_flex": 0.38,
+      "wrist_roll": 0.55
+     },
+     "mean_rms_deg": 0.255,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0647,
+      "shoulder_lift": 0.1156,
+      "elbow_flex": 0.1448,
+      "wrist_flex": 0.1262,
+      "wrist_roll": 0.1619
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0796,
+      "shoulder_lift": 0.1196,
+      "elbow_flex": 0.1613,
+      "wrist_flex": 0.1216,
+      "wrist_roll": 0.1592
+     },
+     "shake_err_deg": 0.0086,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1286,
+       0.3942,
+       0.3927,
+       0.3706,
+       0.629
+      ],
+      [
+       0.0212,
+       0.0237,
+       0.0196,
+       0.0193,
+       0.0265
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1284,
+       0.395,
+       0.3744,
+       0.3603,
+       0.6173
+      ],
+      [
+       0.0409,
+       0.0383,
+       0.0341,
+       0.0336,
+       0.0265
+      ]
+     ]
+    }
+   },
+   "test": {
+    "20261208_225243": {
+     "rms_deg": {
+      "shoulder_pan": 0.103,
+      "shoulder_lift": 0.307,
+      "elbow_flex": 0.239,
+      "wrist_flex": 0.097,
+      "wrist_roll": 0.075
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.91,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.41,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.164,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.041,
+      "shoulder_lift": 0.0693,
+      "elbow_flex": 0.0686,
+      "wrist_flex": 0.048,
+      "wrist_roll": 0.0393
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0862,
+      "shoulder_lift": 0.0624,
+      "elbow_flex": 0.0807,
+      "wrist_flex": 0.0611,
+      "wrist_roll": 0.0429
+     },
+     "shake_err_deg": 0.0162,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0462,
+       0.0867,
+       0.1078,
+       0.0698,
+       0.0687
+      ],
+      [
+       0.0162,
+       0.0162,
+       0.0189,
+       0.0185,
+       0.0154
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0523,
+       0.0746,
+       0.129,
+       0.0774,
+       0.0647
+      ],
+      [
+       0.0685,
+       0.037,
+       0.0341,
+       0.03,
+       0.0205
+      ]
+     ]
+    },
+    "20261208_230745": {
+     "rms_deg": {
+      "shoulder_pan": 0.138,
+      "shoulder_lift": 0.543,
+      "elbow_flex": 0.422,
+      "wrist_flex": 0.115,
+      "wrist_roll": 0.108
+     },
+     "max_deg": {
+      "shoulder_pan": 0.41,
+      "shoulder_lift": 2.39,
+      "elbow_flex": 1.34,
+      "wrist_flex": 0.38,
+      "wrist_roll": 0.4
+     },
+     "mean_rms_deg": 0.265,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0611,
+      "shoulder_lift": 0.1738,
+      "elbow_flex": 0.1632,
+      "wrist_flex": 0.13,
+      "wrist_roll": 0.1629
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0732,
+      "shoulder_lift": 0.1755,
+      "elbow_flex": 0.1657,
+      "wrist_flex": 0.1137,
+      "wrist_roll": 0.1551
+     },
+     "shake_err_deg": 0.0081,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1343,
+       0.5227,
+       0.4545,
+       0.3394,
+       0.6055
+      ],
+      [
+       0.0162,
+       0.0201,
+       0.0231,
+       0.0257,
+       0.0221
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1525,
+       0.5015,
+       0.4352,
+       0.3264,
+       0.6037
+      ],
+      [
+       0.0283,
+       0.0361,
+       0.0293,
+       0.0295,
+       0.0227
+      ]
+     ]
+    },
+    "20261208_233617": {
+     "rms_deg": {
+      "shoulder_pan": 0.121,
+      "shoulder_lift": 0.475,
+      "elbow_flex": 0.526,
+      "wrist_flex": 0.115,
+      "wrist_roll": 0.19
+     },
+     "max_deg": {
+      "shoulder_pan": 0.41,
+      "shoulder_lift": 1.95,
+      "elbow_flex": 2.26,
+      "wrist_flex": 0.44,
+      "wrist_roll": 1.07
+     },
+     "mean_rms_deg": 0.285,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0526,
+      "shoulder_lift": 0.1362,
+      "elbow_flex": 0.145,
+      "wrist_flex": 0.1255,
+      "wrist_roll": 0.169
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0656,
+      "shoulder_lift": 0.137,
+      "elbow_flex": 0.1492,
+      "wrist_flex": 0.1133,
+      "wrist_roll": 0.1573
+     },
+     "shake_err_deg": 0.0084,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.1194,
+       0.4343,
+       0.397,
+       0.3422,
+       0.6273
+      ],
+      [
+       0.0136,
+       0.0181,
+       0.0197,
+       0.0251,
+       0.0225
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.1294,
+       0.4397,
+       0.3756,
+       0.3351,
+       0.601
+      ],
+      [
+       0.0261,
+       0.0417,
+       0.0307,
+       0.0297,
+       0.0186
+      ]
+     ]
+    },
+    "20261208_224421": {
+     "rms_deg": {
+      "shoulder_pan": 0.112,
+      "shoulder_lift": 0.254,
+      "elbow_flex": 0.224,
+      "wrist_flex": 0.092,
+      "wrist_roll": 0.08
+     },
+     "max_deg": {
+      "shoulder_pan": 0.31,
+      "shoulder_lift": 0.82,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.33,
+      "wrist_roll": 0.31
+     },
+     "mean_rms_deg": 0.152,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0193,
+      "shoulder_lift": 0.0562,
+      "elbow_flex": 0.0582,
+      "wrist_flex": 0.0448,
+      "wrist_roll": 0.0409
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0994,
+      "shoulder_lift": 0.0573,
+      "elbow_flex": 0.0713,
+      "wrist_flex": 0.0513,
+      "wrist_roll": 0.0435
+     },
+     "shake_err_deg": 0.0207,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0134,
+       0.0878,
+       0.1062,
+       0.0584,
+       0.0643
+      ],
+      [
+       0.0073,
+       0.015,
+       0.0162,
+       0.0192,
+       0.0142
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0389,
+       0.0762,
+       0.1349,
+       0.0442,
+       0.064
+      ],
+      [
+       0.0809,
+       0.029,
+       0.0249,
+       0.029,
+       0.0236
+      ]
+     ]
+    },
+    "20261208_230038": {
+     "rms_deg": {
+      "shoulder_pan": 0.138,
+      "shoulder_lift": 0.116,
+      "elbow_flex": 0.511,
+      "wrist_flex": 0.074,
+      "wrist_roll": 0.114
+     },
+     "max_deg": {
+      "shoulder_pan": 0.4,
+      "shoulder_lift": 0.29,
+      "elbow_flex": 1.3,
+      "wrist_flex": 0.28,
+      "wrist_roll": 0.27
+     },
+     "mean_rms_deg": 0.191,
+     "shake_sim_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_real_deg": {
+      "shoulder_pan": 0.0,
+      "shoulder_lift": 0.0,
+      "elbow_flex": 0.0,
+      "wrist_flex": 0.0,
+      "wrist_roll": 0.0
+     },
+     "shake_err_deg": 0.0,
+     "bands_hz": [
+      [
+       0.7,
+       3.2
+      ],
+      [
+       3.5,
+       7.5
+      ]
+     ],
+     "bands_sim_deg": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "bands_real_deg": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

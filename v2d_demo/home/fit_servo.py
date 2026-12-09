@@ -119,6 +119,8 @@ def main():
     ap.add_argument('--maxfev', type=int, default=400)
     ap.add_argument('--stage', default='tracking', choices=['tracking', 'stickslip', 'pan'])
     ap.add_argument('--base', help='a tracking fit (json) to build the stick-slip fit on')
+    ap.add_argument('--grid', action='store_true', help='stage pan: start from the best point of a coarse grid over '
+                    'kp, damping and armature (the plain start sits in a heavily damped basin)')
     a = ap.parse_args()
     global BASE, POOL
     POOL = Pool(4)
@@ -129,18 +131,31 @@ def main():
     t0 = time.time()
     hist = []
 
+    best = [np.inf, None]
+
     def f(x):
         v = loss(x, fit, a.stage)
         hist.append(v)
+        if v < best[0]:
+            best[:] = [v, np.array(x, float)]
         if len(hist) % 20 == 0:
             print(f'eval {len(hist)}: {v:.4f} best {min(hist):.4f} ({time.time() - t0:.0f} s)', flush=True)
         return v
 
     x0, lo, hi, names = dict(tracking=(X0, LO, HI, NAMES), stickslip=(FS_X0, FS_LO, FS_HI, FS_NAMES),
                              pan=(pan_x0(BASE) if BASE else None, PAN_LO, PAN_HI, PAN_NAMES))[a.stage]
+    grid = None
+    if a.grid and a.stage == 'pan':
+        pts = [np.r_[kp, dmp, arm, x0[3:]] for kp in (1, 2, 3, 4, 6) for dmp in (0.05, 0.1, 0.2, 0.4)
+               for arm in (0.005, 0.015, 0.028, 0.05)]
+        vals = [f(x) for x in pts]
+        x0 = pts[int(np.argmin(vals))]
+        grid = dict(points=len(pts), best_loss=round(float(min(vals)), 4), start=np.round(x0, 4).tolist())
+        print('grid start', grid, flush=True)
     res = minimize(f, x0, method='Powell', bounds=list(zip(lo, hi)), options=dict(maxfev=a.maxfev, xtol=1e-3,
                                                                                    ftol=1e-4))
-    x = np.clip(res.x, lo, hi)
+    # keep the best point evaluated: Powell with bounds can return a worse point than one it tried (seen in v3)
+    x = np.clip(best[1] if best[0] < res.fun else res.x, lo, hi)
     p = params(x) if a.stage == 'tracking' else params_fs(x) if a.stage == 'stickslip' else params_pan(x)
     models = dict(official=DEFAULT, caps=dict(DEFAULT, profile=True))
     if a.stage == 'stickslip':
@@ -150,7 +165,8 @@ def main():
     models['fitted'] = p
     out = dict(
         stage=a.stage, base=a.base, fit_runs=a.fit, test_runs=a.test, fitted=dict(zip(names, np.round(x, 4).tolist())),
-        params={k: v for k, v in p.items()}, loss_fit=round(float(res.fun), 4), evals=len(hist),
+        params={k: v for k, v in p.items()}, loss_fit=round(float(min(best[0], res.fun)), 4),
+        loss_powell_returned=round(float(res.fun), 4), grid=grid, evals=len(hist),
         seconds=round(time.time() - t0),
         code_version=subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True,
                                     cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip(),
