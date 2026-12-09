@@ -1,0 +1,33 @@
+TEST on the 3 practice scenes: 0/3 succeeded.
+
+Practice scene 1: failure perception; scorer: {"seat_offset_mm":2.4,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":0.3}
+Trace of your run (2 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 step "detect" FAILED: perception {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Practice scene 2: failure perception; scorer: {"seat_offset_mm":2.0,"seat_tilt_deg":0.0,"seat_dz_mm":-0.0,"pot_shift_mm":0.0,"sim_time_s":0.3}
+Trace of your run (2 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 step "detect" FAILED: perception {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Practice scene 3: failure perception; scorer: {"attempts_pick":1,"seat_offset_mm":101.1,"seat_tilt_deg":0.0,"seat_dz_mm":-31.4,"pot_shift_mm":4.5,"sim_time_s":13.33,"aside_err_mm":7.1,"aside_on_table":true}
+Trace of your run (12 logged events):
+```
+t=0.3 step "detect" begins
+t=0.3 detected {'pot_center': [0.0474, -0.0781], 'pot_radius': 0.0077, 'pot_rim_height': 0.1732}
+t=0.3 step "detect" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_lid" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.021, 'width_from_gap_mm': 21.3, 'planned_width_mm': 22.1, 'track_err_mm': 5.6}
+t=4.4 step "pick_lid" done {'dt': 4.1, 'tcp': [0.1551, -0.0958, 0.0618], 'track_mm': 5.6, 'gap_mm': 21.0}
+t=4.4 step "set_aside" begins
+t=10.1 lower {'target': [0.089, -0.0204, 0.0], 'drop_mm': 59.4, 'T': 2.97, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.5, 'searches': 0, 'track_mm': 12.2}
+t=10.6 let_go {'gap_mm': 38.2, 'relaxed': False}
+t=13.3 step "set_aside" done {'dt': 8.93, 'tcp': [-0.0401, 0.1151, 0.1462], 'track_mm': 1.0, 'gap_mm': 17.0}
+t=13.3 step "re_detect" begins
+t=13.3 step "re_detect" FAILED: perception {'dt': 0.0, 'tcp': [-0.0401, 0.1151, 0.1462], 'track_mm': 1.0, 'gap_mm': 17.0}
+```
+Budget left: 2 tests, 4 submissions, 6 replies.

@@ -190,10 +190,62 @@
     "perception",
     "not_seated"
    ]
+  },
+  {
+   "reply": 8,
+   "usage": {
+    "prompt_tokens": 13837,
+    "completion_tokens": 6197,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4170
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 172.8,
+   "provider": "google-gemini-api",
+   "action_asked": "TEST",
+   "violations": [],
+   "action": "TEST",
+   "success": 0,
+   "n": 3,
+   "returncode": 0,
+   "failures": [
+    "perception",
+    "perception",
+    "perception"
+   ]
+  },
+  {
+   "reply": 9,
+   "usage": {
+    "prompt_tokens": 13054,
+    "completion_tokens": 5743,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3624
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 160.0,
+   "provider": "google-gemini-api",
+   "action_asked": "TEST",
+   "violations": [],
+   "action": "TEST",
+   "success": 0,
+   "n": 3,
+   "returncode": 0,
+   "failures": [
+    "perception",
+    "perception",
+    "perception"
+   ]
   }
  ],
  "started": "2026-12-09 14:10:58",
  "code_version": "67846e9",
- "tests": 6,
+ "tests": 8,
  "submits": 1
 }
