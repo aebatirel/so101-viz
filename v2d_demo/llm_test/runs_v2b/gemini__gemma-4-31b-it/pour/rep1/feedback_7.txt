@@ -1,0 +1,5 @@
+Your program was not run: it failed the static check.
+- syntax error: name 'at_pour' is used prior to nonlocal declaration (<program>, line 90)
+
+Send the complete corrected program.
+Budget left: 4 tests, 5 submissions, 8 replies.
