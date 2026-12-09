@@ -368,10 +368,46 @@
     "unreachable": 8,
     "not_seated": 12
    }
+  },
+  {
+   "reply": 15,
+   "usage": {
+    "prompt_tokens": 14134,
+    "completion_tokens": 7981,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6115
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 223.4,
+   "provider": "google-gemini-api",
+   "action_asked": null,
+   "violations": [],
+   "action": "SUBMIT",
+   "success": 0,
+   "n": 20,
+   "returncode": 0,
+   "failures": {
+    "crash": 20
+   }
   }
  ],
  "started": "2026-12-09 14:10:58",
  "code_version": "67846e9",
  "tests": 10,
- "submits": 4
+ "submits": 5,
+ "best_reply": 15,
+ "finished": "2026-12-09 14:50:30",
+ "cost": 0,
+ "final": {
+  "success": 0,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_15.py",
+  "failures": {
+   "crash": 100
+  }
+ }
 }

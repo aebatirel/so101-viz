@@ -94,3 +94,8 @@ final: 0/100 {'unreachable': 100}
 [gemini/gemma-4-31b-it lid rep1] reply 14: calling the model
   reply 14: SUBMIT 0/20  tokens in 10599 out 4359 cost 0.0
 [gemini/gemma-4-31b-it lid rep1] reply 15: calling the model
+  reply 15: SUBMIT 0/20  tokens in 14134 out 7981 cost 0.0
+done: 10 tests, 5 submissions, best reply 15, cost $0
+final: 0/100 {'crash': 100}
+=== slot 14:50:31
+[gemini/gemma-4-31b-it slot rep1] reply 1: calling the model
