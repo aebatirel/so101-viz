@@ -24,7 +24,7 @@ from multiprocessing import Pool
 from scipy.optimize import minimize
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from home.replay_real import DEFAULT, JOINTS, replay, score  # noqa: E402
+from home.replay_real import BANDS, DEFAULT, JOINTS, replay, score  # noqa: E402
 
 NAMES = ['kp_pan', 'kp_lift', 'kp_elbow', 'kp_wflex', 'kp_wroll', 'damping', 'frictionloss', 'payload_kg',
          'v_scale', 'a_scale']
@@ -52,11 +52,37 @@ def params_fs(x):
     return dict(BASE, fs=[float(v) for v in x[:5]] + [None], v_stick=float(x[5]))
 
 
+# Stage 'pan' (fit_v3): on top of fit v2 (--base), shoulder pan gets its own stiffness, damping, rotor inertia,
+# kinetic and static friction and stick speed; score = pan tracking RMS / 0.12 deg + mismatch of pan's slow-band and
+# fast-band shake (home.replay_real.bands) / 0.02 deg each. Hypothesis H1 (results/servo_fit/README.md).
+PAN_NAMES = ['kp_pan', 'damping_pan', 'armature_pan', 'fs_pan', 'fk_pan', 'v_stick_pan']
+PAN_LO = np.array([0.3, 0.02, 0.003, 0.0, 0.0, 0.002])
+PAN_HI = np.array([4.0, 3.0, 0.1, 0.5, 0.3, 0.1])
+
+
+def pan_x0(base):
+    return np.array([base['kp_scale'][0], base['damping'][0], 0.028, base['fs'][0], base['frictionloss'][0],
+                     float(np.atleast_1d(base['v_stick'])[0])])
+
+
+def params_pan(x):
+    x = np.clip(x, PAN_LO, PAN_HI)
+    p = json.loads(json.dumps(BASE))
+    p['kp_scale'][0], p['damping'][0], p['fs'][0], p['frictionloss'][0] = float(x[0]), float(x[1]), float(x[3]), float(x[4])
+    p['armature'] = [float(x[2])] + [None] * 5
+    vs = float(np.atleast_1d(BASE['v_stick'])[0])
+    p['v_stick'] = [float(x[5])] + [vs] * 5
+    return p
+
+
 def _one(args):
     r, p, stage = args
     s = score(replay(r, p))
     if stage == 'tracking':
         return float(np.mean(s['rms']))
+    if stage == 'pan':
+        e = np.abs(s['bands_sim'][:, 0] - s['bands_real'][:, 0])
+        return float(s['rms'][0] / 0.12 + e[0] / 0.02 + e[1] / 0.02)
     return float(np.mean(s['rms']) / 0.2 + np.mean(np.abs(s['shake_sim'] - s['shake_real'])) / 0.07)
 
 
@@ -64,7 +90,7 @@ POOL = None
 
 
 def loss(x, runs, stage='tracking'):
-    p = params(x) if stage == 'tracking' else params_fs(x)
+    p = params(x) if stage == 'tracking' else params_fs(x) if stage == 'stickslip' else params_pan(x)
     return float(np.mean(POOL.map(_one, [(r, p, stage) for r in runs])))
 
 
@@ -77,7 +103,10 @@ def table(runs, p):
                                                      mean_rms_deg=round(float(np.mean(s['rms'])), 3),
                                                      shake_sim_deg=dict(zip(JOINTS, np.round(s['shake_sim'], 4).tolist())),
                                                      shake_real_deg=dict(zip(JOINTS, np.round(s['shake_real'], 4).tolist())),
-                                                     shake_err_deg=round(float(np.mean(np.abs(s['shake_sim'] - s['shake_real']))), 4))
+                                                     shake_err_deg=round(float(np.mean(np.abs(s['shake_sim'] - s['shake_real']))), 4),
+                                                     bands_hz=[list(b) for b in BANDS],
+                                                     bands_sim_deg=np.round(s['bands_sim'], 4).tolist(),
+                                                     bands_real_deg=np.round(s['bands_real'], 4).tolist())
     return rows
 
 
@@ -88,12 +117,12 @@ def main():
     ap.add_argument('--test', nargs='+', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--maxfev', type=int, default=400)
-    ap.add_argument('--stage', default='tracking', choices=['tracking', 'stickslip'])
+    ap.add_argument('--stage', default='tracking', choices=['tracking', 'stickslip', 'pan'])
     ap.add_argument('--base', help='a tracking fit (json) to build the stick-slip fit on')
     a = ap.parse_args()
     global BASE, POOL
     POOL = Pool(4)
-    if a.stage == 'stickslip':
+    if a.stage in ('stickslip', 'pan'):
         BASE = json.load(open(a.base))['params']
     fit = [os.path.join(a.runs_dir, r) for r in a.fit]
     test = [os.path.join(a.runs_dir, r) for r in a.test]
@@ -107,14 +136,17 @@ def main():
             print(f'eval {len(hist)}: {v:.4f} best {min(hist):.4f} ({time.time() - t0:.0f} s)', flush=True)
         return v
 
-    x0, lo, hi, names = (X0, LO, HI, NAMES) if a.stage == 'tracking' else (FS_X0, FS_LO, FS_HI, FS_NAMES)
+    x0, lo, hi, names = dict(tracking=(X0, LO, HI, NAMES), stickslip=(FS_X0, FS_LO, FS_HI, FS_NAMES),
+                             pan=(pan_x0(BASE) if BASE else None, PAN_LO, PAN_HI, PAN_NAMES))[a.stage]
     res = minimize(f, x0, method='Powell', bounds=list(zip(lo, hi)), options=dict(maxfev=a.maxfev, xtol=1e-3,
                                                                                    ftol=1e-4))
     x = np.clip(res.x, lo, hi)
-    p = params(x) if a.stage == 'tracking' else params_fs(x)
+    p = params(x) if a.stage == 'tracking' else params_fs(x) if a.stage == 'stickslip' else params_pan(x)
     models = dict(official=DEFAULT, caps=dict(DEFAULT, profile=True))
     if a.stage == 'stickslip':
         models['tracking_fit'] = BASE
+    if a.stage == 'pan':
+        models['stickslip_fit'] = BASE
     models['fitted'] = p
     out = dict(
         stage=a.stage, base=a.base, fit_runs=a.fit, test_runs=a.test, fitted=dict(zip(names, np.round(x, 4).tolist())),

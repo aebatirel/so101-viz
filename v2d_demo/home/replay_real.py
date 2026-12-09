@@ -42,7 +42,8 @@ CAP_A = np.array([a for _, a in CAPS.values()]) * 100 * TICK           # rad/s^2
 # once it moves; None = no stick-slip
 DEFAULT = dict(profile=False, kp_scale=[1.0] * 6, damping=[None] * 6, frictionloss=[None] * 6, force_scale=1.0,
                payload_kg=0.0, deadband_ticks=0, lag_steps=0, v_scale=1.0, a_scale=1.0, fs=[None] * 6,
-               v_stick=0.01)
+               v_stick=0.01, armature=[None] * 6)
+# v_stick: one value for every joint, or a list of 6; armature: per joint rotor inertia (kg m^2), None = official
 
 
 def load_rec(run):
@@ -100,6 +101,8 @@ def build_model(p):
             m.dof_damping[j] = p['damping'][j]
         if p['frictionloss'][j] is not None:
             m.dof_frictionloss[j] = p['frictionloss'][j]
+        if p.get('armature', [None] * 6)[j] is not None:
+            m.dof_armature[j] = p['armature'][j]
     return m
 
 
@@ -119,6 +122,7 @@ def replay(run, p=None, ki=2.0, i_max_deg=10.0, max_step_deg=8.0):
     fk = m.dof_frictionloss[:6].copy()
     fs = np.array([fk[j] if p['fs'][j] is None else p['fs'][j] for j in range(6)])
     stick = any(x is not None for x in p['fs'])
+    v_stick = np.broadcast_to(np.asarray(p['v_stick'], float), (6,))
     I = np.zeros(N_ARM)
     i_max, step = np.radians(i_max_deg), np.radians(max_step_deg)
     t_sim0 = cmd[0, 0]
@@ -144,7 +148,7 @@ def replay(run, p=None, ki=2.0, i_max_deg=10.0, max_step_deg=8.0):
                 s = np.where(np.abs(e) < p['deadband_ticks'] * TICK, data.qpos[:6], s)
             data.ctrl[:6] = s
             if stick:
-                m.dof_frictionloss[:6] = np.where(np.abs(data.qvel[:6]) < p['v_stick'], fs, fk)
+                m.dof_frictionloss[:6] = np.where(np.abs(data.qvel[:6]) < v_stick, fs, fk)
             mujoco.mj_step(m, data)
         q = read()
         out_t.append(data.time)
@@ -187,6 +191,27 @@ def shake(t, Q, t_plan, Q_plan, win=31, min_speed=np.radians(1.0)):
     return np.array(out)
 
 
+BANDS = ((0.7, 3.2), (3.5, 7.5))           # Hz: the slow stick-slip, and the real pan's faster buzz
+
+
+def bands(t, Q, t_plan, Q_plan, min_speed=np.radians(1.0)):
+    """Per joint and band (BANDS): RMS (deg) of the 30 Hz angle band-passed (4th-order Butterworth, zero phase),
+    while the plan moves that joint. Returns a 2 x 5 array (row 0 slow band, row 1 fast band)."""
+    from scipy.signal import butter, sosfiltfilt
+    tg = np.arange(t[0], t[-1], 1 / HZ)
+    Q = np.stack([np.interp(tg, t, Q[:, j]) for j in range(N_ARM)], 1)
+    P = np.stack([np.interp(tg, t_plan, Q_plan[:, j]) for j in range(N_ARM)], 1)
+    v = np.abs(np.gradient(P, tg, axis=0))
+    out = np.zeros((len(BANDS), N_ARM))
+    for b, (f0, f1) in enumerate(BANDS):
+        bp = np.degrees(sosfiltfilt(butter(4, [f0, f1], btype='band', fs=HZ, output='sos'), Q, axis=0))
+        for j in range(N_ARM):
+            k = v[:, j] > min_speed
+            k[:30] = k[-30:] = False
+            out[b, j] = np.sqrt((bp[k, j] ** 2).mean()) if k.sum() > 10 else 0.0
+    return out
+
+
 def score(r):
     """Per arm joint: RMS and max of sim - real (deg), the real tracking error (real - plan) for scale, and the
     shake (deg) of sim and real."""
@@ -196,7 +221,8 @@ def score(r):
     lag = np.degrees(r['real'][:, :N_ARM] - c)
     Qp = r['cmd'][:, 1:1 + N_ARM]
     return dict(rms=np.sqrt((e ** 2).mean(0)), max=np.abs(e).max(0), real_lag_rms=np.sqrt((lag ** 2).mean(0)),
-                shake_sim=shake(r['t'], r['sim'], tp, Qp), shake_real=shake(r['t'], r['real'], tp, Qp))
+                shake_sim=shake(r['t'], r['sim'], tp, Qp), shake_real=shake(r['t'], r['real'], tp, Qp),
+                bands_sim=bands(r['t'], r['sim'], tp, Qp), bands_real=bands(r['t'], r['real'], tp, Qp))
 
 
 def main():
