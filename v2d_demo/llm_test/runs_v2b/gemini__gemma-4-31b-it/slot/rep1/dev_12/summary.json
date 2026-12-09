@@ -1,0 +1,77 @@
+{
+ "task": "slot_lib",
+ "n": 20,
+ "successes": 4,
+ "success_rate": 0.2,
+ "wilson95": [
+  0.0807,
+  0.416
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 1,
+  "grasp_miss": 0,
+  "dropped": 6,
+  "jammed": 1,
+  "twisted": 0,
+  "not_seated": 8,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": -0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 2.25,
+   "p95": 3.6899999999999995,
+   "max": 3.9
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "slot_err_mm": {
+   "median": 0.7,
+   "p95": 0.785,
+   "max": 0.8
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 6.800000000000001,
+   "p95": 20.505,
+   "max": 22.5
+  },
+  "cross_err_deg": {
+   "median": 12.649999999999999,
+   "p95": 72.675,
+   "max": 83.6
+  },
+  "b_tilt_deg": {
+   "median": 89.95,
+   "p95": 112.79,
+   "max": 120.2
+  },
+  "slot_err_mm": {
+   "median": 69.5,
+   "p95": 121.62000000000002,
+   "max": 135.3
+  }
+ },
+ "sim_time_s_median": 29.244999999999997,
+ "wall_s_total": 28.8,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/slot/rep1/program_12.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 62100
+ }
+}
