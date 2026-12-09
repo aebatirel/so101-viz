@@ -1,0 +1,45 @@
+{
+ "model": "gemini/gemma-4-31b-it",
+ "task": "mug",
+ "rep": 1,
+ "protocol": "v2b",
+ "seeds": {
+  "practice": 63000,
+  "dev": 63100,
+  "final": 63200,
+  "n_practice": 3,
+  "n_dev": 20
+ },
+ "replies": [
+  {
+   "reply": 1,
+   "usage": {
+    "prompt_tokens": 8011,
+    "completion_tokens": 7249,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5761
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 202.1,
+   "provider": "google-gemini-api",
+   "action_asked": "TEST",
+   "violations": [],
+   "action": "TEST",
+   "success": 1,
+   "n": 3,
+   "returncode": 0,
+   "failures": [
+    "dropped",
+    null,
+    "handle"
+   ]
+  }
+ ],
+ "started": "2026-12-09 12:43:17",
+ "code_version": "aa7af2c",
+ "tests": 1,
+ "submits": 0
+}
