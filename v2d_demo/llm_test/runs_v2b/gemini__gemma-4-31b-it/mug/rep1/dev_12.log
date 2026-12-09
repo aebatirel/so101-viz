@@ -1,0 +1,81 @@
+seed 63100: unreachable  place_err_mm 203.0 handle_err_deg 43.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63101: unreachable  place_err_mm 212.4 handle_err_deg 33.6 tilt_deg 0.0 sim_time_s 2.2
+seed 63103: unreachable  place_err_mm 217.5 handle_err_deg 153.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63102: unreachable  place_err_mm 276.0 handle_err_deg 165.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63106: unreachable  place_err_mm 247.1 handle_err_deg 171.6 tilt_deg 0.0 sim_time_s 2.2
+seed 63104: unreachable  place_err_mm 188.7 handle_err_deg 96.5 tilt_deg 0.0 sim_time_s 2.2
+seed 63107: unreachable  place_err_mm 274.4 handle_err_deg 25.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63105: unreachable  place_err_mm 266.3 handle_err_deg 53.1 tilt_deg 0.0 sim_time_s 2.2
+seed 63108: unreachable  place_err_mm 177.7 handle_err_deg 15.2 tilt_deg 0.0 sim_time_s 2.2
+seed 63109: unreachable  place_err_mm 222.0 handle_err_deg 113.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63110: unreachable  place_err_mm 294.2 handle_err_deg 4.6 tilt_deg 0.0 sim_time_s 2.2
+seed 63111: unreachable  place_err_mm 321.5 handle_err_deg 162.9 tilt_deg 0.0 sim_time_s 2.2
+seed 63112: unreachable  place_err_mm 264.6 handle_err_deg 18.9 tilt_deg 0.0 sim_time_s 2.2
+seed 63114: unreachable  place_err_mm 278.8 handle_err_deg 108.0 tilt_deg 0.0 sim_time_s 2.2
+seed 63113: unreachable  place_err_mm 236.8 handle_err_deg 155.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63115: unreachable  place_err_mm 265.1 handle_err_deg 78.4 tilt_deg 0.0 sim_time_s 2.2
+seed 63116: unreachable  place_err_mm 248.7 handle_err_deg 144.3 tilt_deg 0.0 sim_time_s 2.2
+seed 63117: unreachable  place_err_mm 292.1 handle_err_deg 74.0 tilt_deg 0.0 sim_time_s 2.2
+seed 63119: unreachable  place_err_mm 225.7 handle_err_deg 90.7 tilt_deg 0.0 sim_time_s 2.2
+seed 63118: unreachable  place_err_mm 267.0 handle_err_deg 98.4 tilt_deg 0.0 sim_time_s 2.2
+{
+ "task": "mug_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 20,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "outside_basket": 0,
+  "tipped": 0,
+  "handle": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "place_err_mm": null,
+  "handle_err_deg": null,
+  "tilt_deg": null,
+  "sim_time_s": null
+ },
+ "metrics_all": {
+  "place_err_mm": {
+   "median": 256.65,
+   "p95": 295.565,
+   "max": 321.5
+  },
+  "handle_err_deg": {
+   "median": 93.6,
+   "p95": 165.805,
+   "max": 171.6
+  },
+  "tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "sim_time_s": {
+   "median": 2.2,
+   "p95": 2.2,
+   "max": 2.2
+  }
+ },
+ "sim_time_s_median": 2.2,
+ "wall_s_total": 15.6,
+ "workers": 4,
+ "config": {
+  "task": "mug_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/mug/rep1/program_12.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 63100
+ }
+}

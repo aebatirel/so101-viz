@@ -1,0 +1,36 @@
+SUBMIT on the 20 development scenes: 0/20 succeeded.
+Failures: 20 x unreachable
+
+Development scene 63100: failure unreachable; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":43.7,"place_err_mm":203.0,"sim_time_s":2.2}
+Trace of your run (6 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.1865, 0.057], 'theta_handle': 0.817}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=2.2 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'later_unreachable'}
+t=2.2 step "pick" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+```
+
+Development scene 63101: failure unreachable; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":33.6,"place_err_mm":212.4,"sim_time_s":2.2}
+Trace of your run (6 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.1794, 0.0283], 'theta_handle': -0.0668}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=2.2 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'later_unreachable'}
+t=2.2 step "pick" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+```
+
+Development scene 63102: failure unreachable; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":165.5,"place_err_mm":276.0,"sim_time_s":2.2}
+Trace of your run (6 logged events):
+```
+t=2.2 step "perception" begins
+t=2.2 detect {'mug_center': [0.077, -0.0821], 'theta_handle': -0.0691}
+t=2.2 step "perception" done {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+t=2.2 step "pick" begins
+t=2.2 pick {'attempt': 0, 'failure': 'unreachable', 'reason': 'grasp_unreachable'}
+t=2.2 step "pick" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0393, 0.1154, 0.1458], 'track_mm': 0.2, 'gap_mm': 16.9}
+```
+Budget left: 0 tests, 3 submissions, 3 replies.
