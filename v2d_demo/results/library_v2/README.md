@@ -40,3 +40,22 @@ v1 on its own fresh seeds: pour 100, lid 98, slot 99 (results/library).
 The mug program itself needed one task-side fix on dev: the arm above the basket joined it into one object in
 objects() (56003), so the program keeps only points below 10 cm. This is a weakness of objects() that a program
 writer has to know about.
+
+## Library v2.1 (so101-viz 3a88298): the two fixes
+
+- `plan_grasp(flip=True)`: with the default azimuths, an unswapped direction carries +5 cost. A reachable swapped
+  direction therefore always wins.
+- `check_holding`: ok while the gap is more than half-way from the empty-jaw target back to the gap at the grasp,
+  and at least 0.5 mm over the target.
+
+Lid 54036 and 54074 pass with v2.1 (diagnostic re-run after the fact; 54036 from -87 deg as v1, 54074 on attempt 3).
+
+| run | result | notes |
+|---|---|---|
+| v21_dev_lid_51000 | 50/50 | the same as c5f8179; only 51039 and 51047 changed: their 2nd grasp is now from the swapped side |
+| v21_dev_mug_56000 | 50/50 | every outcome and metric identical; lowest check_holding margin 1.8 mm |
+| v21_fresh_lid_58000 (new range, once) | **99/100** | 58059 unreachable |
+| v21_fresh_mug_59000 (new range, once) | running | |
+
+Pour and slot pass `az` explicitly and never call check_holding, so v2.1 does not change them; their c5f8179 fresh
+results stand.
