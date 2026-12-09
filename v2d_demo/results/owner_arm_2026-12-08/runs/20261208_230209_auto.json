@@ -1,0 +1,52 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "to": "tray",
+  "speed": 0.8,
+  "execute": true,
+  "yes": false,
+  "max_tries": 12,
+  "record": true,
+  "selfcal": true,
+  "selfcal_save": false
+ },
+ "t": "2026-12-08 23:02:09",
+ "camera_check": {
+  "features": 46,
+  "rms_px": 0.42,
+  "view_shift_px": 4.7,
+  "camera_moved_cm": [
+   0.1,
+   -0.0,
+   0.4
+  ]
+ },
+ "bowl": {
+  "center": [
+   0.16455435199041712,
+   -0.2110243983151308
+  ],
+  "R": 0.059,
+  "iou": 0.9259589910507202,
+  "z0": 0.0,
+  "area_px": 36314,
+  "name": "bowl"
+ },
+ "plan_s": 1.5,
+ "result": "no_plan",
+ "reasons": [
+  "the arm cannot follow the path closely (IK error 5.7 mm)",
+  "unreachable: the gripper cannot point straight down at the target point (misses by 20 mm); move it closer to the robot",
+  "unreachable: the gripper cannot point straight down at the target point (misses by 20 mm); move it closer to the robot",
+  "unreachable: the gripper cannot point straight down at the target point (misses by 15 mm); move it closer to the robot",
+  "unreachable: the gripper cannot point straight down at the target point (misses by 15 mm); move it closer to the robot",
+  "unreachable: the gripper cannot point straight down at the target point (misses by 7 mm); move it closer to the robot"
+ ]
+}

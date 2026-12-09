@@ -1,0 +1,145 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "to": "tray",
+  "speed": 0.5,
+  "execute": false,
+  "yes": false,
+  "max_tries": 12,
+  "record": false,
+  "selfcal": true,
+  "selfcal_save": false
+ },
+ "t": "2026-12-08 22:48:27",
+ "camera_check": {
+  "features": 225,
+  "rms_px": 0.72,
+  "view_shift_px": 0.5
+ },
+ "bowl": {
+  "center": [
+   0.1623887143480988,
+   -0.24004883622615825
+  ],
+  "R": 0.059,
+  "iou": 0.9151039719581604,
+  "z0": 0.0,
+  "area_px": 36576,
+  "name": "bowl"
+ },
+ "plan_s": 0.6,
+ "plans": [
+  {
+   "pick": [
+    0.1623887143480988,
+    -0.24004883622615825
+   ],
+   "place": [
+    0.23386705666780472,
+    -0.07709887623786926
+   ],
+   "z0": 0.0,
+   "z1": 0.01,
+   "checks": {
+    "ik_err_mm": {
+     "grasp": 0.1,
+     "above": 0.1,
+     "lift": 1.5,
+     "place": 0.1,
+     "above_place": 0.0,
+     "descent": 0.2,
+     "lift_path": 1.5,
+     "swing": 1.5,
+     "lower": 0.2,
+     "retreat": 0.2
+    },
+    "min_gripper_height_mm": 26.5,
+    "fingers_in_wall": 0,
+    "max_joint_speed_deg_s": [
+     41.0,
+     86.0,
+     73.0,
+     25.0,
+     86.0
+    ],
+    "carry_height_mm": 85.0,
+    "duration_s": 17.5
+   },
+   "grasp": {
+    "tcp": [
+     0.1254078684804406,
+     -0.18538242022041931,
+     0.045
+    ],
+    "closing_az_deg": -55.9,
+    "open_pct": 70.0,
+    "side_entry_mm": 15
+   },
+   "place_tcp": [
+    0.1778334606110253,
+    -0.05862629891510038,
+    0.059
+   ]
+  }
+ ],
+ "plan": {
+  "pick": [
+   0.1623887143480988,
+   -0.24004883622615825
+  ],
+  "place": [
+   0.23386705666780472,
+   -0.07709887623786926
+  ],
+  "z0": 0.0,
+  "z1": 0.01,
+  "checks": {
+   "ik_err_mm": {
+    "grasp": 0.1,
+    "above": 0.1,
+    "lift": 1.5,
+    "place": 0.1,
+    "above_place": 0.0,
+    "descent": 0.2,
+    "lift_path": 1.5,
+    "swing": 1.5,
+    "lower": 0.2,
+    "retreat": 0.2
+   },
+   "min_gripper_height_mm": 26.5,
+   "fingers_in_wall": 0,
+   "max_joint_speed_deg_s": [
+    41.0,
+    86.0,
+    73.0,
+    25.0,
+    86.0
+   ],
+   "carry_height_mm": 85.0,
+   "duration_s": 17.5
+  },
+  "grasp": {
+   "tcp": [
+    0.1254078684804406,
+    -0.18538242022041931,
+    0.045
+   ],
+   "closing_az_deg": -55.9,
+   "open_pct": 70.0,
+   "side_entry_mm": 15
+  },
+  "place_tcp": [
+   0.1778334606110253,
+   -0.05862629891510038,
+   0.059
+  ]
+ },
+ "result": "dry_run"
+}

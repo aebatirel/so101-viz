@@ -1,0 +1,243 @@
+"""Find things on the table by colour, with the calibrated webcam: a bowl to pick (a tapered round shape fitted to
+its coloured blob) and a target region to put it in (a flat coloured patch such as a tray or a mat).
+
+Colours are named presets in OpenCV's HSV (hue 0-180), so no clicking is needed; add your own to COLOURS.
+Positions are in the robot frame (metres): x forward from the pan axis, y to the robot's left, z up from the table.
+"""
+from dataclasses import asdict, dataclass
+
+import cv2
+import numpy as np
+from scipy.optimize import minimize
+
+# name: (hue_lo, hue_hi, s_min, v_min, extra test); with extra 'dark' the fourth number is a v_max instead
+COLOURS = {
+    'blue': (92, 128, 70, 25, None),
+    'green': (28, 95, 15, 70, 'g_dominant'),     # pale green too (a light plastic tray; cyan-ish where it is lit)
+    'red': (170, 8, 90, 40, None),
+    'orange': (165, 16, 80, 150, None),          # a pale (peach) orange bowl: its lit inside turns pink (hue 165-180)
+                                                 # when the webcam's colour balance shifts; the table is pink too but
+                                                 # paler (saturation under 70), its shadows are orange but darker
+    'yellow': (22, 35, 90, 80, None),
+    'purple': (125, 12, 20, 60, 'dark'),         # a very dark plum bowl: purple hue on its lit rim, plain dark
+                                                 # inside (the table reads a faint pink-purple, but bright)
+}
+BOWL_COLOURS = ('blue', 'orange', 'purple')     # the bowls there are (looked for as obstacles; green is the tray)
+
+
+def bowl_colours_mask(bgr):
+    """Anything of any bowl colour."""
+    m = np.zeros(bgr.shape[:2], bool)
+    for c in BOWL_COLOURS:
+        m |= colour_mask(bgr, c) > 0
+    return m
+
+
+def colour_mask(bgr, name):
+    lo, hi, s_min, v_min, extra = COLOURS[name]
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    h, s, v = hsv[..., 0].astype(int), hsv[..., 1], hsv[..., 2]
+    hue_ok = (h >= lo) & (h <= hi) if lo <= hi else (h >= lo) | (h <= hi)
+    if extra == 'dark':     # the hue only shows where light catches it; the rest of the thing is just dark
+        m = (hue_ok & (s >= s_min) & (v <= v_min)) | (v <= 35)
+    else:
+        m = hue_ok & (s >= s_min) & (v >= v_min)
+    if extra == 'g_dominant':
+        b, g, r = (bgr[..., k].astype(int) for k in range(3))
+        m &= (g > r + 4) & (g > b - 3)          # not the pink table (g < r), not white paper in daylight (g < b)
+    m = m.astype(np.uint8) * 255
+    k = np.ones((5, 5), np.uint8)
+    return cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_OPEN, k), cv2.MORPH_CLOSE, k)
+
+
+# ------------------------------------------------------------------------------------------------------- bowl
+@dataclass
+class BowlSpec:
+    """A bowl: round, wider at the rim. Measure the rim (outside) and the height with a ruler; the foot is the
+    diameter of the bottom it stands on (about half the rim for an ordinary bowl)."""
+    colour: str = 'blue'
+    rim_diameter: float = 0.118
+    height: float = 0.053
+    foot_diameter: float = 0.050
+    wall: float = 0.003            # wall thickness at the rim
+    name: str = 'bowl'
+
+    @property
+    def R(self):
+        return self.rim_diameter / 2
+
+    def radius_at(self, z):
+        """Outer radius at height z above the table it stands on (straight-sided approximation)."""
+        f = np.clip(z / self.height, 0, 1)
+        return self.foot_diameter / 2 + f * (self.R - self.foot_diameter / 2)
+
+
+def bowl_outline(cam, spec, c, z0, R=None):
+    """Image outline (convex hull) of the bowl standing at c on a surface at height z0."""
+    R = spec.R if R is None else R
+    rf = spec.foot_diameter / 2 * R / spec.R
+    a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    ring = lambda r, z: np.c_[c[0] + r * np.cos(a), c[1] + r * np.sin(a), np.full_like(a, z)]
+    P = np.vstack([ring(rf, z0), ring(R, z0 + spec.height)])
+    return cv2.convexHull(cam.project(P).astype(np.float32)).reshape(-1, 2)
+
+
+def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False):
+    """The largest blob of the bowl's colour within reach, with the bowl's outline fitted to it.
+    Returns None or dict(center, R, iou, outline_px, z0, area_px)."""
+    m = colour_mask(bgr, spec.colour)
+    n, lab, stats, cent = cv2.connectedComponentsWithStats(m)
+    best = None
+    for i in range(1, n):
+        if stats[i, cv2.CC_STAT_AREA] < min_area:
+            continue
+        p = cam.on_plane(cent[i][None], z0 + spec.height / 2)[0]
+        if np.hypot(p[0], p[1]) > reach or p[0] < -0.05:
+            continue
+        if best is None or stats[i, cv2.CC_STAT_AREA] > stats[best, cv2.CC_STAT_AREA]:
+            best = i
+    if best is None:
+        return None
+    # the blob may have holes (a highlight inside the bowl): compare convex hulls
+    cnt, _ = cv2.findContours((lab == best).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    hull = cv2.convexHull(max(cnt, key=cv2.contourArea))
+    x0, y0, w, h = cv2.boundingRect(hull)
+    pad = 30
+    X0, Y0 = max(0, x0 - pad), max(0, y0 - pad)
+    W, H = min(m.shape[1], x0 + w + pad) - X0, min(m.shape[0], y0 + h + pad) - Y0
+    blob = np.zeros((H, W), np.float32)
+    cv2.fillConvexPoly(blob, (hull.reshape(-1, 2) - [X0, Y0]).astype(np.int32), 1.0)
+
+    def render(c, R):
+        img = np.zeros_like(blob)
+        poly = bowl_outline(cam, spec, c, z0, R) - [X0, Y0]
+        cv2.fillConvexPoly(img, np.round(poly * 16).astype(np.int32), 1.0, cv2.LINE_AA, 4)
+        return img
+
+    def cost(x):
+        R = x[2] if fit_size else spec.R
+        if not 0.02 < R < 0.15:
+            return 2.0
+        r = render(x[:2], R)
+        return 1.0 - np.minimum(r, blob).sum() / max(np.maximum(r, blob).sum(), 1e-6)
+
+    c0 = cam.on_plane(cent[best][None], z0 + spec.height)[0][:2]
+    x0_ = np.r_[c0, spec.R] if fit_size else c0
+    step = np.r_[0.008, 0.008, 0.006][:len(x0_)]
+    sim = np.vstack([x0_] + [x0_ + np.eye(len(x0_))[k] * step[k] for k in range(len(x0_))])
+    res = minimize(cost, x0_, method='Nelder-Mead', options=dict(initial_simplex=sim, xatol=2e-4, fatol=1e-4,
+                                                                 maxiter=800))
+    R = float(res.x[2]) if fit_size else spec.R
+    c = res.x[:2].copy()
+    return dict(center=c, R=R, iou=float(1 - res.fun), z0=z0, area_px=int(stats[best, cv2.CC_STAT_AREA]),
+                outline_px=bowl_outline(cam, spec, c, z0, R).tolist(), name=spec.name)
+
+
+# ----------------------------------------------------------------------------------------------------- target
+@dataclass
+class TargetSpec:
+    """A flat region to put things in, found by colour. rim_height: height of its visible outer edge (its outline
+    is measured there); surface: height of the floor the object will stand on."""
+    colour: str = 'green'
+    rim_height: float = 0.012
+    surface: float = 0.010
+    margin: float = 0.012          # keep the object's rim this far inside the region's edge
+    name: str = 'tray'
+
+
+def find_target(bgr, cam, spec, min_area=3000):
+    """The largest blob of the target's colour: its outline on the table (robot frame) and the image contour."""
+    m = colour_mask(bgr, spec.colour)
+    cnt, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cnt = [c for c in cnt if cv2.contourArea(c) >= min_area]
+    if not cnt:
+        return None
+    c = max(cnt, key=cv2.contourArea)
+    c = cv2.approxPolyDP(c, 2.0, True).reshape(-1, 2).astype(float)
+    poly = cam.on_plane(c, spec.rim_height)[:, :2]
+    return dict(poly=poly, contour_px=c.tolist(), area_m2=float(abs(cv2.contourArea(poly.astype(np.float32)))),
+                name=spec.name, surface=spec.surface)
+
+
+def place_candidates(target, radius, step=0.01, keep_out=None, easy_reach=0.24, near=None):
+    """Points inside the target where a circle of `radius` fits, best first. Best = far from the edge, but beyond
+    `easy_reach` from the robot each extra cm of distance costs a cm of edge distance (far spots are hard to reach
+    with the gripper vertical). keep_out(xy) -> True drops a point (e.g. too close to the robot). near: a point
+    (the object's position) that the spot should be close to when the rest is equal, so that the choice does not
+    jump about when the target's outline changes a little from one look to the next."""
+    poly = np.asarray(target['poly'], np.float32)
+    lo, hi = poly.min(0), poly.max(0)
+    xs, ys = np.arange(lo[0], hi[0], step), np.arange(lo[1], hi[1], step)
+    out = []
+    for x in xs:
+        for y in ys:
+            d = cv2.pointPolygonTest(poly.reshape(-1, 1, 2), (float(x), float(y)), True)
+            if d >= radius and (keep_out is None or not keep_out(np.array([x, y]))):
+                score = d - max(0.0, np.hypot(x, y) - easy_reach)
+                if near is not None:
+                    score -= 0.08 * np.hypot(x - near[0], y - near[1])
+                out.append((score, d, x, y))
+    out.sort(reverse=True)
+    return [(np.array([x, y]), d) for _, d, x, y in out]
+
+
+def table_candidates(img, cam, target, radius, edge_clear, step=0.01, keep_out=None, reach=(0.16, 0.27), near=None,
+                     clear_frac=0.97, height=0.06, margin=0.03):
+    """Free spots on the table (z = 0) for an object of top radius `radius`: its centre at least `edge_clear` off
+    the target region's edge (the object's radius at the height of the target's rim, plus a margin: a bowl's wide
+    top may pass over a low tray rim), within comfortable reach (a gripper pointing straight down cannot go far
+    out), and the space it will take (a cylinder of radius + margin up to `height`, seen at its bottom, middle and
+    top: a tall thing next to it shows at its own height) on bare table in the image: nothing of any bowl's
+    colour, nothing white (paper, a cup) and nothing dark. Best first: closest to `near` (where the object came from, say), then nearest
+    the middle of the reach band."""
+    poly = None if target is None else np.asarray(target['poly'], np.float32).reshape(-1, 1, 2)
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    busy = bowl_colours_mask(img) | ((hsv[..., 1] < 45) & (hsv[..., 2] > 185)) | (hsv[..., 2] < 60)
+    busy = cv2.dilate(busy.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    a = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    out = []
+    for x in np.arange(0.06, reach[1] + 1e-9, step):
+        for y in np.arange(-reach[1], reach[1] + 1e-9, step):
+            rho = np.hypot(x, y)
+            if not reach[0] <= rho <= reach[1] or (keep_out is not None and keep_out(np.array([x, y]))):
+                continue
+            if poly is not None and cv2.pointPolygonTest(poly, (float(x), float(y)), True) > -edge_clear:
+                continue
+            rr = radius + margin
+            rings = [cam.project(np.c_[x + rr * np.cos(a), y + rr * np.sin(a), np.full_like(a, z)])
+                     for z in (0.0, height / 2, height)]
+            m = np.zeros(busy.shape, np.uint8)
+            cv2.fillConvexPoly(m, cv2.convexHull(np.round(np.vstack(rings)).astype(np.int32)), 1)
+            n = int(m.sum())
+            inside = all(np.all((r_ >= 0) & (r_ < [busy.shape[1], busy.shape[0]])) for r_ in rings)
+            if n == 0 or not inside or (busy & (m > 0)).sum() / n > 1 - clear_frac:
+                continue
+            score = -abs(rho - (reach[0] + reach[1]) / 2) - (0 if near is None else np.hypot(x - near[0], y - near[1]))
+            out.append((score, x, y))
+    out.sort(reverse=True)
+    return [(np.array([x, y]), None) for _, x, y in out]
+
+
+def draw(img, cam, bowl=None, target=None, place=None, place_radius=None):
+    vis = img.copy()
+    if target is not None:
+        cv2.polylines(vis, [np.round(np.array(target['contour_px'])).astype(np.int32)], True, (60, 220, 60), 2)
+    if bowl is not None:
+        cv2.polylines(vis, [np.round(np.array(bowl['outline_px'])).astype(np.int32)], True, (255, 200, 0), 2)
+        c = cam.project(np.r_[bowl['center'], bowl['z0']])[0]
+        cv2.drawMarker(vis, (int(c[0]), int(c[1])), (255, 200, 0), cv2.MARKER_CROSS, 18, 2)
+        cv2.putText(vis, f"{bowl['name']} x {bowl['center'][0] * 100:.1f} y {bowl['center'][1] * 100:.1f} cm "
+                         f"(fit {bowl['iou']:.2f})", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 200, 0), 2)
+    if place is not None:
+        a = np.linspace(0, 2 * np.pi, 48)
+        z = target['surface'] if target is not None else 0.0
+        ring = cam.project(np.c_[place[0] + place_radius * np.cos(a), place[1] + place_radius * np.sin(a),
+                                 np.full_like(a, z)])
+        cv2.polylines(vis, [ring.astype(np.int32)], True, (255, 80, 255), 2)
+        cv2.putText(vis, f"place x {place[0] * 100:.1f} y {place[1] * 100:.1f} cm", (10, 60),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 80, 255), 2)
+    return vis
+
+
+def spec_dict(s):
+    return asdict(s)

@@ -1,0 +1,40 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": "17.8,-24.7",
+  "speed": 0.5,
+  "execute": false,
+  "yes": false,
+  "max_tries": 12,
+  "record": false,
+  "selfcal": true
+ },
+ "t": "2026-12-08 21:56:45",
+ "camera_check": {
+  "features": 206,
+  "rms_px": 0.83,
+  "view_shift_px": 2.1
+ },
+ "bowl": {
+  "center": [
+   0.23928129506277787,
+   -0.053577326227224484
+  ],
+  "R": 0.059,
+  "iou": 0.9658160209655762,
+  "z0": 0.0,
+  "area_px": 30790,
+  "name": "bowl"
+ },
+ "plan_s": 0.8,
+ "result": "no_plan",
+ "reasons": [
+  "a joint would move at 124 deg/s (an IK jump)"
+ ]
+}

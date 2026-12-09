@@ -1,0 +1,89 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "speed": 0.5,
+  "execute": false,
+  "yes": false,
+  "max_tries": 12,
+  "record": false,
+  "selfcal": true
+ },
+ "t": "2026-12-08 21:58:55",
+ "camera_check": {
+  "features": 213,
+  "rms_px": 0.74,
+  "view_shift_px": 0.7
+ },
+ "bowl": {
+  "center": [
+   0.15565593120321392,
+   -0.20450362128852007
+  ],
+  "R": 0.059,
+  "iou": 0.9210953712463379,
+  "z0": 0.0,
+  "area_px": 35816,
+  "name": "bowl"
+ },
+ "plan_s": 0.3,
+ "plan": {
+  "pick": [
+   0.15565593120321392,
+   -0.20450362128852007
+  ],
+  "place": [
+   0.23311571031808853,
+   -0.07014979422092438
+  ],
+  "z0": 0.0,
+  "z1": 0.01,
+  "checks": {
+   "ik_err_mm": {
+    "grasp": 0.1,
+    "above": 0.1,
+    "lift": 0.0,
+    "place": 0.1,
+    "above_place": 0.0,
+    "descent": 0.2,
+    "lift_path": 0.2,
+    "swing": 0.2,
+    "lower": 0.2,
+    "retreat": 0.7
+   },
+   "min_gripper_height_mm": 23.2,
+   "fingers_in_wall": 0,
+   "max_joint_speed_deg_s": [
+    41.0,
+    84.0,
+    77.0,
+    24.0,
+    86.0
+   ],
+   "carry_height_mm": 85.0,
+   "duration_s": 15.8
+  },
+  "grasp": {
+   "tcp": [
+    0.11568248838984233,
+    -0.1519857779431759,
+    0.045
+   ],
+   "closing_az_deg": -52.7,
+   "open_pct": 70.0,
+   "side_entry_mm": 0
+  },
+  "place_tcp": [
+   0.17661832648535536,
+   -0.053148452507494254,
+   0.059
+  ]
+ },
+ "result": "dry_run"
+}

@@ -1,0 +1,21 @@
+#!/bin/zsh
+# Move a bowl, whichever way it is: from the table into the tray, or out of the tray onto the table.
+# Looks with the webcam (keep the "robot webcam" tab open in Chrome), plans, shows the plan, and asks you to
+# type yes before the arm moves. Films the run: home_calib/runs/<time>/webcam.mp4, sim.mp4, overlay.mp4.
+#   ./bowl                 # whichever bowl is there (blue, orange, purple): look, plan, ask, do it
+#   ./bowl orange          # that one only; other bowls in view are kept clear of
+#   ./bowl --dry [orange]  # look and plan only (home_calib/auto_preview.jpg), nothing moves
+#   ./bowl --rest          # after a stop partway: slowly back to the rest pose, then motors off
+#   ./bowl --speed 0.6     # any other option of home.auto goes through (python -m home.auto --help)
+cd "${0:A:h}" || exit 1
+PY=~/Documents/Code/lerobot/.venv/bin/python
+dry=0; args=()
+for x in "$@"; do
+  if [[ "$x" == "--dry" ]]; then dry=1
+  elif [[ "$x" != -* && ${#args} -eq 0 && "$x" == [a-z]* ]]; then args+=(--bowl "$x")
+  else args+=("$x"); fi
+done
+if (( dry )); then
+  exec $PY -W ignore -m home.auto --to auto "${args[@]}"
+fi
+exec $PY -W ignore -m home.auto --to auto --execute --record "${args[@]}"

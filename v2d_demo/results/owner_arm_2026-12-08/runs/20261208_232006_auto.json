@@ -1,0 +1,62 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "to": "tray",
+  "speed": 0.8,
+  "execute": false,
+  "bowl": "blue",
+  "rest": false,
+  "yes": false,
+  "max_tries": 12,
+  "record": false,
+  "selfcal": true,
+  "selfcal_save": false
+ },
+ "t": "2026-12-08 23:20:06",
+ "camera_check": {
+  "features": 244,
+  "rms_px": 0.66,
+  "view_shift_px": 1.9
+ },
+ "bowl": {
+  "center": [
+   0.07511353570013779,
+   -0.202987565388631
+  ],
+  "R": 0.059,
+  "iou": 0.9539226293563843,
+  "z0": 0.0,
+  "area_px": 45803,
+  "name": "bowl"
+ },
+ "other_bowls": [
+  {
+   "colour": "orange",
+   "center": [
+    0.22157841395814182,
+    -0.07450321132622192
+   ],
+   "R": 0.059,
+   "in_target": true,
+   "top": 0.063
+  },
+  {
+   "colour": "purple",
+   "center": [
+    0.19832561920870972,
+    -0.21762485333109188
+   ],
+   "R": 0.059,
+   "in_target": false,
+   "top": 0.053
+  }
+ ],
+ "result": "no_plan"
+}

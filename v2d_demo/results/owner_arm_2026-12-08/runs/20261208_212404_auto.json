@@ -1,0 +1,49 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "speed": 0.5,
+  "execute": false,
+  "yes": false,
+  "max_tries": 12
+ },
+ "t": "2026-12-08 21:23:51",
+ "camera_check": {
+  "features": 254,
+  "rms_px": 0.75,
+  "view_shift_px": 1.2
+ },
+ "bowl": {
+  "center": [
+   0.1776203651800158,
+   -0.24737731055186554
+  ],
+  "R": 0.059,
+  "iou": 0.9244763255119324,
+  "z0": 0.0,
+  "area_px": 35520,
+  "name": "bowl"
+ },
+ "plan_s": 0.9,
+ "result": "no_plan",
+ "reasons": [
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there"
+ ]
+}

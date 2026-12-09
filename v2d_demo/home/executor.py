@@ -6,8 +6,10 @@
   slow (grasp, set-down) an outer integral term adds back the measured shortfall, at most a few degrees.
 - After the grasp the jaw is checked: if it closed all the way to its target, nothing is in it, and the arm opens,
   backs up and goes home.
-- Any arm joint more than `max_lag_deg` behind its target (a collision, a stall), or Ctrl-C, stops the arm where
-  it is (holding position, torque on).
+- Any arm joint more than `max_lag_deg` off the path it should have followed in the last `lag_window_s` (a
+  collision, a stall), or Ctrl-C, stops the arm where it is (holding position, torque on). The window is the servos'
+  normal following delay: on a fast swing they run about 0.25 s behind the stream (13 deg at 60 deg/s), which is not
+  a stall; on the slow moves near objects the window covers only a few degrees, so the check stays as tight.
 """
 import numpy as np
 
@@ -25,8 +27,10 @@ def interp(Q, i):
 
 
 class Executor:
-    def __init__(self, arm, jmap, clock, kin, hz=30.0, speed=0.5, ki=2.0, i_max_deg=10.0, max_lag_deg=15.0):
+    def __init__(self, arm, jmap, clock, kin, hz=30.0, speed=0.5, ki=2.0, i_max_deg=10.0, max_lag_deg=15.0,
+                 lag_window_s=0.35):
         self.arm, self.jmap, self.clock, self.kin = arm, jmap, clock, kin
+        self.lag_window_s = lag_window_s
         self.hz, self.speed, self.ki = hz, speed, ki
         self.i_max, self.max_lag = np.radians(i_max_deg), np.radians(max_lag_deg)
         self.I = np.zeros(N_ARM)
@@ -46,6 +50,8 @@ class Executor:
 
     def run(self, Q, name):
         n = len(Q)
+        Q = np.asarray(Q)
+        win = max(1, int(round(self.lag_window_s * self.speed / 0.01)))     # plan steps in the lag window
         t0, k = self.clock.now(), 0
         try:
             while True:
@@ -54,10 +60,13 @@ class Executor:
                 v_plan = np.abs(interp(Q, min(i + 1, n - 1)) - q_des)[:N_ARM] / 0.01 * self.speed
                 q = self.read_q()
                 err = q_des[:N_ARM] - q[:N_ARM]
-                if np.abs(err).max() > self.max_lag:
-                    j = int(np.argmax(np.abs(err)))
-                    raise Abort(f'joint {j + 1} is {np.degrees(err[j]):.0f} deg away from its target during '
-                                f'{name}: blocked or stalled')
+                recent = np.vstack([Q[max(0, int(i) - win):int(i) + 1, :N_ARM], q_des[None, :N_ARM]])
+                lo, hi = recent.min(0), recent.max(0)
+                off = np.maximum(lo - q[:N_ARM], 0) + np.maximum(q[:N_ARM] - hi, 0)
+                if off.max() > self.max_lag:
+                    j = int(np.argmax(off))
+                    raise Abort(f'joint {j + 1} is {np.degrees(off[j]):.0f} deg off its path ({np.degrees(err[j]):.0f} '
+                                f'deg from its target) during {name}: blocked or stalled')
                 slow = v_plan < 0.25
                 self.I[slow] = np.clip(self.I[slow] + self.ki * err[slow] / self.hz, -self.i_max, self.i_max)
                 cmd = q_des.copy()

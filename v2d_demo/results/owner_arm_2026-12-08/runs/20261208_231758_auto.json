@@ -1,0 +1,77 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "to": "tray",
+  "speed": 0.8,
+  "execute": false,
+  "bowl": "blue",
+  "rest": false,
+  "yes": false,
+  "max_tries": 12,
+  "record": false,
+  "selfcal": true,
+  "selfcal_save": false
+ },
+ "t": "2026-12-08 23:17:58",
+ "camera_check": {
+  "features": 259,
+  "rms_px": 0.68,
+  "view_shift_px": 0.8
+ },
+ "bowl": {
+  "center": [
+   0.07515012227161805,
+   -0.20298365393310722
+  ],
+  "R": 0.059,
+  "iou": 0.953975260257721,
+  "z0": 0.0,
+  "area_px": 45752,
+  "name": "bowl"
+ },
+ "other_bowls": [
+  {
+   "colour": "orange",
+   "center": [
+    0.2224430574921649,
+    -0.07459273447267617
+   ],
+   "R": 0.059,
+   "in_target": true,
+   "top": 0.063
+  },
+  {
+   "colour": "purple",
+   "center": [
+    0.19893680062022928,
+    -0.21729740514588394
+   ],
+   "R": 0.059,
+   "in_target": false,
+   "top": 0.053
+  }
+ ],
+ "plan_s": 2.1,
+ "result": "no_plan",
+ "reasons": [
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl",
+  "unreachable: the arm cannot lift the bowl high enough there to clear the other bowl"
+ ]
+}

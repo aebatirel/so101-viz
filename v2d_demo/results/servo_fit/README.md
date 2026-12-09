@@ -145,4 +145,5 @@ Scripts (run from `v2d_demo`, with `MUJOCO_GL=egl`):
 - `python -m home.wiggle_eval --runs-dir RUNS --runs ... --v1 ... --v2 ... --out ... --plot ...`: the table and the
   figure.
 
-`RUNS` is `home_calib/runs` from the owner's data bundle (not in git).
+`RUNS` is `results/owner_arm_2026-12-08/runs` (the recorded commands and encoder readings, in git since 2026-12-09).
+The phone video and webcam frames are not in git.

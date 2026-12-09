@@ -1,0 +1,23 @@
+{
+ "sign": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "zero_deg": [
+  0.0,
+  2.184844266819384,
+  -6.429245254526259,
+  3.614886603084494,
+  0.0
+ ],
+ "grip_closed": 5.78,
+ "grip_open": 89.31,
+ "notes": {
+  "source": "identity map (LeRobot degrees = model angles); gripper through the jaw-contact tick",
+  "gripper_contact_pct": 1.67,
+  "zeros": "shoulder/elbow/wrist zeros from the arm outline fit (20261208_215636)"
+ }
+}

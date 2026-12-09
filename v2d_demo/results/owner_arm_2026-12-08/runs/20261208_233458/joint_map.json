@@ -1,0 +1,22 @@
+{
+ "sign": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "zero_deg": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "grip_closed": 5.78,
+ "grip_open": 89.31,
+ "notes": {
+  "source": "identity map (LeRobot degrees = model angles); gripper through the jaw-contact tick",
+  "gripper_contact_pct": 1.67
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "speed": 0.5,
+  "execute": false,
+  "yes": false,
+  "max_tries": 12
+ },
+ "t": "2026-12-08 21:19:46",
+ "camera_check": {
+  "features": 285,
+  "rms_px": 0.79,
+  "view_shift_px": 4.8,
+  "camera_moved_cm": [
+   -0.1,
+   0.3,
+   -0.0
+  ]
+ },
+ "bowl": {
+  "center": [
+   0.15124223244684964,
+   -0.21310785517952158
+  ],
+  "R": 0.059,
+  "iou": 0.936280369758606,
+  "z0": 0.0,
+  "area_px": 37951,
+  "name": "bowl"
+ },
+ "plan_s": 1.6,
+ "result": "no_plan",
+ "reasons": [
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "unreachable: the arm cannot lift the bowl high enough there",
+  "a joint would move at 172 deg/s (an IK jump)",
+  "unreachable: the arm cannot lift the bowl high enough there"
+ ]
+}

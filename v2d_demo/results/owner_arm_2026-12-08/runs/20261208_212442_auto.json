@@ -1,0 +1,49 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "speed": 0.5,
+  "execute": false,
+  "yes": false,
+  "max_tries": 12
+ },
+ "t": "2026-12-08 21:24:17",
+ "camera_check": {
+  "features": 275,
+  "rms_px": 0.6,
+  "view_shift_px": 0.4
+ },
+ "bowl": {
+  "center": [
+   0.1776590239963315,
+   -0.2474421297253908
+  ],
+  "R": 0.059,
+  "iou": 0.9245104789733887,
+  "z0": 0.0,
+  "area_px": 35561,
+  "name": "bowl"
+ },
+ "plan_s": 13.2,
+ "result": "no_plan",
+ "reasons": [
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)",
+  "a finger would hit the bowl's wall on the way in (34 points)"
+ ]
+}

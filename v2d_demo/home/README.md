@@ -380,3 +380,26 @@ In 5 of 5 full runs through LeRobot's follower (seeds 500-504), the object was s
 | `simrig.py` | the simulated rig: arm, webcam, scripted person (used by `--sim` and the tests) |
 | `test_in_sim.py` | randomised trials: `python -m home.test_in_sim --trials 20 --lens estimated` |
 | `test_lerobot.py` | the same flow through your installed LeRobot |
+| `auto.py` | the owner's bowl mover, one command, no clicks (`v2d_demo/bowl`); see below |
+| `finder.py`, `rimgrasp.py` | bowl and tray by colour and shape; rim grasp, carry and set-down plan |
+| `rawarm.py` | the servos driven directly over the bus (`--backend raw`), with speed and acceleration caps |
+| `browsercam.py`, `camtrack.py` | webcam through a browser tab; following a nudged camera |
+| `selfcal.py`, `calib_from_poses.py`, `video_overlay.py` | calibration checks from recorded runs; the arm model drawn over the film |
+| `replay_real.py`, `fit_servo.py`, `wiggle_metric.py`, `wiggle_eval.py` | the recorded runs replayed on the simulated arm; the fitted servo model (`results/servo_fit/`) |
+
+## The bowl mover (the owner's additions, run on the real arm on 2026-12-08)
+
+The owner extended the kit into a one-command bowl mover: `./bowl` from `v2d_demo/`.
+- It finds a blue, orange or purple bowl and the green tray with the webcam.
+- It plans a rim grasp and a carry, shows the plan, and asks for `yes`.
+- It moves the bowl into the tray or out of it, and can film the run.
+
+Details are in the docstring of `auto.py`. The runs and what was learned are in
+`results/owner_arm_2026-12-08/README.md`.
+
+What changed in the shared files:
+- `executor.py`: the stall check now compares each joint with where the path was over the last 0.35 s, not with the
+  instant target. At speed 0.8 the servos trail the stream by about 0.25 s, which is not a stall. This is the fix after
+  run 230038.
+
+`bowl` starts the owner's LeRobot venv (`~/Documents/Code/lerobot/.venv`). Edit `PY=` there for another machine.

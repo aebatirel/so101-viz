@@ -1,0 +1,172 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "to": "tray",
+  "speed": 0.8,
+  "execute": false,
+  "bowl": "blue",
+  "rest": false,
+  "yes": false,
+  "max_tries": 12,
+  "record": false,
+  "selfcal": true,
+  "selfcal_save": false
+ },
+ "t": "2026-12-08 23:16:18",
+ "camera_check": {
+  "features": 146,
+  "rms_px": 1.31,
+  "view_shift_px": 12.4,
+  "camera_moved_cm": [
+   1.3,
+   -1.0,
+   1.6
+  ]
+ },
+ "bowl": {
+  "center": [
+   0.07557464966024485,
+   -0.202565860065554
+  ],
+  "R": 0.059,
+  "iou": 0.953626275062561,
+  "z0": 0.0,
+  "area_px": 45782,
+  "name": "bowl"
+ },
+ "other_bowls": [
+  {
+   "colour": "orange",
+   "center": [
+    0.2224354683574949,
+    -0.0749677695169462
+   ],
+   "R": 0.059,
+   "in_target": true
+  },
+  {
+   "colour": "purple",
+   "center": [
+    0.19532969138594947,
+    -0.2136056810657542
+   ],
+   "R": 0.059,
+   "in_target": false
+  }
+ ],
+ "plan_s": 0.2,
+ "plans": [
+  {
+   "pick": [
+    0.07557464966024485,
+    -0.202565860065554
+   ],
+   "place": [
+    0.22142597287893295,
+    0.09017273783683777
+   ],
+   "z0": 0.0,
+   "z1": 0.01,
+   "checks": {
+    "ik_err_mm": {
+     "grasp": 0.0,
+     "above": 0.0,
+     "lift": 0.0,
+     "place": 0.1,
+     "above_place": 0.0,
+     "descent": 0.2,
+     "lift_path": 0.2,
+     "swing": 0.2,
+     "lower": 0.2,
+     "retreat": 0.2
+    },
+    "min_gripper_height_mm": 26.6,
+    "fingers_in_wall": 0,
+    "max_joint_speed_deg_s": [
+     54.0,
+     71.0,
+     65.0,
+     25.0,
+     86.0
+    ],
+    "carry_height_mm": 85.0,
+    "duration_s": 18.7
+   },
+   "grasp": {
+    "tcp": [
+     0.05250425487787404,
+     -0.1407293264904452,
+     0.045
+    ],
+    "closing_az_deg": -69.5,
+    "open_pct": 70.0,
+    "side_entry_mm": 0
+   },
+   "place_tcp": [
+    0.16678326110586109,
+    0.06792023123454706,
+    0.059
+   ]
+  }
+ ],
+ "plan": {
+  "pick": [
+   0.07557464966024485,
+   -0.202565860065554
+  ],
+  "place": [
+   0.22142597287893295,
+   0.09017273783683777
+  ],
+  "z0": 0.0,
+  "z1": 0.01,
+  "checks": {
+   "ik_err_mm": {
+    "grasp": 0.0,
+    "above": 0.0,
+    "lift": 0.0,
+    "place": 0.1,
+    "above_place": 0.0,
+    "descent": 0.2,
+    "lift_path": 0.2,
+    "swing": 0.2,
+    "lower": 0.2,
+    "retreat": 0.2
+   },
+   "min_gripper_height_mm": 26.6,
+   "fingers_in_wall": 0,
+   "max_joint_speed_deg_s": [
+    54.0,
+    71.0,
+    65.0,
+    25.0,
+    86.0
+   ],
+   "carry_height_mm": 85.0,
+   "duration_s": 18.7
+  },
+  "grasp": {
+   "tcp": [
+    0.05250425487787404,
+    -0.1407293264904452,
+    0.045
+   ],
+   "closing_az_deg": -69.5,
+   "open_pct": 70.0,
+   "side_entry_mm": 0
+  },
+  "place_tcp": [
+   0.16678326110586109,
+   0.06792023123454706,
+   0.059
+  ]
+ },
+ "result": "dry_run"
+}

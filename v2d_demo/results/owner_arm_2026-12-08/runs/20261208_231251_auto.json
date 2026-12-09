@@ -1,0 +1,45 @@
+{
+ "args": {
+  "port": "/dev/tty.usbmodem5B3E0890521",
+  "robot_id": "my_follower",
+  "backend": "raw",
+  "camera": "browser",
+  "width": 1280,
+  "height": 720,
+  "calib_dir": "home_calib",
+  "place_cm": null,
+  "to": "tray",
+  "speed": 0.8,
+  "execute": false,
+  "bowl": "blue",
+  "rest": false,
+  "yes": false,
+  "max_tries": 12,
+  "record": false,
+  "selfcal": true,
+  "selfcal_save": false
+ },
+ "t": "2026-12-08 23:12:51",
+ "camera_check": {
+  "features": 183,
+  "rms_px": 0.7,
+  "view_shift_px": 1.3
+ },
+ "bowl": {
+  "center": [
+   0.3347964258961084,
+   0.2488383010705596
+  ],
+  "R": 0.059,
+  "iou": 0.45132672786712646,
+  "z0": 0.0,
+  "area_px": 4129,
+  "name": "bowl"
+ },
+ "other_bowls": [],
+ "plan_s": 0.3,
+ "result": "no_plan",
+ "reasons": [
+  "unreachable: the gripper cannot point straight down at the rim of the bowl (misses by 56 mm); move it closer to the robot"
+ ]
+}
