@@ -161,7 +161,7 @@ def main():
     ap.add_argument('--seeds', default=None, help='comma-separated seeds instead of --seed0/--trials')
     ap.add_argument('--camera', default='webcam', choices=list(CAMERAS), help='simulated camera model and placement')
     ap.add_argument('--objects', default='random', choices=list(OBJECTS), help='simulated objects and friction')
-    ap.add_argument('--servo', default=None, help="servo model: none (ideal) or 'fitted' / a fit JSON "
+    ap.add_argument('--servo', default=None, help="servo model: none (ideal), 'fitted', 'pan_buzz' or a fit JSON "
                     "(results/servo_fit/): the owner's real arm's lag and wiggle")
     a = ap.parse_args()
     if a.out:

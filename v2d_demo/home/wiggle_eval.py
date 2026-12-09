@@ -19,16 +19,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from home.replay_real import DEFAULT, replay  # noqa: E402
 from home.wiggle_metric import wiggle  # noqa: E402
 
-COL = dict(real='#257de0', fitted='#f47230', tracking_fit='#00b894')   # reference categorical slots 1-3
+COL = dict(real='#257de0', fitted='#f47230', tracking_fit='#00b894', pan_buzz='#f2a600')   # reference slots 1-4
 LABEL = dict(real='real arm (encoders)', fitted='sim: caps + stick-slip (fit v2)',
              tracking_fit='sim: caps, no stick-slip (fit v1)', caps='sim: caps, official gains',
-             official='sim: official model')
+             official='sim: official model', pan_buzz='sim: fit v2 + stiff, lightly damped pan (fit v3c)')
 
 
-def models(v1, v2):
-    return dict(official=dict(DEFAULT), caps=dict(DEFAULT, profile=True),
-                tracking_fit=dict(DEFAULT, **json.load(open(v1))['params']),
-                fitted=dict(DEFAULT, **json.load(open(v2))['params']))
+def models(v1, v2, v3=None):
+    M = dict(official=dict(DEFAULT), caps=dict(DEFAULT, profile=True),
+             tracking_fit=dict(DEFAULT, **json.load(open(v1))['params']),
+             fitted=dict(DEFAULT, **json.load(open(v2))['params']))
+    if v3:
+        M['pan_buzz'] = dict(DEFAULT, **json.load(open(v3))['params'])
+    return M
 
 
 def spectrum(hp, k, seg=48):
@@ -50,11 +53,12 @@ def main():
     ap.add_argument('--runs', nargs='+', required=True)
     ap.add_argument('--v1', required=True)
     ap.add_argument('--v2', required=True)
+    ap.add_argument('--v3', help='optional: the pan-resonance model (fit_v3c_pan_resonance.json), shown as pan_buzz')
     ap.add_argument('--out', required=True)
     ap.add_argument('--plot')
     ap.add_argument('--trace-run', help='run shown as a time trace in the plot')
     a = ap.parse_args()
-    M = models(a.v1, a.v2)
+    M = models(a.v1, a.v2, a.v3)
     res, resz, spec, traces = {}, {}, {}, {}
     for run in a.runs:
         res[run] = {}
@@ -116,7 +120,7 @@ def plot(out, traces, run, path):
     i = np.argmax(edges[1::2] - edges[::2])
     a0, b0 = edges[2 * i], min(edges[2 * i + 1], edges[2 * i] + 240)
     t = np.arange(b0 - a0) / 30
-    for n in ['real', 'fitted']:
+    for n in ['real', 'fitted']:            # height only: the pan model does not change it, so it is not drawn
         ax[0].plot(t, traces[(run, n)][0][a0:b0, 2], color=COL[n], lw=1.6, label=LABEL[n])
     ax[0].set_title(f'A. Gripper height wiggle while moving, held-out run {run} (one stretch)', loc='left')
     ax[0].set_xlabel('time in the stretch (s)')
@@ -125,12 +129,14 @@ def plot(out, traces, run, path):
     ax[0].grid(axis='y', color='#e5e5e5', lw=0.6)
     # B: spectrum
     f = np.array(out['psd_freq_hz'])
-    for n in ['real', 'fitted', 'tracking_fit']:
+    shown = ['real', 'fitted', 'tracking_fit'] + (['pan_buzz'] if 'pan_buzz' in out['mean_wiggle_mm'] else [])
+    for n in shown:
         ax[1].plot(f, out['psd_mm2_per_hz'][n], color=COL[n], lw=2, label=LABEL[n],
                    marker='o', ms=4)
     ax[1].set_xlim(0, 15)
-    ax[1].set_title(f'B. Wiggle spectrum, {len(out["runs"])} held-out runs (gripper position, 3-D).\n'
-                    'The real arm\'s extra 3.5-7.5 Hz is a sideways buzz of shoulder pan', loc='left')
+    ax[1].set_title(f'B. Wiggle spectrum, {len(out["runs"])} held-out runs (gripper position, 3-D).\n' + (
+        'The stiff pan (v3c) adds a 5-6 Hz peak; the real arm still has more above 3 Hz'
+        if 'pan_buzz' in shown else 'Above 3 Hz the real arm has more power (every arm joint buzzes; pan most)'), loc='left')
     ax[1].set_xlabel('frequency (Hz)')
     ax[1].set_ylabel('power (mm²/Hz)')
     ax[1].legend(frameon=False)
@@ -138,16 +144,18 @@ def plot(out, traces, run, path):
     # C: wiggle size per held-out run
     runs = out['runs']
     x = np.arange(len(runs))
-    for o, n in zip([-0.22, 0, 0.22], ['real', 'fitted', 'tracking_fit']):
+    wbar = 0.8 / len(shown)
+    for i, n in enumerate(shown):
+        o = (i - (len(shown) - 1) / 2) * wbar
         v = [out['wiggle_mm'][r][n] for r in runs]
-        ax[2].bar(x + o, v, width=0.2, color=COL[n],
+        ax[2].bar(x + o, v, width=wbar * 0.92, color=COL[n],
                   label=f'{LABEL[n]}: mean {out["mean_wiggle_mm"][n]} mm (height only {out["mean_height_wiggle_mm"][n]})',
                   edgecolor='white', lw=1)
     ax[2].set_xticks(x, [r.split('_')[1] for r in runs])
     ax[2].set_xlabel('held-out run (time of day)')
     ax[2].set_ylabel('gripper wiggle, RMS (mm)')
     ax[2].set_title('C. Wiggle size per held-out run', loc='left')
-    ax[2].set_ylim(0, 1.15)
+    ax[2].set_ylim(0, 1.15 if len(shown) < 4 else 1.4)
     ax[2].legend(frameon=False, fontsize=8, loc='upper left')
     ax[2].grid(axis='y', color='#e5e5e5', lw=0.6)
     fig.tight_layout()

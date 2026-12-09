@@ -1,0 +1,29 @@
+kp x2 damping 0.2 armature 0.028: criterion 4.162  sim {'fast_band_by_speed_deg': [0.0842, 0.1183, 0.0412], 'peak_hz': 4.5, 'stretches': 9}  pan rms 0.2123  (3 s)
+kp x2 damping 0.2 armature 0.05: criterion 6.331  sim {'fast_band_by_speed_deg': [0.0649, 0.1171, 0.0645], 'peak_hz': 3.6, 'stretches': 9}  pan rms 0.2213  (5 s)
+kp x2 damping 0.4 armature 0.028: criterion 2.891  sim {'fast_band_by_speed_deg': [0.0681, 0.0529, 0.0183], 'peak_hz': 4.7, 'stretches': 9}  pan rms 0.1853  (9 s)
+kp x2 damping 0.4 armature 0.05: criterion 4.853  sim {'fast_band_by_speed_deg': [0.062, 0.0589, 0.023], 'peak_hz': 3.7, 'stretches': 9}  pan rms 0.19  (11 s)
+kp x3 damping 0.2 armature 0.028: criterion 2.932  sim {'fast_band_by_speed_deg': [0.0722, 0.0788, 0.0282], 'peak_hz': 5.4, 'stretches': 9}  pan rms 0.2168  (13 s)
+kp x3 damping 0.2 armature 0.05: criterion 4.168  sim {'fast_band_by_speed_deg': [0.0847, 0.1138, 0.0535], 'peak_hz': 4.6, 'stretches': 9}  pan rms 0.2203  (15 s)
+kp x3 damping 0.4 armature 0.028: criterion 3.627  sim {'fast_band_by_speed_deg': [0.0543, 0.0408, 0.0189], 'peak_hz': 5.6, 'stretches': 9}  pan rms 0.1991  (18 s)
+kp x3 damping 0.4 armature 0.05: criterion 3.199  sim {'fast_band_by_speed_deg': [0.0663, 0.0666, 0.0227], 'peak_hz': 4.6, 'stretches': 9}  pan rms 0.2025  (20 s)
+kp x4 damping 0.2 armature 0.028: criterion 4.900  sim {'fast_band_by_speed_deg': [0.0591, 0.0535, 0.0208], 'peak_hz': 6.3, 'stretches': 9}  pan rms 0.2226  (22 s)
+kp x4 damping 0.2 armature 0.05: criterion 2.762  sim {'fast_band_by_speed_deg': [0.0719, 0.0939, 0.0466], 'peak_hz': 5.2, 'stretches': 9}  pan rms 0.2252  (24 s)
+kp x4 damping 0.4 armature 0.028: criterion 5.772  sim {'fast_band_by_speed_deg': [0.0444, 0.0248, 0.0168], 'peak_hz': 6.4, 'stretches': 9}  pan rms 0.2084  (27 s)
+kp x4 damping 0.4 armature 0.05: criterion 2.541  sim {'fast_band_by_speed_deg': [0.06, 0.0527, 0.0239], 'peak_hz': 5.0, 'stretches': 9}  pan rms 0.2099  (29 s)
+kp x5 damping 0.2 armature 0.028: criterion 8.006  sim {'fast_band_by_speed_deg': [0.0409, 0.0229, 0.017], 'peak_hz': 7.4, 'stretches': 9}  pan rms 0.2261  (31 s)
+kp x5 damping 0.2 armature 0.05: criterion 3.791  sim {'fast_band_by_speed_deg': [0.0657, 0.0772, 0.0353], 'peak_hz': 5.8, 'stretches': 9}  pan rms 0.2283  (33 s)
+kp x5 damping 0.4 armature 0.028: criterion 7.726  sim {'fast_band_by_speed_deg': [0.0327, 0.0197, 0.015], 'peak_hz': 7.2, 'stretches': 9}  pan rms 0.2137  (35 s)
+kp x5 damping 0.4 armature 0.05: criterion 4.184  sim {'fast_band_by_speed_deg': [0.0524, 0.0515, 0.0213], 'peak_hz': 5.9, 'stretches': 9}  pan rms 0.2163  (38 s)
+kp x6 damping 0.2 armature 0.028: criterion 9.318  sim {'fast_band_by_speed_deg': [0.0282, 0.0182, 0.0159], 'peak_hz': 7.9, 'stretches': 9}  pan rms 0.2266  (40 s)
+kp x6 damping 0.2 armature 0.05: criterion 5.068  sim {'fast_band_by_speed_deg': [0.0517, 0.0633, 0.0308], 'peak_hz': 6.4, 'stretches': 9}  pan rms 0.2283  (42 s)
+kp x6 damping 0.4 armature 0.028: criterion 10.538  sim {'fast_band_by_speed_deg': [0.0234, 0.0187, 0.0141], 'peak_hz': 8.5, 'stretches': 9}  pan rms 0.2168  (44 s)
+kp x6 damping 0.4 armature 0.05: criterion 5.765  sim {'fast_band_by_speed_deg': [0.0463, 0.038, 0.0193], 'peak_hz': 6.5, 'stretches': 9}  pan rms 0.2188  (46 s)
+official fit  tracking RMS 0.970 deg, shake mismatch 0.0328 deg
+official test tracking RMS 1.440 deg, shake mismatch 0.0318 deg
+caps     fit  tracking RMS 0.259 deg, shake mismatch 0.0226 deg
+caps     test tracking RMS 0.247 deg, shake mismatch 0.0191 deg
+base     fit  tracking RMS 0.237 deg, shake mismatch 0.0094 deg
+base     test tracking RMS 0.211 deg, shake mismatch 0.0101 deg
+fitted   fit  tracking RMS 0.253 deg, shake mismatch 0.0120 deg
+fitted   test tracking RMS 0.242 deg, shake mismatch 0.0099 deg
+chosen {'kp_pan': 4, 'damping_pan': 0.4, 'armature_pan': 0.05} buzz {"fit": {"sim": {"fast_band_by_speed_deg": [0.06, 0.0527, 0.0239], "peak_hz": 5.0, "stretches": 9}, "real": {"fast_band_by_speed_deg": [0.0723, 0.0595, 0.0403], "peak_hz": 5.1, "stretches": 9}, "pan_tracking_rms_deg": 0.2099}, "test": {"sim": {"fast_band_by_speed_deg": [0.0483, 0.042, 0.0213], "peak_hz": 5.5, "stretches": 5}, "real": {"fast_band_by_speed_deg": [0.0821, 0.0378, 0.0229], "peak_hz": 5.2, "stretches": 5}, "pan_tracking_rms_deg": 0.2778}, "test_base": {"sim": {"fast_band_by_speed_deg": [0.0178, 0.0181, 0.0139], "peak_hz": 3.1, "stretches": 5}, "real": {"fast_band_by_speed_deg": [0.0821, 0.0378, 0.0229], "peak_hz": 5.2, "stretches": 5}, "pan_tracking_rms_deg": 0.1225}}

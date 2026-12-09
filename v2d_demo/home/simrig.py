@@ -3,7 +3,7 @@
 - SimArm answers like LeRobot's SO101Follower (degrees, gripper 0..100, send_action with max_relative_target),
   but its readings follow a hidden joint map: offsets of a few degrees and some joints counting the other way,
   as a real calibration can. The servos are position-only (no integral), so the arm sags under gravity.
-- servo='fitted' (or a fit JSON path) swaps the ideal position servos for the model fitted to the owner's real arm
+- servo='fitted' (or 'pan_buzz', or a fit JSON path) swaps the ideal position servos for the model fitted to the owner's real arm
   (results/servo_fit/): the servos' speed and acceleration caps, the fitted stiffness, damping and friction, and
   stick-slip friction, so the arm lags and wiggles as the real one does. The default (None) is unchanged.
 - SimWebcam renders RGB only (no depth) from a randomly placed camera with unknown intrinsics.
@@ -41,7 +41,7 @@ class SimRig:
         uses the larger of two geoms' coefficients, so the jaw pads' 1.0 wins at the grasp. A (low, high) range draws
         one coefficient and gives it to the object and both jaw pads, so it is the one acting at the grasp (the pads
         keep their own contact stiffness). Against the table the larger of it and the table's 0.8 still acts.
-        servo: None (ideal position servos) or 'fitted' / a fit JSON (see the module docstring)."""
+        servo: None (ideal position servos), 'fitted', 'pan_buzz' or a fit JSON (see the module docstring)."""
         rng = self.rng = np.random.default_rng(seed)
         self.W, self.H = width, height
         spec = arm_spec()
@@ -197,9 +197,10 @@ class ServoModel:
         import json
         import os
         from .replay_real import CAP_A, CAP_V, DEFAULT, Servos
-        if servo == 'fitted':
+        named = dict(fitted='fit_v2_stickslip.json', pan_buzz='fit_v3c_pan_resonance.json')
+        if servo in named:
             servo = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'results', 'servo_fit',
-                                 'fit_v2_stickslip.json')
+                                 named[servo])
         p = {**DEFAULT, **json.load(open(servo))['params']}
         for j in range(6):
             k = m.actuator_gainprm[j, 0] * p['kp_scale'][j]
@@ -210,10 +211,13 @@ class ServoModel:
                 m.dof_damping[j] = p['damping'][j]
             if p['frictionloss'][j] is not None:
                 m.dof_frictionloss[j] = p['frictionloss'][j]
+            if p['armature'][j] is not None:
+                m.dof_armature[j] = p['armature'][j]
         self.p, self.source = p, servo
         self.fk = m.dof_frictionloss[:6].copy()
         self.fs = np.array([self.fk[j] if p['fs'][j] is None else p['fs'][j] for j in range(6)])
         self.stick = any(x is not None for x in p['fs'])
+        self.v_stick = np.broadcast_to(np.asarray(p['v_stick'], float), (6,))
         self.v_max, self.a_max = CAP_V * p['v_scale'], CAP_A * p['a_scale']
         self._Servos = Servos
         self.reset(q0)
@@ -225,7 +229,7 @@ class ServoModel:
     def before_step(self, m, d):
         d.ctrl[:6] = self.profile.step(self.goal, m.opt.timestep)
         if self.stick:
-            m.dof_frictionloss[:6] = np.where(np.abs(d.qvel[:6]) < self.p['v_stick'], self.fs, self.fk)
+            m.dof_frictionloss[:6] = np.where(np.abs(d.qvel[:6]) < self.v_stick, self.fs, self.fk)
 
 
 class SimArm:
