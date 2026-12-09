@@ -68,6 +68,8 @@ Plans a top-down grasp across a part `width` wide.
 - `ref`: the reference point (default: `center` at height `floor`).
 - `az`: candidate closing-axis azimuths (a list or one number); default `azimuths(center, flip=flip)`: around the
   radial direction, then the same turned 180°.
+- `flip=True` (with the default `az`): the jaws swapped. A direction turned 180° is used whenever one is reachable;
+  the others only when none is.
 - `later`: poses the part must reach with this same grasp: `pose(p, turn=0, loose=False, tol=0.003)` or plain points
   (p = where the reference point goes). Checked for reachability, so the grasp suits the whole task.
 - `check(plan)` → `bool` or `(ok, cost)` or `(ok, cost, info_dict)`: any other test; its cost is added.
@@ -136,7 +138,7 @@ other objects. `z` is the TCP height there.
 | Function | Does |
 |---|---|
 | `with step(r, name, **info) as s:` | logs the phase's begin and end (duration, failure, sensors at the end); an exception inside is logged with the step's name. `s.note(**values)`; `return s.fail(label, **values)` records and returns a failure label. |
-| `check_holding(r, held)` | still in the jaw? `dict(ok, gap_mm, gap_at_grasp_mm, track_mm)` (logged) |
+| `check_holding(r, held)` | still in the jaw? `dict(ok, gap_mm, gap_at_grasp_mm, margin_mm, track_mm)` (logged). ok while the gap stays more than half-way from the empty-jaw target back to its value at the grasp (a carried part creeps 1-2 mm) |
 | `compare(objs_before, objs_after)` | what changed between two looks: `dict(moved, gone, new, unchanged)` |
 | `check_placed(objs, xy, top=None, radius=0.02, top_tol=0.006, r=r)` | is an object at xy (and at that height)? `dict(ok, found, offset_mm, top)` |
 | `sensors(r)` | `t`, measured TCP, tracking error, jaw gap |

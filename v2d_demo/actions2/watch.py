@@ -65,12 +65,18 @@ class step:
 
 
 def check_holding(r, held, log=True):
-    """Is the part still in the jaw? The jaw is commanded SQUEEZE inside the part's width, so it stops on the part;
-    if the part slips out, the jaw closes further. Also the arm's tracking error (large = caught or dragging).
-    Returns dict(ok, gap_mm, gap_at_grasp_mm, track_mm)."""
+    """Is the part still in the jaw? The jaw is commanded SQUEEZE inside the part's planned width (its target), so
+    it stops on the part; if the part slips out, the jaw closes on to the target. While a part is carried the gap
+    creeps down 1-2 mm (measured over 150 mug carries), so the test is relative to the grasp: ok while the gap is
+    more than half-way from the target back to the gap measured at the grasp (and at least 0.5 mm over the
+    target). Also reports the arm's tracking error (large = caught or dragging).
+    Returns dict(ok, gap_mm, gap_at_grasp_mm, margin_mm (gap - target), track_mm)."""
     gap = r.gap()
-    out = dict(ok=bool(gap > held.plan.width - SQUEEZE + GRASP_MARGIN), gap_mm=round(gap * 1000, 1),
-               gap_at_grasp_mm=round(held.grasp.gap * 1000, 1), track_mm=round(r.tracking_error() * 1000, 1))
+    target = held.plan.width - SQUEEZE
+    need = max(0.0005, 0.5 * (held.grasp.gap - target))
+    out = dict(ok=bool(gap - target > need), gap_mm=round(gap * 1000, 1),
+               gap_at_grasp_mm=round(held.grasp.gap * 1000, 1), margin_mm=round((gap - target) * 1000, 1),
+               track_mm=round(r.tracking_error() * 1000, 1))
     if log:
         r.log('check_holding', **out)
     return out

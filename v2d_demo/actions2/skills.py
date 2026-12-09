@@ -163,6 +163,8 @@ def plan_grasp(r, center, width, top, z=None, floor=0.0, ref=None, az=None, late
     least 3 mm above floor and their top at most 3 mm above `top`.
     ref: the part's reference point (world xyz) that later poses refer to (default: center at height floor).
     az: candidate closing-axis azimuths, a list or one number (default azimuths(center, flip=flip)).
+    flip (with the default az): swap the jaws: the directions turned by 180 deg are used whenever one of them is
+      reachable; the others only if none is (on a retry this undoes a systematic offset, or a part that slides).
     later: poses (pose(...) or points) the part must reach with this grasp: checked for reachability in order,
       each from the previous pose's joints, or else from the grasp's.
     check(plan) -> bool or (ok, cost) or (ok, cost, info): any other test (called only when the poses are
@@ -175,9 +177,10 @@ def plan_grasp(r, center, width, top, z=None, floor=0.0, ref=None, az=None, late
     z = grasp_z(top, floor) if z is None else float(z)
     ref = np.r_[c, floor] if ref is None else point(ref, 'ref')
     cands = azimuths(c, flip=flip) if az is None else [float(a) for a in np.atleast_1d(az)]
+    n_pref = len(cands) // 2 if (az is None and flip) else len(cands)   # flip: the swapped half first, preferred
     later = [_as_pose(x) for x in later]
     best = None
-    for a in cands:
+    for i, a in enumerate(cands):
         R = topdown_R(a)
         cv = np.array([np.cos(a), np.sin(a)])
         at = np.r_[c - cv * (width / 2 + clear), z]
@@ -209,7 +212,7 @@ def plan_grasp(r, center, width, top, z=None, floor=0.0, ref=None, az=None, late
             if not res[0]:
                 ok, why = False, 'check_failed'
         plan.ok, plan.reason = ok, why
-        plan.cost = (0 if ok else 10) + roll_weight * plan.roll + extra
+        plan.cost = (0 if ok else 10) + (5 if i >= n_pref else 0) + roll_weight * plan.roll + extra
         if best is None or plan.cost < best.cost:
             best = plan
         if first_ok and ok and plan.roll < roll_ok:
