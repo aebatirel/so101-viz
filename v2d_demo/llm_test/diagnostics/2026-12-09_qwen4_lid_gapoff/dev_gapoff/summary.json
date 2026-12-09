@@ -1,0 +1,66 @@
+{
+ "task": "lid_lib",
+ "n": 20,
+ "successes": 10,
+ "success_rate": 0.5,
+ "wilson95": [
+  0.2993,
+  0.7007
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 1,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 9,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": {
+   "median": 2.3,
+   "p95": 2.7099999999999995,
+   "max": 2.8
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 12.95,
+   "p95": 14.155,
+   "max": 14.2
+  }
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 2.7,
+   "p95": 27.485000000000007,
+   "max": 38.6
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 9.025000000000011,
+   "max": 22.8
+  },
+  "aside_err_mm": {
+   "median": 13.1,
+   "p95": 14.239999999999998,
+   "max": 14.6
+  }
+ },
+ "sim_time_s_median": 30.7,
+ "wall_s_total": 44.9,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/lid_diag/program_4_gapoff.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "seed0": 41000
+ }
+}
