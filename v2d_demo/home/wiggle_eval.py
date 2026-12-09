@@ -55,7 +55,7 @@ def main():
     ap.add_argument('--trace-run', help='run shown as a time trace in the plot')
     a = ap.parse_args()
     M = models(a.v1, a.v2)
-    res, spec, traces = {}, {}, {}
+    res, resz, spec, traces = {}, {}, {}, {}
     for run in a.runs:
         res[run] = {}
         for name, p in M.items():
@@ -67,6 +67,7 @@ def main():
                 if k.sum() < 48:
                     break
                 res[run]['real'] = round(w, 3)
+                resz.setdefault(run, {})['real'] = round(float(np.sqrt((hp[k, 2] ** 2).mean())), 3)
                 f_, P = spectrum(hp, k)
                 if P is not None:
                     f = f_
@@ -74,6 +75,7 @@ def main():
                 traces[(run, 'real')] = (hp, k)
             w, hp, k = wiggle(r['t'], r['sim'], tp, Qp)
             res[run][name] = round(w, 3)
+            resz[run][name] = round(float(np.sqrt((hp[k, 2] ** 2).mean())), 3)
             _, P = spectrum(hp, k)
             if P is not None:
                 spec.setdefault(name, []).append((P, k.sum()))
@@ -81,20 +83,21 @@ def main():
         print(run, res[run], flush=True)
     res = {r: v for r, v in res.items() if v}
     mean = {n: round(float(np.mean([v[n] for v in res.values()])), 3) for n in ['real'] + list(M)}
+    mean_z = {n: round(float(np.mean([v[n] for v in resz.values()])), 3) for n in ['real'] + list(M)}
     peak, psd = {}, {}
     for n, L in spec.items():
         P = sum(p * w for p, w in L) / sum(w for _, w in L)
         band = (f >= 1) & (f <= 14)
         peak[n] = round(float(f[band][np.argmax(P[band])]), 2)
         psd[n] = [round(float(x), 5) for x in P]
-    out = dict(runs=list(res), wiggle_mm=res, mean_wiggle_mm=mean, psd_freq_hz=[round(float(x), 3) for x in f],
+    out = dict(runs=list(res), wiggle_mm=res, mean_wiggle_mm=mean, height_wiggle_mm=resz, mean_height_wiggle_mm=mean_z, psd_freq_hz=[round(float(x), 3) for x in f],
                psd_mm2_per_hz=psd, peak_hz=peak,
                note='wiggle = RMS of the 3-D TCP position minus its 1 s Savitzky-Golay fit, 30 Hz, while the '
                     'planned TCP moves faster than 5 mm/s; runs without such motion are left out',
                code_version=subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True,
                                            text=True).stdout.strip())
     json.dump(out, open(a.out, 'w'), indent=1)
-    print('mean wiggle mm', mean, '\npeak Hz', peak)
+    print('mean wiggle mm', mean, '\nheight only', mean_z, '\npeak Hz', peak)
     if a.plot:
         plot(out, traces, a.trace_run or list(res)[0], a.plot)
 
@@ -123,10 +126,11 @@ def plot(out, traces, run, path):
     # B: spectrum
     f = np.array(out['psd_freq_hz'])
     for n in ['real', 'fitted', 'tracking_fit']:
-        ax[1].plot(f, out['psd_mm2_per_hz'][n], color=COL[n], lw=2, label=f'{LABEL[n]} (peak {out["peak_hz"][n]} Hz)',
+        ax[1].plot(f, out['psd_mm2_per_hz'][n], color=COL[n], lw=2, label=LABEL[n],
                    marker='o', ms=4)
     ax[1].set_xlim(0, 15)
-    ax[1].set_title(f'B. Wiggle spectrum, {len(out["runs"])} held-out runs (gripper position, 3-D)', loc='left')
+    ax[1].set_title(f'B. Wiggle spectrum, {len(out["runs"])} held-out runs (gripper position, 3-D). The real arm\'s '
+                    'extra 3.5-7.5 Hz is shoulder pan (sideways)', loc='left')
     ax[1].set_xlabel('frequency (Hz)')
     ax[1].set_ylabel('power (mm²/Hz)')
     ax[1].legend(frameon=False)
@@ -136,7 +140,8 @@ def plot(out, traces, run, path):
     x = np.arange(len(runs))
     for o, n in zip([-0.22, 0, 0.22], ['real', 'fitted', 'tracking_fit']):
         v = [out['wiggle_mm'][r][n] for r in runs]
-        ax[2].bar(x + o, v, width=0.2, color=COL[n], label=f'{LABEL[n]}: mean {out["mean_wiggle_mm"][n]} mm',
+        ax[2].bar(x + o, v, width=0.2, color=COL[n],
+                  label=f'{LABEL[n]}: mean {out["mean_wiggle_mm"][n]} mm (height only {out["mean_height_wiggle_mm"][n]})',
                   edgecolor='white', lw=1)
     ax[2].set_xticks(x, [r.split('_')[1] for r in runs])
     ax[2].set_xlabel('held-out run (time of day)')
