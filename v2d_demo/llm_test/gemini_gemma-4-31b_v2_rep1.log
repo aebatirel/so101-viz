@@ -2,3 +2,5 @@
 [gemini/gemma-4-31b-it mug rep1] reply 1: calling the model
   reply 1: TEST 0/3  tokens in 8011 out 5471 cost 0.0
 [gemini/gemma-4-31b-it mug rep1] reply 2: calling the model
+  reply 2: TEST 0/3  tokens in 9730 out 3381 cost 0.0
+[gemini/gemma-4-31b-it mug rep1] reply 3: calling the model
