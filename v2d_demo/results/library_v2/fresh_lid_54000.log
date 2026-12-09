@@ -1,0 +1,164 @@
+seed 54000: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 7.8
+seed 54001: OK  seat_offset_mm 1.4 seat_tilt_deg 0.0 aside_err_mm 7.7
+seed 54003: OK  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm 6.0
+seed 54002: OK  seat_offset_mm 2.7 seat_tilt_deg 0.0 aside_err_mm 9.3
+seed 54004: OK  seat_offset_mm 1.4 seat_tilt_deg 0.0 aside_err_mm 10.2
+seed 54005: OK  seat_offset_mm 1.1 seat_tilt_deg 0.0 aside_err_mm 9.7
+seed 54007: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 9.2
+seed 54006: OK  seat_offset_mm 1.6 seat_tilt_deg 0.0 aside_err_mm 9.8
+seed 54008: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 5.8
+seed 54010: OK  seat_offset_mm 1.2 seat_tilt_deg 0.0 aside_err_mm 4.7
+seed 54009: OK  seat_offset_mm 2.5 seat_tilt_deg 0.0 aside_err_mm 13.0
+seed 54011: OK  seat_offset_mm 1.2 seat_tilt_deg 0.0 aside_err_mm 8.6
+seed 54012: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 13.1
+seed 54015: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 7.2
+seed 54013: OK  seat_offset_mm 1.1 seat_tilt_deg 0.0 aside_err_mm 9.2
+seed 54014: OK  seat_offset_mm 0.1 seat_tilt_deg 0.0 aside_err_mm 10.9
+seed 54016: OK  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm 8.6
+seed 54018: OK  seat_offset_mm 0.3 seat_tilt_deg 0.0 aside_err_mm 3.4
+seed 54019: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 8.5
+seed 54017: OK  seat_offset_mm 1.0 seat_tilt_deg 0.0 aside_err_mm 10.6
+seed 54020: OK  seat_offset_mm 0.5 seat_tilt_deg 0.0 aside_err_mm 4.0
+seed 54023: OK  seat_offset_mm 0.6 seat_tilt_deg 0.0 aside_err_mm 8.1
+seed 54021: OK  seat_offset_mm 1.4 seat_tilt_deg 0.0 aside_err_mm 2.5
+seed 54022: OK  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm 7.7
+seed 54024: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 6.6
+seed 54025: OK  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm 9.0
+seed 54026: OK  seat_offset_mm 1.1 seat_tilt_deg 0.0 aside_err_mm 9.8
+seed 54027: OK  seat_offset_mm 1.6 seat_tilt_deg 0.0 aside_err_mm 8.4
+seed 54028: OK  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm 5.7
+seed 54030: OK  seat_offset_mm 1.3 seat_tilt_deg 0.0 aside_err_mm 8.8
+seed 54029: OK  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm 14.1
+seed 54031: OK  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm 7.8
+seed 54032: OK  seat_offset_mm 0.9 seat_tilt_deg 0.0 aside_err_mm 8.5
+seed 54033: OK  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm 4.2
+seed 54034: OK  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm 7.6
+seed 54035: OK  seat_offset_mm 0.6 seat_tilt_deg 0.0 aside_err_mm 6.8
+seed 54037: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 7.1
+seed 54036: grasp_miss  seat_offset_mm 140.0 seat_tilt_deg 0.0 aside_err_mm 7.0
+seed 54038: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 5.2
+seed 54039: OK  seat_offset_mm 0.9 seat_tilt_deg 0.0 aside_err_mm 12.1
+seed 54040: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 6.7
+seed 54041: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 7.0
+seed 54043: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 5.2
+seed 54042: OK  seat_offset_mm 1.8 seat_tilt_deg 0.0 aside_err_mm 5.2
+seed 54044: OK  seat_offset_mm 1.6 seat_tilt_deg 0.0 aside_err_mm 6.7
+seed 54046: OK  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm 9.1
+seed 54047: OK  seat_offset_mm 1.7 seat_tilt_deg 0.0 aside_err_mm 9.2
+seed 54045: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 5.3
+seed 54049: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 6.9
+seed 54048: OK  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm 9.2
+seed 54051: OK  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm 2.1
+seed 54050: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 5.4
+seed 54052: OK  seat_offset_mm 0.4 seat_tilt_deg 0.0 aside_err_mm 8.1
+seed 54053: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 3.5
+seed 54054: OK  seat_offset_mm 0.9 seat_tilt_deg 0.0 aside_err_mm 9.9
+seed 54055: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 10.4
+seed 54056: OK  seat_offset_mm 2.7 seat_tilt_deg 0.0 aside_err_mm 5.2
+seed 54057: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 7.6
+seed 54058: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 13.6
+seed 54059: OK  seat_offset_mm 1.8 seat_tilt_deg 0.0 aside_err_mm 6.8
+seed 54061: OK  seat_offset_mm 1.6 seat_tilt_deg 0.0 aside_err_mm 4.5
+seed 54060: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 5.9
+seed 54062: OK  seat_offset_mm 2.2 seat_tilt_deg 0.0 aside_err_mm 10.9
+seed 54063: OK  seat_offset_mm 1.8 seat_tilt_deg 0.0 aside_err_mm 9.9
+seed 54065: OK  seat_offset_mm 0.7 seat_tilt_deg 0.0 aside_err_mm 7.1
+seed 54064: OK  seat_offset_mm 2.4 seat_tilt_deg 0.0 aside_err_mm 8.3
+seed 54066: OK  seat_offset_mm 1.2 seat_tilt_deg 0.0 aside_err_mm 10.6
+seed 54067: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 5.3
+seed 54068: OK  seat_offset_mm 0.7 seat_tilt_deg 0.0 aside_err_mm 9.9
+seed 54069: OK  seat_offset_mm 2.1 seat_tilt_deg 0.0 aside_err_mm 7.2
+seed 54070: OK  seat_offset_mm 2.0 seat_tilt_deg 0.0 aside_err_mm 5.8
+seed 54071: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 12.0
+seed 54072: OK  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm 10.1
+seed 54073: OK  seat_offset_mm 1.7 seat_tilt_deg 0.0 aside_err_mm 5.7
+seed 54075: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 4.3
+seed 54076: OK  seat_offset_mm 1.1 seat_tilt_deg 0.0 aside_err_mm 12.8
+seed 54074: grasp_miss  seat_offset_mm 133.0 seat_tilt_deg 0.0 aside_err_mm 2.6
+seed 54077: OK  seat_offset_mm 2.5 seat_tilt_deg 0.0 aside_err_mm 7.2
+seed 54078: OK  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm 10.9
+seed 54079: OK  seat_offset_mm 0.8 seat_tilt_deg 0.0 aside_err_mm 6.6
+seed 54080: OK  seat_offset_mm 2.9 seat_tilt_deg 0.0 aside_err_mm 9.1
+seed 54081: OK  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm 6.2
+seed 54082: OK  seat_offset_mm 0.6 seat_tilt_deg 0.0 aside_err_mm 4.0
+seed 54083: OK  seat_offset_mm 2.3 seat_tilt_deg 0.0 aside_err_mm 12.2
+seed 54084: OK  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm 8.7
+seed 54085: OK  seat_offset_mm 1.6 seat_tilt_deg 0.0 aside_err_mm 10.9
+seed 54086: OK  seat_offset_mm 2.5 seat_tilt_deg 0.0 aside_err_mm 11.4
+seed 54087: OK  seat_offset_mm 0.4 seat_tilt_deg 0.0 aside_err_mm 9.6
+seed 54088: OK  seat_offset_mm 2.7 seat_tilt_deg 0.0 aside_err_mm 11.3
+seed 54089: OK  seat_offset_mm 1.0 seat_tilt_deg 0.0 aside_err_mm 6.2
+seed 54091: OK  seat_offset_mm 1.5 seat_tilt_deg 0.0 aside_err_mm 8.3
+seed 54090: OK  seat_offset_mm 1.9 seat_tilt_deg 0.0 aside_err_mm 6.9
+seed 54093: OK  seat_offset_mm 2.6 seat_tilt_deg 0.0 aside_err_mm 4.6
+seed 54092: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 8.3
+seed 54094: OK  seat_offset_mm 0.6 seat_tilt_deg 0.0 aside_err_mm 11.9
+seed 54095: OK  seat_offset_mm 1.1 seat_tilt_deg 0.0 aside_err_mm 8.5
+seed 54097: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 8.9
+seed 54096: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 6.6
+seed 54098: OK  seat_offset_mm 2.8 seat_tilt_deg 0.0 aside_err_mm 4.9
+seed 54099: OK  seat_offset_mm 0.7 seat_tilt_deg 0.0 aside_err_mm 6.4
+{
+ "task": "lid_lib",
+ "n": 100,
+ "successes": 98,
+ "success_rate": 0.98,
+ "wilson95": [
+  0.93,
+  0.9945
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 2,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 0,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": {
+   "median": 1.85,
+   "p95": 2.9,
+   "max": 2.9
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 7.949999999999999,
+   "p95": 12.289999999999994,
+   "max": 14.1
+  }
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 1.9,
+   "p95": 2.9,
+   "max": 140.0
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 7.8,
+   "p95": 12.229999999999997,
+   "max": 14.1
+  }
+ },
+ "sim_time_s_median": 20.83,
+ "wall_s_total": 124.5,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "programs/v2/lid.py",
+  "api": "v2",
+  "strict": true,
+  "seed0": 54000
+ }
+}

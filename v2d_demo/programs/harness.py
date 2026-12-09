@@ -16,7 +16,7 @@ from actions import Robot, load_skill
 from sim.pick_place import HOME
 from sim.tasks_common import start_sim
 
-SETTLE = dict(pour=0.6, lid=0.3, slot=0.3)       # s, before the program starts (the beads settle)
+SETTLE = dict(pour=0.6, lid=0.3, slot=0.3, mug=0.3)       # s, before the program starts (the beads settle)
 
 
 def _err_mm(a, b):
@@ -117,11 +117,13 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
             signal.setitimer(signal.ITIMER_REAL, 0)
     if result['failure'] is not None:
         result['failure'] = str(result['failure'])[:40]
-    ids = {n: m.body(n).id for n in ('vessel', 'target', 'lid', 'pot', 'board_a', 'board_b') if _has(m, n)}
+    ids = {n: m.body(n).id for n in ('vessel', 'target', 'lid', 'pot', 'board_a', 'board_b', 'cup') if _has(m, n)}
     tr = lambda b: (d.xpos[b].copy(), d.xmat[b].reshape(3, 3).copy())
     if task == 'pour':
         beads = [m.body(f'bead{i}').id for i in range(s.n_beads)]
         return sim_task.finish(rb, d, tr, ids['vessel'], ids['target'], beads, s, log, result, recorder)
+    if task == 'mug':
+        return sim_task.finish(rb, d, tr, ids['cup'], s, log, result, recorder)
     if task == 'lid':
         out = sim_task.finish(rb, d, tr, ids['lid'], ids['pot'], s, snaps, log, result, recorder)
         if strict and out['success']:

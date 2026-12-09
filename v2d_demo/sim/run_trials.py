@@ -18,11 +18,13 @@ CFG = {}
 NEW_TASKS = {'lid': ('lid', 'run_lid_trial'), 'pour': ('pour', 'run_pour_trial'), 'slot': ('slot', 'run_slot_trial')}
 # the same tasks as programs on the action library (programs/<task>.py, scored by the same sim/<task>.finish)
 LIB_TASKS = {f'{t}_lib': t for t in NEW_TASKS}
+LIB_TASKS['mug_lib'] = 'mug'      # held-out task for library v2: programs only (sim/mug.py)
 
 
 def task_module(name):
     import importlib
-    return importlib.import_module(f'.{NEW_TASKS[LIB_TASKS.get(name, name)][0]}', __package__)
+    t = LIB_TASKS.get(name, name)
+    return importlib.import_module(f'.{NEW_TASKS[t][0] if t in NEW_TASKS else t}', __package__)
 
 
 def one(args):
