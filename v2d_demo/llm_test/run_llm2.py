@@ -35,6 +35,9 @@ SEEDS = {   # fixed before any run (README_v2.md); never used for anything else
     'slot': dict(practice=62000, dev=62100, final=62200), 'mug': dict(practice=63000, dev=63100, final=63200)}
 N_PRACTICE, N_DEV, N_FINAL = 3, 20, 100
 MAX_TESTS, MAX_SUBMITS, MAX_REPLIES = 10, 5, 15
+# trace lines per scene in the feedback: protocol v2 (whole conversation) and v2b (compact context, README_v2.md)
+TRACE_LINES = dict(full=dict(test=60, submit=40), compact=dict(test=30, submit=25))
+GEMINI_GAP_S = 62          # v2b: at least this long between the starts of two Gemini API calls (per-minute token quota)
 PY = sys.executable
 
 
@@ -47,6 +50,33 @@ def prompt_messages(task):
     user = (f'{common}\n\n---\n\n# API_v2.md\n\n{api}\n\n---\n\n{spec}\n\n---\n\n# `sk` for this task (JSON)\n\n'
             f'```json\n{sk_txt}\n```\n\nWrite the program now.')
     return [dict(role='user', content=user)]
+
+
+def compact_messages(first, history, last_code, last_code_reply, fb, k):
+    """Protocol v2b: one user message per call, of the same size whatever the reply number: the first prompt, a line
+    per earlier reply, the latest program sent and the feedback on the last reply."""
+    if k == 1:
+        return first
+    base = first[0]['content'].rsplit('Write the program now.', 1)[0]
+    parts = [base, '---\n\n# Your work so far (this session keeps only your latest program and the last feedback)\n',
+             '\n'.join(history)]
+    if last_code is not None:
+        parts.append(f'\n## Your latest program (reply {last_code_reply})\n\n```python\n{last_code}```')
+    parts.append(f'\n## Feedback on reply {k - 1}\n\n{fb}')
+    parts.append('\nWrite the next version now: the complete program in one ```python block, and an ACTION line.')
+    return [dict(role='user', content='\n'.join(parts))]
+
+
+def history_line(rep):
+    k, act = rep['reply'], rep.get('action')
+    if act is None or rep.get('violations'):
+        return f"- reply {k}: {rep.get('note', 'not run')}"
+    f = rep.get('failures')
+    if isinstance(f, dict):
+        f = ', '.join(f'{l} {c}' for l, c in sorted(f.items(), key=lambda x: -x[1]))
+    else:
+        f = ', '.join(x if x else 'success' for x in f or [])
+    return f"- reply {k}: {act} {rep.get('success')}/{rep.get('n')}" + (f' ({f})' if f else '')
 
 
 def parse_action(text):
@@ -91,15 +121,15 @@ def budget_line(tests, submits, replies):
             f'{MAX_REPLIES - replies} replies.')
 
 
-def feedback_test(res):
+def feedback_test(res, max_lines=60):
     k = sum(r['success'] for r in res)
     lines = [f'TEST on the {len(res)} practice scenes: {k}/{len(res)} succeeded.']
     for i, r in enumerate(res):
-        lines += _scene(r, f'Practice scene {i + 1}', 60)
+        lines += _scene(r, f'Practice scene {i + 1}', max_lines)
     return '\n'.join(lines)
 
 
-def feedback_submit(res):
+def feedback_submit(res, max_lines=40):
     n, k = len(res), sum(r['success'] for r in res)
     labels = {}
     for r in res:
@@ -123,23 +153,32 @@ def feedback_submit(res):
             seen.add(r['failure'])
     shown += [r for r in fails if r not in shown]
     for r in shown[:3]:
-        lines += _scene(dict(r, traceback=None), f'Development scene {r["seed"]}', 40)
+        lines += _scene(dict(r, traceback=None), f'Development scene {r["seed"]}', max_lines)
     return '\n'.join(lines)
 
 
 def dev(a):
-    out = f'{HERE}/runs_v2/{slug(a.model)}/{a.task}/rep{a.rep}'
+    compact = a.context == 'compact'
+    out = f'{HERE}/{"runs_v2b" if compact else "runs_v2"}/{slug(a.model)}/{a.task}/rep{a.rep}'
+    nl = TRACE_LINES[a.context]
     if os.path.exists(f'{out}/state.json'):
         raise SystemExit(f'{out} exists: runs are never overwritten')
     os.makedirs(out, exist_ok=True)
-    msgs = prompt_messages(a.task)
+    msgs = first = prompt_messages(a.task)
+    history, last_code, last_code_reply, fb, t_call = [], None, None, '', 0.0
     sd = SEEDS[a.task]
-    state = dict(model=a.model, task=a.task, rep=a.rep, protocol='v2', seeds=dict(sd, n_practice=N_PRACTICE,
+    state = dict(model=a.model, task=a.task, rep=a.rep, protocol='v2b' if compact else 'v2', seeds=dict(sd, n_practice=N_PRACTICE,
                  n_dev=N_DEV), replies=[], started=time.strftime('%Y-%m-%d %H:%M:%S'), code_version=_git_rev())
     json.dump(msgs, open(f'{out}/prompt.json', 'w'), indent=1)
     tests = submits = 0
     for k in range(1, MAX_REPLIES + 1):
         print(f'[{a.model} {a.task} rep{a.rep}] reply {k}: calling the model', flush=True)
+        if compact:
+            msgs = compact_messages(first, history, last_code, last_code_reply, fb, k)
+            json.dump(msgs, open(f'{out}/request_{k}.json', 'w'), indent=1)
+            if a.model.startswith('gemini/'):
+                time.sleep(max(0.0, GEMINI_GAP_S - (time.time() - t_call)))
+        t_call = time.time()
         try:
             resp = call_model(a.model, msgs, f'{out}/response_{k}.json')
         except SystemExit as e:              # refused or failing (e.g. a provider's token limit): stop, keep the rest
@@ -166,6 +205,7 @@ def dev(a):
         else:
             path = f'{out}/program_{k}.py'
             open(path, 'w').write(code)
+            last_code, last_code_reply = code, k
             v = check(code, api='v2')
             rep['violations'] = v
             action = asked or 'SUBMIT'
@@ -181,7 +221,7 @@ def dev(a):
                 res, rc = run_trials(a.task, path, sd['practice'], N_PRACTICE, f'{out}/test_{k}')
                 rep.update(success=sum(r['success'] for r in res), n=len(res), returncode=rc,
                            failures=[r['failure'] for r in res])
-                fb = feedback_test(res)
+                fb = feedback_test(res, nl['test'])
             else:
                 submits += 1
                 res, rc = run_trials(a.task, path, sd['dev'], N_DEV, f'{out}/dev_{k}')
@@ -189,11 +229,12 @@ def dev(a):
                 rep.update(success=ok, n=len(res), returncode=rc,
                            failures={l: sum(r['failure'] == l for r in res if not r['success'])
                                      for l in {r['failure'] for r in res if not r['success']}})
-                fb = note + feedback_submit(res)
+                fb = note + feedback_submit(res, nl['submit'])
                 note = ''
         fb = note + fb + budget_line(tests, submits, k)
         open(f'{out}/feedback_{k}.txt', 'w').write(fb)
         state['replies'].append(rep)
+        history.append(history_line(rep))
         state.update(tests=tests, submits=submits)
         json.dump(state, open(f'{out}/state.json', 'w'), indent=1)
         print(f'  reply {k}: {rep.get("action")} {rep.get("success")}/{rep.get("n", "-")}  tokens in '
@@ -234,6 +275,8 @@ if __name__ == '__main__':
     d.add_argument('--model', required=True)
     d.add_argument('--task', required=True, choices=sorted(SEEDS))
     d.add_argument('--rep', type=int, default=1)
+    d.add_argument('--context', choices=('full', 'compact'), default='full',
+                   help='full: protocol v2 (whole conversation); compact: protocol v2b (README_v2.md)')
     f = sub.add_parser('final')
     f.add_argument('--run', required=True)
     a = ap.parse_args()

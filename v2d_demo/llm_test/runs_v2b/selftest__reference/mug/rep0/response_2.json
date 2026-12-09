@@ -1,0 +1,1 @@
+{'choices': [{'message': {'role': 'assistant', 'content': 'I will think about it.'}, 'finish_reason': 'stop'}], 'usage': {'prompt_tokens': 8475, 'completion_tokens': 0, 'cost': 0.0}, 'provider': 'selftest (canned replies)', '_wall_s': 0.0}

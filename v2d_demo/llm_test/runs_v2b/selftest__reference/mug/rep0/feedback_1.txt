@@ -1,0 +1,59 @@
+TEST on the 3 practice scenes: 3/3 succeeded.
+
+Practice scene 1: SUCCESS; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":0.4,"place_err_mm":16.9,"sim_time_s":14.0}
+Trace of your run (14 logged events):
+```
+t=0.3 step "look" begins
+t=0.3 detect {'mug': [0.1499, -0.0315], 'mug_r': 0.026, 'mug_h': 0.0696, 'handle_deg': -74.1, 'handle_reach_mm': 26.2, 'n_handle': 158, 'basket': [0.0191, 0.1805]}
+t=0.3 step "look" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0526, 'width_from_gap_mm': 46.8, 'planned_width_mm': 52.0, 'track_err_mm': 0.8}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1233, -0.0293, 0.0713], 'track_mm': 0.8, 'gap_mm': 52.6}
+t=4.4 step "carry and place" begins
+t=8.2 move_warning {'what': 'move_object', 'worst_ik_mm': 24.2, 'target': [0.006, 0.1805, 0.0458]}
+t=8.2 check_holding {'ok': True, 'gap_mm': 50.9, 'gap_at_grasp_mm': 52.6, 'margin_mm': 3.0, 'track_mm': 0.6}
+t=9.9 lower {'target': [0.006, 0.1805, 0.006], 'drop_mm': 39.8, 'T': 1.48, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 4.8}
+t=11.3 let_go {'gap_mm': 77.7, 'relaxed': False}
+t=14.0 step "carry and place" done {'dt': 9.6, 'tcp': [-0.0395, 0.1155, 0.1453], 'track_mm': 0.7, 'gap_mm': 17.0}
+t=14.0 step "check" begins
+t=14.0 step "check" done {'dt': 0.0, 'tcp': [-0.0395, 0.1155, 0.1453], 'track_mm': 0.7, 'gap_mm': 17.0}
+```
+
+Practice scene 2: SUCCESS; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":0.9,"place_err_mm":11.2,"sim_time_s":14.26}
+Trace of your run (14 logged events):
+```
+t=0.3 step "look" begins
+t=0.3 detect {'mug': [0.1537, -0.0412], 'mug_r': 0.0231, 'mug_h': 0.0596, 'handle_deg': 132.0, 'handle_reach_mm': 20.9, 'n_handle': 81, 'basket': [0.0237, 0.1839]}
+t=0.3 step "look" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0468, 'width_from_gap_mm': 42.0, 'planned_width_mm': 46.3, 'track_err_mm': 0.9}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1419, -0.0618, 0.0611], 'track_mm': 0.9, 'gap_mm': 46.8}
+t=4.4 step "carry and place" begins
+t=8.3 move_warning {'what': 'move_object', 'worst_ik_mm': 8.0, 'target': [0.0133, 0.1839, 0.0435]}
+t=8.3 check_holding {'ok': True, 'gap_mm': 45.6, 'gap_at_grasp_mm': 46.8, 'margin_mm': 3.3, 'track_mm': 0.8}
+t=10.2 lower {'target': [0.0133, 0.1839, 0.006], 'drop_mm': 37.5, 'T': 1.63, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 5.6}
+t=11.6 let_go {'gap_mm': 72.0, 'relaxed': False}
+t=14.3 step "carry and place" done {'dt': 9.86, 'tcp': [-0.0395, 0.1155, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+t=14.3 step "check" begins
+t=14.3 step "check" done {'dt': 0.0, 'tcp': [-0.0395, 0.1155, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+```
+
+Practice scene 3: SUCCESS; scorer: {"attempts_pick":1,"tilt_deg":0.0,"handle_err_deg":1.8,"place_err_mm":11.1,"sim_time_s":14.78}
+Trace of your run (14 logged events):
+```
+t=0.3 step "look" begins
+t=0.3 detect {'mug': [0.1343, -0.0993], 'mug_r': 0.0225, 'mug_h': 0.0572, 'handle_deg': 32.6, 'handle_reach_mm': 20.3, 'n_handle': 152, 'basket': [0.0171, 0.179]}
+t=0.3 step "look" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0466, 'width_from_gap_mm': 41.9, 'planned_width_mm': 44.9, 'track_err_mm': 0.8}
+t=4.4 step "pick" done {'dt': 4.1, 'tcp': [0.1166, -0.0857, 0.0595], 'track_mm': 0.8, 'gap_mm': 46.6}
+t=4.4 step "carry and place" begins
+t=8.8 move_warning {'what': 'move_object', 'worst_ik_mm': 21.3, 'target': [0.007, 0.179, 0.043]}
+t=8.8 check_holding {'ok': True, 'gap_mm': 45.2, 'gap_at_grasp_mm': 46.6, 'margin_mm': 4.3, 'track_mm': 0.6}
+t=10.7 lower {'target': [0.007, 0.179, 0.006], 'drop_mm': 37.0, 'T': 1.68, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 4.1}
+t=12.1 let_go {'gap_mm': 70.6, 'relaxed': False}
+t=14.8 step "carry and place" done {'dt': 10.38, 'tcp': [-0.0395, 0.1155, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+t=14.8 step "check" begins
+t=14.8 step "check" done {'dt': 0.0, 'tcp': [-0.0395, 0.1155, 0.1452], 'track_mm': 0.8, 'gap_mm': 17.0}
+```
+Budget left: 9 tests, 1 submissions, 14 replies.

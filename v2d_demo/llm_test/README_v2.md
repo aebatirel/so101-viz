@@ -92,3 +92,46 @@ Each reply's feedback comes back as the next user message, with the whole conver
 python llm_test/run_llm2.py dev --model gemini/gemma-4-31b-it --task mug --rep 1
 python llm_test/run_llm2.py final --run llm_test/runs_v2/gemini__gemma-4-31b-it/mug/rep1
 ```
+
+## Amendment v2b (2026-12-09, 12:45 UTC): compact context, after the first v2 run hit the provider's quota
+
+**What happened.** Gemma 4 31B, mug, repetition 1, under v2 (`runs_v2/gemini__gemma-4-31b-it/mug/rep1`):
+- Six TESTs: 0, 0, 1, 0, 0 and 0 of 3. Input tokens per request: 8.0k, 9.7k, 13.1k, 16.3k, 19.8k and 22.0k.
+- The 7th call was refused six times over 13 minutes: `429 ... generate_content_paid_tier_2_input_token_count,
+  limit: 16000, model: gemma-4-31b`.
+- The run stopped with no submission, so nothing was scored. The pour run was stopped before its first reply
+  (`ABORTED.txt`). Lid and slot never started.
+
+**Evidence:**
+- Google's pricing page lists Gemma 4 as free of charge, with no paid-tier price, so these calls cost $0.
+- A developer-forum report gives Gemma a 16k tokens-per-minute ceiling that does not rise with the tier.
+- v2 resends the whole conversation, so a request passes 16k after about 5-6 replies. v1's 5 rounds peaked at
+  14.6k for this model.
+
+**Change (protocol v2b, for every model):**
+- Each call is one user message:
+  - the first prompt, unchanged;
+  - one line per earlier reply (action, score, failure labels);
+  - the latest program sent;
+  - the feedback on the last reply;
+  - "write the next version now".
+- The model's earlier replies and older feedback are not resent.
+- The trace is shortened to 30 lines per scene after a TEST and 25 after a SUBMIT (v2: 60 and 40).
+- Gemini calls start at least 62 s apart.
+- Everything else is as in v2: library v2.1, specs, budget, seeds, selection and final scoring.
+- Runs go to `runs_v2b/`, with `run_llm2.py dev --context compact`.
+
+**Precedent and hypothesis:**
+- Precedent: Eureka (arXiv 2310.12931) iterates from the best program plus a textual reflection on its training
+  results, without the full history.
+- Hypothesis: with a compact context every request stays under the 16k quota for the whole budget.
+  - Check: the 7th request of the stopped run, rebuilt in v2b form, counts 11,249 tokens with Gemini's
+    countTokens, against about 25k before.
+  - Falsified if any v2b run is stopped by the quota.
+- The cost of the change: the model loses its own earlier reasoning. Its effect on scores is not measured; v1 and v2
+  kept the whole conversation.
+
+**Not changed by what was seen.** No program, library or spec was edited after the stopped run. Its practice
+scenes were seen by the model in that conversation only. The v2b runs use the same seeds and start fresh.
+
+**Self-test in v2b mode:** `selftest_v2.py compact` gives TEST 3/3 and SUBMIT 18/20, as in v2 mode.
