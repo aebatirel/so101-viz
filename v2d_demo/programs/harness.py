@@ -24,12 +24,14 @@ def _err_mm(a, b):
 
 
 def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_friction=None, grip_torsion=0.01,
-              program=None, strict=False, time_limit=None, wall_limit=None, diagnostics=True, **opts):
+              program=None, strict=False, time_limit=None, wall_limit=None, diagnostics=True, api='v1', **opts):
     """program: path of a program file to run instead of programs/<task>.py (it gets a Robot proxy exposing only
     the documented API). strict: lid only, the lid must also have been set down on the table clear of the pot at the
     program's 'aside' checkpoint (otherwise a program that never lifts the lid would pass). time_limit: s of
     simulated time for the program. wall_limit: s of real time for the program (stops endless loops that never move
-    the arm). diagnostics=False: no ground truth is added to the log (for logs shown to a program's writer)."""
+    the arm). diagnostics=False: no ground truth is added to the log (for logs shown to a program's writer).
+    api='v2': the program gets actions2.Robot2 around that robot (the same API with forgiving inputs; v1 programs
+    and runs are unchanged)."""
     with_diagnostics = diagnostics
     sim_task = importlib.import_module(f'sim.{task}')
     program_path = program
@@ -93,7 +95,11 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
         signal.signal(signal.SIGALRM, _wall_limit_hit)
         signal.setitimer(signal.ITIMER_REAL, wall_limit)
     try:
-        result['failure'] = program.run(PublicRobot(r) if program_path else r, sk, **opts)
+        rp = PublicRobot(r) if program_path else r
+        if api == 'v2':
+            from actions2 import Robot2
+            rp = Robot2(rp)
+        result['failure'] = program.run(rp, sk, **opts)
     except WallLimit:
         result['failure'] = 'wall_limit'
     except TimeoutError as e:                     # the simulated-time budget (actions/robot.py)
