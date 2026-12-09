@@ -87,8 +87,14 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
             snaps['aside_pot'] = truth('pot')[0].copy()
             snaps['aside_target'] = np.asarray(kw.get('target', snaps['aside'][:2])).copy()
 
+    def safe_diagnostics(ev, kw):                 # an event with the same name but other values is not an error
+        try:
+            return diagnostics(ev, kw)
+        except (KeyError, TypeError, ValueError, IndexError):
+            return None
+
     r = Robot(rb, cam, d, rng, recorder=recorder, events=log['events'], report=result,
-              on_event=diagnostics if with_diagnostics else None, on_checkpoint=checkpoint)
+              on_event=safe_diagnostics if with_diagnostics else None, on_checkpoint=checkpoint)
     r.time_limit = None if time_limit is None else SETTLE[task] + time_limit
     rb.hold(SETTLE[task], jaw=HOME[5])
     if wall_limit:

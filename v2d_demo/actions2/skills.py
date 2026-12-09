@@ -241,15 +241,20 @@ class Held:
 
 
 def grab(r, plan, lift=0.015, close_s=0.5, lift_s=0.5, check_before_lift=False, track_max=TRACK_MAX,
-         in_hand='measured'):
+         in_hand='measured', tag='grab', **log_values):
     """Execute a GraspPlan with r.grasp (centring close, lift by `lift`, encoder checks). Returns Held (check
     .ok). in_hand='measured': the part's position across the jaws comes from the jaw encoder (in_hand_centre);
-    'planned': from the detected width."""
+    'planned': from the detected width. Logs `tag` with the outcome: held, closed (the jaw stopped on something),
+    the encoder gap, the part's width from it (width_from_gap) against the planned width, the tracking error."""
     g = r.grasp(plan.q_pre, plan.at, plan.closed_at, plan.R, plan.width, plan.gap_open, close_s=close_s, lift=lift,
                 lift_s=lift_s, check_before_lift=check_before_lift, track_max=track_max)
     loc = plan.ref_local.copy()
     if in_hand == 'measured' and g.closed:
         loc[0] += in_hand_centre(g.gap) - plan.width / 2
+    r.log(tag, **log_values, held=bool(g.held), closed=bool(g.closed), gap=round(g.gap, 4),
+          width_from_gap_mm=round(width_from_gap(g.gap) * 1000, 1) if g.closed else None,
+          planned_width_mm=round(plan.width * 1000, 1),
+          track_err_mm=None if g.track is None else round(g.track * 1000, 1))
     return Held(bool(g.held), plan, g, loc)
 
 
@@ -259,7 +264,7 @@ def pick(r, find, retries=2, tag='pick', set_down=None, back_up=0.03, settle=0.4
     the jaws on a retry and so undoes a systematic offset. A plan that is not ok ends the pick with 'unreachable'.
     On a miss: back off (put the part down first, TCP set_down above the close position, if given and the jaw
     closed on it), go home, and call find again. Returns (Held, None) or (None, failure label). Logs `tag` events
-    and reports attempts_<tag>."""
+    and reports attempts_<tag>; a back-off is logged as `tag`_back_off."""
     for attempt in range(retries + 1):
         plan = find(attempt)
         fail = ('perception' if plan is None else plan if isinstance(plan, str) else
@@ -268,18 +273,26 @@ def pick(r, find, retries=2, tag='pick', set_down=None, back_up=0.03, settle=0.4
             r.log(tag, attempt=attempt, failure=fail, reason=getattr(plan, 'reason', None))
             r.report(**{f'attempts_{tag}': attempt + 1})
             return None, fail
-        h = grab(r, plan, **grab_kw)
-        r.log(tag, attempt=attempt, ok=h.ok, gap=round(h.grasp.gap, 4), width=round(plan.width, 4),
-              closed=h.grasp.closed, track_err_mm=None if h.grasp.track is None else round(h.grasp.track * 1000, 1))
+        h = grab(r, plan, tag=tag, attempt=attempt, **grab_kw)
         if h.ok:
             r.report(**{f'attempts_{tag}': attempt + 1})
             return h, None
+        r.log(f'{tag}_back_off', attempt=attempt, closed=bool(h.grasp.closed))
         r.back_off(h.grasp, up=back_up, settle=settle, set_down=set_down)
     r.report(**{f'attempts_{tag}': retries + 1})
     return None, 'grasp_miss'
 
 
 # ---------------------------------------------------------------------- moving a held part
+WARN_IK = 0.005        # a move whose poses the arm misses by more than this (m) is logged as a 'move_warning'
+
+
+def _warn(r, what, out, target=None):
+    if out is not None and out[1] > WARN_IK:
+        r.log('move_warning', what=what, worst_ik_mm=round(out[1] * 1000, 1), target=target)
+    return out
+
+
 def move_object(r, held, p, turn=None, T=None, speed=V_CARRY, w_rot=0.25):
     """Move the held part's reference point in a straight line to p (minimum-jerk timing), turning it to `turn`
     (rad about the vertical from the grasp; default: keep). T default: distance / speed, at least 0.6 s."""
@@ -290,11 +303,12 @@ def move_object(r, held, p, turn=None, T=None, speed=V_CARRY, w_rot=0.25):
     T = max(0.6, np.linalg.norm(p1 - p0) / speed, abs(turn - turn0) / np.radians(45)) if T is None else T
     if abs(turn - turn0) < 1e-6:
         pt, R = held.tcp_for(p1, turn)
-        out = r.move_line(pt, R, T, w_rot=w_rot)
+        out = _warn(r, 'move_object', r.move_line(pt, R, T, w_rot=w_rot), p1)
     else:
         def p_fn(u):
             return held.tcp_for(p0 + min_jerk(u) * (p1 - p0), turn0 + min_jerk(u) * (turn - turn0))[0]
-        out = r.follow(p_fn, lambda u: held.R(turn0 + min_jerk(u) * (turn - turn0)), T, w_rot=w_rot)
+        out = _warn(r, 'move_object', r.follow(p_fn, lambda u: held.R(turn0 + min_jerk(u) * (turn - turn0)), T,
+                                              w_rot=w_rot), p1)
     held.turn = turn
     return out
 
@@ -326,7 +340,8 @@ def follow_object(r, held, s, X, T, turn=None, w_rot=0.08):
     """Move the held part's reference point along the points X (k x 3) at phases s (0..1) over T s."""
     X = np.asarray(X, float)
     R = held.R(turn)
-    out = r.follow_points(np.asarray(s, float), X - (R @ held.ref_local)[None, :], T, R, w_rot=w_rot)
+    out = _warn(r, 'follow_object', r.follow_points(np.asarray(s, float), X - (R @ held.ref_local)[None, :], T, R,
+                                                     w_rot=w_rot), X[-1])
     if turn is not None:
         held.turn = float(turn)
     return out
@@ -402,18 +417,23 @@ def lower(r, held, p, turn=None, speed=0.02, T=None, profile=None, compliant=Fal
     held.effort = r.servo_effort()
     drop = now[2] - pt[2]
     T = max(0.5, drop / speed) if T is None else T
+    h_fn = profile or (lambda u: 1 - min_jerk(u))
     if profile is None and not compliant and search_axis is None:
         ok, worst = r.move_line(pt, R, T)
-        return dict(seated=None, offset=np.zeros(2), worst=worst, search=[])
-    h_fn = profile or (lambda u: 1 - min_jerk(u))
-    if search_axis is not None:
+        out = dict(seated=None, offset=np.zeros(2), worst=worst, search=[])
+    elif search_axis is not None:
         seated, off, worst, search = r.insert(pt[:2], now[2], pt[2], T, R, h_fn, search_axis, push_max=push_max)
-        return dict(seated=seated, offset=off, worst=worst, search=search)
-    if not compliant:
-        return dict(seated=None, offset=np.zeros(2), worst=r.follow(
+        out = dict(seated=seated, offset=off, worst=worst, search=search)
+    elif not compliant:
+        out = dict(seated=None, offset=np.zeros(2), worst=r.follow(
             lambda u: np.r_[pt[:2], pt[2] + (now[2] - pt[2]) * h_fn(u)], lambda u: R, T)[1], search=[])
-    seated, _, off, worst = r.descend_compliant(pt[:2], now[2], pt[2], T, R, h_fn, push_max=push_max)
-    return dict(seated=seated, offset=off, worst=worst, search=[])
+    else:
+        seated, _, off, worst = r.descend_compliant(pt[:2], now[2], pt[2], T, R, h_fn, push_max=push_max)
+        out = dict(seated=seated, offset=off, worst=worst, search=[])
+    r.log('lower', target=point(p), drop_mm=round(drop * 1000, 1), T=round(T, 2), seated=out['seated'],
+          offset_mm=np.round(out['offset'] * 1000, 1), worst_mm=round(out['worst'] * 1000, 1),
+          searches=len(out['search']), track_mm=round(r.tracking_error() * 1000, 1))
+    return out
 
 
 def let_go(r, held, relax=False, open_to=None, open_s=0.3, step_off=0.0, up=0.03, to=None, T_up=0.8, w_rot=0.08,
@@ -426,6 +446,7 @@ def let_go(r, held, relax=False, open_to=None, open_s=0.3, step_off=0.0, up=0.03
         r.relax(R, effort=held.effort)
     r.open(held.plan.gap_open if open_to is None else open_to, open_s)
     r.hold(0.2)
+    r.log('let_go', gap_mm=round(r.gap() * 1000, 1), relaxed=bool(relax))
     if step_off:
         r.move_line(r.tcp() - np.r_[R[:2, 0] * step_off, 0], R, 0.3)
     r.move_line(r.tcp() + [0, 0, up] if to is None else point(to, 'to'), R, T_up, w_rot=w_rot)

@@ -1,0 +1,64 @@
+{
+ "task": "lid_lib",
+ "n": 50,
+ "successes": 50,
+ "success_rate": 1.0,
+ "wilson95": [
+  0.9286,
+  1.0
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 0,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": {
+   "median": 2.0,
+   "p95": 2.8,
+   "max": 2.9
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 7.7,
+   "p95": 12.709999999999999,
+   "max": 15.0
+  }
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 2.0,
+   "p95": 2.8,
+   "max": 2.9
+  },
+  "seat_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "aside_err_mm": {
+   "median": 7.7,
+   "p95": 12.709999999999999,
+   "max": 15.0
+  }
+ },
+ "sim_time_s_median": 20.83,
+ "wall_s_total": 59.6,
+ "workers": 4,
+ "config": {
+  "task": "lid_lib",
+  "program": "programs/v2/lid.py",
+  "api": "v2",
+  "strict": true,
+  "seed0": 51000
+ }
+}

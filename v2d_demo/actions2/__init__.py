@@ -10,12 +10,14 @@ from actions import __all__ as _V1_ALL
 
 from .perceive2 import find_boards, nearest, objects, top_feature
 from .robot2 import Robot2
+from .watch import check_holding, check_placed, compare, sensors, step, summary
 from .skills import (CLEAR, MAX_GRASP_WIDTH, OPEN_EXTRA, V_CARRY, GraspPlan, Held, azimuths, carry, curve,
                      follow_object, free_spot, grab, grasp_z, in_hand_centre, keep_above, let_go, lower, move_object, pick,
                      plan_grasp, pose, radial, tangent, tilt_pose, tilt_R, video_seconds, width_from_gap)
 
 __all__ = list(_V1_ALL) + [
     'find_boards', 'nearest', 'objects', 'top_feature', 'Robot2',
+    'check_holding', 'check_placed', 'compare', 'sensors', 'step', 'summary',
     'CLEAR', 'MAX_GRASP_WIDTH', 'OPEN_EXTRA', 'V_CARRY', 'GraspPlan', 'Held', 'azimuths', 'carry', 'curve',
     'follow_object', 'free_spot', 'grab', 'grasp_z', 'in_hand_centre', 'keep_above', 'let_go', 'lower', 'move_object', 'pick',
     'plan_grasp', 'pose', 'radial', 'tangent', 'tilt_pose', 'tilt_R', 'video_seconds', 'width_from_gap']

@@ -1,0 +1,73 @@
+{
+ "task": "slot_lib",
+ "n": 50,
+ "successes": 49,
+ "success_rate": 0.98,
+ "wilson95": [
+  0.895,
+  0.9965
+ ],
+ "failures": {
+  "perception": 1,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "jammed": 0,
+  "twisted": 0,
+  "not_seated": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": -0.0,
+   "max": -0.0
+  },
+  "cross_err_deg": {
+   "median": 0.7,
+   "p95": 2.0199999999999987,
+   "max": 3.9
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "slot_err_mm": {
+   "median": 0.7,
+   "p95": 0.9599999999999994,
+   "max": 1.0
+  }
+ },
+ "metrics_all": {
+  "seat_height_mm": {
+   "median": 0.0,
+   "p95": -0.0,
+   "max": 11.5
+  },
+  "cross_err_deg": {
+   "median": 0.7,
+   "p95": 2.8149999999999964,
+   "max": 16.5
+  },
+  "b_tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 90.0
+  },
+  "slot_err_mm": {
+   "median": 0.75,
+   "p95": 1.0,
+   "max": 80.1
+  }
+ },
+ "sim_time_s_median": 20.375,
+ "wall_s_total": 61.1,
+ "workers": 4,
+ "config": {
+  "task": "slot_lib",
+  "program": "programs/v2/slot.py",
+  "api": "v2",
+  "seed0": 52000
+ }
+}
