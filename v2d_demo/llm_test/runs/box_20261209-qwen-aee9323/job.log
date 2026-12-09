@@ -1,0 +1,24 @@
+[09:31:38] job start: run 20261209-qwen-aee9323, code aee9323, models qwen4,qwen38, tasks slot,lid,pour, rep 1
+NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887 MiB, 615.71.09
+vllm 0.1.dev26393+gf247de72b python 3.14.10
+[09:31:43] simulator environment
+debconf: delaying package configuration, since apt-utils is not installed
+[09:35:12] simcheck 1 2 0
+[09:35:47] serving qwen4, config 0: --trust-remote-code --kv-cache-dtype fp8 --attention-config.indexer_kv_dtype fp8 --reasoning-parser qwen4 --speculative-config {"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}
+[09:42:18] qwen4 healthy after 390 s
+[09:59:12] qwen4 slot: done: best round 5, cost $0 exit 0 
+[09:59:12] qwen4 lid: done: best round 4, cost $0 exit 0 
+[09:59:12] qwen4 pour: done: best round 5, cost $0 exit 0 
+[09:59:43] serving qwen38, config 0: --kv-cache-dtype fp8 --reasoning-parser qwen3 --speculative-config {"method":"mtp","num_speculative_tokens":3}
+[10:01:43] qwen38 config 0: server exited
+    ...<8 lines>...
+    )
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+[0;36m(RustFrontend pid=9888)[0m [32mINFO[0m [90m12-09 10:01:39[0m [90m[cmd/src/main.rs:78][0m received shutdown signal (SIGTERM), shutting down...
+(MainProcess pid=9580) INFO 12-09 10:01:39 [utils.py:725] [shutdown] Process manager: send sigterm to process EngineCore
+[10:02:03] serving qwen38, config 1: --kv-cache-dtype fp8 --reasoning-parser qwen3
+[10:04:13] qwen38 healthy after 130 s
+[11:08:16] qwen38 slot: done: best round None, cost $0 exit 0 
+[11:08:16] qwen38 lid: done: best round None, cost $0 exit 0 
+[11:08:16] qwen38 pour: done: best round None, cost $0 exit 0 
+[11:09:16] finish: DONE

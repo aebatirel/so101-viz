@@ -1,0 +1,1 @@
+Your reply was cut off at the output limit (32000 tokens; reasoning counts toward it) before it contained a complete program. Reason more briefly and reply with the complete program in one ```python block.

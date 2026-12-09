@@ -1,0 +1,12 @@
+[local/qwen4-35b-a3b-fp8 pour rep1] round 1: calling the model
+  round 1: None/20  tokens in 6161 out 32000 cost None
+[local/qwen4-35b-a3b-fp8 pour rep1] round 2: calling the model
+  round 2: None/20  tokens in 6221 out 32000 cost None
+[local/qwen4-35b-a3b-fp8 pour rep1] round 3: calling the model
+  round 3: None/20  tokens in 6281 out 32000 cost None
+[local/qwen4-35b-a3b-fp8 pour rep1] round 4: calling the model
+  round 4: 0/20  tokens in 6341 out 22471 cost None
+[local/qwen4-35b-a3b-fp8 pour rep1] round 5: calling the model
+  round 5: 0/20  tokens in 9481 out 6596 cost None
+done: best round 5, cost $0
+exit 0

@@ -109,7 +109,7 @@ serve() {  # $1 model key, $2 config index; returns 0 once healthy
   esac
   log "serving $m, config $c: $args"
   VLLM_USE_RUST_FRONTEND=1 VLLM_ENGINE_READY_TIMEOUT_S=3600 vllm serve ${REPO[$m]} --served-model-name ${NAME[$m]} \
-    --host 127.0.0.1 --port 8000 --max-model-len 131072 --enable-prefix-caching --gpu-memory-utilization 0.90 \
+    --host 127.0.0.1 --port 8000 --max-model-len 131072 --max-num-seqs 64 --enable-prefix-caching --gpu-memory-utilization 0.90 \
     $args > $OUT/vllm_${m}_c$c.log 2>&1 &
   VPID=$!
   for i in $(seq 1 360); do           # up to 60 min: first start downloads kernels and compiles

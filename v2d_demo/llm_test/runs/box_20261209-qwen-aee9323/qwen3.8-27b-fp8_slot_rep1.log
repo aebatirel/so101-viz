@@ -1,0 +1,12 @@
+[local/qwen3.8-27b-fp8 slot rep1] round 1: calling the model
+  round 1: None/20  tokens in 5329 out 32000 cost None
+[local/qwen3.8-27b-fp8 slot rep1] round 2: calling the model
+  round 2: None/20  tokens in 5391 out 32000 cost None
+[local/qwen3.8-27b-fp8 slot rep1] round 3: calling the model
+  round 3: None/20  tokens in 5453 out 32000 cost None
+[local/qwen3.8-27b-fp8 slot rep1] round 4: calling the model
+  round 4: None/20  tokens in 5515 out 32000 cost None
+[local/qwen3.8-27b-fp8 slot rep1] round 5: calling the model
+  round 5: None/20  tokens in 5577 out 32000 cost None
+done: best round None, cost $0
+exit 0

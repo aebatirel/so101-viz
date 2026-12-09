@@ -1,0 +1,96 @@
+{
+ "model": "local/qwen3.8-27b-fp8",
+ "task": "pour",
+ "rep": 1,
+ "seeds_dev": [
+  40000,
+  20
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "usage": {
+    "prompt_tokens": 6191,
+    "total_tokens": 38191,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 771.6,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 2,
+   "usage": {
+    "prompt_tokens": 6253,
+    "total_tokens": 38253,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 767.6,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 3,
+   "usage": {
+    "prompt_tokens": 6315,
+    "total_tokens": 38315,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 767.7,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 4,
+   "usage": {
+    "prompt_tokens": 6377,
+    "total_tokens": 38377,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 767.9,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  },
+  {
+   "round": 5,
+   "usage": {
+    "prompt_tokens": 6439,
+    "total_tokens": 38439,
+    "completion_tokens": 32000,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32000
+    }
+   },
+   "finish": "length",
+   "wall_s": 767.8,
+   "provider": "self-hosted http://127.0.0.1:8000/v1",
+   "success": null,
+   "note": "cut off at the output limit, no code"
+  }
+ ],
+ "started": "2026-12-09 10:04:13",
+ "code_version": "aee9323",
+ "best_round": null,
+ "finished": "2026-12-09 11:08:16",
+ "cost": 0
+}

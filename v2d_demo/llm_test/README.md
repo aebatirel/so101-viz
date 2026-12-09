@@ -208,6 +208,70 @@ on this date is in `results_summary.md`.
   the same models. No change in the rate of `unreachable` failures falsifies it.
 - It needs new final seeds, because the final seeds above are spent.
 
+## Results, repetition 1: Qwen 4 35B-A3B and Qwen 3.8 27B, self-hosted (2026-12-09)
+
+**Run:** `20261209-qwen-aee9323`, box code aee9323, started with `llm_test/box/launch.sh`.
+- Box: Vast instance 64906445, one RTX PRO 6000 WS (96 GB), $1.478/h. It ran from 09:29 to 11:09 UTC and then
+  destroyed itself.
+- Box logs: `runs/box_20261209-qwen-aee9323/`. The run directories are `runs/local__*` and also sit in the HF store
+  under `runs/20261209-qwen-aee9323/`.
+- Finals were scored here at 5799568. `python llm_test/summarise.py --out llm_test/results_summary_2026-12-09.md`
+  rebuilds the full table.
+
+**Serving:**
+- **Qwen 4:** served with its first config (fp8 KV cache, MTP with 3 tokens). Healthy after 390 s. Mean
+  acceptance length 2.2. About 420 tokens/s in total across 3 parallel requests.
+- **Qwen 3.8, first config (MTP):** vLLM refused to start: "max_num_seqs (1024) exceeds available Mamba cache blocks
+  (985)".
+- **Qwen 3.8, fallback config (no MTP):** started in 130 s. About 120 tokens/s in total across 3 requests.
+  - Without MTP the output distribution is the same; only speed differs.
+  - Fixed for the next run: `job.sh` now passes `--max-num-seqs 64` (after aee9323; this run did not have it).
+
+**Results**, best development round scored once on 100 final seeds:
+
+| model | task | dev successes per round (of 20) | final (of 100), Wilson 95 % | final failures | rounds cut off at 32k |
+|---|---|---|---|---|---|
+| Qwen 4 35B-A3B FP8 (`local/qwen4-35b-a3b-fp8`) | lid | - - 0 **8** 6 | **50/100 (0.40-0.60)** | not_seated 45, grasp_miss 4, dropped 1 | 2 of 5 |
+| | pour | - - - 0 0 | 0/100 (0.00-0.04) | crash 100 | 3 of 5 |
+| | slot | - - - x 0 | 0/100 (0.00-0.04) | crash 100 | 3 of 5 |
+| Qwen 3.8 27B FP8 (`local/qwen3.8-27b-fp8`) | lid | - - - - - | no program | | 5 of 5 |
+| | pour | - - - - - | no program | | 5 of 5 |
+| | slot | - - - - - | no program | | 5 of 5 |
+
+`-` marks a round cut off at the output limit before it contained a program. `x` marks a program that failed the
+static check (it used `getattr`).
+
+**Cost (measured):** Vast credit went from $6.27 to $3.58, so the run cost $2.69 in total. That covers 1.67 GPU
+hours and the downloads of the weights and the image. Per task and model run, about $0.45.
+
+**Integrity:** the Qwen 4 lid program (round 4, 50/100) was read in full.
+- It finds the pot, lid and knob in the camera point cloud from `r.look()`.
+- It uses only the action library and the dimensions the task text states (plate 4 mm, skirt 8 mm).
+- It reads no hidden state and contains no scene coordinates.
+
+**What this shows (measured):**
+- **Qwen 4 35B-A3B on lid (50/100) is the best result of any model so far on any task.** The previous best was
+  Gemma 4 31B on slot, at 12/100. The reference programs score 100/100.
+  - Its lid failures are mostly `not_seated` (45): the lid goes back onto the pot off-centre or tilted.
+  - Dev 8/20 (Wilson 0.22-0.61) agrees with the final.
+- **The 32k output limit binds for both Qwen models.** Every round that hit it was reasoning only; the reply text
+  was empty.
+  - Qwen 3.8 hit it in all 15 rounds.
+  - Qwen 4 hit it in 8 of 15 rounds. It wrote programs only after the runner asked it to reason more briefly, which
+    left 1-3 scored rounds per task.
+  - The traces read coherently. They are not looping: the last 200 characters of each occur once in the trace.
+  - Qwen 3.8 was mid-derivation when cut off, for example rechecking the lid-plate height.
+- **Pour and slot crashed on every scene** in every Qwen 4 round that ran.
+  - Pour: 2-D/3-D shape errors in its own rotation helper. This is the same failure as Gemma's.
+  - Slot: a bad call to `r.log`, passing `t=` twice.
+
+**Hypothesis, untested:** with a larger output limit, Qwen 3.8 would write programs, and Qwen 4 would get more
+rounds with feedback.
+- Falsifying experiment: a protocol variant with `max_tokens` of 64k or 80k, on the dev seeds only, with the same
+  models. Qwen 3.8 still cut off in most rounds would falsify it.
+- Estimated cost (a guess): about $3-5 of GPU time at the speeds measured above, less with MTP fixed for Qwen 3.8.
+- It would need new final seeds.
+
 ## Pilot (2026-12-08, free model, pipeline check only; not part of the comparison)
 
 - **Run:** `nvidia/nemotron-3-ultra-550b-a55b:free`, slot, repetition 0. Output in
