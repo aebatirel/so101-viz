@@ -1,0 +1,61 @@
+TEST on the 3 practice scenes: 2/3 succeeded.
+
+Practice scene 1: SUCCESS; scorer: {"attempts_pick":1,"seat_height_mm":0.0,"b_tilt_deg":0.2,"cross_err_deg":4.1,"slot_err_mm":0.8,"sim_time_s":20.24}
+Trace of your run (14 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1902, 0.0072], 'b_center': [0.1262, -0.0784]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0088, 'width_from_gap_mm': 7.5, 'planned_width_mm': 7.0, 'track_err_mm': 1.6}
+t=4.4 step "pick_b" done {'dt': 4.1, 'tcp': [0.1251, -0.0761, 0.0828], 'track_mm': 1.6, 'gap_mm': 8.8}
+t=4.4 step "assemble" begins
+t=6.3 check_holding {'ok': True, 'gap_mm': 8.8, 'gap_at_grasp_mm': 8.8, 'margin_mm': 5.8, 'track_mm': 2.4}
+t=16.7 lower {'target': [0.1902, 0.0072, 0.001], 'drop_mm': 79.0, 'T': 5.27, 'seated': False, 'offset_mm': [-2.6, -2.5], 'worst_mm': 18.8, 'searches': 4, 'track_mm': 18.7}
+t=17.5 let_go {'gap_mm': 30.3, 'relaxed': True}
+t=20.2 step "assemble" done {'dt': 15.84, 'tcp': [-0.0399, 0.1152, 0.1451], 'track_mm': 1.1, 'gap_mm': 17.0}
+t=20.2 step "verify" begins
+t=20.2 check_placed {'target': [0.1902, 0.0072], 'ok': True, 'found': True, 'offset_mm': 7.1, 'top': 0.0455}
+t=20.2 step "verify" done {'dt': 0.0, 'tcp': [-0.0399, 0.1152, 0.1451], 'track_mm': 1.1, 'gap_mm': 17.0}
+```
+
+Practice scene 2: failure not_seated; scorer: {"attempts_pick":2,"seat_height_mm":15.1,"b_tilt_deg":106.1,"cross_err_deg":66.8,"slot_err_mm":98.3,"sim_time_s":28.31}
+Trace of your run (16 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1795, -0.0497], 'b_center': [0.0985, -0.1439]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': False, 'closed': True, 'gap': 0.0087, 'width_from_gap_mm': 7.4, 'planned_width_mm': 7.0, 'track_err_mm': 40.3}
+t=4.4 pick_back_off {'attempt': 0, 'closed': True}
+t=11.8 pick {'attempt': 1, 'held': True, 'closed': True, 'gap': 0.0059, 'width_from_gap_mm': 6.0, 'planned_width_mm': 7.0, 'track_err_mm': 3.5}
+t=11.8 step "pick_b" done {'dt': 11.5, 'tcp': [0.1765, -0.0445, 0.0818], 'track_mm': 3.5, 'gap_mm': 5.9}
+t=11.8 step "assemble" begins
+t=14.4 check_holding {'ok': True, 'gap_mm': 5.9, 'gap_at_grasp_mm': 5.9, 'margin_mm': 2.9, 'track_mm': 0.1}
+t=24.8 lower {'target': [0.1795, -0.0497, 0.001], 'drop_mm': 78.5, 'T': 5.24, 'seated': False, 'offset_mm': [4.5, 0.2], 'worst_mm': 17.5, 'searches': 4, 'track_mm': 16.8}
+t=25.6 let_go {'gap_mm': 26.2, 'relaxed': True}
+t=28.3 step "assemble" done {'dt': 16.51, 'tcp': [-0.0403, 0.1152, 0.1451], 'track_mm': 1.3, 'gap_mm': 17.0}
+t=28.3 step "verify" begins
+t=28.3 check_placed {'target': [0.1795, -0.0497], 'ok': True, 'found': True, 'offset_mm': 2.5, 'top': 0.0441}
+t=28.3 step "verify" done {'dt': 0.0, 'tcp': [-0.0403, 0.1152, 0.1451], 'track_mm': 1.3, 'gap_mm': 17.0}
+```
+
+Practice scene 3: SUCCESS; scorer: {"attempts_pick":1,"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":2.4,"slot_err_mm":0.6,"sim_time_s":19.53}
+Trace of your run (14 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1689, -0.0027], 'b_center': [0.118, -0.0919]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=4.4 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.009, 'width_from_gap_mm': 7.7, 'planned_width_mm': 7.0, 'track_err_mm': 1.9}
+t=4.4 step "pick_b" done {'dt': 4.1, 'tcp': [0.1153, -0.0907, 0.0829], 'track_mm': 1.9, 'gap_mm': 9.0}
+t=4.4 step "assemble" begins
+t=6.3 check_holding {'ok': True, 'gap_mm': 8.9, 'gap_at_grasp_mm': 9.0, 'margin_mm': 5.9, 'track_mm': 2.4}
+t=16.0 lower {'target': [0.1689, -0.0027, 0.001], 'drop_mm': 79.0, 'T': 5.26, 'seated': False, 'offset_mm': [-6.1, -1.3], 'worst_mm': 18.4, 'searches': 4, 'track_mm': 18.1}
+t=16.8 let_go {'gap_mm': 25.2, 'relaxed': True}
+t=19.5 step "assemble" done {'dt': 15.13, 'tcp': [-0.04, 0.1151, 0.145], 'track_mm': 1.2, 'gap_mm': 17.0}
+t=19.5 step "verify" begins
+t=19.5 check_placed {'target': [0.1689, -0.0027], 'ok': True, 'found': True, 'offset_mm': 3.0, 'top': 0.0471}
+t=19.5 step "verify" done {'dt': 0.0, 'tcp': [-0.04, 0.1151, 0.145], 'track_mm': 1.2, 'gap_mm': 17.0}
+```
+Budget left: 0 tests, 5 submissions, 5 replies.
