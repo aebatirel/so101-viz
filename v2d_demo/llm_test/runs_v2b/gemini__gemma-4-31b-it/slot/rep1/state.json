@@ -404,5 +404,17 @@
  "submits": 5,
  "best_reply": 12,
  "finished": "2026-12-09 15:30:21",
- "cost": 0
+ "cost": 0,
+ "final": {
+  "success": 18,
+  "n": 100,
+  "returncode": 0,
+  "program": "program_12.py",
+  "failures": {
+   "twisted": 3,
+   "jammed": 11,
+   "not_seated": 32,
+   "dropped": 36
+  }
+ }
 }
