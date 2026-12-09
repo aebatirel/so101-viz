@@ -1,0 +1,58 @@
+seed 61001: perception  seat_offset_mm 119.5 seat_tilt_deg 0.0 aside_err_mm 36.7
+seed 61002: not_seated  seat_offset_mm 11.8 seat_tilt_deg 11.1 aside_err_mm 40.0
+seed 61000: not_seated  seat_offset_mm 18.8 seat_tilt_deg 18.6 aside_err_mm 30.1
+{
+ "task": "lid_lib",
+ "n": 3,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.5615
+ ],
+ "failures": {
+  "perception": 1,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 0,
+  "not_removed": 0,
+  "not_seated": 2,
+  "pot_moved": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "seat_offset_mm": null,
+  "seat_tilt_deg": null,
+  "aside_err_mm": null
+ },
+ "metrics_all": {
+  "seat_offset_mm": {
+   "median": 18.8,
+   "p95": 109.42999999999999,
+   "max": 119.5
+  },
+  "seat_tilt_deg": {
+   "median": 11.1,
+   "p95": 17.85,
+   "max": 18.6
+  },
+  "aside_err_mm": {
+   "median": 36.7,
+   "p95": 39.67,
+   "max": 40.0
+  }
+ },
+ "sim_time_s_median": 26.93,
+ "wall_s_total": 8.2,
+ "workers": 3,
+ "config": {
+  "task": "lid_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/lid/rep1/program_7.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 61000
+ }
+}
