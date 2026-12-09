@@ -1,0 +1,80 @@
+seed 63000: dropped  place_err_mm 174.3 handle_err_deg 26.6 tilt_deg 16.7 sim_time_s 9.18
+seed 63002: OK  place_err_mm 37.2 handle_err_deg 1.2 tilt_deg 0.0 sim_time_s 17.74
+seed 63001: OK  place_err_mm 39.9 handle_err_deg 14.5 tilt_deg 0.0 sim_time_s 17.66
+{
+ "task": "mug_lib",
+ "n": 3,
+ "successes": 2,
+ "success_rate": 0.6667,
+ "wilson95": [
+  0.2077,
+  0.9385
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped": 1,
+  "outside_basket": 0,
+  "tipped": 0,
+  "handle": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "place_err_mm": {
+   "median": 38.55,
+   "p95": 39.765,
+   "max": 39.9
+  },
+  "handle_err_deg": {
+   "median": 7.85,
+   "p95": 13.834999999999999,
+   "max": 14.5
+  },
+  "tilt_deg": {
+   "median": 0.0,
+   "p95": 0.0,
+   "max": 0.0
+  },
+  "sim_time_s": {
+   "median": 17.7,
+   "p95": 17.735999999999997,
+   "max": 17.74
+  }
+ },
+ "metrics_all": {
+  "place_err_mm": {
+   "median": 39.9,
+   "p95": 160.86,
+   "max": 174.3
+  },
+  "handle_err_deg": {
+   "median": 14.5,
+   "p95": 25.39,
+   "max": 26.6
+  },
+  "tilt_deg": {
+   "median": 0.0,
+   "p95": 15.029999999999998,
+   "max": 16.7
+  },
+  "sim_time_s": {
+   "median": 17.66,
+   "p95": 17.732,
+   "max": 17.74
+  }
+ },
+ "sim_time_s_median": 17.66,
+ "wall_s_total": 7.9,
+ "workers": 3,
+ "config": {
+  "task": "mug_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/mug/rep1/program_9.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 63000
+ }
+}
