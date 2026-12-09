@@ -88,10 +88,62 @@
     "jammed",
     "jammed"
    ]
+  },
+  {
+   "reply": 4,
+   "usage": {
+    "prompt_tokens": 12043,
+    "completion_tokens": 5028,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3443
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 142.1,
+   "provider": "google-gemini-api",
+   "action_asked": "TEST",
+   "violations": [],
+   "action": "TEST",
+   "success": 1,
+   "n": 3,
+   "returncode": 0,
+   "failures": [
+    "unreachable",
+    null,
+    "unreachable"
+   ]
+  },
+  {
+   "reply": 5,
+   "usage": {
+    "prompt_tokens": 10634,
+    "completion_tokens": 5167,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3649
+    },
+    "cost": 0.0,
+    "cost_note": "Gemini API free tier"
+   },
+   "finish": "stop",
+   "wall_s": 144.6,
+   "provider": "google-gemini-api",
+   "action_asked": "TEST",
+   "violations": [],
+   "action": "TEST",
+   "success": 1,
+   "n": 3,
+   "returncode": 0,
+   "failures": [
+    null,
+    "not_seated",
+    "not_seated"
+   ]
   }
  ],
  "started": "2026-12-09 14:50:32",
  "code_version": "c4a394c",
- "tests": 3,
+ "tests": 5,
  "submits": 0
 }
