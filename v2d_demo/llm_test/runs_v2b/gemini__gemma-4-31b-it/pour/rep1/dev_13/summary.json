@@ -1,0 +1,57 @@
+{
+ "task": "pour_lib",
+ "n": 20,
+ "successes": 0,
+ "success_rate": 0.0,
+ "wilson95": [
+  0.0,
+  0.1611
+ ],
+ "failures": {
+  "perception": 0,
+  "unreachable": 0,
+  "grasp_miss": 0,
+  "dropped_cup": 2,
+  "knocked_target": 18,
+  "spilled": 0,
+  "not_poured": 0,
+  "crash": 0
+ },
+ "metrics_successes": {
+  "poured_frac": null,
+  "spilled_frac": null,
+  "left_frac": null,
+  "peak_tilt_deg": null
+ },
+ "metrics_all": {
+  "poured_frac": {
+   "median": 0.0,
+   "p95": 0.23305000000000006,
+   "max": 0.31
+  },
+  "spilled_frac": {
+   "median": 0.3145,
+   "p95": 0.96815,
+   "max": 0.971
+  },
+  "left_frac": {
+   "median": 0.6855,
+   "p95": 1.0,
+   "max": 1.0
+  },
+  "peak_tilt_deg": null
+ },
+ "sim_time_s_median": 26.21,
+ "wall_s_total": 57.5,
+ "workers": 4,
+ "config": {
+  "task": "pour_lib",
+  "program": "/home/user/so101-viz/v2d_demo/llm_test/runs_v2b/gemini__gemma-4-31b-it/pour/rep1/program_13.py",
+  "strict": true,
+  "time_limit": 60,
+  "wall_limit": 180,
+  "diagnostics": false,
+  "api": "v2",
+  "seed0": 60100
+ }
+}

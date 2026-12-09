@@ -1,0 +1,69 @@
+No tests left, so this was run as a SUBMIT.
+SUBMIT on the 20 development scenes: 0/20 succeeded.
+Failures: 18 x knocked_target, 2 x dropped_cup
+
+Development scene 60100: failure knocked_target; scorer: {"attempts_pick":1,"poured_frac":0.229,"left_frac":0.0,"spilled_frac":0.771,"cup_tilt_deg":0.0,"target_tilt_deg":4.3,"target_shift_mm":31.3,"cup_back_err_mm":36.3,"sim_time_s":26.38}
+Trace of your run (19 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 detect {'source_center': [0.1359, 0.0827], 'target_center': [0.2071, -0.0217], 'at_pour': [0.2213, -0.0231, 0.1017], 'az': 1.4666}
+t=0.6 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+t=0.6 step "pick" begins
+t=4.7 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.049, 'width_from_gap_mm': 43.8, 'planned_width_mm': 47.0, 'track_err_mm': 1.2}
+t=4.7 step "pick" done {'dt': 4.1, 'tcp': [0.1328, 0.058, 0.0497], 'track_mm': 1.2, 'gap_mm': 49.0}
+t=4.7 step "pour" begins
+t=7.4 move_warning {'what': 'move_object', 'worst_ik_mm': 124.9, 'target': [0.1359, 0.0802, 0.15]}
+t=9.9 move_warning {'what': 'move_object', 'worst_ik_mm': 81.7, 'target': [0.1946, -0.0623, 0.15]}
+t=10.9 move_warning {'what': 'move_object', 'worst_ik_mm': 71.2, 'target': [0.1946, -0.0623, 0.1022]}
+t=14.9 check_holding {'ok': True, 'gap_mm': 48.5, 'gap_at_grasp_mm': 49.0, 'margin_mm': 5.5, 'track_mm': 15.6}
+t=14.9 step "pour" done {'dt': 10.18, 'tcp': [0.1887, -0.0357, 0.0757], 'track_mm': 15.6, 'gap_mm': 48.5}
+t=14.9 step "return" begins
+t=17.2 move_warning {'what': 'move_object', 'worst_ik_mm': 83.8, 'target': [0.202, -0.0201, 0.15]}
+t=19.5 move_warning {'what': 'move_object', 'worst_ik_mm': 123.9, 'target': [0.1359, 0.0827, 0.15]}
+t=22.5 move_warning {'what': 'move_object', 'worst_ik_mm': 91.9, 'target': [0.1359, 0.0827, 0.0]}
+t=23.2 lower {'target': [0.1359, 0.0827, 0.0], 'drop_mm': 0.2, 'T': 0.5, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.2, 'searches': 0, 'track_mm': 0.2}
+t=23.7 let_go {'gap_mm': 72.7, 'relaxed': False}
+t=26.4 step "return" done {'dt': 11.5, 'tcp': [-0.0397, 0.1151, 0.145], 'track_mm': 1.0, 'gap_mm': 17.0}
+```
+
+Development scene 60109: failure dropped_cup; scorer: {"attempts_pick":1,"poured_frac":0.31,"left_frac":0.048,"spilled_frac":0.643,"cup_tilt_deg":50.3,"target_tilt_deg":0.0,"target_shift_mm":33.0,"cup_back_err_mm":173.2,"sim_time_s":15.1}
+Trace of your run (12 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 detect {'source_center': [0.0958, 0.099], 'target_center': [0.1955, 0.0121], 'at_pour': [0.2093, 0.0129, 0.1029], 'az': 1.6325}
+t=0.6 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+t=0.6 step "pick" begins
+t=4.7 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0534, 'width_from_gap_mm': 47.5, 'planned_width_mm': 50.7, 'track_err_mm': 2.5}
+t=4.7 step "pick" done {'dt': 4.1, 'tcp': [0.0957, 0.0722, 0.0469], 'track_mm': 2.5, 'gap_mm': 53.4}
+t=4.7 step "pour" begins
+t=7.4 move_warning {'what': 'move_object', 'worst_ik_mm': 146.3, 'target': [0.0957, 0.0973, 0.15]}
+t=10.1 move_warning {'what': 'move_object', 'worst_ik_mm': 96.2, 'target': [0.1868, -0.0335, 0.15]}
+t=11.1 move_warning {'what': 'move_object', 'worst_ik_mm': 78.4, 'target': [0.1868, -0.0335, 0.1026]}
+t=15.1 check_holding {'ok': False, 'gap_mm': 46.7, 'gap_at_grasp_mm': 53.4, 'margin_mm': -0.0, 'track_mm': 9.9}
+t=15.1 step "pour" FAILED: dropped_cup {'dt': 10.4, 'tcp': [0.1802, -0.0127, 0.064], 'track_mm': 9.9, 'gap_mm': 46.7}
+```
+
+Development scene 60101: failure knocked_target; scorer: {"attempts_pick":1,"poured_frac":0.0,"left_frac":0.914,"spilled_frac":0.086,"cup_tilt_deg":0.0,"target_tilt_deg":0.0,"target_shift_mm":69.5,"cup_back_err_mm":37.0,"sim_time_s":26.53}
+Trace of your run (19 logged events):
+```
+t=0.6 step "perception" begins
+t=0.6 detect {'source_center': [0.1497, 0.089], 'target_center': [0.1958, -0.0353], 'at_pour': [0.2088, -0.0376, 0.1031], 'az': 1.3926}
+t=0.6 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1448], 'track_mm': 1.1, 'gap_mm': 16.9}
+t=0.6 step "pick" begins
+t=4.7 pick {'attempt': 0, 'held': True, 'closed': True, 'gap': 0.0505, 'width_from_gap_mm': 45.1, 'planned_width_mm': 48.0, 'track_err_mm': 0.7}
+t=4.7 step "pick" done {'dt': 4.1, 'tcp': [0.1452, 0.0654, 0.0495], 'track_mm': 0.7, 'gap_mm': 50.5}
+t=4.7 step "pour" begins
+t=7.4 move_warning {'what': 'move_object', 'worst_ik_mm': 113.3, 'target': [0.1494, 0.087, 0.15]}
+t=10.1 move_warning {'what': 'move_object', 'worst_ik_mm': 91.1, 'target': [0.178, -0.0755, 0.15]}
+t=11.0 move_warning {'what': 'move_object', 'worst_ik_mm': 77.4, 'target': [0.178, -0.0755, 0.1039]}
+t=15.0 check_holding {'ok': True, 'gap_mm': 50.4, 'gap_at_grasp_mm': 50.5, 'margin_mm': 6.4, 'track_mm': 12.5}
+t=15.0 step "pour" done {'dt': 10.32, 'tcp': [0.1893, -0.0552, 0.0803], 'track_mm': 12.5, 'gap_mm': 50.4}
+t=15.0 step "return" begins
+t=17.3 move_warning {'what': 'move_object', 'worst_ik_mm': 92.5, 'target': [0.1888, -0.0328, 0.15]}
+t=19.6 move_warning {'what': 'move_object', 'worst_ik_mm': 112.3, 'target': [0.1497, 0.089, 0.15]}
+t=22.6 move_warning {'what': 'move_object', 'worst_ik_mm': 80.4, 'target': [0.1497, 0.089, 0.0]}
+t=23.3 lower {'target': [0.1497, 0.089, 0.0], 'drop_mm': 0.1, 'T': 0.5, 'seated': None, 'offset_mm': [0.0, 0.0], 'worst_mm': 0.1, 'searches': 0, 'track_mm': 14.6}
+t=23.8 let_go {'gap_mm': 73.7, 'relaxed': False}
+t=26.5 step "return" done {'dt': 11.51, 'tcp': [-0.0397, 0.1151, 0.1449], 'track_mm': 1.1, 'gap_mm': 17.0}
+```
+Budget left: 0 tests, 3 submissions, 2 replies.

@@ -55,3 +55,7 @@ final: 0/100 {'unreachable': 100}
 [gemini/gemma-4-31b-it pour rep1] reply 11: calling the model
   reply 11: TEST 0/3  tokens in 12174 out 6870 cost 0.0
 [gemini/gemma-4-31b-it pour rep1] reply 12: calling the model
+  reply 12: TEST 0/3  tokens in 12914 out 6998 cost 0.0
+[gemini/gemma-4-31b-it pour rep1] reply 13: calling the model
+  reply 13: SUBMIT 0/20  tokens in 12907 out 5242 cost 0.0
+[gemini/gemma-4-31b-it pour rep1] reply 14: calling the model
