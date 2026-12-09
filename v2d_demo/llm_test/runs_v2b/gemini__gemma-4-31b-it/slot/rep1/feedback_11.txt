@@ -1,0 +1,36 @@
+SUBMIT on the 20 development scenes: 0/20 succeeded.
+Failures: 20 x unreachable
+
+Development scene 62100: failure unreachable; scorer: {"attempts_pick":1,"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":9.1,"slot_err_mm":120.9,"sim_time_s":0.3}
+Trace of your run (6 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1894, 0.0109], 'b_center': [0.1265, -0.1059]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=0.3 pick {'attempt': 0, 'failure': 'unreachable', 'reason': None}
+t=0.3 step "pick_b" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Development scene 62101: failure unreachable; scorer: {"attempts_pick":1,"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":83.5,"slot_err_mm":78.9,"sim_time_s":0.3}
+Trace of your run (6 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1855, -0.0295], 'b_center': [0.1579, 0.065]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=0.3 pick {'attempt': 0, 'failure': 'unreachable', 'reason': None}
+t=0.3 step "pick_b" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+
+Development scene 62102: failure unreachable; scorer: {"attempts_pick":1,"seat_height_mm":-0.0,"b_tilt_deg":0.0,"cross_err_deg":55.3,"slot_err_mm":73.4,"sim_time_s":0.3}
+Trace of your run (6 logged events):
+```
+t=0.3 step "perception" begins
+t=0.3 detected {'a_center': [0.1498, -0.013], 'b_center': [0.1247, -0.1129]}
+t=0.3 step "perception" done {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+t=0.3 step "pick_b" begins
+t=0.3 pick {'attempt': 0, 'failure': 'unreachable', 'reason': None}
+t=0.3 step "pick_b" FAILED: unreachable {'dt': 0.0, 'tcp': [-0.0392, 0.1152, 0.1435], 'track_mm': 2.4, 'gap_mm': 16.9}
+```
+Budget left: 0 tests, 4 submissions, 4 replies.

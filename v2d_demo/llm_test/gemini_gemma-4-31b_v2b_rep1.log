@@ -119,3 +119,5 @@ final: 0/100 {'crash': 100}
 [gemini/gemma-4-31b-it slot rep1] reply 10: calling the model
   reply 10: TEST 2/3  tokens in 10219 out 5537 cost 0.0
 [gemini/gemma-4-31b-it slot rep1] reply 11: calling the model
+  reply 11: SUBMIT 0/20  tokens in 11690 out 7781 cost 0.0
+[gemini/gemma-4-31b-it slot rep1] reply 12: calling the model
