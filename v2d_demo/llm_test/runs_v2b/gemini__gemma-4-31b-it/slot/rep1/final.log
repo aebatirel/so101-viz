@@ -1,0 +1,8 @@
+seed 62201: dropped  seat_height_mm 3.5 cross_err_deg 88.8 b_tilt_deg 90.0 slot_err_mm 92.6
+seed 62200: jammed  seat_height_mm 15.4 cross_err_deg 7.7 b_tilt_deg 17.9 slot_err_mm 2.4
+seed 62203: dropped  seat_height_mm 3.7 cross_err_deg 79.2 b_tilt_deg 78.4 slot_err_mm 114.4
+seed 62202: not_seated  seat_height_mm 11.5 cross_err_deg 33.5 b_tilt_deg 90.0 slot_err_mm 106.9
+seed 62204: jammed  seat_height_mm 14.2 cross_err_deg 9.1 b_tilt_deg 17.7 slot_err_mm 2.7
+seed 62205: not_seated  seat_height_mm 11.5 cross_err_deg 42.4 b_tilt_deg 90.0 slot_err_mm 89.6
+seed 62207: dropped  seat_height_mm 5.3 cross_err_deg 73.9 b_tilt_deg 81.7 slot_err_mm 121.7
+seed 62206: dropped  seat_height_mm 3.4 cross_err_deg 12.7 b_tilt_deg 77.2 slot_err_mm 75.9
