@@ -16,7 +16,8 @@ from actions import Robot, load_skill
 from sim.pick_place import HOME
 from sim.tasks_common import start_sim
 
-SETTLE = dict(pour=0.6, lid=0.3, slot=0.3, mug=0.3)       # s, before the program starts (the beads settle)
+SETTLE = dict(pour=0.6, lid=0.3, slot=0.3, mug=0.3, rack=0.8)   # s, before the program starts (the beads,
+                                                               # the plates already in the rack settle)
 
 
 def _err_mm(a, b):
@@ -61,6 +62,31 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
             return dict(err_knob_mm=_err_mm(kw['knob'], truth('lid')[0]))
         if task == 'lid' and ev == 'detect_open_pot':
             return dict(err_rim_mm=_err_mm(kw['rim_c'], truth('pot')[0]))
+        if task == 'rack' and ev == 'detect':
+            pp, Rp = truth('plate')
+            c = pp + Rp[:, 2] * s.plate.h / 2
+            out = dict(err_plate_mm=round(_err_mm(kw['plate'], c), 1),
+                       err_radius_mm=round(abs(float(kw['radius']) - s.plate.R) * 1000, 1))
+            if kw.get('slots') is not None and len(kw['slots']):
+                true_c = s.slot_centres()
+                out['err_slots_mm'] = [round(min(_err_mm(c_, np.r_[t, 0]) for t in true_c), 1) for c_ in kw['slots']]
+                out['n_slots_true'] = s.n_slots
+                out['free_true'] = list(range(s.n_slots - s.n_pre))
+            return out
+        if task == 'rack' and ev in ('pick', 'check_holding', 'step'):   # the plate's true tilt and height
+            pp, Rp = truth('plate')
+            out = dict(plate_tilt_deg=round(float(np.degrees(np.arccos(np.clip(abs(Rp[2, 2]), 0, 1)))), 1),
+                       plate_z_mm=round(float(pp[2]) * 1000, 1))
+            if ev == 'pick':                                   # where the pads are in the plate's frame
+                for g in ('pad_fixed', 'pad_moving'):
+                    loc = Rp.T @ (d.geom_xpos[m.geom(g).id] - pp)
+                    out[g + '_rz_mm'] = [round(float(np.hypot(*loc[:2])) * 1000, 1), round(float(loc[2]) * 1000, 1)]
+                bn = lambda g: m.body(m.geom_bodyid[g]).name
+                out['contacts'] = sorted({f'{bn(c.geom1)}/{m.geom(c.geom1).name}-{bn(c.geom2)}/{m.geom(c.geom2).name}'
+                                          for c in d.contact[:d.ncon]
+                                          if 'plate' in (bn(c.geom1), bn(c.geom2)) and 'table' not in
+                                          (m.geom(c.geom1).name, m.geom(c.geom2).name, bn(c.geom1), bn(c.geom2))})
+            return out
         if task == 'slot' and ev == 'detect':
             seen['a_axis'] = np.asarray(kw['a_axis']).copy()
             (pa, Ra), (pb, _) = truth('board_a'), truth('board_b')
@@ -124,6 +150,8 @@ def run_trial(task, seed, recorder=None, s=None, cal_err=None, skill=None, grip_
         return sim_task.finish(rb, d, tr, ids['vessel'], ids['target'], beads, s, log, result, recorder)
     if task == 'mug':
         return sim_task.finish(rb, d, tr, ids['cup'], s, log, result, recorder)
+    if task == 'rack':
+        return sim_task.finish(rb, d, truth, s, log, result, recorder)
     if task == 'lid':
         out = sim_task.finish(rb, d, tr, ids['lid'], ids['pot'], s, snaps, log, result, recorder)
         if strict and out['success']:

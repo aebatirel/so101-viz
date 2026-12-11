@@ -1,4 +1,26 @@
 {
+ "main": {
+  "note": "medians over episodes_for_carry_numbers / episodes_for_descent_numbers; *_over_dish_height = metres divided by the dish height (pot 13.1 cm, cup 16.7 cm; for a plate standing on its edge: its diameter)",
+  "clearance_at_enter_over_dish_height": 0.53,
+  "peak_clearance_over_dish_height": 0.68,
+  "turn_start_over_carry": 0.05,
+  "turn_end_over_carry": 0.57,
+  "turn_done_before_final_descent_min": 0.89,
+  "hover_clearance_over_dish_height": 0.114,
+  "final_descent_speed_mps": 0.067,
+  "last_5cm_s": 1.1,
+  "release_wait_s": 0.55,
+  "peak_speed_mps": 0.404,
+  "episodes_for_carry_numbers": [
+   27,
+   12,
+   13
+  ],
+  "episodes_for_descent_numbers": [
+   27,
+   12
+  ]
+ },
  "used": [
   27,
   12,

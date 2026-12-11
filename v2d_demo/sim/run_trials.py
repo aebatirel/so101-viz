@@ -19,6 +19,7 @@ NEW_TASKS = {'lid': ('lid', 'run_lid_trial'), 'pour': ('pour', 'run_pour_trial')
 # the same tasks as programs on the action library (programs/<task>.py, scored by the same sim/<task>.finish)
 LIB_TASKS = {f'{t}_lib': t for t in NEW_TASKS}
 LIB_TASKS['mug_lib'] = 'mug'      # held-out task for library v2: programs only (sim/mug.py)
+LIB_TASKS['rack_lib'] = 'rack'    # plate into a dish rack (December 2026): programs only (sim/rack.py)
 
 
 def task_module(name):

@@ -164,7 +164,24 @@ def main():
     summary.update({k: [eps[ep][k] for ep in desc] for k in desc_keys})
     summary['episodes_for_carry_numbers'] = used
     summary['episodes_for_descent_numbers'] = desc
-    out = dict(used=used, not_used={ep: ('reverse motion (out of the rack)' if ep not in INTO else
+    # the numbers a robot program uses: medians over the episodes, heights relative to the dish's height
+    med = lambda k, eps_: float(np.median([eps[e][k] for e in eps_]))
+    rel = lambda k, eps_: float(np.median([eps[e][k] / eps[e]['dish_height_m'] for e in eps_]))
+    main = dict(
+        note=('medians over episodes_for_carry_numbers / episodes_for_descent_numbers; *_over_dish_height = metres '
+              'divided by the dish height (pot 13.1 cm, cup 16.7 cm; for a plate standing on its edge: its diameter)'),
+        clearance_at_enter_over_dish_height=round(rel('clearance_at_enter_m', used), 2),
+        peak_clearance_over_dish_height=round(rel('peak_clearance_m', used), 2),
+        turn_start_over_carry=round(float(np.median([eps[e]['turn_window_over_carry'][0] for e in used])), 2),
+        turn_end_over_carry=round(float(np.median([eps[e]['turn_window_over_carry'][1] for e in used])), 2),
+        turn_done_before_final_descent_min=round(min(eps[e]['turn_done_at_over_spot'] for e in used), 2),
+        hover_clearance_over_dish_height=round(rel('hover_clearance_m', desc), 3),
+        final_descent_speed_mps=round(med('final_descent_speed_mps', desc), 3),
+        last_5cm_s=round(med('last_5cm_s', desc), 2),
+        release_wait_s=round(med('release_wait_s', used), 2),
+        peak_speed_mps=round(med('peak_speed_mps', used), 3),
+        episodes_for_carry_numbers=used, episodes_for_descent_numbers=desc)
+    out = dict(main=main, used=used, not_used={ep: ('reverse motion (out of the rack)' if ep not in INTO else
                                          'failed the sanity checks: ' + json.dumps(eps[ep]['sanity']))
                                     for ep in eps if ep not in used},
                summary=dict(note='one value per episode, in the order given by episodes_for_*', **summary),
@@ -175,6 +192,7 @@ def main():
         print(json.dumps(show))
     print('used', used, json.dumps(out['not_used']))
     print(json.dumps(summary, indent=1))
+    print('main', json.dumps(main, indent=1))
 
 
 if __name__ == '__main__':
