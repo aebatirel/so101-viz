@@ -1,0 +1,52 @@
+{
+ "dataset": "huggingface.co/datasets/nvidia/video_to_data_challenge (track_3, public), licence CC-BY-4.0",
+ "produced_by": "aebatirel/v2d-track3 challenge pipeline, run 20261025-cups-46b8389 (commit 46b8389): perc2m object tracking (FoundationStereo depth, SAM2+DINOv2 detection, FoundationPose tracking, visual odometry)",
+ "inputs_used": "the episode's head-camera videos and camera calibration only; no motion-capture pose was read to produce these arrays",
+ "world_frame": "rectified-left camera at frame 0, OpenCV axes (x right, y down, z forward), metres",
+ "object_frames": "our own reconstructed meshes (v2d-track3 meshes/library_v2); white_pot axis along mesh x, blue_cup axis along mesh z; plastic_dish_rack long side along mesh z, its base normal is about 5 deg from mesh x (extract_rack.py computes it from the mesh convex hull)",
+ "licence_caveat": "FoundationPose and FoundationStereo are under NVIDIA non-commercial licences; re-derive with licence-clean tools for commercial use.",
+ "hands": "epNN_hands.npz: palm centre (mean of MediaPipe joints 0,5,9,13,17) per hand and frame, with the valid flag, taken from the pipeline hand tracks (MediaPipe 2-D joints lifted with FoundationStereo depth, hands_mp.py), store refs/perc2m/epNN/hands_refined.npz; same world frame as the object tracks",
+ "note": "December 2026 plate-into-rack request; the challenge has no plate episode, these are the nearest (dish into the same rack)",
+ "files": {
+  "ep27_object_tracks.npz": {
+   "task": "Pan_In_Dishrack",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep27/poses_world_vo.npz",
+   "sha256": "2280471f1f8d6c6e57192d30e8e19362c8f3c217ad63f36e66608b04bc95209a"
+  },
+  "ep27_hands.npz": {
+   "task": "Pan_In_Dishrack",
+   "source": "derived from store refs/perc2m/ep27/hands_refined.npz",
+   "sha256": "1b5e4ebfb7c02a8842aee6ba995c3a2bce7050a5df8d6cf146247207ee7ab450"
+  },
+  "ep26_object_tracks.npz": {
+   "task": "Pan_In_Dishrack",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep26/poses_world_vo.npz",
+   "sha256": "8afd13137a3179d0d43e5856f108cc3fbaf4b9236945715c60e99a42495de5ba"
+  },
+  "ep26_hands.npz": {
+   "task": "Pan_In_Dishrack",
+   "source": "derived from store refs/perc2m/ep26/hands_refined.npz",
+   "sha256": "796b6c367801f962ea3aa1001955835fca6619a1d1dd54902979b05b024bd47a"
+  },
+  "ep12_object_tracks.npz": {
+   "task": "Cup_In_Dish_Rack",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep12/poses_world_vo.npz",
+   "sha256": "8b176452836036da562d5280755fc53d657272dda3b95c1808b97f37558d1faf"
+  },
+  "ep12_hands.npz": {
+   "task": "Cup_In_Dish_Rack",
+   "source": "derived from store refs/perc2m/ep12/hands_refined.npz",
+   "sha256": "38c0635622c3be9d58e548ef141bfe25a78f49c996855b381261eddfb388a355"
+  },
+  "ep13_object_tracks.npz": {
+   "task": "Cup_In_Dish_Rack",
+   "source": "store runs/20261025-cups-46b8389/perc2m/ep13/poses_world_vo.npz",
+   "sha256": "937139d9373b362a3797725dc7304a140efbb6fc1dc45bc90a69dd1ef4b55023"
+  },
+  "ep13_hands.npz": {
+   "task": "Cup_In_Dish_Rack",
+   "source": "derived from store refs/perc2m/ep13/hands_refined.npz",
+   "sha256": "520eccc2fb84248e68667b4e6152493356bf7c146910c00dd183be91f9542b6a"
+  }
+ }
+}
