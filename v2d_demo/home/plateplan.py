@@ -49,11 +49,13 @@ STEP_DOWN = 0.008        # after opening: lower the hand this much (the plate re
 BACK_OUT = 0.015         # then pull back towards the robot this far: the fixed jaw leaves the well (it is `hook`
                          # inside it); further back at that height is out of reach with the gripper level
 RISE = 0.04              # then up, with the gripper allowed to tilt
-INSERT_TILTS = np.radians([0, 3, 6, 10])   # the plate goes into the slot leaning this much away from the robot: the
-                         # most upright that plans. Upright leaves the most room between the dividers (a 10 deg lean
-                         # sweeps the plate ~8 mm along the row over the fins' height; in the home sim plates caught on
-                         # the far divider); leaning lifts the wrist, ~8 cm behind the fingers, over the rack's near
-                         # wall (~1.5 mm per degree), which a small plate in a near slot needs
+INSERT_TILTS = np.radians([5, 7.5, 10])   # the hand leans this much away from the robot for the insert: the first
+                         # that plans. The plate turns 1-6 deg in the jaws under its weight once stood up (top
+                         # towards the robot), so a 5 deg lean puts most plates in about upright, which leaves the
+                         # most room between the dividers (home sim dev seeds 3000-3019: fixed 5 deg 16/20 with no
+                         # plate caught on a divider or left leaning past 30 deg; 0 and 3 deg, or 0-10 tried in
+                         # turn, caught plates on the far divider). More lean lifts the wrist, ~8 cm behind the
+                         # fingers, over the rack's near wall (~1.5 mm per degree): small plates in near slots
 V_LINE = 0.03            # m/s, straight moves near the plate (full speed; the executor scales it)
 V_CARRY = 0.06
 W_JOINT = 0.8            # rad/s, joint moves

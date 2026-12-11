@@ -55,7 +55,11 @@ GAP_BELOW, GAP_ABOVE = 0.010, 0.008     # jaw gap accepted around the brim's wid
 MAX_SHIFT = 0.03         # a correction typed in at the pause, at most (more: measure the slot again)
 GRIP_SQUEEZE = 0.008     # once the brim is found, the jaw is held this far inside the gap it closed to: a firm
                          # pinch without the full force, which in simulation pushed the brim slowly out of the jaws
-                         # (seed 3002; 4 and 8 mm held still, 12 mm and fully closed let it creep 7 mm and drop)
+                         # (seed 3002; 4 and 8 mm held still, 12 mm and fully closed let it creep 7 mm and drop).
+                         # Dev seeds 3000-3019: 4 mm 16/20 (plates pushed round in the jaws by the insert), 6 mm
+                         # 18/20, 8 mm 18/20 (3019 crept out after 21 s held, a soft-contact effect of the
+                         # simulator). The firmer of the two is kept. On the real arm firm_grip also raises the
+                         # gripper's torque cap and P gain while it holds
 HOLD_SEGMENTS = ('turn_up', 'carry', 'hover', 'shift', 'insert')
 RACK_TURN_MAX = np.radians(8)   # the rack seen by the camera may be this far round the pan axis from rack.json
 RACK_MIN_FIT = 0.7       # outline match of the rack below which rack.json is used as measured
