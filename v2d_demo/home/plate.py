@@ -17,8 +17,9 @@ Set-up (README, "Plate into a dish rack"):
   - home_calib/joint_map.json and camera.json from the kit's calibration (step 1 + 3, or calib_from_poses.py)
 
 What it does:
-  1. finds the plate by colour (the rack's area greyed out first: the plates standing in it are the same colour) and
-     fits the plate's outline to it
+  1. finds the plate by colour and fits the plate's outline to it; the rack, the plates standing in it (the same
+     colour) and the arm are left out of the fit. Then turns rack.json about the pan axis to fit the rack's colour
+     (up to 8 deg; the pan joint's zero is a few degrees off after calibration, the ruler is not)
   2. plans the whole move (plateplan.py) and checks it: reach, servo ranges, joint speeds, the hand and the plate
      clear of the table and of the rack; saves a preview picture
   3. with --execute: runs it at half speed. After closing on the brim it checks the jaw gap: on nothing, or on the

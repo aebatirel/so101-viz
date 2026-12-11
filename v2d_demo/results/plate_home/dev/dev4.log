@@ -1,0 +1,21 @@
+3000 OK   2 27.6 -0.2 6.7 None  11.1 s
+3001 OK   2 29.5 -0.0 9.6 None  11.2 s
+3002 OK   2 7.6 0.1 3.6 None  11.1 s
+3003 OK   0 11.8 0.4 2.8 None  11.2 s
+3004 OK   1 12.0 0.3 5.1 None  10.9 s
+3005 OK   0 14.5 0.6 5.7 None  10.4 s
+3006 OK   1 14.6 0.5 3.0 None  13.4 s
+3007 OK   2 1.7 -0.1 3.3 None  10.1 s
+3008 OK   3 17.3 0.5 3.3 None  9.9 s
+3009 OK   3 10.9 0.4 1.3 None  10.1 s
+3010 FAIL tilted 0 34.1 -0.1 15.4 None  10.0 s
+3011 FAIL tilted 1 30.8 -0.2 2.1 None  11.7 s
+3012 OK   2 15.8 0.7 1.0 None  11.3 s
+3013 FAIL unreachable None 90.0 6.2 1.3 the hand would come down into the rack (3 mm from its top)  3.1 s
+3014 FAIL unreachable None 90.0 5.7 6.9 the hand would come down into the rack (-1 mm from its top)  3.1 s
+3015 OK   2 7.6 0.1 8.0 None  9.9 s
+3016 OK   3 13.5 0.6 7.4 None  8.8 s
+3017 OK   2 27.0 -1.4 4.8 None  7.0 s
+3018 OK   0 13.0 0.3 8.9 None  9.5 s
+3019 FAIL shared_slot 2 18.7 0.0 17.6 None  7.5 s
+{"trials": 20, "successes": 15, "failures": {"tilted": 2, "unreachable": 2, "shared_slot": 1}, "servo": "fitted", "speed": 0.5, "seeds": [3000, 3019]}

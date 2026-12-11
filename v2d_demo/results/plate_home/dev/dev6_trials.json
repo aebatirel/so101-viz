@@ -1,0 +1,7885 @@
+{
+ "summary": {
+  "trials": 20,
+  "successes": 18,
+  "failures": {
+   "unreachable": 1,
+   "shared_slot": 1
+  },
+  "servo": "fitted",
+  "speed": 0.5,
+  "seeds": [
+   3000,
+   3019
+  ]
+ },
+ "trials": [
+  {
+   "seed": 3000,
+   "scene": {
+    "plate": {
+     "D": 0.11715968457299433,
+     "h": 0.016675225003922742,
+     "r_floor": 0.029664429698799653,
+     "taper": 0.5408002980479377,
+     "mass": 0.03157620917930864,
+     "friction": 0.4672466059624041
+    },
+    "plate_xy": [
+     0.09317236397583749,
+     -0.11923598394133719
+    ],
+    "row_az": 0.30415523598336364,
+    "row_dir_err": -0.04906893300011524,
+    "row_offset": 0.0030062820021084773,
+    "r_near": 0.26851380929315405,
+    "n_slots": 3,
+    "pitch": 0.03269149919475254,
+    "fin_h": 0.044626015619185104,
+    "inner_w": 0.13613747331084888,
+    "wall_z": 0.06143465791127025,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.19902290145880303,
+     -0.300884135238349,
+     0.5186032290882794
+    ],
+    "cam_target": [
+     0.1881588859630527,
+     -0.02903326135782279,
+     -0.0014851848691570591
+    ],
+    "slot_centres": [
+     [
+      0.2553,
+      0.0833
+     ],
+     [
+      0.2869,
+      0.0915
+     ],
+     [
+      0.3186,
+      0.0998
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.175,
+    0.545,
+    0.512
+   ],
+   "fovy": 45.2,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -2.12,
+    0.22,
+    -0.52,
+    2.05,
+    -3.26
+   ],
+   "focal_err_pct": 16.9,
+   "slot_free": 2,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.11721596980321439,
+     "height": 0.01657174295153001,
+     "foot_diameter": 0.05914279569436419,
+     "brim": 0.01991125504930753,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.31967835062496897,
+     "slot_y": 0.10190959325439163,
+     "colour": "teal",
+     "floor": 0.006141965404775447,
+     "fin_top": 0.05216947547082411,
+     "wall_top": 0.06088049020759264,
+     "top": 0.06383013747564811,
+     "slot_gap": 0.03030233363108833,
+     "near": 0.23160469875991255,
+     "far": 0.37235345618610377,
+     "width": 0.14845869678339813
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.47,
+     "centre": [
+      0.0932,
+      -0.1192,
+      0.0083
+     ],
+     "d_along_mm": -273.4,
+     "d_across_mm": -155.1,
+     "tcp_along_mm": -260.1,
+     "tcp_z_mm": 30.5,
+     "lean": 90.0,
+     "low_mm": 16.6,
+     "gap_mm": 44.7
+    },
+    {
+     "seg": "grasp",
+     "t": 12.67,
+     "centre": [
+      0.0988,
+      -0.1211,
+      0.0084
+     ],
+     "d_along_mm": -268.4,
+     "d_across_mm": -158.3,
+     "tcp_along_mm": -255.7,
+     "tcp_z_mm": 31.1,
+     "lean": 89.4,
+     "low_mm": 16.2,
+     "gap_mm": 22.5
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.67,
+     "centre": [
+      0.1373,
+      -0.1694,
+      0.1855
+     ],
+     "d_along_mm": -243.3,
+     "d_across_mm": -214.7,
+     "tcp_along_mm": -254.6,
+     "tcp_z_mm": 220.4,
+     "lean": 1.5,
+     "low_mm": 126.7,
+     "gap_mm": 22.5
+    },
+    {
+     "seg": "carry",
+     "t": 32.87,
+     "centre": [
+      0.3211,
+      0.104,
+      0.1843
+     ],
+     "d_along_mm": 3.5,
+     "d_across_mm": 3.5,
+     "tcp_along_mm": -20.0,
+     "tcp_z_mm": 219.3,
+     "lean": 1.3,
+     "low_mm": 125.6,
+     "gap_mm": 22.5
+    },
+    {
+     "seg": "hover",
+     "t": 36.87,
+     "centre": [
+      0.3241,
+      0.105,
+      0.1239
+     ],
+     "d_along_mm": 6.7,
+     "d_across_mm": 3.6,
+     "tcp_along_mm": -13.7,
+     "tcp_z_mm": 160.8,
+     "lean": 3.6,
+     "low_mm": 66.0,
+     "gap_mm": 22.5
+    },
+    {
+     "seg": "insert",
+     "t": 42.87,
+     "centre": [
+      0.3237,
+      0.1046,
+      0.0653
+     ],
+     "d_along_mm": 6.2,
+     "d_across_mm": 3.3,
+     "tcp_along_mm": -12.4,
+     "tcp_z_mm": 101.6,
+     "lean": 4.9,
+     "low_mm": 7.7,
+     "gap_mm": 22.9
+    },
+    {
+     "seg": "release",
+     "t": 47.67,
+     "centre": [
+      0.3166,
+      0.102,
+      0.0664
+     ],
+     "d_along_mm": -1.3,
+     "d_across_mm": 2.6,
+     "tcp_along_mm": -29.3,
+     "tcp_z_mm": 94.8,
+     "lean": 2.6,
+     "low_mm": 7.6,
+     "gap_mm": 29.5
+    },
+    {
+     "seg": "return",
+     "t": 60.84,
+     "centre": [
+      0.3264,
+      0.1013,
+      0.0652
+     ],
+     "d_along_mm": 8.0,
+     "d_across_mm": -0.5,
+     "tcp_along_mm": -351.3,
+     "tcp_z_mm": 343.1,
+     "lean": 6.9,
+     "low_mm": 8.1,
+     "gap_mm": 17.2
+    }
+   ],
+   "plate_err_mm": 6.7,
+   "plan_plate_from_tcp_mm": {
+    "along": 18.3,
+    "z": -40.4
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.0,
+       "above_plate": 0.1,
+       "grasp_closed": 0.0,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       27.0,
+       89.0,
+       57.0,
+       86.0,
+       2.0
+      ],
+      "min_hand_height_mm": 13.1,
+      "hand_over_rack_top_mm": 13.8,
+      "plate_lowest_mm": 24.3,
+      "plate_over_rack_top_mm": 62.1,
+      "carry_clearance_mm": 62,
+      "backed_out_mm": 15.0,
+      "duration_s": 30.5,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.10943644189445485,
+       -0.14906147507310663,
+       0.030071742951530013
+      ],
+      "closed_at": [
+       0.11535446260778401,
+       -0.15712230820849699,
+       0.030071742951530013
+      ],
+      "azimuth_deg": -53.7
+     },
+     "carry_clearance_mm": 62,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 19.9,
+     "ik_err_mm": null,
+     "loc": [
+      -0.038696729852299674,
+      1.1066358193565525e-17,
+      -0.02178587147576501
+     ],
+     "R_insert": [
+      [
+       0.08401365204336057,
+       -0.26608868555867965,
+       -0.9602804370016038
+      ],
+      [
+       0.023191157026614773,
+       0.9639485522670046,
+       -0.2650761377757583
+      ],
+      [
+       0.9961946980917455,
+       8.589394952319773e-18,
+       0.08715574274765814
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.0
+    },
+    "rack_colour_seen": 0.9,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 22.5,
+      "brim_mm": 19.9
+     },
+     "hold_gap_mm": 14.5,
+     "grip_after_turn": {
+      "gap_mm": 22.4,
+      "brim_mm": 19.9
+     }
+    },
+    "plate_fit": {
+     "iou": 0.968,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -2.25,
+     "iou": 0.842,
+     "ok": true,
+     "at_ruler_iou": 0.776
+    },
+    "plate": {
+     "center": [
+      0.0924536577273828,
+      -0.12592951998603036
+     ],
+     "R": 0.058607984901607194,
+     "iou": 0.968147873878479,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 7535,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.3234328420572607,
+     "slot_y": 0.08928051150357061,
+     "colour": "teal",
+     "floor": 0.006141965404775447,
+     "fin_top": 0.05216947547082411,
+     "wall_top": 0.06088049020759264,
+     "top": 0.06383013747564811,
+     "slot_gap": 0.03030233363108833,
+     "near": 0.23160469875991255,
+     "far": 0.37235345618610377,
+     "width": 0.14845869678339813
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 2,
+   "lean_deg": 6.9,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.1,
+   "plate_final": [
+    0.3264,
+    0.1013,
+    0.0652
+   ],
+   "across_mm": -0.5,
+   "n_pre": 0,
+   "sim_time_s": 62.34,
+   "wall_s": 12.7
+  },
+  {
+   "seed": 3001,
+   "scene": {
+    "plate": {
+     "D": 0.10301981699562386,
+     "h": 0.014154611879751283,
+     "r_floor": 0.02570645292820999,
+     "taper": 0.5848316562601173,
+     "mass": 0.015133099409457004,
+     "friction": 0.7828828628764932
+    },
+    "plate_xy": [
+     0.15600132936920277,
+     -0.1115502293852854
+    ],
+    "row_az": 0.3031550207762125,
+    "row_dir_err": 0.05026650891668095,
+    "row_offset": -1.8190194348817815e-06,
+    "r_near": 0.25071195799454216,
+    "n_slots": 4,
+    "pitch": 0.03202619991370401,
+    "fin_h": 0.04351041364841948,
+    "inner_w": 0.12368801277152913,
+    "wall_z": 0.06288053684759504,
+    "n_pre": 1,
+    "pre_lean": [
+     0.050047983501250705
+    ],
+    "cam_pos": [
+     0.19709575156646303,
+     -0.29916319278447817,
+     0.5229643592126731
+    ],
+    "cam_target": [
+     0.18794444973499744,
+     -0.0321138349933752,
+     -0.0054489135016129306
+    ],
+    "slot_centres": [
+     [
+      0.2393,
+      0.0748
+     ],
+     [
+      0.2693,
+      0.0859
+     ],
+     [
+      0.2994,
+      0.097
+     ],
+     [
+      0.3294,
+      0.1081
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.296,
+    -0.551,
+    0.516
+   ],
+   "fovy": 48.6,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    2.39,
+    0.17,
+    -0.44,
+    2.41,
+    3.85
+   ],
+   "focal_err_pct": 2.4,
+   "slot_free": 2,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10188420847489066,
+     "height": 0.012720941563228512,
+     "foot_diameter": 0.05204441537959363,
+     "brim": 0.01747042786505294,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.3036512160440054,
+     "slot_y": 0.0974284159638109,
+     "colour": "teal",
+     "floor": 0.00889318516150029,
+     "fin_top": 0.05266438385510721,
+     "wall_top": 0.06291674247915492,
+     "top": 0.11325598365200662,
+     "slot_gap": 0.03127455354174557,
+     "near": 0.21539060148752925,
+     "far": 0.3824877934919295,
+     "width": 0.13119276315718778
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 7.6,
+     "centre": [
+      0.156,
+      -0.1116,
+      0.007
+     ],
+     "d_along_mm": -206.7,
+     "d_across_mm": -146.1,
+     "tcp_along_mm": -194.5,
+     "tcp_z_mm": 26.8,
+     "lean": 90.0,
+     "low_mm": 14.1,
+     "gap_mm": 42.3
+    },
+    {
+     "seg": "grasp",
+     "t": 10.8,
+     "centre": [
+      0.1582,
+      -0.1155,
+      0.0075
+     ],
+     "d_along_mm": -206.0,
+     "d_across_mm": -150.5,
+     "tcp_along_mm": -188.1,
+     "tcp_z_mm": 28.0,
+     "lean": 88.1,
+     "low_mm": 12.9,
+     "gap_mm": 20.5
+    },
+    {
+     "seg": "turn_up",
+     "t": 16.8,
+     "centre": [
+      0.2036,
+      -0.1506,
+      0.2171
+     ],
+     "d_along_mm": -175.6,
+     "d_across_mm": -199.2,
+     "tcp_along_mm": -186.4,
+     "tcp_z_mm": 247.5,
+     "lean": 0.5,
+     "low_mm": 165.5,
+     "gap_mm": 20.5
+    },
+    {
+     "seg": "carry",
+     "t": 27.3,
+     "centre": [
+      0.307,
+      0.0936,
+      0.2163
+     ],
+     "d_along_mm": 5.9,
+     "d_across_mm": -5.8,
+     "tcp_along_mm": -16.0,
+     "tcp_z_mm": 246.7,
+     "lean": 0.9,
+     "low_mm": 164.7,
+     "gap_mm": 20.4
+    },
+    {
+     "seg": "hover",
+     "t": 32.33,
+     "centre": [
+      0.3104,
+      0.0947,
+      0.1129
+     ],
+     "d_along_mm": 9.6,
+     "d_across_mm": -6.0,
+     "tcp_along_mm": -8.3,
+     "tcp_z_mm": 146.0,
+     "lean": 6.6,
+     "low_mm": 62.6,
+     "gap_mm": 20.4
+    },
+    {
+     "seg": "insert",
+     "t": 38.1,
+     "centre": [
+      0.3058,
+      0.0933,
+      0.0562
+     ],
+     "d_along_mm": 4.7,
+     "d_across_mm": -5.7,
+     "tcp_along_mm": -7.4,
+     "tcp_z_mm": 87.4,
+     "lean": 13.6,
+     "low_mm": 7.8,
+     "gap_mm": 21.7
+    },
+    {
+     "seg": "release",
+     "t": 42.9,
+     "centre": [
+      0.2986,
+      0.0916,
+      0.0582
+     ],
+     "d_along_mm": -2.6,
+     "d_across_mm": -4.8,
+     "tcp_along_mm": -24.0,
+     "tcp_z_mm": 84.0,
+     "lean": 5.1,
+     "low_mm": 7.6,
+     "gap_mm": 27.1
+    },
+    {
+     "seg": "return",
+     "t": 53.87,
+     "centre": [
+      0.3083,
+      0.0971,
+      0.0555
+     ],
+     "d_along_mm": 8.4,
+     "d_across_mm": -3.0,
+     "tcp_along_mm": -218.3,
+     "tcp_z_mm": 18.7,
+     "lean": 17.9,
+     "low_mm": 8.7,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 9.6,
+   "plan_plate_from_tcp_mm": {
+    "along": 15.3,
+    "z": -35.8
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       26.0,
+       88.0,
+       79.0,
+       86.0,
+       4.0
+      ],
+      "min_hand_height_mm": 9.3,
+      "hand_over_rack_top_mm": 6.4,
+      "plate_lowest_mm": 24.6,
+      "plate_over_rack_top_mm": 54.0,
+      "carry_clearance_mm": 54,
+      "backed_out_mm": 14.9,
+      "duration_s": 27.0,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.18505492036861523,
+       -0.12296850457422377,
+       0.026220941563228514
+      ],
+      "closed_at": [
+       0.19338375292109397,
+       -0.1285029917512593,
+       0.026220941563228514
+      ],
+      "azimuth_deg": -33.6
+     },
+     "carry_clearance_mm": 54,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 17.5,
+     "ik_err_mm": null,
+     "loc": [
+      -0.033471676372392394,
+      1.1723827864969016e-17,
+      -0.019860470781614258
+     ],
+     "R_insert": [
+      [
+       0.12285645836957795,
+       -0.33773876855642543,
+       -0.933187448935568
+      ],
+      [
+       0.04408375542475952,
+       0.9412398866463264,
+       -0.33484936657198666
+      ],
+      [
+       0.9914448613738105,
+       2.2390605336073334e-17,
+       0.13052619222005157
+      ]
+     ],
+     "insert_tilt_deg": 7.5,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": false,
+       "reason": "the hand would come down into the rack (1 mm from its top)"
+      },
+      {
+       "tilt_deg": 7.5,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.9
+    },
+    "rack_colour_seen": 0.63,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 20.6,
+      "brim_mm": 17.5
+     },
+     "hold_gap_mm": 12.6,
+     "grip_after_turn": {
+      "gap_mm": 20.6,
+      "brim_mm": 17.5
+     }
+    },
+    "plate_fit": {
+     "iou": 0.935,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": 1.95,
+     "iou": 0.891,
+     "ok": true,
+     "at_ruler_iou": 0.845
+    },
+    "plate": {
+     "center": [
+      0.16550575414545243,
+      -0.1099781353835705
+     ],
+     "R": 0.05094210423744533,
+     "iou": 0.9346773028373718,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 8773,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.3001601413828427,
+     "slot_y": 0.10770444172480767,
+     "colour": "teal",
+     "floor": 0.00889318516150029,
+     "fin_top": 0.05266438385510721,
+     "wall_top": 0.06291674247915492,
+     "top": 0.11325598365200662,
+     "slot_gap": 0.03127455354174557,
+     "near": 0.21539060148752925,
+     "far": 0.3824877934919295,
+     "width": 0.13119276315718778
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 2,
+   "lean_deg": 17.9,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.7,
+   "plate_final": [
+    0.3083,
+    0.0971,
+    0.0555
+   ],
+   "across_mm": -3.0,
+   "n_pre": 1,
+   "sim_time_s": 55.37,
+   "wall_s": 12.1
+  },
+  {
+   "seed": 3002,
+   "scene": {
+    "plate": {
+     "D": 0.11332850537926427,
+     "h": 0.014563982616420999,
+     "r_floor": 0.032286203237186666,
+     "taper": 0.5419186308862276,
+     "mass": 0.01734264676381436,
+     "friction": 0.5609638676524854
+    },
+    "plate_xy": [
+     0.12558253387864612,
+     -0.1541569775272039
+    ],
+    "row_az": 0.0772014540317587,
+    "row_dir_err": -0.03428242064490172,
+    "row_offset": 0.0022529355445236564,
+    "r_near": 0.2494211346790548,
+    "n_slots": 3,
+    "pitch": 0.030146685580772048,
+    "fin_h": 0.04522645044553294,
+    "inner_w": 0.12998528595125727,
+    "wall_z": 0.06187574793879083,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.1995296037465493,
+     -0.30077993978563866,
+     0.5204036552013931
+    ],
+    "cam_target": [
+     0.1887840772826289,
+     -0.029335761419976097,
+     0.005372305955660268
+    ],
+    "slot_centres": [
+     [
+      0.2485,
+      0.0215
+     ],
+     [
+      0.2786,
+      0.0228
+     ],
+     [
+      0.3087,
+      0.0241
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.115,
+    -0.565,
+    0.449
+   ],
+   "fovy": 48.2,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.81,
+    0.14,
+    -0.31,
+    0.09,
+    -4.27
+   ],
+   "focal_err_pct": -5.8,
+   "slot_free": 2,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.11258699014953163,
+     "height": 0.014189926013604729,
+     "foot_diameter": 0.0622196900297047,
+     "brim": 0.018504424329711354,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.31045279677557325,
+     "slot_y": 0.022883678786720225,
+     "colour": "teal",
+     "floor": 0.0062280479267037775,
+     "fin_top": 0.05250835420501063,
+     "wall_top": 0.06156744653373619,
+     "top": 0.06462873997751442,
+     "slot_gap": 0.02700619521791436,
+     "near": 0.21576364623306354,
+     "far": 0.34471993847093185,
+     "width": 0.13999844975446366
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 7.77,
+     "centre": [
+      0.1256,
+      -0.1542,
+      0.0072
+     ],
+     "d_along_mm": -190.6,
+     "d_across_mm": -170.2,
+     "tcp_along_mm": -171.8,
+     "tcp_z_mm": 27.9,
+     "lean": 90.0,
+     "low_mm": 14.5,
+     "gap_mm": 43.3
+    },
+    {
+     "seg": "grasp",
+     "t": 10.97,
+     "centre": [
+      0.1327,
+      -0.159,
+      0.0086
+     ],
+     "d_along_mm": -183.8,
+     "d_across_mm": -175.3,
+     "tcp_along_mm": -164.3,
+     "tcp_z_mm": 31.0,
+     "lean": 86.8,
+     "low_mm": 12.7,
+     "gap_mm": 19.9
+    },
+    {
+     "seg": "turn_up",
+     "t": 16.97,
+     "centre": [
+      0.1692,
+      -0.2019,
+      0.1854
+     ],
+     "d_along_mm": -149.1,
+     "d_across_mm": -219.8,
+     "tcp_along_mm": -166.5,
+     "tcp_z_mm": 220.5,
+     "lean": 6.2,
+     "low_mm": 128.3,
+     "gap_mm": 19.6
+    },
+    {
+     "seg": "carry",
+     "t": 27.27,
+     "centre": [
+      0.316,
+      0.029,
+      0.1845
+     ],
+     "d_along_mm": 7.4,
+     "d_across_mm": 4.6,
+     "tcp_along_mm": -18.7,
+     "tcp_z_mm": 219.6,
+     "lean": 6.6,
+     "low_mm": 127.4,
+     "gap_mm": 19.5
+    },
+    {
+     "seg": "hover",
+     "t": 31.27,
+     "centre": [
+      0.3195,
+      0.0293,
+      0.125
+     ],
+     "d_along_mm": 11.0,
+     "d_across_mm": 4.7,
+     "tcp_along_mm": -12.3,
+     "tcp_z_mm": 162.2,
+     "lean": 2.0,
+     "low_mm": 68.1,
+     "gap_mm": 19.5
+    },
+    {
+     "seg": "insert",
+     "t": 37.24,
+     "centre": [
+      0.3197,
+      0.0292,
+      0.0884
+     ],
+     "d_along_mm": 11.2,
+     "d_across_mm": 4.6,
+     "tcp_along_mm": -11.7,
+     "tcp_z_mm": 124.0,
+     "lean": 2.6,
+     "low_mm": 31.5,
+     "gap_mm": 19.7
+    },
+    {
+     "seg": "release",
+     "t": 42.04,
+     "centre": [
+      0.3145,
+      0.0284,
+      0.0877
+     ],
+     "d_along_mm": 5.9,
+     "d_across_mm": 4.1,
+     "tcp_along_mm": -27.1,
+     "tcp_z_mm": 110.4,
+     "lean": 11.1,
+     "low_mm": 30.7,
+     "gap_mm": 29.5
+    },
+    {
+     "seg": "return",
+     "t": 53.04,
+     "centre": [
+      0.2989,
+      0.0278,
+      0.0611
+     ],
+     "d_along_mm": -9.6,
+     "d_across_mm": 4.1,
+     "tcp_along_mm": -207.0,
+     "tcp_z_mm": 18.7,
+     "lean": 28.8,
+     "low_mm": 8.0,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 3.6,
+   "plan_plate_from_tcp_mm": {
+    "along": 17.2,
+    "z": -39.4
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       35.0,
+       86.0,
+       79.0,
+       86.0,
+       4.0
+      ],
+      "min_hand_height_mm": 10.8,
+      "hand_over_rack_top_mm": 9.8,
+      "plate_lowest_mm": 23.9,
+      "plate_over_rack_top_mm": 59.7,
+      "carry_clearance_mm": 60,
+      "backed_out_mm": 14.9,
+      "duration_s": 26.6,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.14690623453768373,
+       -0.17419347478563701,
+       0.02768992601360473
+      ],
+      "closed_at": [
+       0.15335316188168654,
+       -0.18183789286820867,
+       0.02768992601360473
+      ],
+      "azimuth_deg": -49.9
+     },
+     "carry_clearance_mm": 60,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 18.5,
+     "ik_err_mm": null,
+     "loc": [
+      -0.03778907074505445,
+      -9.996656183864617e-18,
+      -0.020594963006802365
+     ],
+     "R_insert": [
+      [
+       0.08675948236849634,
+       -0.09524959081846705,
+       -0.9916654212324161
+      ],
+      [
+       0.008301548834193992,
+       0.995453422038879,
+       -0.0948871373687651
+      ],
+      [
+       0.9961946980917455,
+       3.588711246318447e-18,
+       0.08715574274765803
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.23
+    },
+    "rack_colour_seen": 0.92,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 19.8,
+      "brim_mm": 18.5
+     },
+     "hold_gap_mm": 11.8,
+     "grip_after_turn": {
+      "gap_mm": 19.6,
+      "brim_mm": 18.5
+     }
+    },
+    "plate_fit": {
+     "iou": 0.992,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": 1.25,
+     "iou": 0.953,
+     "ok": true,
+     "at_ruler_iou": 0.908
+    },
+    "plate": {
+     "center": [
+      0.12899082253261174,
+      -0.1529503472955012
+     ],
+     "R": 0.05629349507476582,
+     "iou": 0.9918127059936523,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 14571,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.309879712595074,
+     "slot_y": 0.02965072516117402,
+     "colour": "teal",
+     "floor": 0.0062280479267037775,
+     "fin_top": 0.05250835420501063,
+     "wall_top": 0.06156744653373619,
+     "top": 0.06462873997751442,
+     "slot_gap": 0.02700619521791436,
+     "near": 0.21576364623306354,
+     "far": 0.34471993847093185,
+     "width": 0.13999844975446366
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 2,
+   "lean_deg": 28.9,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.0,
+   "plate_final": [
+    0.2989,
+    0.0278,
+    0.0611
+   ],
+   "across_mm": 4.1,
+   "n_pre": 0,
+   "sim_time_s": 54.54,
+   "wall_s": 11.9
+  },
+  {
+   "seed": 3003,
+   "scene": {
+    "plate": {
+     "D": 0.10874977583264786,
+     "h": 0.014426134907699957,
+     "r_floor": 0.0314872339925945,
+     "taper": 0.47836309253822024,
+     "mass": 0.02744171529455197,
+     "friction": 0.727835003050089
+    },
+    "plate_xy": [
+     0.12489927567820765,
+     -0.1388612943193192
+    ],
+    "row_az": 0.003086852519308925,
+    "row_dir_err": -0.02735040275560055,
+    "row_offset": 0.005936962765755956,
+    "r_near": 0.25625154712114595,
+    "n_slots": 3,
+    "pitch": 0.027727577423042316,
+    "fin_h": 0.04548491347858132,
+    "inner_w": 0.13641630319481376,
+    "wall_z": 0.06326077914560857,
+    "n_pre": 2,
+    "pre_lean": [
+     0.05583892557067354,
+     0.08783285173168179
+    ],
+    "cam_pos": [
+     0.20011493871996502,
+     -0.29909983063305484,
+     0.5213780306496583
+    ],
+    "cam_target": [
+     0.19079785288237988,
+     -0.0315444506360475,
+     0.003184954758288656
+    ],
+    "slot_centres": [
+     [
+      0.2562,
+      0.0067
+     ],
+     [
+      0.284,
+      0.0061
+     ],
+     [
+      0.3117,
+      0.0054
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.299,
+    -0.387,
+    0.55
+   ],
+   "fovy": 50.4,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    0.07,
+    -0.01,
+    -0.22,
+    0.16,
+    0.9
+   ],
+   "focal_err_pct": 2.8,
+   "slot_free": 0,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10838385885023824,
+     "height": 0.01423270067014418,
+     "foot_diameter": 0.06539125101998874,
+     "brim": 0.01594042766442204,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.25667268944124616,
+     "slot_y": 0.008335036107033233,
+     "colour": "teal",
+     "floor": 0.007898762857029572,
+     "fin_top": 0.051902553199808736,
+     "wall_top": 0.06480200501212664,
+     "top": 0.11899471665322367,
+     "slot_gap": 0.02567871082615764,
+     "near": 0.21986038244022355,
+     "far": 0.34881812851756516,
+     "width": 0.14845894023521175
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.53,
+     "centre": [
+      0.1249,
+      -0.1389,
+      0.0072
+     ],
+     "d_along_mm": -127.8,
+     "d_across_mm": -148.7,
+     "tcp_along_mm": -110.3,
+     "tcp_z_mm": 27.8,
+     "lean": 90.0,
+     "low_mm": 14.4,
+     "gap_mm": 40.7
+    },
+    {
+     "seg": "grasp",
+     "t": 12.73,
+     "centre": [
+      0.1271,
+      -0.1429,
+      0.0076
+     ],
+     "d_along_mm": -125.5,
+     "d_across_mm": -152.7,
+     "tcp_along_mm": -102.3,
+     "tcp_z_mm": 29.0,
+     "lean": 88.6,
+     "low_mm": 13.5,
+     "gap_mm": 19.6
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.73,
+     "centre": [
+      0.1626,
+      -0.187,
+      0.2373
+     ],
+     "d_along_mm": -88.9,
+     "d_across_mm": -196.0,
+     "tcp_along_mm": -104.5,
+     "tcp_z_mm": 270.9,
+     "lean": 4.0,
+     "low_mm": 182.6,
+     "gap_mm": 19.4
+    },
+    {
+     "seg": "carry",
+     "t": 25.83,
+     "centre": [
+      0.2602,
+      0.0051,
+      0.2367
+     ],
+     "d_along_mm": 4.0,
+     "d_across_mm": -1.6,
+     "tcp_along_mm": -20.2,
+     "tcp_z_mm": 270.3,
+     "lean": 4.3,
+     "low_mm": 182.0,
+     "gap_mm": 19.4
+    },
+    {
+     "seg": "hover",
+     "t": 31.23,
+     "centre": [
+      0.2638,
+      0.0044,
+      0.1242
+     ],
+     "d_along_mm": 7.6,
+     "d_across_mm": -2.1,
+     "tcp_along_mm": -13.8,
+     "tcp_z_mm": 159.8,
+     "lean": 0.5,
+     "low_mm": 69.9,
+     "gap_mm": 19.4
+    },
+    {
+     "seg": "insert",
+     "t": 37.03,
+     "centre": [
+      0.2656,
+      0.0045,
+      0.0855
+     ],
+     "d_along_mm": 9.4,
+     "d_across_mm": -2.0,
+     "tcp_along_mm": -7.9,
+     "tcp_z_mm": 119.1,
+     "lean": 4.8,
+     "low_mm": 31.9,
+     "gap_mm": 20.0
+    },
+    {
+     "seg": "release",
+     "t": 41.83,
+     "centre": [
+      0.2606,
+      0.0044,
+      0.0846
+     ],
+     "d_along_mm": 4.5,
+     "d_across_mm": -2.2,
+     "tcp_along_mm": -22.9,
+     "tcp_z_mm": 109.4,
+     "lean": 4.1,
+     "low_mm": 29.9,
+     "gap_mm": 27.2
+    },
+    {
+     "seg": "return",
+     "t": 55.2,
+     "centre": [
+      0.2485,
+      -0.0007,
+      0.0606
+     ],
+     "d_along_mm": -7.6,
+     "d_across_mm": -7.6,
+     "tcp_along_mm": -274.3,
+     "tcp_z_mm": 343.1,
+     "lean": 23.5,
+     "low_mm": 7.8,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 2.8,
+   "plan_plate_from_tcp_mm": {
+    "along": 17.2,
+    "z": -39.9
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       26.0,
+       84.0,
+       68.0,
+       86.0,
+       0.0
+      ],
+      "min_hand_height_mm": 10.8,
+      "hand_over_rack_top_mm": 16.2,
+      "plate_lowest_mm": 24.7,
+      "plate_over_rack_top_mm": 57.4,
+      "carry_clearance_mm": 57,
+      "backed_out_mm": 15.0,
+      "duration_s": 27.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.14103620901213523,
+       -0.16146672298852766,
+       0.027732700670144182
+      ],
+      "closed_at": [
+       0.1476147227985265,
+       -0.16899820068963387,
+       0.027732700670144182
+      ],
+      "azimuth_deg": -48.9
+     },
+     "carry_clearance_mm": 57,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 15.9,
+     "ik_err_mm": null,
+     "loc": [
+      -0.03825150176069708,
+      9.854083813501208e-18,
+      -0.020616350335072094
+     ],
+     "R_insert": [
+      [
+       0.08713938955324396,
+       -0.019370816219234494,
+       -0.9960077802242755
+      ],
+      [
+       0.0016882778752157616,
+       0.9998123681366422,
+       -0.019297104415311
+      ],
+      [
+       0.9961946980917455,
+       4.725063824662499e-18,
+       0.08715574274765803
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.76
+    },
+    "rack_colour_seen": 0.74,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 19.6,
+      "brim_mm": 15.9
+     },
+     "hold_gap_mm": 11.6,
+     "grip_after_turn": {
+      "gap_mm": 19.4,
+      "brim_mm": 15.9
+     }
+    },
+    "plate_fit": {
+     "iou": 0.963,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -0.75,
+     "iou": 0.887,
+     "ok": true,
+     "at_ruler_iou": 0.869
+    },
+    "plate": {
+     "center": [
+      0.12245091963023493,
+      -0.1401891674351824
+     ],
+     "R": 0.05419192942511912,
+     "iou": 0.9634850025177002,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 13567,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.2567598019209692,
+     "slot_y": 0.004974580325274001,
+     "colour": "teal",
+     "floor": 0.007898762857029572,
+     "fin_top": 0.051902553199808736,
+     "wall_top": 0.06480200501212664,
+     "top": 0.11899471665322367,
+     "slot_gap": 0.02567871082615764,
+     "near": 0.21986038244022355,
+     "far": 0.34881812851756516,
+     "width": 0.14845894023521175
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 0,
+   "lean_deg": 23.5,
+   "yaw_deg": 0.0,
+   "bottom_mm": -0.2,
+   "plate_final": [
+    0.2485,
+    -0.0007,
+    0.0606
+   ],
+   "across_mm": -7.6,
+   "n_pre": 2,
+   "sim_time_s": 56.7,
+   "wall_s": 10.3
+  },
+  {
+   "seed": 3004,
+   "scene": {
+    "plate": {
+     "D": 0.10746260024449314,
+     "h": 0.014760088137173473,
+     "r_floor": 0.028302250527751822,
+     "taper": 0.6091229170600081,
+     "mass": 0.03179472393687867,
+     "friction": 0.48947472289372695
+    },
+    "plate_xy": [
+     0.11453374297873606,
+     -0.1304503826655982
+    ],
+    "row_az": 0.024987401978233337,
+    "row_dir_err": 0.03689205678809135,
+    "row_offset": 0.002756004218074584,
+    "r_near": 0.24854392226562572,
+    "n_slots": 3,
+    "pitch": 0.030092370128221066,
+    "fin_h": 0.045468961954336064,
+    "inner_w": 0.13357511302383976,
+    "wall_z": 0.06653880517132912,
+    "n_pre": 1,
+    "pre_lean": [
+     0.08935745697197889
+    ],
+    "cam_pos": [
+     0.2032239370160258,
+     -0.3019826186787648,
+     0.5188947681428563
+    ],
+    "cam_target": [
+     0.1900732038263349,
+     -0.02667999995718529,
+     5.391669175993618e-05
+    ],
+    "slot_centres": [
+     [
+      0.2484,
+      0.009
+     ],
+     [
+      0.2784,
+      0.0108
+     ],
+     [
+      0.3085,
+      0.0127
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.528,
+    0.441,
+    0.487
+   ],
+   "fovy": 54.6,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.41,
+    0.03,
+    -0.27,
+    -0.76,
+    3.47
+   ],
+   "focal_err_pct": -5.1,
+   "slot_free": 1,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10770210800359915,
+     "height": 0.014220662775688576,
+     "foot_diameter": 0.05803753489025602,
+     "brim": 0.01790535127843785,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.2773321049467321,
+     "slot_y": 0.009824279447983737,
+     "colour": "teal",
+     "floor": 0.008063651616743236,
+     "fin_top": 0.052038357539482716,
+     "wall_top": 0.06483761765475861,
+     "top": 0.11882281290740704,
+     "slot_gap": 0.026874121711981398,
+     "near": 0.21429821755199835,
+     "far": 0.3446200083061053,
+     "width": 0.1431278946183905
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 7.07,
+     "centre": [
+      0.1145,
+      -0.1305,
+      0.0073
+     ],
+     "d_along_mm": -172.3,
+     "d_across_mm": -130.9,
+     "tcp_along_mm": -159.0,
+     "tcp_z_mm": 27.8,
+     "lean": 90.0,
+     "low_mm": 14.7,
+     "gap_mm": 42.7
+    },
+    {
+     "seg": "grasp",
+     "t": 10.27,
+     "centre": [
+      0.1175,
+      -0.1395,
+      0.0085
+     ],
+     "d_along_mm": -170.0,
+     "d_across_mm": -140.0,
+     "tcp_along_mm": -149.6,
+     "tcp_z_mm": 30.8,
+     "lean": 86.9,
+     "low_mm": 13.0,
+     "gap_mm": 20.1
+    },
+    {
+     "seg": "turn_up",
+     "t": 16.27,
+     "centre": [
+      0.148,
+      -0.181,
+      0.2371
+     ],
+     "d_along_mm": -142.0,
+     "d_across_mm": -183.4,
+     "tcp_along_mm": -155.0,
+     "tcp_z_mm": 269.4,
+     "lean": 5.5,
+     "low_mm": 183.0,
+     "gap_mm": 19.6
+    },
+    {
+     "seg": "carry",
+     "t": 25.07,
+     "centre": [
+      0.2818,
+      0.012,
+      0.2365
+     ],
+     "d_along_mm": 3.4,
+     "d_across_mm": 1.0,
+     "tcp_along_mm": -21.6,
+     "tcp_z_mm": 268.8,
+     "lean": 5.6,
+     "low_mm": 182.4,
+     "gap_mm": 19.6
+    },
+    {
+     "seg": "hover",
+     "t": 30.47,
+     "centre": [
+      0.2852,
+      0.0122,
+      0.1245
+     ],
+     "d_along_mm": 6.8,
+     "d_across_mm": 0.9,
+     "tcp_along_mm": -15.3,
+     "tcp_z_mm": 158.8,
+     "lean": 0.6,
+     "low_mm": 70.7,
+     "gap_mm": 19.6
+    },
+    {
+     "seg": "insert",
+     "t": 36.27,
+     "centre": [
+      0.2859,
+      0.0123,
+      0.0821
+     ],
+     "d_along_mm": 7.6,
+     "d_across_mm": 1.0,
+     "tcp_along_mm": -13.3,
+     "tcp_z_mm": 115.3,
+     "lean": 0.9,
+     "low_mm": 28.5,
+     "gap_mm": 19.7
+    },
+    {
+     "seg": "release",
+     "t": 41.07,
+     "centre": [
+      0.2763,
+      0.0102,
+      0.062
+     ],
+     "d_along_mm": -2.1,
+     "d_across_mm": -0.5,
+     "tcp_along_mm": -33.7,
+     "tcp_z_mm": 88.2,
+     "lean": 6.4,
+     "low_mm": 7.8,
+     "gap_mm": 26.3
+    },
+    {
+     "seg": "return",
+     "t": 52.0,
+     "centre": [
+      0.2852,
+      0.0082,
+      0.0612
+     ],
+     "d_along_mm": 6.6,
+     "d_across_mm": -3.0,
+     "tcp_along_mm": -176.4,
+     "tcp_z_mm": 18.7,
+     "lean": 3.1,
+     "low_mm": 7.9,
+     "gap_mm": 17.0
+    }
+   ],
+   "plate_err_mm": 5.1,
+   "plan_plate_from_tcp_mm": {
+    "along": 17.4,
+    "z": -37.6
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       40.0,
+       87.0,
+       71.0,
+       86.0,
+       3.0
+      ],
+      "min_hand_height_mm": 10.8,
+      "hand_over_rack_top_mm": 9.2,
+      "plate_lowest_mm": 24.5,
+      "plate_over_rack_top_mm": 57.0,
+      "carry_clearance_mm": 57,
+      "backed_out_mm": 14.9,
+      "duration_s": 26.0,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.12697991728016672,
+       -0.15344849518073642,
+       0.027720662775688576
+      ],
+      "closed_at": [
+       0.13335523859676568,
+       -0.16115273285296067,
+       0.027720662775688576
+      ],
+      "azimuth_deg": -50.4
+     },
+     "carry_clearance_mm": 57,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 17.9,
+     "ik_err_mm": null,
+     "loc": [
+      -0.03594570272336174,
+      1.761614776171567e-18,
+      -0.020610331387844287
+     ],
+     "R_insert": [
+      [
+       0.08706402289573383,
+       -0.04586531459541357,
+       -0.99514633538705
+      ],
+      [
+       0.003997425559918267,
+       0.9989476327200859,
+       -0.04569078322626095
+      ],
+      [
+       0.9961946980917455,
+       3.0862356111524816e-18,
+       0.08715574274765803
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.96
+    },
+    "rack_colour_seen": 0.76,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 20.1,
+      "brim_mm": 17.9
+     },
+     "hold_gap_mm": 12.1,
+     "grip_after_turn": {
+      "gap_mm": 19.7,
+      "brim_mm": 17.9
+     }
+    },
+    "plate_fit": {
+     "iou": 0.931,
+     "visible": 0.996
+    },
+    "rack_fit": {
+     "turn_deg": 0.6,
+     "iou": 0.909,
+     "ok": true,
+     "at_ruler_iou": 0.897
+    },
+    "plate": {
+     "center": [
+      0.11043869811552802,
+      -0.13345930914537096
+     ],
+     "R": 0.05385105400179958,
+     "iou": 0.9314666390419006,
+     "visible": 0.9960193634033203,
+     "z0": 0.0,
+     "area_px": 3688,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.27721402091797703,
+     "slot_y": 0.012727902708014417,
+     "colour": "teal",
+     "floor": 0.008063651616743236,
+     "fin_top": 0.052038357539482716,
+     "wall_top": 0.06483761765475861,
+     "top": 0.11882281290740704,
+     "slot_gap": 0.026874121711981398,
+     "near": 0.21429821755199835,
+     "far": 0.3446200083061053,
+     "width": 0.1431278946183905
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 1,
+   "lean_deg": 3.1,
+   "yaw_deg": 0.0,
+   "bottom_mm": -0.1,
+   "plate_final": [
+    0.2852,
+    0.0082,
+    0.0612
+   ],
+   "across_mm": -3.0,
+   "n_pre": 1,
+   "sim_time_s": 53.5,
+   "wall_s": 12.6
+  },
+  {
+   "seed": 3005,
+   "scene": {
+    "plate": {
+     "D": 0.10568120626843344,
+     "h": 0.01750887300363281,
+     "r_floor": 0.029463239249522367,
+     "taper": 0.45003611792251447,
+     "mass": 0.03474044847206989,
+     "friction": 0.7240666835668899
+    },
+    "plate_xy": [
+     0.12910429106431984,
+     -0.09880209635712356
+    ],
+    "row_az": 0.15538424391805888,
+    "row_dir_err": -0.052230509447584776,
+    "row_offset": 0.005303696517422499,
+    "r_near": 0.2535156277228478,
+    "n_slots": 3,
+    "pitch": 0.03216592998839696,
+    "fin_h": 0.042399205931292094,
+    "inner_w": 0.12574430930948502,
+    "wall_z": 0.061966144978089235,
+    "n_pre": 2,
+    "pre_lean": [
+     0.07779207787664674,
+     0.052070468020206546
+    ],
+    "cam_pos": [
+     0.20085317162245545,
+     -0.30039820707919535,
+     0.5181391131724699
+    ],
+    "cam_target": [
+     0.18792804028570828,
+     -0.028930062447285645,
+     0.0009375432273788311
+    ],
+    "slot_centres": [
+     [
+      0.2496,
+      0.0445
+     ],
+     [
+      0.2816,
+      0.0478
+     ],
+     [
+      0.3136,
+      0.0511
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.528,
+    -0.359,
+    0.341
+   ],
+   "fovy": 52.6,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -1.59,
+    -0.09,
+    0.07,
+    0.39,
+    -3.33
+   ],
+   "focal_err_pct": 0.9,
+   "slot_free": 0,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10548298843899284,
+     "height": 0.017715026430356176,
+     "foot_diameter": 0.057677887283399246,
+     "brim": 0.016831202144620395,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.251090797643681,
+     "slot_y": 0.045818583041972734,
+     "colour": "teal",
+     "floor": 0.008288235713712495,
+     "fin_top": 0.052050573451815484,
+     "wall_top": 0.06001552915672894,
+     "top": 0.11600747386249394,
+     "slot_gap": 0.028804175636527297,
+     "near": 0.21407560934185732,
+     "far": 0.3550953518431924,
+     "width": 0.13530567291962947
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.43,
+     "centre": [
+      0.1291,
+      -0.0988,
+      0.0087
+     ],
+     "d_along_mm": -134.6,
+     "d_across_mm": -130.1,
+     "tcp_along_mm": -113.1,
+     "tcp_z_mm": 31.0,
+     "lean": 90.0,
+     "low_mm": 17.5,
+     "gap_mm": 41.7
+    },
+    {
+     "seg": "grasp",
+     "t": 12.63,
+     "centre": [
+      0.1328,
+      -0.1034,
+      0.0118
+     ],
+     "d_along_mm": -131.5,
+     "d_across_mm": -135.0,
+     "tcp_along_mm": -105.8,
+     "tcp_z_mm": 31.4,
+     "lean": 84.0,
+     "low_mm": 15.0,
+     "gap_mm": 18.9
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.63,
+     "centre": [
+      0.1764,
+      -0.1363,
+      0.227
+     ],
+     "d_along_mm": -91.5,
+     "d_across_mm": -172.2,
+     "tcp_along_mm": -105.6,
+     "tcp_z_mm": 260.7,
+     "lean": 4.7,
+     "low_mm": 175.1,
+     "gap_mm": 18.9
+    },
+    {
+     "seg": "carry",
+     "t": 25.6,
+     "centre": [
+      0.25,
+      0.0406,
+      0.2264
+     ],
+     "d_along_mm": 0.0,
+     "d_across_mm": -3.9,
+     "tcp_along_mm": -20.8,
+     "tcp_z_mm": 260.2,
+     "lean": 4.8,
+     "low_mm": 174.5,
+     "gap_mm": 18.9
+    },
+    {
+     "seg": "hover",
+     "t": 30.84,
+     "centre": [
+      0.2528,
+      0.0407,
+      0.1186
+     ],
+     "d_along_mm": 2.8,
+     "d_across_mm": -4.1,
+     "tcp_along_mm": -15.0,
+     "tcp_z_mm": 154.1,
+     "lean": 9.8,
+     "low_mm": 68.0,
+     "gap_mm": 18.9
+    },
+    {
+     "seg": "insert",
+     "t": 36.6,
+     "centre": [
+      0.2537,
+      0.0405,
+      0.0591
+     ],
+     "d_along_mm": 3.6,
+     "d_across_mm": -4.4,
+     "tcp_along_mm": -14.6,
+     "tcp_z_mm": 94.6,
+     "lean": 9.3,
+     "low_mm": 8.4,
+     "gap_mm": 18.9
+    },
+    {
+     "seg": "release",
+     "t": 41.4,
+     "centre": [
+      0.2574,
+      0.042,
+      0.0574
+     ],
+     "d_along_mm": 7.4,
+     "d_across_mm": -3.3,
+     "tcp_along_mm": -29.4,
+     "tcp_z_mm": 95.9,
+     "lean": 14.9,
+     "low_mm": 8.6,
+     "gap_mm": 24.7
+    },
+    {
+     "seg": "return",
+     "t": 55.14,
+     "centre": [
+      0.2574,
+      0.042,
+      0.0574
+     ],
+     "d_along_mm": 7.4,
+     "d_across_mm": -3.3,
+     "tcp_along_mm": -271.1,
+     "tcp_z_mm": 343.0,
+     "lean": 14.9,
+     "low_mm": 8.6,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 5.7,
+   "plan_plate_from_tcp_mm": {
+    "along": 19.1,
+    "z": -37.7
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.0,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 1.6,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       25.0,
+       87.0,
+       62.0,
+       86.0,
+       2.0
+      ],
+      "min_hand_height_mm": 14.3,
+      "hand_over_rack_top_mm": 17.9,
+      "plate_lowest_mm": 24.5,
+      "plate_over_rack_top_mm": 55.9,
+      "carry_clearance_mm": 56,
+      "backed_out_mm": 14.1,
+      "duration_s": 27.6,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.15025031054379384,
+       -0.12065842285639158,
+       0.031215026430356178
+      ],
+      "closed_at": [
+       0.15804738690501197,
+       -0.12691986040837067,
+       0.031215026430356178
+      ],
+      "azimuth_deg": -38.8
+     },
+     "carry_clearance_mm": 56,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 16.8,
+     "ik_err_mm": null,
+     "loc": [
+      -0.035910292074876025,
+      -2.3582001819752906e-18,
+      -0.02235751321517809
+     ],
+     "R_insert": [
+      [
+       0.0863093591485371,
+       -0.13902524498479335,
+       -0.9865204892855937
+      ],
+      [
+       0.012116848487324777,
+       0.9902888372878481,
+       -0.13849621195475717
+      ],
+      [
+       0.9961946980917455,
+       7.429941797206845e-18,
+       0.08715574274765803
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.85
+    },
+    "rack_colour_seen": 0.68,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 18.9,
+      "brim_mm": 16.8
+     },
+     "hold_gap_mm": 10.9,
+     "grip_after_turn": {
+      "gap_mm": 18.9,
+      "brim_mm": 16.8
+     }
+    },
+    "plate_fit": {
+     "iou": 0.967,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -2.35,
+     "iou": 0.916,
+     "ok": true,
+     "at_ruler_iou": 0.841
+    },
+    "plate": {
+     "center": [
+      0.1300478579588666,
+      -0.10443485527835411
+     ],
+     "R": 0.05274149421949642,
+     "iou": 0.9666336178779602,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 8932,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.2527583617485041,
+     "slot_y": 0.0354843878279794,
+     "colour": "teal",
+     "floor": 0.008288235713712495,
+     "fin_top": 0.052050573451815484,
+     "wall_top": 0.06001552915672894,
+     "top": 0.11600747386249394,
+     "slot_gap": 0.028804175636527297,
+     "near": 0.21407560934185732,
+     "far": 0.3550953518431924,
+     "width": 0.13530567291962947
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 0,
+   "lean_deg": 14.9,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.6,
+   "plate_final": [
+    0.2574,
+    0.042,
+    0.0574
+   ],
+   "across_mm": -3.3,
+   "n_pre": 2,
+   "sim_time_s": 56.64,
+   "wall_s": 10.4
+  },
+  {
+   "seed": 3006,
+   "scene": {
+    "plate": {
+     "D": 0.09910732570117543,
+     "h": 0.017246828714688862,
+     "r_floor": 0.02280545926835083,
+     "taper": 0.4511528686047684,
+     "mass": 0.024347692781916404,
+     "friction": 0.7430402303424015
+    },
+    "plate_xy": [
+     0.11267864620522255,
+     -0.1387543415000075
+    ],
+    "row_az": 0.23719354143493465,
+    "row_dir_err": 0.022243731581197065,
+    "row_offset": 0.0023229168377707533,
+    "r_near": 0.24824869069127625,
+    "n_slots": 4,
+    "pitch": 0.033786900507843554,
+    "fin_h": 0.040874775702258795,
+    "inner_w": 0.11562062404539263,
+    "wall_z": 0.06133163437356948,
+    "n_pre": 2,
+    "pre_lean": [
+     0.08657189820244529,
+     0.09050367731791079
+    ],
+    "cam_pos": [
+     0.20134865785822342,
+     -0.299076995233449,
+     0.5179340965876998
+    ],
+    "cam_target": [
+     0.19299278919334958,
+     -0.028622606678919332,
+     -0.002709236959626405
+    ],
+    "slot_centres": [
+     [
+      0.2408,
+      0.0606
+     ],
+     [
+      0.2734,
+      0.0693
+     ],
+     [
+      0.3061,
+      0.0779
+     ],
+     [
+      0.3387,
+      0.0866
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.659,
+    -0.25,
+    0.439
+   ],
+   "fovy": 57.5,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    1.22,
+    -0.22,
+    -0.06,
+    -0.11,
+    -1.81
+   ],
+   "focal_err_pct": 1.5,
+   "slot_free": 1,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10007038433035914,
+     "height": 0.016887706065618947,
+     "foot_diameter": 0.04747632437801808,
+     "brim": 0.018542835692185254,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.2694384487800643,
+     "slot_y": 0.06799515969418546,
+     "colour": "teal",
+     "floor": 0.00853196080830135,
+     "fin_top": 0.04791318781801021,
+     "wall_top": 0.06233139944125987,
+     "top": 0.1094286614816432,
+     "slot_gap": 0.030608088602482746,
+     "near": 0.21074490075175617,
+     "far": 0.3835199555036198,
+     "width": 0.12434885472194303
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 7.1,
+     "centre": [
+      0.1127,
+      -0.1388,
+      0.0086
+     ],
+     "d_along_mm": -208.7,
+     "d_across_mm": -159.8,
+     "tcp_along_mm": -201.2,
+     "tcp_z_mm": 30.6,
+     "lean": 90.0,
+     "low_mm": 17.2,
+     "gap_mm": 43.3
+    },
+    {
+     "seg": "grasp",
+     "t": 10.3,
+     "centre": [
+      0.116,
+      -0.1461,
+      0.0097
+     ],
+     "d_along_mm": -207.4,
+     "d_across_mm": -167.8,
+     "tcp_along_mm": -196.1,
+     "tcp_z_mm": 30.9,
+     "lean": 86.8,
+     "low_mm": 15.6,
+     "gap_mm": 21.9
+    },
+    {
+     "seg": "turn_up",
+     "t": 16.3,
+     "centre": [
+      0.1448,
+      -0.1831,
+      0.219
+     ],
+     "d_along_mm": -189.0,
+     "d_across_mm": -210.9,
+     "tcp_along_mm": -197.2,
+     "tcp_z_mm": 245.3,
+     "lean": 2.2,
+     "low_mm": 169.8,
+     "gap_mm": 21.9
+    },
+    {
+     "seg": "carry",
+     "t": 26.93,
+     "centre": [
+      0.2675,
+      0.0746,
+      0.2185
+     ],
+     "d_along_mm": -4.3,
+     "d_across_mm": 6.7,
+     "tcp_along_mm": -26.5,
+     "tcp_z_mm": 244.9,
+     "lean": 1.8,
+     "low_mm": 169.2,
+     "gap_mm": 21.9
+    },
+    {
+     "seg": "hover",
+     "t": 32.0,
+     "centre": [
+      0.2706,
+      0.0755,
+      0.115
+     ],
+     "d_along_mm": -1.1,
+     "d_across_mm": 6.7,
+     "tcp_along_mm": -21.0,
+     "tcp_z_mm": 143.3,
+     "lean": 6.9,
+     "low_mm": 66.8,
+     "gap_mm": 21.9
+    },
+    {
+     "seg": "insert",
+     "t": 37.5,
+     "centre": [
+      0.2709,
+      0.0755,
+      0.0603
+     ],
+     "d_along_mm": -0.8,
+     "d_across_mm": 6.7,
+     "tcp_along_mm": -20.9,
+     "tcp_z_mm": 88.6,
+     "lean": 6.7,
+     "low_mm": 12.1,
+     "gap_mm": 21.9
+    },
+    {
+     "seg": "release",
+     "t": 42.3,
+     "centre": [
+      0.2789,
+      0.0788,
+      0.0533
+     ],
+     "d_along_mm": 7.8,
+     "d_across_mm": 7.8,
+     "tcp_along_mm": -35.9,
+     "tcp_z_mm": 89.2,
+     "lean": 17.4,
+     "low_mm": 8.6,
+     "gap_mm": 26.3
+    },
+    {
+     "seg": "return",
+     "t": 53.6,
+     "centre": [
+      0.2789,
+      0.0788,
+      0.0533
+     ],
+     "d_along_mm": 7.8,
+     "d_across_mm": 7.8,
+     "tcp_along_mm": -183.2,
+     "tcp_z_mm": 18.7,
+     "lean": 17.4,
+     "low_mm": 8.6,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 3.0,
+   "plan_plate_from_tcp_mm": {
+    "along": 19.1,
+    "z": -33.3
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       40.0,
+       86.0,
+       73.0,
+       86.0,
+       2.0
+      ],
+      "min_hand_height_mm": 13.5,
+      "hand_over_rack_top_mm": 5.3,
+      "plate_lowest_mm": 23.7,
+      "plate_over_rack_top_mm": 53.0,
+      "carry_clearance_mm": 53,
+      "backed_out_mm": 15.0,
+      "duration_s": 26.9,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.12948730038642844,
+       -0.15531861435376954,
+       0.030387706065618948
+      ],
+      "closed_at": [
+       0.13589075297118242,
+       -0.1629994863742375,
+       0.030387706065618948
+      ],
+      "azimuth_deg": -50.2
+     },
+     "carry_clearance_mm": 53,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 18.5,
+     "ik_err_mm": null,
+     "loc": [
+      -0.031492356472994316,
+      5.1585119430735594e-18,
+      -0.021943853032809477
+     ],
+     "R_insert": [
+      [
+       0.08334150226709763,
+       -0.2925948717635265,
+       -0.9525977299036299
+      ],
+      [
+       0.025501323372705928,
+       0.9562364984760232,
+       -0.2914814599396593
+      ],
+      [
+       0.9961946980917457,
+       1.8231121242720513e-17,
+       0.08715574274765814
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.31
+    },
+    "rack_colour_seen": 0.74,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 22.0,
+      "brim_mm": 18.5
+     },
+     "hold_gap_mm": 14.0,
+     "grip_after_turn": {
+      "gap_mm": 22.0,
+      "brim_mm": 18.5
+     }
+    },
+    "plate_fit": {
+     "iou": 0.964,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": 2.85,
+     "iou": 0.949,
+     "ok": true,
+     "at_ruler_iou": 0.802
+    },
+    "plate": {
+     "center": [
+      0.11572477182548355,
+      -0.13881061040503495
+     ],
+     "R": 0.05003519216517957,
+     "iou": 0.9644416570663452,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 4735,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.26572437503304674,
+     "slot_y": 0.08130790820173554,
+     "colour": "teal",
+     "floor": 0.00853196080830135,
+     "fin_top": 0.04791318781801021,
+     "wall_top": 0.06233139944125987,
+     "top": 0.1094286614816432,
+     "slot_gap": 0.030608088602482746,
+     "near": 0.21074490075175617,
+     "far": 0.3835199555036198,
+     "width": 0.12434885472194303
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 1,
+   "lean_deg": 17.4,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.6,
+   "plate_final": [
+    0.2789,
+    0.0788,
+    0.0533
+   ],
+   "across_mm": 7.8,
+   "n_pre": 2,
+   "sim_time_s": 55.1,
+   "wall_s": 15.7
+  },
+  {
+   "seed": 3007,
+   "scene": {
+    "plate": {
+     "D": 0.09715952237651543,
+     "h": 0.017868142334224527,
+     "r_floor": 0.025394023041886753,
+     "taper": 0.5414429756307304,
+     "mass": 0.022905134110862545,
+     "friction": 0.4859337232310559
+    },
+    "plate_xy": [
+     0.10043933826615294,
+     -0.13685440221235612
+    ],
+    "row_az": 0.268257453610109,
+    "row_dir_err": -0.040478201950244874,
+    "row_offset": 0.001910466088826307,
+    "r_near": 0.25259482925297067,
+    "n_slots": 3,
+    "pitch": 0.03158170114275935,
+    "fin_h": 0.04354079128439429,
+    "inner_w": 0.12639823699233713,
+    "wall_z": 0.06400187951724284,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.2018668934830158,
+     -0.2984578807688849,
+     0.5195587879710786
+    ],
+    "cam_target": [
+     0.18650603480600908,
+     -0.028260582093659177,
+     -0.0013625211374833463
+    ],
+    "slot_centres": [
+     [
+      0.2431,
+      0.0688
+     ],
+     [
+      0.2738,
+      0.0759
+     ],
+     [
+      0.3046,
+      0.0831
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.56,
+    0.067,
+    0.408
+   ],
+   "fovy": 49.0,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    0.5,
+    0.28,
+    -0.48,
+    0.18,
+    2.33
+   ],
+   "focal_err_pct": 19.2,
+   "slot_free": 2,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.09655503521043145,
+     "height": 0.01823355230049922,
+     "foot_diameter": 0.04954834201602679,
+     "brim": 0.01367704681264765,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.3012988163557939,
+     "slot_y": 0.08723286673848013,
+     "colour": "teal",
+     "floor": 0.0072079851285771265,
+     "fin_top": 0.053886527768971404,
+     "wall_top": 0.06311215083250452,
+     "top": 0.06452505340866159,
+     "slot_gap": 0.028759064463459067,
+     "near": 0.21356166667055385,
+     "far": 0.3516773355900299,
+     "width": 0.1357130400554554
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.43,
+     "centre": [
+      0.1004,
+      -0.1369,
+      0.0089
+     ],
+     "d_along_mm": -248.5,
+     "d_across_mm": -168.1,
+     "tcp_along_mm": -236.2,
+     "tcp_z_mm": 31.3,
+     "lean": 90.0,
+     "low_mm": 17.8,
+     "gap_mm": 38.5
+    },
+    {
+     "seg": "grasp",
+     "t": 12.63,
+     "centre": [
+      0.1025,
+      -0.1364,
+      0.009
+     ],
+     "d_along_mm": -246.4,
+     "d_across_mm": -168.1,
+     "tcp_along_mm": -232.5,
+     "tcp_z_mm": 32.2,
+     "lean": 89.2,
+     "low_mm": 17.2,
+     "gap_mm": 17.2
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.63,
+     "centre": [
+      0.1372,
+      -0.1812,
+      0.1696
+     ],
+     "d_along_mm": -222.7,
+     "d_across_mm": -219.7,
+     "tcp_along_mm": -232.3,
+     "tcp_z_mm": 200.1,
+     "lean": 3.6,
+     "low_mm": 120.5,
+     "gap_mm": 17.1
+    },
+    {
+     "seg": "carry",
+     "t": 31.47,
+     "centre": [
+      0.3052,
+      0.0865,
+      0.1683
+     ],
+     "d_along_mm": 1.3,
+     "d_across_mm": 3.2,
+     "tcp_along_mm": -24.1,
+     "tcp_z_mm": 199.0,
+     "lean": 3.4,
+     "low_mm": 119.3,
+     "gap_mm": 17.1
+    },
+    {
+     "seg": "hover",
+     "t": 35.47,
+     "centre": [
+      0.3095,
+      0.0877,
+      0.1173
+     ],
+     "d_along_mm": 5.9,
+     "d_across_mm": 3.4,
+     "tcp_along_mm": -13.8,
+     "tcp_z_mm": 151.9,
+     "lean": 6.6,
+     "low_mm": 70.1,
+     "gap_mm": 17.1
+    },
+    {
+     "seg": "insert",
+     "t": 41.37,
+     "centre": [
+      0.3071,
+      0.0868,
+      0.0543
+     ],
+     "d_along_mm": 3.3,
+     "d_across_mm": 3.1,
+     "tcp_along_mm": -13.9,
+     "tcp_z_mm": 88.7,
+     "lean": 9.5,
+     "low_mm": 7.9,
+     "gap_mm": 17.3
+    },
+    {
+     "seg": "release",
+     "t": 46.17,
+     "centre": [
+      0.3002,
+      0.0849,
+      0.0564
+     ],
+     "d_along_mm": -3.9,
+     "d_across_mm": 2.8,
+     "tcp_along_mm": -30.3,
+     "tcp_z_mm": 85.5,
+     "lean": 0.9,
+     "low_mm": 8.0,
+     "gap_mm": 22.0
+    },
+    {
+     "seg": "return",
+     "t": 60.14,
+     "centre": [
+      0.3096,
+      0.0866,
+      0.0537
+     ],
+     "d_along_mm": 5.6,
+     "d_across_mm": 2.3,
+     "tcp_along_mm": -333.3,
+     "tcp_z_mm": 343.1,
+     "lean": 13.4,
+     "low_mm": 8.5,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 3.3,
+   "plan_plate_from_tcp_mm": {
+    "along": 16.2,
+    "z": -38.0
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.0,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       28.0,
+       89.0,
+       65.0,
+       86.0,
+       1.0
+      ],
+      "min_hand_height_mm": 14.8,
+      "hand_over_rack_top_mm": 7.4,
+      "plate_lowest_mm": 23.0,
+      "plate_over_rack_top_mm": 51.2,
+      "carry_clearance_mm": 51,
+      "backed_out_mm": 14.9,
+      "duration_s": 30.1,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.11554816516541606,
+       -0.15320805009732416,
+       0.03173355230049922
+      ],
+      "closed_at": [
+       0.1215695595170388,
+       -0.16119195954459659,
+       0.03173355230049922
+      ],
+      "azimuth_deg": -53.0
+     },
+     "carry_clearance_mm": 51,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 13.7,
+     "ik_err_mm": null,
+     "loc": [
+      -0.03460047079256807,
+      -9.688490193069433e-18,
+      -0.02261677615024961
+     ],
+     "R_insert": [
+      [
+       0.16725392354942506,
+       -0.26886827134192165,
+       -0.9485441358855843
+      ],
+      [
+       0.04668848535098246,
+       0.9631769581263906,
+       -0.2647835581565145
+      ],
+      [
+       0.984807753012208,
+       1.3384922333721633e-17,
+       0.17364817766693041
+      ]
+     ],
+     "insert_tilt_deg": 10.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": false,
+       "reason": "the hand would come down into the rack (-2 mm from its top)"
+      },
+      {
+       "tilt_deg": 7.5,
+       "ok": false,
+       "reason": "the hand would come down into the rack (3 mm from its top)"
+      },
+      {
+       "tilt_deg": 10.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.94
+    },
+    "rack_colour_seen": 0.93,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 17.2,
+      "brim_mm": 13.7
+     },
+     "hold_gap_mm": 9.2,
+     "grip_after_turn": {
+      "gap_mm": 17.1,
+      "brim_mm": 13.7
+     }
+    },
+    "plate_fit": {
+     "iou": 0.979,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -0.55,
+     "iou": 0.94,
+     "ok": true,
+     "at_ruler_iou": 0.917
+    },
+    "plate": {
+     "center": [
+      0.10073525157765313,
+      -0.1335672569805108
+     ],
+     "R": 0.048277517605215724,
+     "iou": 0.9792778491973877,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 7830,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.30212229715321887,
+     "slot_y": 0.08433663106668399,
+     "colour": "teal",
+     "floor": 0.0072079851285771265,
+     "fin_top": 0.053886527768971404,
+     "wall_top": 0.06311215083250452,
+     "top": 0.06452505340866159,
+     "slot_gap": 0.028759064463459067,
+     "near": 0.21356166667055385,
+     "far": 0.3516773355900299,
+     "width": 0.1357130400554554
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 2,
+   "lean_deg": 13.4,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.5,
+   "plate_final": [
+    0.3096,
+    0.0866,
+    0.0537
+   ],
+   "across_mm": 2.3,
+   "n_pre": 0,
+   "sim_time_s": 61.64,
+   "wall_s": 10.3
+  },
+  {
+   "seed": 3008,
+   "scene": {
+    "plate": {
+     "D": 0.10456645597655817,
+     "h": 0.01707540614686592,
+     "r_floor": 0.024259902160105564,
+     "taper": 0.4650702342125744,
+     "mass": 0.018875175736758384,
+     "friction": 0.6140716627713021
+    },
+    "plate_xy": [
+     0.11750084665431584,
+     -0.11451606039035325
+    ],
+    "row_az": 0.15342858848053248,
+    "row_dir_err": 0.012191081506301816,
+    "row_offset": 0.003729358411329403,
+    "r_near": 0.2516465609187024,
+    "n_slots": 4,
+    "pitch": 0.03336311192189806,
+    "fin_h": 0.04015817893348323,
+    "inner_w": 0.12549998225478484,
+    "wall_z": 0.056900048566578876,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.19829326909922615,
+     -0.30318845928939386,
+     0.5205012730202788
+    ],
+    "cam_target": [
+     0.19390756294140596,
+     -0.03656655999028634,
+     -0.0007931713441714514
+    ],
+    "slot_centres": [
+     [
+      0.2481,
+      0.0421
+     ],
+     [
+      0.281,
+      0.0476
+     ],
+     [
+      0.3139,
+      0.0531
+     ],
+     [
+      0.3468,
+      0.0586
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.679,
+    -0.016,
+    0.548
+   ],
+   "fovy": 49.5,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.42,
+    0.23,
+    -0.48,
+    0.52,
+    -0.05
+   ],
+   "focal_err_pct": 7.0,
+   "slot_free": 3,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10383160456471571,
+     "height": 0.01663827570881717,
+     "foot_diameter": 0.050201271296545405,
+     "brim": 0.02185368407893705,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.344944035679924,
+     "slot_y": 0.056661285510414695,
+     "colour": "teal",
+     "floor": 0.00937512765653396,
+     "fin_top": 0.04591556177862644,
+     "wall_top": 0.05641199420241134,
+     "top": 0.058969028728280234,
+     "slot_gap": 0.03160108856124659,
+     "near": 0.21818605622563347,
+     "far": 0.38318905462644276,
+     "width": 0.13660581843541478
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.3,
+     "centre": [
+      0.1175,
+      -0.1145,
+      0.0085
+     ],
+     "d_along_mm": -254.7,
+     "d_across_mm": -133.0,
+     "tcp_along_mm": -243.1,
+     "tcp_z_mm": 30.1,
+     "lean": 90.0,
+     "low_mm": 17.0,
+     "gap_mm": 46.7
+    },
+    {
+     "seg": "grasp",
+     "t": 12.5,
+     "centre": [
+      0.1177,
+      -0.1147,
+      0.0084
+     ],
+     "d_along_mm": -254.6,
+     "d_across_mm": -133.2,
+     "tcp_along_mm": -238.1,
+     "tcp_z_mm": 30.7,
+     "lean": 89.6,
+     "low_mm": 16.5,
+     "gap_mm": 22.8
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.5,
+     "centre": [
+      0.154,
+      -0.1501,
+      0.173
+     ],
+     "d_along_mm": -224.6,
+     "d_across_mm": -174.1,
+     "tcp_along_mm": -238.9,
+     "tcp_z_mm": 200.2,
+     "lean": 2.9,
+     "low_mm": 120.3,
+     "gap_mm": 22.8
+    },
+    {
+     "seg": "carry",
+     "t": 31.07,
+     "centre": [
+      0.349,
+      0.0529,
+      0.171
+     ],
+     "d_along_mm": 1.2,
+     "d_across_mm": -6.0,
+     "tcp_along_mm": -23.3,
+     "tcp_z_mm": 198.5,
+     "lean": 3.0,
+     "low_mm": 118.4,
+     "gap_mm": 22.7
+    },
+    {
+     "seg": "hover",
+     "t": 35.07,
+     "centre": [
+      0.3523,
+      0.0534,
+      0.1145
+     ],
+     "d_along_mm": 4.5,
+     "d_across_mm": -6.1,
+     "tcp_along_mm": -17.5,
+     "tcp_z_mm": 144.0,
+     "lean": 2.1,
+     "low_mm": 62.5,
+     "gap_mm": 22.7
+    },
+    {
+     "seg": "insert",
+     "t": 40.4,
+     "centre": [
+      0.3521,
+      0.0534,
+      0.0615
+     ],
+     "d_along_mm": 4.3,
+     "d_across_mm": -6.1,
+     "tcp_along_mm": -17.7,
+     "tcp_z_mm": 91.0,
+     "lean": 2.2,
+     "low_mm": 9.6,
+     "gap_mm": 22.7
+    },
+    {
+     "seg": "release",
+     "t": 45.2,
+     "centre": [
+      0.3563,
+      0.0544,
+      0.0558
+     ],
+     "d_along_mm": 8.7,
+     "d_across_mm": -5.7,
+     "tcp_along_mm": -32.6,
+     "tcp_z_mm": 91.5,
+     "lean": 17.5,
+     "low_mm": 8.5,
+     "gap_mm": 29.7
+    },
+    {
+     "seg": "return",
+     "t": 59.57,
+     "centre": [
+      0.3563,
+      0.0544,
+      0.0558
+     ],
+     "d_along_mm": 8.7,
+     "d_across_mm": -5.7,
+     "tcp_along_mm": -369.5,
+     "tcp_z_mm": 343.2,
+     "lean": 17.5,
+     "low_mm": 8.6,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 3.3,
+   "plan_plate_from_tcp_mm": {
+    "along": 19.1,
+    "z": -31.8
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.0,
+       "above_plate": 0.0,
+       "grasp_closed": 0.0,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       24.0,
+       91.0,
+       63.0,
+       86.0,
+       0.0
+      ],
+      "min_hand_height_mm": 13.2,
+      "hand_over_rack_top_mm": 14.9,
+      "plate_lowest_mm": 22.8,
+      "plate_over_rack_top_mm": 55.0,
+      "carry_clearance_mm": 55,
+      "backed_out_mm": 15.0,
+      "duration_s": 29.8,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.12877736680344182,
+       -0.12725272429881382,
+       0.03013827570881717
+      ],
+      "closed_at": [
+       0.1358904162455494,
+       -0.13428155973821151,
+       0.03013827570881717
+      ],
+      "azimuth_deg": -44.7
+     },
+     "carry_clearance_mm": 55,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 21.9,
+     "ik_err_mm": null,
+     "loc": [
+      -0.030062118203420803,
+      -3.1796152790797536e-18,
+      -0.021819137854408588
+     ],
+     "R_insert": [
+      [
+       0.08625854709211198,
+       -0.14311660108808816,
+       -0.9859397048230439
+      ],
+      [
+       0.012473433667352594,
+       0.9897058343230039,
+       -0.14257199921286476
+      ],
+      [
+       0.9961946980917457,
+       3.40722743571953e-18,
+       0.08715574274765803
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.43
+    },
+    "rack_colour_seen": 0.96,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 22.8,
+      "brim_mm": 21.9
+     },
+     "hold_gap_mm": 14.8,
+     "grip_after_turn": {
+      "gap_mm": 22.8,
+      "brim_mm": 21.9
+     }
+    },
+    "plate_fit": {
+     "iou": 0.977,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -1.1,
+     "iou": 0.958,
+     "ok": true,
+     "at_ruler_iou": 0.909
+    },
+    "plate": {
+     "center": [
+      0.11450708293400794,
+      -0.11315139155705485
+     ],
+     "R": 0.051915802282357856,
+     "iou": 0.9774289727210999,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 6532,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.34596821844031567,
+     "slot_y": 0.050028800266241236,
+     "colour": "teal",
+     "floor": 0.00937512765653396,
+     "fin_top": 0.04591556177862644,
+     "wall_top": 0.05641199420241134,
+     "top": 0.058969028728280234,
+     "slot_gap": 0.03160108856124659,
+     "near": 0.21818605622563347,
+     "far": 0.38318905462644276,
+     "width": 0.13660581843541478
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 3,
+   "lean_deg": 17.5,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.6,
+   "plate_final": [
+    0.3563,
+    0.0544,
+    0.0558
+   ],
+   "across_mm": -5.7,
+   "n_pre": 0,
+   "sim_time_s": 61.07,
+   "wall_s": 10.5
+  },
+  {
+   "seed": 3009,
+   "scene": {
+    "plate": {
+     "D": 0.10686610728491162,
+     "h": 0.012548600150980173,
+     "r_floor": 0.03007628282817183,
+     "taper": 0.5143741228145992,
+     "mass": 0.01766605443161905,
+     "friction": 0.7440974521604209
+    },
+    "plate_xy": [
+     0.16003981019361724,
+     -0.10380026909770294
+    ],
+    "row_az": 0.20257238428296553,
+    "row_dir_err": -0.034654548287625056,
+    "row_offset": 0.00044881317217229395,
+    "r_near": 0.24595667897957305,
+    "n_slots": 4,
+    "pitch": 0.031259502632165384,
+    "fin_h": 0.04115749819505617,
+    "inner_w": 0.13326997415917577,
+    "wall_z": 0.05731851971641988,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.1992556656550219,
+     -0.30014305942261665,
+     0.5191568638846769
+    ],
+    "cam_target": [
+     0.19128587891417295,
+     -0.02695350129505946,
+     0.0013665984564043673
+    ],
+    "slot_centres": [
+     [
+      0.2408,
+      0.0499
+     ],
+     [
+      0.2717,
+      0.0551
+     ],
+     [
+      0.3025,
+      0.0604
+     ],
+     [
+      0.3333,
+      0.0656
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.509,
+    0.265,
+    0.362
+   ],
+   "fovy": 42.9,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    0.6,
+    0.4,
+    0.41,
+    -0.5,
+    -1.47
+   ],
+   "focal_err_pct": -2.4,
+   "slot_free": 3,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10612941522485528,
+     "height": 0.012665360124801926,
+     "foot_diameter": 0.06011810553334836,
+     "brim": 0.01654254582950526,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.3346318235663222,
+     "slot_y": 0.06720107562428841,
+     "colour": "teal",
+     "floor": 0.00806171967837203,
+     "fin_top": 0.0480261793415471,
+     "wall_top": 0.05538938634862833,
+     "top": 0.06096861735299663,
+     "slot_gap": 0.03061434606153272,
+     "near": 0.21036021678778166,
+     "far": 0.3747458219017333,
+     "width": 0.14672864585534118
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 7.43,
+     "centre": [
+      0.16,
+      -0.1038,
+      0.0062
+     ],
+     "d_along_mm": -199.1,
+     "d_across_mm": -138.1,
+     "tcp_along_mm": -182.0,
+     "tcp_z_mm": 26.0,
+     "lean": 90.0,
+     "low_mm": 12.5,
+     "gap_mm": 41.3
+    },
+    {
+     "seg": "grasp",
+     "t": 10.63,
+     "centre": [
+      0.1625,
+      -0.1067,
+      0.0062
+     ],
+     "d_along_mm": -197.2,
+     "d_across_mm": -141.3,
+     "tcp_along_mm": -174.5,
+     "tcp_z_mm": 26.6,
+     "lean": 89.8,
+     "low_mm": 12.3,
+     "gap_mm": 20.1
+    },
+    {
+     "seg": "turn_up",
+     "t": 16.63,
+     "centre": [
+      0.2059,
+      -0.1365,
+      0.1762
+     ],
+     "d_along_mm": -159.4,
+     "d_across_mm": -178.0,
+     "tcp_along_mm": -175.7,
+     "tcp_z_mm": 208.2,
+     "lean": 1.5,
+     "low_mm": 122.6,
+     "gap_mm": 20.1
+    },
+    {
+     "seg": "carry",
+     "t": 26.97,
+     "centre": [
+      0.3358,
+      0.0667,
+      0.1759
+     ],
+     "d_along_mm": 2.6,
+     "d_across_mm": 0.7,
+     "tcp_along_mm": -18.9,
+     "tcp_z_mm": 208.0,
+     "lean": 1.3,
+     "low_mm": 122.4,
+     "gap_mm": 20.0
+    },
+    {
+     "seg": "hover",
+     "t": 30.97,
+     "centre": [
+      0.339,
+      0.0673,
+      0.119
+     ],
+     "d_along_mm": 5.9,
+     "d_across_mm": 0.7,
+     "tcp_along_mm": -12.7,
+     "tcp_z_mm": 152.9,
+     "lean": 3.7,
+     "low_mm": 66.1,
+     "gap_mm": 20.0
+    },
+    {
+     "seg": "insert",
+     "t": 36.54,
+     "centre": [
+      0.3388,
+      0.0673,
+      0.0631
+     ],
+     "d_along_mm": 5.8,
+     "d_across_mm": 0.7,
+     "tcp_along_mm": -12.8,
+     "tcp_z_mm": 97.0,
+     "lean": 3.8,
+     "low_mm": 10.2,
+     "gap_mm": 20.0
+    },
+    {
+     "seg": "release",
+     "t": 41.34,
+     "centre": [
+      0.3429,
+      0.0666,
+      0.0598
+     ],
+     "d_along_mm": 9.6,
+     "d_across_mm": -0.6,
+     "tcp_along_mm": -27.9,
+     "tcp_z_mm": 96.9,
+     "lean": 9.7,
+     "low_mm": 8.2,
+     "gap_mm": 24.3
+    },
+    {
+     "seg": "return",
+     "t": 52.54,
+     "centre": [
+      0.3429,
+      0.0666,
+      0.0598
+     ],
+     "d_along_mm": 9.6,
+     "d_across_mm": -0.6,
+     "tcp_along_mm": -238.8,
+     "tcp_z_mm": 18.7,
+     "lean": 9.7,
+     "low_mm": 8.2,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 1.3,
+   "plan_plate_from_tcp_mm": {
+    "along": 16.6,
+    "z": -38.1
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.0,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       25.0,
+       86.0,
+       74.0,
+       86.0,
+       1.0
+      ],
+      "min_hand_height_mm": 9.2,
+      "hand_over_rack_top_mm": 18.7,
+      "plate_lowest_mm": 24.0,
+      "plate_over_rack_top_mm": 56.2,
+      "carry_clearance_mm": 56,
+      "backed_out_mm": 15.0,
+      "duration_s": 26.3,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.18098160977324676,
+       -0.11834385272532918,
+       0.026165360124801928
+      ],
+      "closed_at": [
+       0.18935109995253288,
+       -0.12381666134054983,
+       0.026165360124801928
+      ],
+      "azimuth_deg": -33.2
+     },
+     "carry_clearance_mm": 56,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 16.5,
+     "ik_err_mm": null,
+     "loc": [
+      -0.03652216178292237,
+      1.5614445658013139e-18,
+      -0.019832680062400965
+     ],
+     "R_insert": [
+      [
+       0.08535869942323317,
+       -0.20202075718482673,
+       -0.9756543989032405
+      ],
+      [
+       0.01760726914288787,
+       0.9793812402055031,
+       -0.2012520072120043
+      ],
+      [
+       0.9961946980917457,
+       2.0723759597434304e-17,
+       0.08715574274765814
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.92
+    },
+    "rack_colour_seen": 0.97,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 20.2,
+      "brim_mm": 16.5
+     },
+     "hold_gap_mm": 12.2,
+     "grip_after_turn": {
+      "gap_mm": 20.2,
+      "brim_mm": 16.5
+     }
+    },
+    "plate_fit": {
+     "iou": 0.945,
+     "visible": 0.885
+    },
+    "rack_fit": {
+     "turn_deg": 0.3,
+     "iou": 0.972,
+     "ok": true,
+     "at_ruler_iou": 0.969
+    },
+    "plate": {
+     "center": [
+      0.15878391251568613,
+      -0.10382878117534387
+     ],
+     "R": 0.05306470761242764,
+     "iou": 0.9445192217826843,
+     "visible": 0.88482666015625,
+     "z0": 0.0,
+     "area_px": 10305,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.33427537411468033,
+     "slot_y": 0.06895227457360634,
+     "colour": "teal",
+     "floor": 0.00806171967837203,
+     "fin_top": 0.0480261793415471,
+     "wall_top": 0.05538938634862833,
+     "top": 0.06096861735299663,
+     "slot_gap": 0.03061434606153272,
+     "near": 0.21036021678778166,
+     "far": 0.3747458219017333,
+     "width": 0.14672864585534118
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 3,
+   "lean_deg": 9.7,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.2,
+   "plate_final": [
+    0.3429,
+    0.0666,
+    0.0598
+   ],
+   "across_mm": -0.6,
+   "n_pre": 0,
+   "sim_time_s": 54.04,
+   "wall_s": 12.5
+  },
+  {
+   "seed": 3010,
+   "scene": {
+    "plate": {
+     "D": 0.11654060721062245,
+     "h": 0.017656376707074147,
+     "r_floor": 0.033462630696652215,
+     "taper": 0.4569258277723065,
+     "mass": 0.031375122807161746,
+     "friction": 0.6702735960426662
+    },
+    "plate_xy": [
+     0.16711615646384356,
+     -0.10496623863443168
+    ],
+    "row_az": 0.11897451787626831,
+    "row_dir_err": 0.038567558293993075,
+    "row_offset": 0.0014582067123724467,
+    "r_near": 0.2686405305776324,
+    "n_slots": 3,
+    "pitch": 0.035357411072440614,
+    "fin_h": 0.04457509073940498,
+    "inner_w": 0.1456854253211345,
+    "wall_z": 0.062375172397202194,
+    "n_pre": 1,
+    "pre_lean": [
+     0.06178142978956297
+    ],
+    "cam_pos": [
+     0.20006549088225478,
+     -0.29620911736746136,
+     0.5222069394463398
+    ],
+    "cam_target": [
+     0.19304244726219327,
+     -0.02600322465587394,
+     -0.002398413815586426
+    ],
+    "slot_centres": [
+     [
+      0.2666,
+      0.0333
+     ],
+     [
+      0.3015,
+      0.0389
+     ],
+     [
+      0.3364,
+      0.0444
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.678,
+    0.09,
+    0.346
+   ],
+   "fovy": 53.3,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -4.42,
+    0.72,
+    0.61,
+    1.35,
+    3.18
+   ],
+   "focal_err_pct": -22.4,
+   "slot_free": 1,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.11504218063041044,
+     "height": 0.017122639817286917,
+     "foot_diameter": 0.06986120794027663,
+     "brim": 0.016725599791980572,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.3040507672491598,
+     "slot_y": 0.03975661249297218,
+     "colour": "teal",
+     "floor": 0.007035533973348143,
+     "fin_top": 0.052273374432437625,
+     "wall_top": 0.06294890297431513,
+     "top": 0.12615364078208124,
+     "slot_gap": 0.031983253446639555,
+     "near": 0.23484910190894295,
+     "far": 0.38167576823609356,
+     "width": 0.15253236360994382
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.9,
+     "centre": [
+      0.1671,
+      -0.105,
+      0.0088
+     ],
+     "d_along_mm": -155.3,
+     "d_across_mm": -121.0,
+     "tcp_along_mm": -130.2,
+     "tcp_z_mm": 32.0,
+     "lean": 90.0,
+     "low_mm": 17.6,
+     "gap_mm": 41.5
+    },
+    {
+     "seg": "grasp",
+     "t": 13.1,
+     "centre": [
+      0.1716,
+      -0.1048,
+      0.0089
+     ],
+     "d_along_mm": -150.8,
+     "d_across_mm": -121.5,
+     "tcp_along_mm": -123.3,
+     "tcp_z_mm": 32.3,
+     "lean": 89.3,
+     "low_mm": 17.1,
+     "gap_mm": 19.8
+    },
+    {
+     "seg": "turn_up",
+     "t": 19.1,
+     "centre": [
+      0.2272,
+      -0.1388,
+      0.245
+     ],
+     "d_along_mm": -101.3,
+     "d_across_mm": -163.8,
+     "tcp_along_mm": -121.0,
+     "tcp_z_mm": 282.5,
+     "lean": 1.9,
+     "low_mm": 186.4,
+     "gap_mm": 19.8
+    },
+    {
+     "seg": "carry",
+     "t": 26.4,
+     "centre": [
+      0.3051,
+      0.0368,
+      0.2446
+     ],
+     "d_along_mm": 3.2,
+     "d_across_mm": -2.6,
+     "tcp_along_mm": -21.3,
+     "tcp_z_mm": 282.3,
+     "lean": 1.6,
+     "low_mm": 186.1,
+     "gap_mm": 19.8
+    },
+    {
+     "seg": "hover",
+     "t": 32.2,
+     "centre": [
+      0.308,
+      0.0372,
+      0.1232
+     ],
+     "d_along_mm": 6.2,
+     "d_across_mm": -2.7,
+     "tcp_along_mm": -14.9,
+     "tcp_z_mm": 162.8,
+     "lean": 3.4,
+     "low_mm": 65.5,
+     "gap_mm": 19.8
+    },
+    {
+     "seg": "insert",
+     "t": 38.13,
+     "centre": [
+      0.3091,
+      0.0376,
+      0.0656
+     ],
+     "d_along_mm": 7.3,
+     "d_across_mm": -2.5,
+     "tcp_along_mm": -13.7,
+     "tcp_z_mm": 104.9,
+     "lean": 3.2,
+     "low_mm": 7.9,
+     "gap_mm": 19.9
+    },
+    {
+     "seg": "release",
+     "t": 42.93,
+     "centre": [
+      0.3015,
+      0.0367,
+      0.0664
+     ],
+     "d_along_mm": -0.3,
+     "d_across_mm": -2.2,
+     "tcp_along_mm": -30.6,
+     "tcp_z_mm": 98.2,
+     "lean": 4.2,
+     "low_mm": 7.6,
+     "gap_mm": 25.8
+    },
+    {
+     "seg": "return",
+     "t": 55.77,
+     "centre": [
+      0.3098,
+      0.0405,
+      0.0654
+     ],
+     "d_along_mm": 8.4,
+     "d_across_mm": 0.3,
+     "tcp_along_mm": -322.1,
+     "tcp_z_mm": 343.2,
+     "lean": 4.9,
+     "low_mm": 8.1,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 15.4,
+   "plan_plate_from_tcp_mm": {
+    "along": 18.3,
+    "z": -42.6
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       20.0,
+       82.0,
+       77.0,
+       86.0,
+       2.0
+      ],
+      "min_hand_height_mm": 13.7,
+      "hand_over_rack_top_mm": 11.8,
+      "plate_lowest_mm": 24.6,
+      "plate_over_rack_top_mm": 60.9,
+      "carry_clearance_mm": 61,
+      "backed_out_mm": 15.0,
+      "duration_s": 27.9,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.18815429528043792,
+       -0.13816155556658918,
+       0.03062263981728692
+      ],
+      "closed_at": [
+       0.19621463090545144,
+       -0.1440802538704511,
+       0.03062263981728692
+      ],
+      "azimuth_deg": -36.3
+     },
+     "carry_clearance_mm": 61,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 16.7,
+     "ik_err_mm": null,
+     "loc": [
+      -0.04079549052322465,
+      -8.10588710555229e-18,
+      -0.022061319908643462
+     ],
+     "R_insert": [
+      [
+       0.0870972345143627,
+       -0.036635539166384554,
+       -0.9955259459250364
+      ],
+      [
+       0.003192997627007163,
+       0.9993286933086573,
+       -0.03649612987928477
+      ],
+      [
+       0.9961946980917457,
+       -2.0725673217728765e-18,
+       0.08715574274765814
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 1.0
+    },
+    "rack_colour_seen": 0.49,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 19.9,
+      "brim_mm": 16.7
+     },
+     "hold_gap_mm": 11.9,
+     "grip_after_turn": {
+      "gap_mm": 19.8,
+      "brim_mm": 16.7
+     }
+    },
+    "plate_fit": {
+     "iou": 0.927,
+     "visible": 0.971
+    },
+    "rack_fit": {
+     "turn_deg": -5.35,
+     "iou": 0.756,
+     "ok": true,
+     "at_ruler_iou": 0.488
+    },
+    "plate": {
+     "center": [
+      0.16333209634502655,
+      -0.11993463381394862
+     ],
+     "R": 0.05752109031520522,
+     "iou": 0.926622748374939,
+     "visible": 0.970711886882782,
+     "z0": 0.0,
+     "area_px": 7104,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.30643312019579566,
+     "slot_y": 0.011233883958281458,
+     "colour": "teal",
+     "floor": 0.007035533973348143,
+     "fin_top": 0.052273374432437625,
+     "wall_top": 0.06294890297431513,
+     "top": 0.12615364078208124,
+     "slot_gap": 0.031983253446639555,
+     "near": 0.23484910190894295,
+     "far": 0.38167576823609356,
+     "width": 0.15253236360994382
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 1,
+   "lean_deg": 4.9,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.1,
+   "plate_final": [
+    0.3098,
+    0.0405,
+    0.0654
+   ],
+   "across_mm": 0.3,
+   "n_pre": 1,
+   "sim_time_s": 57.27,
+   "wall_s": 9.7
+  },
+  {
+   "seed": 3011,
+   "scene": {
+    "plate": {
+     "D": 0.11175594168466005,
+     "h": 0.01352281700575451,
+     "r_floor": 0.027649823589124288,
+     "taper": 0.52878568006153,
+     "mass": 0.021235425725670706,
+     "friction": 0.5075828022399214
+    },
+    "plate_xy": [
+     0.11545167578373376,
+     -0.11381662893460735
+    ],
+    "row_az": 0.07336217232896985,
+    "row_dir_err": 0.013377956534882565,
+    "row_offset": 0.0013364935141262193,
+    "r_near": 0.25808908212969145,
+    "n_slots": 3,
+    "pitch": 0.03107041443784741,
+    "fin_h": 0.04359423990713749,
+    "inner_w": 0.1301977203728022,
+    "wall_z": 0.065095291221583,
+    "n_pre": 1,
+    "pre_lean": [
+     0.04713920656172192
+    ],
+    "cam_pos": [
+     0.2008333445856857,
+     -0.3003442704694964,
+     0.5185178821420077
+    ],
+    "cam_target": [
+     0.18544745258557732,
+     -0.02869019902089433,
+     0.0008947428381365913
+    ],
+    "slot_centres": [
+     [
+      0.2573,
+      0.0202
+     ],
+     [
+      0.2883,
+      0.0229
+     ],
+     [
+      0.3192,
+      0.0256
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.522,
+    -0.082,
+    0.528
+   ],
+   "fovy": 50.5,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.43,
+    -0.26,
+    0.27,
+    -0.0,
+    1.93
+   ],
+   "focal_err_pct": 4.4,
+   "slot_free": 1,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.11160332604804526,
+     "height": 0.014060820725563635,
+     "foot_diameter": 0.05551600730725672,
+     "brim": 0.022949706871001556,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.2899371621292164,
+     "slot_y": 0.02161979441332458,
+     "colour": "teal",
+     "floor": 0.00893348589980744,
+     "fin_top": 0.05209504666404051,
+     "wall_top": 0.06764986289093347,
+     "top": 0.12018336722370491,
+     "slot_gap": 0.028384506048309374,
+     "near": 0.2233421802330678,
+     "far": 0.3494592543716852,
+     "width": 0.14222569575279065
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.3,
+     "centre": [
+      0.1155,
+      -0.1138,
+      0.0067
+     ],
+     "d_along_mm": -184.0,
+     "d_across_mm": -121.3,
+     "tcp_along_mm": -168.8,
+     "tcp_z_mm": 27.4,
+     "lean": 90.0,
+     "low_mm": 13.5,
+     "gap_mm": 47.7
+    },
+    {
+     "seg": "grasp",
+     "t": 12.5,
+     "centre": [
+      0.1163,
+      -0.1157,
+      0.0066
+     ],
+     "d_along_mm": -183.3,
+     "d_across_mm": -123.2,
+     "tcp_along_mm": -162.5,
+     "tcp_z_mm": 27.6,
+     "lean": 89.9,
+     "low_mm": 13.2,
+     "gap_mm": 23.5
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.5,
+     "centre": [
+      0.1543,
+      -0.1546,
+      0.2375
+     ],
+     "d_along_mm": -148.8,
+     "d_across_mm": -165.2,
+     "tcp_along_mm": -162.2,
+     "tcp_z_mm": 268.0,
+     "lean": 1.3,
+     "low_mm": 181.5,
+     "gap_mm": 23.5
+    },
+    {
+     "seg": "carry",
+     "t": 27.63,
+     "centre": [
+      0.291,
+      0.021,
+      0.2372
+     ],
+     "d_along_mm": 2.5,
+     "d_across_mm": -2.2,
+     "tcp_along_mm": -19.4,
+     "tcp_z_mm": 267.8,
+     "lean": 1.1,
+     "low_mm": 181.2,
+     "gap_mm": 23.5
+    },
+    {
+     "seg": "hover",
+     "t": 33.13,
+     "centre": [
+      0.2938,
+      0.0212,
+      0.1228
+     ],
+     "d_along_mm": 5.4,
+     "d_across_mm": -2.3,
+     "tcp_along_mm": -13.7,
+     "tcp_z_mm": 155.1,
+     "lean": 4.0,
+     "low_mm": 67.5,
+     "gap_mm": 23.5
+    },
+    {
+     "seg": "insert",
+     "t": 38.93,
+     "centre": [
+      0.2939,
+      0.0212,
+      0.0633
+     ],
+     "d_along_mm": 5.5,
+     "d_across_mm": -2.2,
+     "tcp_along_mm": -13.7,
+     "tcp_z_mm": 95.7,
+     "lean": 4.0,
+     "low_mm": 8.0,
+     "gap_mm": 23.4
+    },
+    {
+     "seg": "release",
+     "t": 43.73,
+     "centre": [
+      0.2979,
+      0.0203,
+      0.0611
+     ],
+     "d_along_mm": 9.4,
+     "d_across_mm": -3.5,
+     "tcp_along_mm": -28.9,
+     "tcp_z_mm": 95.5,
+     "lean": 13.6,
+     "low_mm": 8.4,
+     "gap_mm": 30.8
+    },
+    {
+     "seg": "return",
+     "t": 57.53,
+     "centre": [
+      0.2979,
+      0.0203,
+      0.0611
+     ],
+     "d_along_mm": 9.4,
+     "d_across_mm": -3.5,
+     "tcp_along_mm": -307.5,
+     "tcp_z_mm": 343.2,
+     "lean": 13.6,
+     "low_mm": 8.4,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 2.1,
+   "plan_plate_from_tcp_mm": {
+    "along": 17.6,
+    "z": -34.5
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.0,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       24.0,
+       91.0,
+       61.0,
+       86.0,
+       1.0
+      ],
+      "min_hand_height_mm": 10.6,
+      "hand_over_rack_top_mm": 8.2,
+      "plate_lowest_mm": 24.5,
+      "plate_over_rack_top_mm": 59.1,
+      "carry_clearance_mm": 59,
+      "backed_out_mm": 14.9,
+      "duration_s": 28.8,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.13199435443432833,
+       -0.13207987384692435,
+       0.027560820725563637
+      ],
+      "closed_at": [
+       0.13906313193768854,
+       -0.13915323122570766,
+       0.027560820725563637
+      ],
+      "azimuth_deg": -45.0
+     },
+     "carry_clearance_mm": 59,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 22.9,
+     "ik_err_mm": null,
+     "loc": [
+      -0.03285195615302107,
+      -1.9757591567881247e-18,
+      -0.020530410362781817
+     ],
+     "R_insert": [
+      [
+       0.08694189519887287,
+       -0.07000878964987362,
+       -0.9937504094243121
+      ],
+      [
+       0.00610166806079929,
+       0.997546374546948,
+       -0.06974238506902436
+      ],
+      [
+       0.9961946980917455,
+       -1.3991007758045644e-17,
+       0.08715574274765814
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.3
+    },
+    "rack_colour_seen": 0.76,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 23.6,
+      "brim_mm": 22.9
+     },
+     "hold_gap_mm": 15.6,
+     "grip_after_turn": {
+      "gap_mm": 23.4,
+      "brim_mm": 22.9
+     }
+    },
+    "plate_fit": {
+     "iou": 0.965,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -0.25,
+     "iou": 0.91,
+     "ok": true,
+     "at_ruler_iou": 0.903
+    },
+    "plate": {
+     "center": [
+      0.11584081507810334,
+      -0.11591586857946393
+     ],
+     "R": 0.05580166302402263,
+     "iou": 0.9654155969619751,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 11419,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.2900287359860986,
+     "slot_y": 0.020354503096952414,
+     "colour": "teal",
+     "floor": 0.00893348589980744,
+     "fin_top": 0.05209504666404051,
+     "wall_top": 0.06764986289093347,
+     "top": 0.12018336722370491,
+     "slot_gap": 0.028384506048309374,
+     "near": 0.2233421802330678,
+     "far": 0.3494592543716852,
+     "width": 0.14222569575279065
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 1,
+   "lean_deg": 13.6,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.4,
+   "plate_final": [
+    0.2979,
+    0.0203,
+    0.0611
+   ],
+   "across_mm": -3.5,
+   "n_pre": 1,
+   "sim_time_s": 59.03,
+   "wall_s": 12.3
+  },
+  {
+   "seed": 3012,
+   "scene": {
+    "plate": {
+     "D": 0.10319290484771083,
+     "h": 0.016725067322548866,
+     "r_floor": 0.027861486165601225,
+     "taper": 0.6840907195535996,
+     "mass": 0.0321427992220093,
+     "friction": 0.7700024084768222
+    },
+    "plate_xy": [
+     0.14758206243819272,
+     -0.13001041597099244
+    ],
+    "row_az": 0.05721402742373805,
+    "row_dir_err": -0.007981799062405088,
+    "row_offset": 0.0042442470521941444,
+    "r_near": 0.25793548961918605,
+    "n_slots": 3,
+    "pitch": 0.034970926846474765,
+    "fin_h": 0.04024494370653565,
+    "inner_w": 0.12998042261451517,
+    "wall_z": 0.06259158969545123,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.20007936232761497,
+     -0.2998482464257361,
+     0.519903065185339
+    ],
+    "cam_target": [
+     0.19183296138314562,
+     -0.0291589183431347,
+     -0.0019711993549129257
+    ],
+    "slot_centres": [
+     [
+      0.2573,
+      0.019
+     ],
+     [
+      0.2922,
+      0.0207
+     ],
+     [
+      0.3271,
+      0.0224
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.464,
+    0.482,
+    0.462
+   ],
+   "fovy": 43.2,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.1,
+    -0.22,
+    0.09,
+    0.01,
+    2.62
+   ],
+   "focal_err_pct": 1.2,
+   "slot_free": 2,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10213490489005678,
+     "height": 0.01719143124228699,
+     "foot_diameter": 0.053963168702229135,
+     "brim": 0.010924879605768382,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.3277817842018308,
+     "slot_y": 0.02211513860039405,
+     "colour": "teal",
+     "floor": 0.007713280412430151,
+     "fin_top": 0.04844578991771985,
+     "wall_top": 0.06128724009098134,
+     "top": 0.06641380163730998,
+     "slot_gap": 0.03234682106567586,
+     "near": 0.21882727551216138,
+     "far": 0.3627854517171541,
+     "width": 0.1401910816501958
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.77,
+     "centre": [
+      0.1476,
+      -0.13,
+      0.0084
+     ],
+     "d_along_mm": -186.8,
+     "d_across_mm": -143.4,
+     "tcp_along_mm": -163.9,
+     "tcp_z_mm": 31.1,
+     "lean": 90.0,
+     "low_mm": 16.7,
+     "gap_mm": 35.8
+    },
+    {
+     "seg": "grasp",
+     "t": 12.97,
+     "centre": [
+      0.1527,
+      -0.1322,
+      0.0087
+     ],
+     "d_along_mm": -181.9,
+     "d_across_mm": -145.9,
+     "tcp_along_mm": -157.0,
+     "tcp_z_mm": 32.0,
+     "lean": 89.0,
+     "low_mm": 16.2,
+     "gap_mm": 15.6
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.97,
+     "centre": [
+      0.1982,
+      -0.171,
+      0.1775
+     ],
+     "d_along_mm": -138.3,
+     "d_across_mm": -186.8,
+     "tcp_along_mm": -157.2,
+     "tcp_z_mm": 213.1,
+     "lean": 2.6,
+     "low_mm": 125.6,
+     "gap_mm": 15.6
+    },
+    {
+     "seg": "carry",
+     "t": 28.5,
+     "centre": [
+      0.3294,
+      0.0273,
+      0.1766
+     ],
+     "d_along_mm": 2.5,
+     "d_across_mm": 4.7,
+     "tcp_along_mm": -21.9,
+     "tcp_z_mm": 212.3,
+     "lean": 2.2,
+     "low_mm": 124.7,
+     "gap_mm": 15.6
+    },
+    {
+     "seg": "hover",
+     "t": 32.5,
+     "centre": [
+      0.3324,
+      0.0276,
+      0.1162
+     ],
+     "d_along_mm": 5.5,
+     "d_across_mm": 4.9,
+     "tcp_along_mm": -15.6,
+     "tcp_z_mm": 154.0,
+     "lean": 2.9,
+     "low_mm": 65.1,
+     "gap_mm": 15.6
+    },
+    {
+     "seg": "insert",
+     "t": 38.07,
+     "centre": [
+      0.3324,
+      0.0276,
+      0.0598
+     ],
+     "d_along_mm": 5.5,
+     "d_across_mm": 4.9,
+     "tcp_along_mm": -15.5,
+     "tcp_z_mm": 97.6,
+     "lean": 3.0,
+     "low_mm": 8.7,
+     "gap_mm": 15.6
+    },
+    {
+     "seg": "release",
+     "t": 42.87,
+     "centre": [
+      0.3363,
+      0.0278,
+      0.0547
+     ],
+     "d_along_mm": 9.4,
+     "d_across_mm": 4.9,
+     "tcp_along_mm": -30.7,
+     "tcp_z_mm": 97.7,
+     "lean": 19.4,
+     "low_mm": 8.8,
+     "gap_mm": 18.8
+    },
+    {
+     "seg": "return",
+     "t": 56.94,
+     "centre": [
+      0.3363,
+      0.0278,
+      0.0547
+     ],
+     "d_along_mm": 9.4,
+     "d_across_mm": 4.9,
+     "tcp_along_mm": -345.8,
+     "tcp_z_mm": 343.2,
+     "lean": 19.4,
+     "low_mm": 8.8,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 1.0,
+   "plan_plate_from_tcp_mm": {
+    "along": 18.5,
+    "z": -41.9
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       21.0,
+       85.0,
+       79.0,
+       86.0,
+       1.0
+      ],
+      "min_hand_height_mm": 13.1,
+      "hand_over_rack_top_mm": 10.9,
+      "plate_lowest_mm": 23.7,
+      "plate_over_rack_top_mm": 54.1,
+      "carry_clearance_mm": 54,
+      "backed_out_mm": 14.9,
+      "duration_s": 28.5,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.17090419666925333,
+       -0.15062505142513605,
+       0.03069143124228699
+      ],
+      "closed_at": [
+       0.1784063365036435,
+       -0.15723700256721632,
+       0.03069143124228699
+      ],
+      "azimuth_deg": -41.4
+     },
+     "carry_clearance_mm": 54,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 10.9,
+     "ik_err_mm": null,
+     "loc": [
+      -0.04014257283926002,
+      4.517190492235792e-18,
+      -0.022095715621143496
+     ],
+     "R_insert": [
+      [
+       0.08690928688987243,
+       -0.07515005942486779,
+       -0.993377694746934
+      ],
+      [
+       0.0065497592467049694,
+       0.9971722361600521,
+       -0.0748640907603329
+      ],
+      [
+       0.9961946980917457,
+       5.250784930853463e-18,
+       0.08715574274765803
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.25
+    },
+    "rack_colour_seen": 0.96,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 15.6,
+      "brim_mm": 10.9
+     },
+     "hold_gap_mm": 7.6,
+     "grip_after_turn": {
+      "gap_mm": 15.5,
+      "brim_mm": 10.9
+     }
+    },
+    "plate_fit": {
+     "iou": 0.953,
+     "visible": 0.953
+    },
+    "rack_fit": {
+     "turn_deg": 0.45,
+     "iou": 0.955,
+     "ok": true,
+     "at_ruler_iou": 0.942
+    },
+    "plate": {
+     "center": [
+      0.1482908170284114,
+      -0.1306949295341578
+     ],
+     "R": 0.05106745244502839,
+     "iou": 0.9531825184822083,
+     "visible": 0.9527227878570557,
+     "z0": 0.0,
+     "area_px": 5628,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.3275979845329034,
+     "slot_y": 0.024688822163679958,
+     "colour": "teal",
+     "floor": 0.007713280412430151,
+     "fin_top": 0.04844578991771985,
+     "wall_top": 0.06128724009098134,
+     "top": 0.06641380163730998,
+     "slot_gap": 0.03234682106567586,
+     "near": 0.21882727551216138,
+     "far": 0.3627854517171541,
+     "width": 0.1401910816501958
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 2,
+   "lean_deg": 19.4,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.8,
+   "plate_final": [
+    0.3363,
+    0.0278,
+    0.0547
+   ],
+   "across_mm": 4.9,
+   "n_pre": 0,
+   "sim_time_s": 58.44,
+   "wall_s": 10.2
+  },
+  {
+   "seed": 3013,
+   "scene": {
+    "plate": {
+     "D": 0.10083019434004449,
+     "h": 0.014248770971981704,
+     "r_floor": 0.025117312590943595,
+     "taper": 0.6715721904013277,
+     "mass": 0.022417672146721628,
+     "friction": 0.5647675873422046
+    },
+    "plate_xy": [
+     0.10684386844121282,
+     -0.14609683390202943
+    ],
+    "row_az": 0.15367535120749204,
+    "row_dir_err": 0.016294241525415483,
+    "row_offset": -0.002169398875324391,
+    "r_near": 0.2649001807410881,
+    "n_slots": 3,
+    "pitch": 0.032664461458118174,
+    "fin_h": 0.04292178265611844,
+    "inner_w": 0.12389549342285547,
+    "wall_z": 0.06591054111582156,
+    "n_pre": 1,
+    "pre_lean": [
+     0.09482081714604709
+    ],
+    "cam_pos": [
+     0.19977121070404144,
+     -0.29928200281586387,
+     0.518319544301366
+    ],
+    "cam_target": [
+     0.1927892640385586,
+     -0.03051139820412342,
+     0.0034586485424168306
+    ],
+    "slot_centres": [
+     [
+      0.2621,
+      0.0384
+     ],
+     [
+      0.2943,
+      0.0439
+     ],
+     [
+      0.3265,
+      0.0495
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.489,
+    -0.244,
+    0.537
+   ],
+   "fovy": 54.5,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.59,
+    -0.15,
+    0.06,
+    -0.0,
+    -2.06
+   ],
+   "focal_err_pct": 6.4,
+   "slot_free": 1,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.10006072174061635,
+     "height": 0.014329762263897193,
+     "foot_diameter": 0.050193303367001674,
+     "brim": 0.016254062788888513,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.2954940501446629,
+     "slot_y": 0.04289058177883303,
+     "colour": "teal",
+     "floor": 0.007490710923684012,
+     "fin_top": 0.050699283088306506,
+     "wall_top": 0.06481567799750756,
+     "top": 0.11193474536483163,
+     "slot_gap": 0.028686114150258117,
+     "near": 0.22958573237896557,
+     "far": 0.36598645179285044,
+     "width": 0.13455641481107813
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.47,
+     "centre": [
+      0.1068,
+      -0.1461,
+      0.0071
+     ],
+     "d_along_mm": -216.9,
+     "d_across_mm": -155.6,
+     "tcp_along_mm": -205.6,
+     "tcp_z_mm": 27.8,
+     "lean": 90.0,
+     "low_mm": 14.2,
+     "gap_mm": 41.0
+    },
+    {
+     "seg": "grasp",
+     "t": 12.67,
+     "centre": [
+      0.1106,
+      -0.15,
+      0.0074
+     ],
+     "d_along_mm": -213.8,
+     "d_across_mm": -160.0,
+     "tcp_along_mm": -200.8,
+     "tcp_z_mm": 29.3,
+     "lean": 88.8,
+     "low_mm": 13.5,
+     "gap_mm": 18.7
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.67,
+     "centre": [
+      0.1414,
+      -0.1901,
+      0.2186
+     ],
+     "d_along_mm": -190.3,
+     "d_across_mm": -204.8,
+     "tcp_along_mm": -201.2,
+     "tcp_z_mm": 249.4,
+     "lean": 1.5,
+     "low_mm": 168.1,
+     "gap_mm": 18.7
+    },
+    {
+     "seg": "carry",
+     "t": 29.5,
+     "centre": [
+      0.2976,
+      0.0385,
+      0.2182
+     ],
+     "d_along_mm": 2.3,
+     "d_across_mm": -5.9,
+     "tcp_along_mm": -20.1,
+     "tcp_z_mm": 249.1,
+     "lean": 1.3,
+     "low_mm": 167.7,
+     "gap_mm": 18.7
+    },
+    {
+     "seg": "hover",
+     "t": 34.57,
+     "centre": [
+      0.3001,
+      0.0388,
+      0.115
+     ],
+     "d_along_mm": 4.9,
+     "d_across_mm": -6.0,
+     "tcp_along_mm": -14.7,
+     "tcp_z_mm": 147.7,
+     "lean": 3.8,
+     "low_mm": 65.2,
+     "gap_mm": 18.7
+    },
+    {
+     "seg": "insert",
+     "t": 40.27,
+     "centre": [
+      0.3005,
+      0.0388,
+      0.0578
+     ],
+     "d_along_mm": 5.3,
+     "d_across_mm": -6.1,
+     "tcp_along_mm": -14.3,
+     "tcp_z_mm": 90.5,
+     "lean": 3.9,
+     "low_mm": 8.0,
+     "gap_mm": 18.7
+    },
+    {
+     "seg": "release",
+     "t": 45.07,
+     "centre": [
+      0.3038,
+      0.0392,
+      0.0573
+     ],
+     "d_along_mm": 8.5,
+     "d_across_mm": -6.3,
+     "tcp_along_mm": -29.7,
+     "tcp_z_mm": 89.7,
+     "lean": 8.1,
+     "low_mm": 8.4,
+     "gap_mm": 24.1
+    },
+    {
+     "seg": "return",
+     "t": 58.9,
+     "centre": [
+      0.3038,
+      0.0392,
+      0.0573
+     ],
+     "d_along_mm": 8.5,
+     "d_across_mm": -6.2,
+     "tcp_along_mm": -315.7,
+     "tcp_z_mm": 343.1,
+     "lean": 8.1,
+     "low_mm": 8.4,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 1.3,
+   "plan_plate_from_tcp_mm": {
+    "along": 17.6,
+    "z": -35.4
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       28.0,
+       85.0,
+       67.0,
+       86.0,
+       1.0
+      ],
+      "min_hand_height_mm": 10.9,
+      "hand_over_rack_top_mm": 5.2,
+      "plate_lowest_mm": 24.6,
+      "plate_over_rack_top_mm": 53.0,
+      "carry_clearance_mm": 53,
+      "backed_out_mm": 15.0,
+      "duration_s": 29.5,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.1197186695121257,
+       -0.16624681632064048,
+       0.027829762263897193
+      ],
+      "closed_at": [
+       0.12556239060965146,
+       -0.17436167452854112,
+       0.027829762263897193
+      ],
+      "azimuth_deg": -54.2
+     },
+     "carry_clearance_mm": 53,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 16.3,
+     "ik_err_mm": null,
+     "loc": [
+      -0.03377629808141966,
+      -7.71980366455255e-18,
+      -0.020664881131948597
+     ],
+     "R_insert": [
+      [
+       0.08658533387222493,
+       -0.11422163778335254,
+       -0.9896748948115861
+      ],
+      [
+       0.00995507167886205,
+       0.9934552921304958,
+       -0.1137869899671316
+      ],
+      [
+       0.9961946980917457,
+       3.321666395108566e-18,
+       0.08715574274765803
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.55
+    },
+    "rack_colour_seen": 0.84,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 18.7,
+      "brim_mm": 16.3
+     },
+     "hold_gap_mm": 10.7,
+     "grip_after_turn": {
+      "gap_mm": 18.7,
+      "brim_mm": 16.3
+     }
+    },
+    "plate_fit": {
+     "iou": 0.957,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -1.7,
+     "iou": 0.92,
+     "ok": true,
+     "at_ruler_iou": 0.842
+    },
+    "plate": {
+     "center": [
+      0.10582446404018037,
+      -0.14695268755669044
+     ],
+     "R": 0.050030360870308176,
+     "iou": 0.9572291970252991,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 8501,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.2966363938967128,
+     "slot_y": 0.03410550530599982,
+     "colour": "teal",
+     "floor": 0.007490710923684012,
+     "fin_top": 0.050699283088306506,
+     "wall_top": 0.06481567799750756,
+     "top": 0.11193474536483163,
+     "slot_gap": 0.028686114150258117,
+     "near": 0.22958573237896557,
+     "far": 0.36598645179285044,
+     "width": 0.13455641481107813
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 1,
+   "lean_deg": 8.1,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.4,
+   "plate_final": [
+    0.3038,
+    0.0392,
+    0.0573
+   ],
+   "across_mm": -6.2,
+   "n_pre": 1,
+   "sim_time_s": 60.4,
+   "wall_s": 13.9
+  },
+  {
+   "seed": 3014,
+   "scene": {
+    "plate": {
+     "D": 0.0951764603016071,
+     "h": 0.0137277599141589,
+     "r_floor": 0.025896195527379335,
+     "taper": 0.5182760477029987,
+     "mass": 0.021146539312753197,
+     "friction": 0.7465602145511034
+    },
+    "plate_xy": [
+     0.09705925212111471,
+     -0.13446843382442836
+    ],
+    "row_az": 0.11719094263002748,
+    "row_dir_err": -0.038132491027317916,
+    "row_offset": -0.005979012574867317,
+    "r_near": 0.2693803957335845,
+    "n_slots": 3,
+    "pitch": 0.027696723659641046,
+    "fin_h": 0.04697087804576582,
+    "inner_w": 0.11583926517432279,
+    "wall_z": 0.06370567912293942,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.19979357207096538,
+     -0.30003092263178427,
+     0.517570676877596
+    ],
+    "cam_target": [
+     0.19139452320155695,
+     -0.02625034266080676,
+     -0.0020069998276310698
+    ],
+    "slot_centres": [
+     [
+      0.2682,
+      0.0256
+     ],
+     [
+      0.2958,
+      0.0277
+     ],
+     [
+      0.3235,
+      0.0299
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.37,
+    0.543,
+    0.51
+   ],
+   "fovy": 46.3,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    2.36,
+    0.04,
+    0.15,
+    -1.04,
+    0.02
+   ],
+   "focal_err_pct": -1.5,
+   "slot_free": 2,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.09339566778107837,
+     "height": 0.014169997840102451,
+     "foot_diameter": 0.05075349607025643,
+     "brim": 0.015646250354945927,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.3208962159003807,
+     "slot_y": 0.030965301830762404,
+     "colour": "teal",
+     "floor": 0.007232362770354199,
+     "fin_top": 0.05363111114032216,
+     "wall_top": 0.0626543929032523,
+     "top": 0.06690716546720425,
+     "slot_gap": 0.023718301005767457,
+     "near": 0.23874978477940437,
+     "far": 0.3563691157127243,
+     "width": 0.1273270242001082
+    }
+   },
+   "plate_trace": [],
+   "plate_err_mm": 6.9,
+   "plan_plate_from_tcp_mm": {
+    "along": 14.9,
+    "z": -34.2
+   },
+   "program": {
+    "result": "no_plan",
+    "plan": {
+     "ok": false,
+     "reason": "the hand would come down into the rack (-1 mm from its top)",
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.0,
+       "above_plate": 0.0,
+       "grasp_closed": 0.0,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       47.0,
+       93.0,
+       68.0,
+       86.0,
+       0.0
+      ],
+      "min_hand_height_mm": 10.7,
+      "hand_over_rack_top_mm": -0.7,
+      "plate_lowest_mm": 23.3,
+      "plate_over_rack_top_mm": 49.5,
+      "carry_clearance_mm": 49,
+      "backed_out_mm": 14.9,
+      "duration_s": 26.5,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.1119575891203115,
+       -0.14448054173643843,
+       0.02766999784010245
+      ],
+      "closed_at": [
+       0.11808279884114056,
+       -0.15238508510565724,
+       0.02766999784010245
+      ],
+      "azimuth_deg": -52.2
+     },
+     "carry_clearance_mm": 49,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 15.6,
+     "ik_err_mm": null,
+     "loc": [
+      -0.031051583535593247,
+      -3.5603157651434645e-18,
+      -0.020584998920051226
+     ],
+     "R_insert": [
+      [
+       0.17247575442805957,
+       -0.11600796097666052,
+       -0.9781586104127026
+      ],
+      [
+       0.020144571018453482,
+       0.993248283658239,
+       -0.11424553938095296
+      ],
+      [
+       0.984807753012208,
+       1.2531328848221193e-18,
+       0.17364817766693041
+      ]
+     ],
+     "insert_tilt_deg": 10.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": false,
+       "reason": "the hand would come down into the rack (-8 mm from its top)"
+      },
+      {
+       "tilt_deg": 7.5,
+       "ok": false,
+       "reason": "the hand would come down into the rack (-5 mm from its top)"
+      },
+      {
+       "tilt_deg": 10.0,
+       "ok": false,
+       "reason": "the hand would come down into the rack (-1 mm from its top)"
+      }
+     ]
+    },
+    "after": null,
+    "rack_colour_seen": 0.96,
+    "execution": null,
+    "plate_fit": {
+     "iou": 0.957,
+     "visible": 0.836
+    },
+    "rack_fit": {
+     "turn_deg": 1.15,
+     "iou": 0.927,
+     "ok": true,
+     "at_ruler_iou": 0.87
+    },
+    "plate": {
+     "center": [
+      0.0990630527092054,
+      -0.12784022623165547
+     ],
+     "R": 0.046697833890539185,
+     "iou": 0.957091748714447,
+     "visible": 0.835669755935669,
+     "z0": 0.0,
+     "area_px": 3307,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.3202101087889209,
+     "slot_y": 0.03739943216201824,
+     "colour": "teal",
+     "floor": 0.007232362770354199,
+     "fin_top": 0.05363111114032216,
+     "wall_top": 0.0626543929032523,
+     "top": 0.06690716546720425,
+     "slot_gap": 0.023718301005767457,
+     "near": 0.23874978477940437,
+     "far": 0.3563691157127243,
+     "width": 0.1273270242001082
+    }
+   },
+   "success": false,
+   "failure": "unreachable",
+   "slot": null,
+   "lean_deg": 90.0,
+   "yaw_deg": 90.0,
+   "bottom_mm": 5.7,
+   "plate_final": [
+    0.0971,
+    -0.1345,
+    0.0068
+   ],
+   "across_mm": -146.0,
+   "n_pre": 0,
+   "sim_time_s": 1.0,
+   "wall_s": 5.1
+  },
+  {
+   "seed": 3015,
+   "scene": {
+    "plate": {
+     "D": 0.11010996780554028,
+     "h": 0.012280724772782137,
+     "r_floor": 0.027510075159844827,
+     "taper": 0.639169824481267,
+     "mass": 0.03099403384464435,
+     "friction": 0.5617705535028625
+    },
+    "plate_xy": [
+     0.15602497926246464,
+     -0.12210910342035826
+    ],
+    "row_az": 0.14327484103224886,
+    "row_dir_err": -0.050613278538392224,
+    "row_offset": -0.00562541823525322,
+    "r_near": 0.266522309452108,
+    "n_slots": 3,
+    "pitch": 0.025294423356048125,
+    "fin_h": 0.047180463779643106,
+    "inner_w": 0.12600130874397397,
+    "wall_z": 0.06447754549538681,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.19990287428514492,
+     -0.29879594567296475,
+     0.521248642798965
+    ],
+    "cam_target": [
+     0.19152928334495836,
+     -0.031636362150466016,
+     -0.0027371534153939952
+    ],
+    "slot_centres": [
+     [
+      0.2646,
+      0.0325
+     ],
+     [
+      0.2898,
+      0.0348
+     ],
+     [
+      0.315,
+      0.0372
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.081,
+    0.43,
+    0.534
+   ],
+   "fovy": 46.2,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    1.87,
+    -0.24,
+    0.53,
+    1.45,
+    -2.94
+   ],
+   "focal_err_pct": -3.8,
+   "slot_free": 2,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.11180582134464144,
+     "height": 0.011709425880668122,
+     "foot_diameter": 0.05617268981347996,
+     "brim": 0.020296641699048146,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.31563678100964576,
+     "slot_y": 0.036250855126119315,
+     "colour": "teal",
+     "floor": 0.009560495656044088,
+     "fin_top": 0.054644798945282666,
+     "wall_top": 0.06397609856045179,
+     "top": 0.06722638939271426,
+     "slot_gap": 0.02269405931480907,
+     "near": 0.23637726248520732,
+     "far": 0.346892087038172,
+     "width": 0.1339440583680828
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.7,
+     "centre": [
+      0.156,
+      -0.1221,
+      0.0061
+     ],
+     "d_along_mm": -173.0,
+     "d_across_mm": -143.9,
+     "tcp_along_mm": -153.3,
+     "tcp_z_mm": 25.6,
+     "lean": 90.0,
+     "low_mm": 12.2,
+     "gap_mm": 45.1
+    },
+    {
+     "seg": "grasp",
+     "t": 12.9,
+     "centre": [
+      0.159,
+      -0.1238,
+      0.0068
+     ],
+     "d_along_mm": -170.2,
+     "d_across_mm": -145.9,
+     "tcp_along_mm": -148.6,
+     "tcp_z_mm": 27.6,
+     "lean": 87.9,
+     "low_mm": 10.9,
+     "gap_mm": 22.7
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.9,
+     "centre": [
+      0.2049,
+      -0.1556,
+      0.1858
+     ],
+     "d_along_mm": -127.4,
+     "d_across_mm": -181.8,
+     "tcp_along_mm": -144.8,
+     "tcp_z_mm": 216.8,
+     "lean": 3.3,
+     "low_mm": 130.5,
+     "gap_mm": 22.6
+    },
+    {
+     "seg": "carry",
+     "t": 28.0,
+     "centre": [
+      0.3183,
+      0.0431,
+      0.1846
+     ],
+     "d_along_mm": 3.8,
+     "d_across_mm": 5.6,
+     "tcp_along_mm": -18.6,
+     "tcp_z_mm": 215.7,
+     "lean": 3.7,
+     "low_mm": 129.3,
+     "gap_mm": 22.5
+    },
+    {
+     "seg": "hover",
+     "t": 32.0,
+     "centre": [
+      0.3215,
+      0.0435,
+      0.1251
+     ],
+     "d_along_mm": 7.1,
+     "d_across_mm": 5.7,
+     "tcp_along_mm": -12.6,
+     "tcp_z_mm": 158.0,
+     "lean": 1.1,
+     "low_mm": 70.2,
+     "gap_mm": 22.5
+    },
+    {
+     "seg": "insert",
+     "t": 37.9,
+     "centre": [
+      0.3222,
+      0.0436,
+      0.0833
+     ],
+     "d_along_mm": 7.8,
+     "d_across_mm": 5.7,
+     "tcp_along_mm": -10.3,
+     "tcp_z_mm": 115.1,
+     "lean": 3.9,
+     "low_mm": 28.8,
+     "gap_mm": 22.5
+    },
+    {
+     "seg": "release",
+     "t": 42.7,
+     "centre": [
+      0.311,
+      0.042,
+      0.0627
+     ],
+     "d_along_mm": -3.5,
+     "d_across_mm": 5.2,
+     "tcp_along_mm": -30.0,
+     "tcp_z_mm": 87.8,
+     "lean": 0.7,
+     "low_mm": 7.6,
+     "gap_mm": 29.6
+    },
+    {
+     "seg": "return",
+     "t": 55.7,
+     "centre": [
+      0.3204,
+      0.0437,
+      0.0614
+     ],
+     "d_along_mm": 6.0,
+     "d_across_mm": 6.0,
+     "tcp_along_mm": -335.3,
+     "tcp_z_mm": 343.1,
+     "lean": 9.9,
+     "low_mm": 8.2,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 8.0,
+   "plan_plate_from_tcp_mm": {
+    "along": 16.1,
+    "z": -37.2
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       19.0,
+       87.0,
+       78.0,
+       86.0,
+       2.0
+      ],
+      "min_hand_height_mm": 8.3,
+      "hand_over_rack_top_mm": 6.1,
+      "plate_lowest_mm": 24.6,
+      "plate_over_rack_top_mm": 59.2,
+      "carry_clearance_mm": 59,
+      "backed_out_mm": 14.9,
+      "duration_s": 27.9,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.18293958072007474,
+       -0.13196115578574802,
+       0.025209425880668122
+      ],
+      "closed_at": [
+       0.19104977784466604,
+       -0.13781134403915246,
+       0.025209425880668122
+      ],
+      "azimuth_deg": -35.8
+     },
+     "carry_clearance_mm": 59,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 20.3,
+     "ik_err_mm": null,
+     "loc": [
+      -0.03560626897327258,
+      -3.742653696625947e-18,
+      -0.01935471294033406
+     ],
+     "R_insert": [
+      [
+       0.08603417874066317,
+       -0.159910628839123,
+       -0.9833751628308984
+      ],
+      [
+       0.013937129629718827,
+       0.9871314961970752,
+       -0.1593021206180513
+      ],
+      [
+       0.9961946980917455,
+       -6.958768035697167e-18,
+       0.08715574274765814
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.67
+    },
+    "rack_colour_seen": 0.55,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 22.7,
+      "brim_mm": 20.3
+     },
+     "hold_gap_mm": 14.7,
+     "grip_after_turn": {
+      "gap_mm": 22.6,
+      "brim_mm": 20.3
+     }
+    },
+    "plate_fit": {
+     "iou": 0.96,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": 2.65,
+     "iou": 0.866,
+     "ok": true,
+     "at_ruler_iou": 0.771
+    },
+    "plate": {
+     "center": [
+      0.16217239182022014,
+      -0.11698100638965263
+     ],
+     "R": 0.05590291067232072,
+     "iou": 0.9596219062805176,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 8469,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.31362319114749865,
+     "slot_y": 0.050805472126194295,
+     "colour": "teal",
+     "floor": 0.009560495656044088,
+     "fin_top": 0.054644798945282666,
+     "wall_top": 0.06397609856045179,
+     "top": 0.06722638939271426,
+     "slot_gap": 0.02269405931480907,
+     "near": 0.23637726248520732,
+     "far": 0.346892087038172,
+     "width": 0.1339440583680828
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 2,
+   "lean_deg": 9.9,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.2,
+   "plate_final": [
+    0.3204,
+    0.0437,
+    0.0614
+   ],
+   "across_mm": 6.0,
+   "n_pre": 0,
+   "sim_time_s": 57.2,
+   "wall_s": 9.6
+  },
+  {
+   "seed": 3016,
+   "scene": {
+    "plate": {
+     "D": 0.10833175738547918,
+     "h": 0.01582954046456017,
+     "r_floor": 0.03125428182320845,
+     "taper": 0.5328758698308795,
+     "mass": 0.015806577007425847,
+     "friction": 0.4823503062609493
+    },
+    "plate_xy": [
+     0.14988279787996303,
+     -0.12332166605426724
+    ],
+    "row_az": 0.24179835970482097,
+    "row_dir_err": 0.04173859097109292,
+    "row_offset": 0.0029874095405578536,
+    "r_near": 0.2600224212272139,
+    "n_slots": 4,
+    "pitch": 0.03107661307721251,
+    "fin_h": 0.04070742946941511,
+    "inner_w": 0.1373046245567358,
+    "wall_z": 0.05825669237033922,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.20101506340749054,
+     -0.2996515650982656,
+     0.522577891677164
+    ],
+    "cam_target": [
+     0.19069640038801147,
+     -0.028423974976976938,
+     -0.001475037325229451
+    ],
+    "slot_centres": [
+     [
+      0.2517,
+      0.0652
+     ],
+     [
+      0.2816,
+      0.0739
+     ],
+     [
+      0.3114,
+      0.0826
+     ],
+     [
+      0.3413,
+      0.0912
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.353,
+    -0.315,
+    0.473
+   ],
+   "fovy": 56.2,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    1.74,
+    0.06,
+    -0.13,
+    1.16,
+    2.2
+   ],
+   "focal_err_pct": -1.8,
+   "slot_free": 3,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.1084680192368217,
+     "height": 0.015772857032289953,
+     "foot_diameter": 0.06126689923553803,
+     "brim": 0.014155135543712357,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.3408908398929345,
+     "slot_y": 0.09039866149681557,
+     "colour": "teal",
+     "floor": 0.00854182796429833,
+     "fin_top": 0.04824175169004811,
+     "wall_top": 0.060049961445296535,
+     "top": 0.05939595624322066,
+     "slot_gap": 0.028161692266409754,
+     "near": 0.22453576582162407,
+     "far": 0.38623038344121724,
+     "width": 0.14926207957953008
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.57,
+     "centre": [
+      0.1499,
+      -0.1233,
+      0.0079
+     ],
+     "d_along_mm": -243.8,
+     "d_across_mm": -152.5,
+     "tcp_along_mm": -227.7,
+     "tcp_z_mm": 29.2,
+     "lean": 90.0,
+     "low_mm": 15.8,
+     "gap_mm": 38.9
+    },
+    {
+     "seg": "grasp",
+     "t": 12.77,
+     "centre": [
+      0.152,
+      -0.1258,
+      0.008
+     ],
+     "d_along_mm": -242.5,
+     "d_across_mm": -155.5,
+     "tcp_along_mm": -221.7,
+     "tcp_z_mm": 30.0,
+     "lean": 89.2,
+     "low_mm": 15.1,
+     "gap_mm": 17.9
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.77,
+     "centre": [
+      0.1956,
+      -0.1637,
+      0.181
+     ],
+     "d_along_mm": -211.2,
+     "d_across_mm": -204.0,
+     "tcp_along_mm": -224.3,
+     "tcp_z_mm": 215.9,
+     "lean": 4.2,
+     "low_mm": 126.5,
+     "gap_mm": 17.8
+    },
+    {
+     "seg": "carry",
+     "t": 31.07,
+     "centre": [
+      0.3446,
+      0.0903,
+      0.1802
+     ],
+     "d_along_mm": 3.0,
+     "d_across_mm": -1.8,
+     "tcp_along_mm": -21.8,
+     "tcp_z_mm": 215.1,
+     "lean": 3.9,
+     "low_mm": 125.6,
+     "gap_mm": 17.8
+    },
+    {
+     "seg": "hover",
+     "t": 35.07,
+     "centre": [
+      0.3482,
+      0.0913,
+      0.1237
+     ],
+     "d_along_mm": 6.7,
+     "d_across_mm": -1.9,
+     "tcp_along_mm": -14.9,
+     "tcp_z_mm": 160.7,
+     "lean": 1.2,
+     "low_mm": 69.8,
+     "gap_mm": 17.8
+    },
+    {
+     "seg": "insert",
+     "t": 40.64,
+     "centre": [
+      0.3478,
+      0.0911,
+      0.0672
+     ],
+     "d_along_mm": 6.3,
+     "d_across_mm": -2.0,
+     "tcp_along_mm": -15.0,
+     "tcp_z_mm": 104.3,
+     "lean": 1.6,
+     "low_mm": 13.4,
+     "gap_mm": 17.8
+    },
+    {
+     "seg": "release",
+     "t": 45.44,
+     "centre": [
+      0.3499,
+      0.0924,
+      0.0584
+     ],
+     "d_along_mm": 8.6,
+     "d_across_mm": -1.4,
+     "tcp_along_mm": -30.0,
+     "tcp_z_mm": 104.7,
+     "lean": 16.2,
+     "low_mm": 8.6,
+     "gap_mm": 22.0
+    },
+    {
+     "seg": "return",
+     "t": 58.87,
+     "centre": [
+      0.3499,
+      0.0924,
+      0.0584
+     ],
+     "d_along_mm": 8.6,
+     "d_across_mm": -1.4,
+     "tcp_along_mm": -370.8,
+     "tcp_z_mm": 343.0,
+     "lean": 16.2,
+     "low_mm": 8.6,
+     "gap_mm": 17.2
+    }
+   ],
+   "plate_err_mm": 7.4,
+   "plan_plate_from_tcp_mm": {
+    "along": 17.8,
+    "z": -41.8
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       21.0,
+       83.0,
+       70.0,
+       86.0,
+       1.0
+      ],
+      "min_hand_height_mm": 12.3,
+      "hand_over_rack_top_mm": 24.0,
+      "plate_lowest_mm": 23.6,
+      "plate_over_rack_top_mm": 57.5,
+      "carry_clearance_mm": 57,
+      "backed_out_mm": 15.0,
+      "duration_s": 29.5,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.16542999631955038,
+       -0.1453405262737228,
+       0.029272857032289955
+      ],
+      "closed_at": [
+       0.17294248626343417,
+       -0.1519407152742776,
+       0.029272857032289955
+      ],
+      "azimuth_deg": -41.3
+     },
+     "carry_clearance_mm": 57,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 14.2,
+     "ik_err_mm": null,
+     "loc": [
+      -0.040078874074698484,
+      5.0227734834538834e-18,
+      -0.02138642851614498
+     ],
+     "R_insert": [
+      [
+       0.08485227815775807,
+       -0.22838580706166217,
+       -0.9698659773516296
+      ],
+      [
+       0.01990513464748253,
+       0.9735707078239326,
+       -0.2275167301142322
+      ],
+      [
+       0.9961946980917455,
+       -3.4563285681806393e-18,
+       0.08715574274765814
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.44
+    },
+    "rack_colour_seen": 0.79,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 17.9,
+      "brim_mm": 14.2
+     },
+     "hold_gap_mm": 9.9,
+     "grip_after_turn": {
+      "gap_mm": 17.8,
+      "brim_mm": 14.2
+     }
+    },
+    "plate_fit": {
+     "iou": 0.985,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -1.65,
+     "iou": 0.91,
+     "ok": true,
+     "at_ruler_iou": 0.847
+    },
+    "plate": {
+     "center": [
+      0.14283327241859844,
+      -0.12548790089203293
+     ],
+     "R": 0.05423400961841085,
+     "iou": 0.9845660328865051,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 13216,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.3433524304615462,
+     "slot_y": 0.08054558472986115,
+     "colour": "teal",
+     "floor": 0.00854182796429833,
+     "fin_top": 0.04824175169004811,
+     "wall_top": 0.060049961445296535,
+     "top": 0.05939595624322066,
+     "slot_gap": 0.028161692266409754,
+     "near": 0.22453576582162407,
+     "far": 0.38623038344121724,
+     "width": 0.14926207957953008
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 3,
+   "lean_deg": 16.2,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.6,
+   "plate_final": [
+    0.3499,
+    0.0924,
+    0.0584
+   ],
+   "across_mm": -1.4,
+   "n_pre": 0,
+   "sim_time_s": 60.37,
+   "wall_s": 10.5
+  },
+  {
+   "seed": 3017,
+   "scene": {
+    "plate": {
+     "D": 0.11938918880349028,
+     "h": 0.01445415804100688,
+     "r_floor": 0.033869607152018824,
+     "taper": 0.5689311696197289,
+     "mass": 0.026984245964568547,
+     "friction": 0.6964486336141564
+    },
+    "plate_xy": [
+     0.1169163034703363,
+     -0.14787180148538942
+    ],
+    "row_az": 0.1753909854440088,
+    "row_dir_err": 0.009961925283318997,
+    "row_offset": -0.000445801832780369,
+    "r_near": 0.2496317666804188,
+    "n_slots": 3,
+    "pitch": 0.028610788427492387,
+    "fin_h": 0.04157466155485103,
+    "inner_w": 0.13667300360222925,
+    "wall_z": 0.05850432248379488,
+    "n_pre": 0,
+    "pre_lean": [],
+    "cam_pos": [
+     0.20197596970939466,
+     -0.2970251847895522,
+     0.5218208197035997
+    ],
+    "cam_target": [
+     0.18742553735316364,
+     -0.027219018040613795,
+     0.0017676596252161388
+    ],
+    "slot_centres": [
+     [
+      0.2459,
+      0.0431
+     ],
+     [
+      0.274,
+      0.0484
+     ],
+     [
+      0.3021,
+      0.0537
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.525,
+    0.085,
+    0.363
+   ],
+   "fovy": 50.4,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.62,
+    0.45,
+    0.39,
+    -0.01,
+    0.12
+   ],
+   "focal_err_pct": -5.3,
+   "slot_free": 2,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.11886170384280488,
+     "height": 0.015034492061952547,
+     "foot_diameter": 0.06761530048376702,
+     "brim": 0.01709812616269428,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.3048572350719712,
+     "slot_y": 0.05437797968156171,
+     "colour": "teal",
+     "floor": 0.006698794742457078,
+     "fin_top": 0.04978009058507441,
+     "wall_top": 0.056979431512490124,
+     "top": 0.06163410130700347,
+     "slot_gap": 0.026023761048272427,
+     "near": 0.21783382086725142,
+     "far": 0.3376990638564245,
+     "width": 0.1441549906496341
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 7.6,
+     "centre": [
+      0.1169,
+      -0.1479,
+      0.0072
+     ],
+     "d_along_mm": -219.2,
+     "d_across_mm": -164.0,
+     "tcp_along_mm": -201.6,
+     "tcp_z_mm": 29.0,
+     "lean": 90.0,
+     "low_mm": 14.4,
+     "gap_mm": 41.9
+    },
+    {
+     "seg": "grasp",
+     "t": 10.8,
+     "centre": [
+      0.1222,
+      -0.1517,
+      0.0075
+     ],
+     "d_along_mm": -214.7,
+     "d_across_mm": -168.7,
+     "tcp_along_mm": -196.4,
+     "tcp_z_mm": 29.6,
+     "lean": 89.2,
+     "low_mm": 13.9,
+     "gap_mm": 20.5
+    },
+    {
+     "seg": "turn_up",
+     "t": 16.8,
+     "centre": [
+      0.1605,
+      -0.1988,
+      0.1886
+     ],
+     "d_along_mm": -185.8,
+     "d_across_mm": -222.1,
+     "tcp_along_mm": -196.6,
+     "tcp_z_mm": 226.7,
+     "lean": 1.6,
+     "low_mm": 128.8,
+     "gap_mm": 20.5
+    },
+    {
+     "seg": "carry",
+     "t": 27.93,
+     "centre": [
+      0.3058,
+      0.0536,
+      0.1882
+     ],
+     "d_along_mm": 3.6,
+     "d_across_mm": -0.7,
+     "tcp_along_mm": -19.0,
+     "tcp_z_mm": 226.4,
+     "lean": 1.3,
+     "low_mm": 128.4,
+     "gap_mm": 20.5
+    },
+    {
+     "seg": "hover",
+     "t": 31.93,
+     "centre": [
+      0.3093,
+      0.0542,
+      0.127
+     ],
+     "d_along_mm": 7.2,
+     "d_across_mm": -0.8,
+     "tcp_along_mm": -12.1,
+     "tcp_z_mm": 166.9,
+     "lean": 3.7,
+     "low_mm": 67.9,
+     "gap_mm": 20.5
+    },
+    {
+     "seg": "insert",
+     "t": 37.77,
+     "centre": [
+      0.3085,
+      0.0545,
+      0.067
+     ],
+     "d_along_mm": 6.4,
+     "d_across_mm": -0.4,
+     "tcp_along_mm": -12.1,
+     "tcp_z_mm": 106.8,
+     "lean": 4.3,
+     "low_mm": 8.0,
+     "gap_mm": 20.6
+    },
+    {
+     "seg": "release",
+     "t": 42.57,
+     "centre": [
+      0.3098,
+      0.0519,
+      0.0669
+     ],
+     "d_along_mm": 7.2,
+     "d_across_mm": -3.2,
+     "tcp_along_mm": -27.5,
+     "tcp_z_mm": 105.7,
+     "lean": 5.3,
+     "low_mm": 8.1,
+     "gap_mm": 25.1
+    },
+    {
+     "seg": "return",
+     "t": 53.24,
+     "centre": [
+      0.3098,
+      0.0517,
+      0.0669
+     ],
+     "d_along_mm": 7.2,
+     "d_across_mm": -3.3,
+     "tcp_along_mm": -205.9,
+     "tcp_z_mm": 18.8,
+     "lean": 5.3,
+     "low_mm": 8.1,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 4.8,
+   "plan_plate_from_tcp_mm": {
+    "along": 17.2,
+    "z": -44.0
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       36.0,
+       86.0,
+       77.0,
+       86.0,
+       0.0
+      ],
+      "min_hand_height_mm": 11.6,
+      "hand_over_rack_top_mm": 22.5,
+      "plate_lowest_mm": 24.4,
+      "plate_over_rack_top_mm": 63.0,
+      "carry_clearance_mm": 63,
+      "backed_out_mm": 14.9,
+      "duration_s": 26.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.1423274946938924,
+       -0.1723543587728419,
+       0.02853449206195255
+      ],
+      "closed_at": [
+       0.14869492117732383,
+       -0.180065122676509,
+       0.02853449206195255
+      ],
+      "azimuth_deg": -50.5
+     },
+     "carry_clearance_mm": 63,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 17.1,
+     "ik_err_mm": null,
+     "loc": [
+      -0.04233272575870816,
+      2.4883455610358363e-18,
+      -0.021017246030976273
+     ],
+     "R_insert": [
+      [
+       0.08566465382317842,
+       -0.18418457764588397,
+       -0.9791514736968752
+      ],
+      [
+       0.016052743667390693,
+       0.9828916732567263,
+       -0.18348369972109707
+      ],
+      [
+       0.9961946980917455,
+       7.913836306602854e-18,
+       0.08715574274765803
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 1.0
+    },
+    "rack_colour_seen": 0.95,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 20.5,
+      "brim_mm": 17.1
+     },
+     "hold_gap_mm": 12.5,
+     "grip_after_turn": {
+      "gap_mm": 20.5,
+      "brim_mm": 17.1
+     }
+    },
+    "plate_fit": {
+     "iou": 0.919,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": 0.5,
+     "iou": 0.972,
+     "ok": true,
+     "at_ruler_iou": 0.943
+    },
+    "plate": {
+     "center": [
+      0.12173986926613993,
+      -0.1474233573041004
+     ],
+     "R": 0.05943085192140244,
+     "iou": 0.9188680648803711,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 13662,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.3043710956725734,
+     "slot_y": 0.05703625661851056,
+     "colour": "teal",
+     "floor": 0.006698794742457078,
+     "fin_top": 0.04978009058507441,
+     "wall_top": 0.056979431512490124,
+     "top": 0.06163410130700347,
+     "slot_gap": 0.026023761048272427,
+     "near": 0.21783382086725142,
+     "far": 0.3376990638564245,
+     "width": 0.1441549906496341
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 2,
+   "lean_deg": 5.3,
+   "yaw_deg": 0.0,
+   "bottom_mm": 0.1,
+   "plate_final": [
+    0.3098,
+    0.0517,
+    0.0669
+   ],
+   "across_mm": -3.3,
+   "n_pre": 0,
+   "sim_time_s": 54.74,
+   "wall_s": 7.1
+  },
+  {
+   "seed": 3018,
+   "scene": {
+    "plate": {
+     "D": 0.11297125012262636,
+     "h": 0.012472099385877247,
+     "r_floor": 0.02983015567696458,
+     "taper": 0.5997945043390778,
+     "mass": 0.03291408304931072,
+     "friction": 0.7166946794567984
+    },
+    "plate_xy": [
+     0.11417521312858162,
+     -0.12923723817496424
+    ],
+    "row_az": 0.2772351704600833,
+    "row_dir_err": 0.0421202819330434,
+    "row_offset": 0.004233213839530736,
+    "r_near": 0.25790141846302395,
+    "n_slots": 3,
+    "pitch": 0.030224901513768655,
+    "fin_h": 0.048178755645910204,
+    "inner_w": 0.13776250339450974,
+    "wall_z": 0.06632073528145567,
+    "n_pre": 2,
+    "pre_lean": [
+     0.07733895027627535,
+     0.055998387322198334
+    ],
+    "cam_pos": [
+     0.1990869002065347,
+     -0.3021651286770689,
+     0.5171296687417907
+    ],
+    "cam_target": [
+     0.18991498310322497,
+     -0.028580845176438056,
+     -0.00030084274961107504
+    ],
+    "slot_centres": [
+     [
+      0.2469,
+      0.0747
+     ],
+     [
+      0.2756,
+      0.0841
+     ],
+     [
+      0.3043,
+      0.0936
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.492,
+    0.423,
+    0.448
+   ],
+   "fovy": 50.3,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    1.94,
+    0.16,
+    -0.32,
+    -0.8,
+    0.31
+   ],
+   "focal_err_pct": 6.1,
+   "slot_free": 0,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.11228683909280099,
+     "height": 0.011215074093012502,
+     "foot_diameter": 0.06056597344613582,
+     "brim": 0.01876603614918069,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.2464833222442084,
+     "slot_y": 0.0741659584676247,
+     "colour": "teal",
+     "floor": 0.008482806023904858,
+     "fin_top": 0.056801981167998276,
+     "wall_top": 0.06629633621995729,
+     "top": 0.12022313372979343,
+     "slot_gap": 0.027076656591263338,
+     "near": 0.2242656131199521,
+     "far": 0.3537153317366183,
+     "width": 0.14886802509651142
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.4,
+     "centre": [
+      0.1142,
+      -0.1292,
+      0.0062
+     ],
+     "d_along_mm": -190.0,
+     "d_across_mm": -151.9,
+     "tcp_along_mm": -176.5,
+     "tcp_z_mm": 24.7,
+     "lean": 90.0,
+     "low_mm": 12.4,
+     "gap_mm": 43.6
+    },
+    {
+     "seg": "grasp",
+     "t": 12.6,
+     "centre": [
+      0.1178,
+      -0.131,
+      0.0068
+     ],
+     "d_along_mm": -187.2,
+     "d_across_mm": -154.7,
+     "tcp_along_mm": -173.5,
+     "tcp_z_mm": 26.6,
+     "lean": 88.2,
+     "low_mm": 11.2,
+     "gap_mm": 22.8
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.6,
+     "centre": [
+      0.1579,
+      -0.1737,
+      0.2404
+     ],
+     "d_along_mm": -162.4,
+     "d_across_mm": -207.8,
+     "tcp_along_mm": -171.9,
+     "tcp_z_mm": 272.8,
+     "lean": 6.1,
+     "low_mm": 183.6,
+     "gap_mm": 22.1
+    },
+    {
+     "seg": "carry",
+     "t": 28.0,
+     "centre": [
+      0.2518,
+      0.0772,
+      0.2398
+     ],
+     "d_along_mm": 5.4,
+     "d_across_mm": 0.8,
+     "tcp_along_mm": -19.6,
+     "tcp_z_mm": 272.1,
+     "lean": 7.3,
+     "low_mm": 182.9,
+     "gap_mm": 22.0
+    },
+    {
+     "seg": "hover",
+     "t": 33.37,
+     "centre": [
+      0.2557,
+      0.0785,
+      0.1294
+     ],
+     "d_along_mm": 9.5,
+     "d_across_mm": 0.9,
+     "tcp_along_mm": -13.6,
+     "tcp_z_mm": 163.7,
+     "lean": 3.3,
+     "low_mm": 72.6,
+     "gap_mm": 22.0
+    },
+    {
+     "seg": "insert",
+     "t": 39.47,
+     "centre": [
+      0.2581,
+      0.0791,
+      0.0883
+     ],
+     "d_along_mm": 12.0,
+     "d_across_mm": 0.7,
+     "tcp_along_mm": -7.7,
+     "tcp_z_mm": 121.0,
+     "lean": 0.9,
+     "low_mm": 31.9,
+     "gap_mm": 22.3
+    },
+    {
+     "seg": "release",
+     "t": 44.27,
+     "centre": [
+      0.254,
+      0.0778,
+      0.0877
+     ],
+     "d_along_mm": 7.7,
+     "d_across_mm": 0.8,
+     "tcp_along_mm": -21.1,
+     "tcp_z_mm": 110.8,
+     "lean": 6.8,
+     "low_mm": 30.9,
+     "gap_mm": 30.0
+    },
+    {
+     "seg": "return",
+     "t": 57.4,
+     "centre": [
+      0.2379,
+      0.0728,
+      0.0642
+     ],
+     "d_along_mm": -9.1,
+     "d_across_mm": 1.0,
+     "tcp_along_mm": -275.1,
+     "tcp_z_mm": 343.1,
+     "lean": 13.2,
+     "low_mm": 7.8,
+     "gap_mm": 17.2
+    }
+   ],
+   "plate_err_mm": 8.9,
+   "plan_plate_from_tcp_mm": {
+    "along": 15.8,
+    "z": -38.9
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       26.0,
+       87.0,
+       65.0,
+       86.0,
+       0.0
+      ],
+      "min_hand_height_mm": 7.8,
+      "hand_over_rack_top_mm": 16.0,
+      "plate_lowest_mm": 25.7,
+      "plate_over_rack_top_mm": 59.5,
+      "carry_clearance_mm": 60,
+      "backed_out_mm": 14.9,
+      "duration_s": 28.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.14061195043152552,
+       -0.1437988131455768,
+       0.024715074093012504
+      ],
+      "closed_at": [
+       0.14760334704211026,
+       -0.15094866443308652,
+       0.024715074093012504
+      ],
+      "azimuth_deg": -45.6
+     },
+     "carry_clearance_mm": 60,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 18.8,
+     "ik_err_mm": null,
+     "loc": [
+      -0.037377383397219806,
+      3.478646029568376e-18,
+      -0.01910753704650625
+     ],
+     "R_insert": [
+      [
+       0.08235953851377059,
+       -0.327157780364443,
+       -0.9413738328436847
+      ],
+      [
+       0.028513679343338243,
+       0.9449697279527058,
+       -0.32591284623852185
+      ],
+      [
+       0.9961946980917455,
+       2.152549372412466e-17,
+       0.08715574274765825
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.77
+    },
+    "rack_colour_seen": 0.6,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 22.9,
+      "brim_mm": 18.8
+     },
+     "hold_gap_mm": 14.9,
+     "grip_after_turn": {
+      "gap_mm": 22.1,
+      "brim_mm": 18.8
+     }
+    },
+    "plate_fit": {
+     "iou": 0.973,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": 2.35,
+     "iou": 0.954,
+     "ok": true,
+     "at_ruler_iou": 0.81
+    },
+    "plate": {
+     "center": [
+      0.12147133588252537,
+      -0.12422439115245092
+     ],
+     "R": 0.056143419546400494,
+     "iou": 0.9731694459915161,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 5670,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.24323494647445523,
+     "slot_y": 0.08421032213174717,
+     "colour": "teal",
+     "floor": 0.008482806023904858,
+     "fin_top": 0.056801981167998276,
+     "wall_top": 0.06629633621995729,
+     "top": 0.12022313372979343,
+     "slot_gap": 0.027076656591263338,
+     "near": 0.2242656131199521,
+     "far": 0.3537153317366183,
+     "width": 0.14886802509651142
+    }
+   },
+   "success": true,
+   "failure": null,
+   "slot": 0,
+   "lean_deg": 13.2,
+   "yaw_deg": 0.0,
+   "bottom_mm": -0.2,
+   "plate_final": [
+    0.2379,
+    0.0728,
+    0.0642
+   ],
+   "across_mm": 1.0,
+   "n_pre": 2,
+   "sim_time_s": 58.9,
+   "wall_s": 9.8
+  },
+  {
+   "seed": 3019,
+   "scene": {
+    "plate": {
+     "D": 0.11195062697067801,
+     "h": 0.012977984791916765,
+     "r_floor": 0.032390255248945586,
+     "taper": 0.5740551700494432,
+     "mass": 0.023302305850148523,
+     "friction": 0.5079750993243975
+    },
+    "plate_xy": [
+     0.10220834566027749,
+     -0.1434845373884216
+    ],
+    "row_az": 0.16273624774915627,
+    "row_dir_err": -0.026472189104358036,
+    "row_offset": -0.0024865327053443286,
+    "r_near": 0.25788124131091283,
+    "n_slots": 3,
+    "pitch": 0.028744828067933794,
+    "fin_h": 0.04070973250830517,
+    "inner_w": 0.13637227925925707,
+    "wall_z": 0.05889463400548791,
+    "n_pre": 1,
+    "pre_lean": [
+     0.06883921267558843
+    ],
+    "cam_pos": [
+     0.19865402902315799,
+     -0.3001014390064103,
+     0.5211342989957942
+    ],
+    "cam_target": [
+     0.19051423305014803,
+     -0.02590500512668808,
+     0.005027750380635705
+    ],
+    "slot_centres": [
+     [
+      0.2549,
+      0.0393
+     ],
+     [
+      0.2834,
+      0.0432
+     ],
+     [
+      0.3118,
+      0.0471
+     ]
+    ]
+   },
+   "cam_pos": [
+    0.629,
+    0.217,
+    0.439
+   ],
+   "fovy": 57.7,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    5.72,
+    -0.04,
+    -0.07,
+    1.73,
+    4.58
+   ],
+   "focal_err_pct": -14.8,
+   "slot_free": 1,
+   "specs": {
+    "plate": {
+     "colour": "magenta",
+     "diameter": 0.11252353245656313,
+     "height": 0.011948967865733425,
+     "foot_diameter": 0.07059925203585056,
+     "brim": 0.01592696402146047,
+     "hook": 0.003,
+     "name": "plate"
+    },
+    "rack": {
+     "slot_x": 0.2842808111984957,
+     "slot_y": 0.045040370704239704,
+     "colour": "teal",
+     "floor": 0.00840331302220992,
+     "fin_top": 0.04841283721150869,
+     "wall_top": 0.05826677324107118,
+     "top": 0.11984221976384477,
+     "slot_gap": 0.02391743766769457,
+     "near": 0.22177734780772249,
+     "far": 0.3501138149789627,
+     "width": 0.1450372602922586
+    }
+   },
+   "plate_trace": [
+    {
+     "seg": "approach",
+     "t": 9.5,
+     "centre": [
+      0.1022,
+      -0.1435,
+      0.0065
+     ],
+     "d_along_mm": -204.8,
+     "d_across_mm": -160.4,
+     "tcp_along_mm": -192.2,
+     "tcp_z_mm": 25.7,
+     "lean": 90.0,
+     "low_mm": 12.9,
+     "gap_mm": 40.7
+    },
+    {
+     "seg": "grasp",
+     "t": 12.7,
+     "centre": [
+      0.1042,
+      -0.1479,
+      0.0073
+     ],
+     "d_along_mm": -203.5,
+     "d_across_mm": -165.0,
+     "tcp_along_mm": -184.8,
+     "tcp_z_mm": 28.3,
+     "lean": 87.6,
+     "low_mm": 11.5,
+     "gap_mm": 19.7
+    },
+    {
+     "seg": "turn_up",
+     "t": 18.7,
+     "centre": [
+      0.1379,
+      -0.1997,
+      0.2374
+     ],
+     "d_along_mm": -177.1,
+     "d_across_mm": -221.0,
+     "tcp_along_mm": -185.8,
+     "tcp_z_mm": 272.7,
+     "lean": 5.8,
+     "low_mm": 181.1,
+     "gap_mm": 19.4
+    },
+    {
+     "seg": "carry",
+     "t": 29.33,
+     "centre": [
+      0.2917,
+      0.0414,
+      0.2371
+     ],
+     "d_along_mm": 8.0,
+     "d_across_mm": -2.9,
+     "tcp_along_mm": -18.7,
+     "tcp_z_mm": 272.1,
+     "lean": 8.0,
+     "low_mm": 180.8,
+     "gap_mm": 19.3
+    },
+    {
+     "seg": "hover",
+     "t": 35.0,
+     "centre": [
+      0.3055,
+      0.0466,
+      0.0638
+     ],
+     "d_along_mm": 22.4,
+     "d_across_mm": 0.3,
+     "tcp_along_mm": -12.4,
+     "tcp_z_mm": 155.5,
+     "lean": 0.0,
+     "low_mm": 7.9,
+     "gap_mm": 11.8
+    },
+    {
+     "seg": "insert",
+     "t": 40.6,
+     "centre": [
+      0.3055,
+      0.0466,
+      0.0638
+     ],
+     "d_along_mm": 22.4,
+     "d_across_mm": 0.3,
+     "tcp_along_mm": -12.3,
+     "tcp_z_mm": 98.9,
+     "lean": 0.0,
+     "low_mm": 7.9,
+     "gap_mm": 11.8
+    },
+    {
+     "seg": "release",
+     "t": 45.4,
+     "centre": [
+      0.3055,
+      0.0465,
+      0.0638
+     ],
+     "d_along_mm": 22.4,
+     "d_across_mm": 0.3,
+     "tcp_along_mm": -27.4,
+     "tcp_z_mm": 98.7,
+     "lean": 0.0,
+     "low_mm": 7.9,
+     "gap_mm": 23.8
+    },
+    {
+     "seg": "return",
+     "t": 58.97,
+     "centre": [
+      0.3055,
+      0.0465,
+      0.0638
+     ],
+     "d_along_mm": 22.4,
+     "d_across_mm": 0.3,
+     "tcp_along_mm": -304.9,
+     "tcp_z_mm": 343.1,
+     "lean": 0.0,
+     "low_mm": 7.9,
+     "gap_mm": 17.1
+    }
+   ],
+   "plate_err_mm": 17.6,
+   "plan_plate_from_tcp_mm": {
+    "along": 15.8,
+    "z": -41.9
+   },
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "ik_err_mm": {
+       "grasp_open": 0.1,
+       "above_plate": 0.1,
+       "grasp_closed": 0.1,
+       "turned_up": 0.1,
+       "over_slot": 0.1,
+       "hover": 0.1,
+       "seated": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "turn": 0.2,
+       "swing": 0.2,
+       "hover_path": 0.2,
+       "insert": 0.2,
+       "release": 0.2,
+       "rise": 0.1
+      },
+      "max_joint_speed_deg_s": [
+       29.0,
+       86.0,
+       65.0,
+       86.0,
+       2.0
+      ],
+      "min_hand_height_mm": 8.5,
+      "hand_over_rack_top_mm": 25.0,
+      "plate_lowest_mm": 25.9,
+      "plate_over_rack_top_mm": 59.6,
+      "carry_clearance_mm": 60,
+      "backed_out_mm": 15.0,
+      "duration_s": 29.6,
+      "segments": [
+       "approach",
+       "grasp",
+       "turn_up",
+       "carry",
+       "hover",
+       "insert",
+       "release",
+       "return"
+      ]
+     },
+     "grasp": {
+      "open_at": [
+       0.10380710223014811,
+       -0.18115173943614638,
+       0.025448967865733425
+      ],
+      "closed_at": [
+       0.1087790245202595,
+       -0.18982814357271663,
+       0.025448967865733425
+      ],
+      "azimuth_deg": -60.2
+     },
+     "carry_clearance_mm": 60,
+     "turn_up_out_mm": 0,
+     "expected_gap_mm": 15.9,
+     "ik_err_mm": null,
+     "loc": [
+      -0.04033480220682109,
+      7.388198831405773e-18,
+      -0.01947448393286671
+     ],
+     "R_insert": [
+      [
+       0.08702796707851557,
+       -0.05412922906378312,
+       -0.9947342155104254
+      ],
+      [
+       0.00471767316341214,
+       0.9985339386124843,
+       -0.053923251005134364
+      ],
+      [
+       0.9961946980917457,
+       -9.264588667363487e-19,
+       0.08715574274765814
+      ]
+     ],
+     "insert_tilt_deg": 5.0,
+     "tilts_tried": [
+      {
+       "tilt_deg": 5.0,
+       "ok": true,
+       "reason": null
+      }
+     ]
+    },
+    "after": {
+     "still_on_table": false,
+     "slot_plate_colour": 0.94
+    },
+    "rack_colour_seen": 0.63,
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 19.7,
+      "brim_mm": 15.9
+     },
+     "hold_gap_mm": 11.7,
+     "grip_after_turn": {
+      "gap_mm": 19.3,
+      "brim_mm": 15.9
+     }
+    },
+    "plate_fit": {
+     "iou": 0.907,
+     "visible": 1.0
+    },
+    "rack_fit": {
+     "turn_deg": -5.9,
+     "iou": 0.901,
+     "ok": true,
+     "at_ruler_iou": 0.561
+    },
+    "plate": {
+     "center": [
+      0.08872487430432668,
+      -0.15483203910121607
+     ],
+     "R": 0.056261766228281565,
+     "iou": 0.9071739912033081,
+     "visible": 1.0,
+     "z0": 0.0,
+     "area_px": 4301,
+     "name": "plate"
+    },
+    "rack_used": {
+     "slot_x": 0.28740473771402597,
+     "slot_y": 0.015579837880479345,
+     "colour": "teal",
+     "floor": 0.00840331302220992,
+     "fin_top": 0.04841283721150869,
+     "wall_top": 0.05826677324107118,
+     "top": 0.11984221976384477,
+     "slot_gap": 0.02391743766769457,
+     "near": 0.22177734780772249,
+     "far": 0.3501138149789627,
+     "width": 0.1450372602922586
+    }
+   },
+   "success": false,
+   "failure": "shared_slot",
+   "slot": 2,
+   "lean_deg": 0.0,
+   "yaw_deg": 0.0,
+   "bottom_mm": -0.1,
+   "plate_final": [
+    0.3055,
+    0.0465,
+    0.0638
+   ],
+   "across_mm": 0.3,
+   "n_pre": 1,
+   "sim_time_s": 60.47,
+   "wall_s": 6.8
+  }
+ ]
+}

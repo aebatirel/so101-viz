@@ -381,6 +381,7 @@ In 5 of 5 full runs through LeRobot's follower (seeds 500-504), the object was s
 | `test_in_sim.py` | randomised trials: `python -m home.test_in_sim --trials 20 --lens estimated` |
 | `test_lerobot.py` | the same flow through your installed LeRobot |
 | `auto.py` | the owner's bowl mover, one command, no clicks (`v2d_demo/bowl`); see below |
+| `plate.py`, `plateplan.py`, `plate_sim.py` | plate into a dish rack (`v2d_demo/plate`): seeing and running, the plan and its checks, the simulated trials; see the last section |
 | `finder.py`, `rimgrasp.py` | bowl and tray by colour and shape; rim grasp, carry and set-down plan |
 | `rawarm.py` | the servos driven directly over the bus (`--backend raw`), with speed and acceleration caps |
 | `browsercam.py`, `camtrack.py` | webcam through a browser tab; following a nudged camera |
@@ -403,3 +404,98 @@ What changed in the shared files:
   run 230038.
 
 `bowl` starts the owner's LeRobot venv (`~/Documents/Code/lerobot/.venv`). Edit `PY=` there for another machine.
+
+## Plate into a dish rack (`./plate`, not yet run on a real arm)
+
+This is the dish-rack task from the V2D videos, put on the home kit. A person puts a dish into a rack in episodes 27
+and 12 (episode 13 as a check). `extract_rack.py` turns their tracked hand and dish into `skill_rack.json`:
+- the dish is turned up during the carry, starting right after the lift and finished before the final descent;
+- it crosses into the rack about half a dish height above the rack's top;
+- the last descent is slow, and the hand waits about half a second before letting go.
+
+`home/plate.py` does that with the SO-101 and the webcam:
+1. It finds the plate by colour and fits its outline.
+2. It fits the rack's turn: the camera turns `rack.json` about the pan axis to match the rack's colour, up to 8°.
+3. It picks the plate up by the brim, holding the fixed jaw inside the well and the moving jaw outside the rim.
+4. It stands the plate up while lifting, carries it over the rack, lowers it into the slot, lets go and backs out.
+
+It has been run in simulation only (numbers below). Watch the first runs with a hand on the power switch.
+
+**Set-up** (the SO-101 has 5 joints, so it can only stand a plate up facing its base):
+- **Rack direction.** Turn the rack so that its row of slots points at the robot's base, within about 5°. The camera
+  corrects small turns; a row across the robot's view cannot be done.
+- **Which slot.** Use the farthest free slot. The slots nearer the robot must be empty. Plates already standing in
+  the rack should lean away from the robot.
+- **Where the plate goes.** Lay it flat on the table, well side up, 15–25 cm from the base, beside the rack (not
+  under it). It should be fully in the webcam's view and not touching anything.
+- **Colours.** The defaults are the magenta plate and the teal rack from your photo. Other colours from
+  `finder.COLOURS` can be set in `plate.json` (`colour`) and `rack.json` (`colour`). Keep other things of those
+  colours out of view.
+
+**Measure once, in metres** (the first run writes both files with defaults to `home_calib/`; edit them):
+
+| `plate.json` | |
+|---|---|
+| `diameter` | across the rim |
+| `height` | lying flat: the rim's top above the table |
+| `foot_diameter` | the ring it stands on |
+| `brim` | the flat ring at the edge, from the rim's outer edge to where the well starts |
+| `hook` | how far below the brim's top the fixed jaw goes into the well (2–3 mm) |
+
+| `rack.json` | |
+|---|---|
+| `slot_x`, `slot_y` | the middle of the slot to use, at the rack's floor, from the pan axis (`./plate --slot-cm 27,5` writes it) |
+| `floor` | top of the rack's floor where the plate's edge stands |
+| `fin_top` | top of the dividers between slots |
+| `wall_top` | highest part of the rack itself |
+| `top` | highest thing in the rack, plates already standing in it included |
+| `slot_gap` | clear space between the slot's two dividers, along the row |
+| `near`, `far` | distances from the pan axis to the rack's near and far ends, along the row |
+| `width` | across the row |
+
+**Run it** (from `v2d_demo/`, after the kit's calibration steps 1 and 3):
+
+```
+./plate --slot-cm 27,5   # once: the slot's middle, x,y in cm from the pan axis (saved in rack.json)
+./plate --dry            # look and plan only: home_calib/plate_preview.jpg shows the plate, the rack and the path
+./plate                  # look, plan, ask yes, do it at half speed
+./plate --rest           # after a stop partway: slowly back to rest, then motors off (take the plate out first)
+```
+
+During a run:
+- **After the grasp.** It checks the jaw gap: on nothing, or on the edge only, it opens and backs off. It checks
+  again once the plate is turned up.
+- **Above the slot.** It stops and asks. Look from the side: the plate should hang over the middle of the gap between
+  two dividers.
+  - Press Enter to put it in.
+  - Or type a correction in mm, `along,across`, e.g. `4,-2`. Along the row away from the robot is +; across, to the
+    robot's left is +. The arm moves there and asks again.
+- **At the end.** It lets go, backs out, returns to rest and goes limp. It then looks again and reports whether the
+  plate left the table and whether the slot now shows plate colour.
+
+Every run is logged to `home_calib/runs/<time>_plate.json`.
+
+**What was tested** (simulation only: the home kit's simulated rig with the fitted model of the owner's servos, a
+webcam with calibration errors, random plates, racks and rack poses; `python -m home.plate_sim`):
+
+| | Seeds | Placed | Failures |
+|---|---|---|---|
+| Development | 3000–3019 | 18/20 | 1 refused (a small plate in a near slot: the hand would hit the rack's near wall); 1 dropped in a neighbouring slot (the plate crept out of the jaws while held for 21 s, a contact effect of the simulator) |
+| Scored once, untuned | 23000–23099 | **90/100** | 6 stopped safely (5 refused before moving, as above; 1 grasp check found the jaws had slipped off the brim, opened and backed off); 3 caught on the far divider and fell over; 1 placed leaning 30.9° (limit 30°) |
+
+Details and logs: `results/plate_home/`. The same task with the depth camera in the full simulation
+(`programs/v2/rack.py`) placed 98/100 on fresh seeds.
+
+In the scored run the plate hung on average 5.6 mm beyond the slot's centre, along the row, away from the robot
+(half from the arm's calibration, half from the plate sitting further out in the jaws than planned). The four
+wrong placements hung 9–20 mm beyond it. At the pause, if the plate is not over the middle of the gap, type a
+negative along correction, e.g. `-5,0`.
+
+Known limits:
+- The camera fits the rack's turn but not its position along the row. Measure `slot_x`, `slot_y` to a few mm; a
+  slot is only about 25–30 mm wide.
+- The simulator's grip is not the real one. The program holds the brim 8 mm inside the gap the jaws closed to, and on
+  the real arm `firm_grip` also raises the gripper's torque cap while it holds. If the plate turns or slides in the
+  jaws, the pause above the slot is where to correct it.
+- Small plates in the slots nearest the robot may be refused: the wrist would come down onto the rack's near wall.
+  Use a farther slot or move the rack 2–3 cm away.

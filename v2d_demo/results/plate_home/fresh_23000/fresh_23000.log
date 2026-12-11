@@ -1,0 +1,101 @@
+23000 OK   2 11.7 0.3 3.0 None  12.4 s
+23001 OK   2 5.8 0.2 8.0 None  10.9 s
+23002 OK   2 13.7 0.4 17.6 None  10.0 s
+23003 OK   1 8.7 0.4 2.8 None  10.4 s
+23004 OK   0 13.4 0.6 2.1 None  12.1 s
+23005 OK   2 6.7 0.1 12.1 None  10.8 s
+23006 OK   2 6.9 0.2 7.0 None  10.4 s
+23007 OK   0 9.0 0.2 11.6 None  12.5 s
+23008 OK   1 8.8 0.3 3.6 None  11.8 s
+23009 OK   0 9.9 0.2 17.1 None  11.7 s
+23010 OK   1 14.8 0.6 8.5 None  9.8 s
+23011 OK   1 18.1 0.8 2.9 None  10.1 s
+23012 OK   2 12.2 0.3 14.9 None  10.1 s
+23013 OK   2 15.0 0.4 4.1 None  10.3 s
+23014 OK   2 8.0 0.3 9.2 None  9.9 s
+23015 OK   3 3.7 -0.1 8.8 None  10.2 s
+23016 FAIL not_in_slot 2 24.5 28.2 2.1 None  10.9 s
+23017 OK   1 8.5 0.1 5.0 None  11.5 s
+23018 OK   0 4.1 -0.1 7.1 None  10.6 s
+23019 OK   2 14.7 0.6 5.2 None  11.1 s
+23020 OK   1 6.6 0.3 4.9 None  9.7 s
+23021 OK   3 7.1 0.3 3.2 None  10.7 s
+23022 OK   1 14.2 0.5 6.7 None  11.0 s
+23023 OK   1 6.2 0.1 3.4 None  13.0 s
+23024 OK   0 17.2 0.6 6.9 None  12.0 s
+23025 OK   2 14.1 0.4 4.0 None  10.6 s
+23026 OK   0 6.7 0.1 12.1 None  12.0 s
+23027 OK   1 7.7 0.1 11.9 None  12.1 s
+23028 OK   0 8.9 0.4 5.1 None  11.4 s
+23029 FAIL unreachable None 90.0 5.0 2.7 the hand would come down into the rack (2 mm from its top)  4.1 s
+23030 OK   2 15.7 0.4 3.6 None  10.5 s
+23031 FAIL grasp_miss None 90.0 7.0 4.0 None  9.3 s
+23032 OK   2 9.1 0.2 11.3 None  10.4 s
+23033 OK   0 27.8 0.0 9.3 None  9.3 s
+23034 OK   2 1.2 -0.1 2.8 None  10.4 s
+23035 OK   0 13.5 0.4 6.5 None  12.1 s
+23036 OK   0 8.8 0.2 0.6 None  13.3 s
+23037 OK   0 17.4 0.6 5.3 None  10.2 s
+23038 OK   1 16.7 0.6 3.4 None  10.6 s
+23039 OK   2 6.1 0.0 5.8 None  9.9 s
+23040 OK   0 28.4 -0.0 4.7 None  12.2 s
+23041 OK   3 16.0 0.6 7.4 None  9.9 s
+23042 OK   2 6.8 0.2 13.0 None  9.5 s
+23043 FAIL not_in_slot 1 53.0 23.4 10.2 None  10.8 s
+23044 OK   1 8.6 0.1 3.6 None  10.9 s
+23045 OK   3 4.1 -0.0 5.6 None  10.1 s
+23046 OK   1 7.4 0.1 3.9 None  11.6 s
+23047 OK   1 6.8 0.1 8.6 None  13.1 s
+23048 FAIL tilted 0 30.9 -0.1 4.7 None  10.7 s
+23049 OK   2 10.8 0.3 2.8 None  10.2 s
+23050 OK   1 10.6 0.3 0.8 None  10.9 s
+23051 FAIL unreachable None 90.0 6.1 3.7 the hand would come down into the rack (-3 mm from its top)  4.4 s
+23052 OK   1 10.0 0.2 10.6 None  10.4 s
+23053 OK   2 13.2 0.4 5.7 None  12.2 s
+23054 OK   2 11.9 0.5 8.7 None  9.6 s
+23055 OK   2 14.8 0.5 3.1 None  8.9 s
+23056 OK   3 5.5 0.1 4.9 None  9.9 s
+23057 OK   1 5.9 0.0 16.8 None  10.1 s
+23058 OK   2 9.8 0.2 1.3 None  9.8 s
+23059 OK   0 15.1 0.4 10.0 None  10.0 s
+23060 OK   2 9.6 0.2 12.4 None  10.2 s
+23061 OK   2 9.6 0.3 0.9 None  10.6 s
+23062 OK   2 12.2 0.3 6.4 None  11.0 s
+23063 OK   1 12.0 0.3 2.8 None  12.2 s
+23064 OK   2 6.4 0.1 7.0 None  10.8 s
+23065 OK   1 11.0 0.3 9.7 None  10.1 s
+23066 FAIL unreachable None 90.0 4.9 2.5 the hand would come down into the rack (-0 mm from its top)  5.4 s
+23067 FAIL unreachable None 90.0 6.0 1.7 the hand would come down into the rack (4 mm from its top)  5.4 s
+23068 OK   0 7.8 0.3 8.0 None  12.3 s
+23069 OK   0 4.9 -0.0 10.0 None  11.2 s
+23070 OK   2 15.1 0.6 6.6 None  10.3 s
+23071 FAIL not_in_slot 0 59.1 28.4 4.4 None  10.4 s
+23072 OK   2 4.4 0.0 9.2 None  9.9 s
+23073 OK   2 12.5 0.5 3.6 None  10.7 s
+23074 OK   2 15.0 0.5 5.5 None  11.9 s
+23075 OK   0 5.1 0.0 5.9 None  10.5 s
+23076 OK   2 11.8 0.4 6.6 None  10.9 s
+23077 OK   1 9.5 0.3 3.0 None  11.0 s
+23078 OK   3 4.7 -0.0 3.2 None  10.4 s
+23079 OK   0 10.0 0.3 1.4 None  11.1 s
+23080 OK   2 4.6 0.1 12.6 None  10.7 s
+23081 OK   2 19.2 0.6 4.6 None  11.4 s
+23082 OK   2 7.0 0.1 9.8 None  10.9 s
+23083 OK   1 7.5 0.3 2.6 None  12.6 s
+23084 OK   3 12.3 0.5 4.0 None  12.1 s
+23085 OK   3 13.4 0.4 10.6 None  10.5 s
+23086 OK   2 9.4 0.4 7.6 None  9.0 s
+23087 OK   3 5.2 0.2 13.2 None  7.7 s
+23088 OK   0 12.9 -0.1 6.9 None  8.4 s
+23089 OK   3 15.8 0.6 11.2 None  6.6 s
+23090 OK   2 15.7 0.5 5.9 None  7.6 s
+23091 FAIL unreachable None 90.0 5.5 6.6 the hand would come down into the rack (4 mm from its top)  5.5 s
+23092 OK   2 11.0 0.4 2.6 None  9.8 s
+23093 OK   1 8.1 0.3 2.6 None  10.7 s
+23094 OK   1 17.5 0.7 0.9 None  8.6 s
+23095 OK   1 8.2 0.3 1.9 None  6.8 s
+23096 OK   1 23.6 -1.6 8.0 None  7.6 s
+23097 OK   2 8.0 0.4 6.8 None  7.1 s
+23098 OK   1 15.5 0.7 8.7 None  10.3 s
+23099 OK   1 18.0 0.6 3.8 None  9.3 s
+{"trials": 100, "successes": 90, "failures": {"not_in_slot": 3, "unreachable": 5, "grasp_miss": 1, "tilted": 1}, "servo": "fitted", "speed": 0.5, "seeds": [23000, 23099]}
