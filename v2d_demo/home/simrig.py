@@ -31,7 +31,7 @@ def polar(r, a_deg):
 
 class SimRig:
     def __init__(self, seed, shape=None, n_stickers=8, width=1280, height=720, cam_fovy=None, cam_dist=(0.35, 0.6),
-                 cam_up=(0.32, 0.6), objects='random', friction=None, servo=None):
+                 cam_up=(0.32, 0.6), objects='random', friction=None, servo=None, scene=None):
         """cam_fovy: a fixed vertical field of view (degrees) instead of a random webcam's 42-58. cam_dist, cam_up:
         horizontal distance from the workspace and height of the camera (m). The same seed gives the same scene.
 
@@ -41,14 +41,21 @@ class SimRig:
         uses the larger of two geoms' coefficients, so the jaw pads' 1.0 wins at the grasp. A (low, high) range draws
         one coefficient and gives it to the object and both jaw pads, so it is the one acting at the grasp (the pads
         keep their own contact stiffness). Against the table the larger of it and the table's 0.8 still acts.
-        servo: None (ideal position servos), 'fitted', 'pan_buzz' or a fit JSON (see the module docstring)."""
+        servo: None (ideal position servos), 'fitted', 'pan_buzz' or a fit JSON (see the module docstring).
+        scene: instead of the random object, a function scene(spec, rng, clear) that adds its own bodies (the one to
+        move named 'object', with a free joint) and returns dict(obj_xy, dims, shape, colour, mu_grip, sticker_ok
+        (a test for where a calibration sticker may go), and anything else it wants kept as rig.scene_info);
+        clear(xy, r) says whether a disc is clear of the folded arm. The default scenes are unchanged."""
         rng = self.rng = np.random.default_rng(seed)
         self.W, self.H = width, height
         spec = arm_spec()
         wb = spec.worldbody
         # ---- the object ----
         self.design = None
-        if objects == 'printed':
+        self.scene_info = None
+        if scene is not None:
+            pass
+        elif objects == 'printed':
             from .printables import DESIGNS, size_m
             self.design = str(rng.choice(list(DESIGNS)))
             self.shape, h, w, l = size_m(self.design)
@@ -61,8 +68,11 @@ class SimRig:
                 w = l = 2 * rng.uniform(0.016, 0.028)
             else:
                 w, l = sorted([rng.uniform(0.025, 0.05), rng.uniform(0.025, 0.07)])
-        self.dims = dict(height=h, width=w, length=l)
-        if self.shape == 'cylinder':
+        if scene is None:
+            self.dims = dict(height=h, width=w, length=l)
+        if scene is not None:
+            pass
+        elif self.shape == 'cylinder':
             gkw = dict(type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[w / 2, h / 2, 0])
         else:
             gkw = dict(type=mujoco.mjtGeom.mjGEOM_BOX, size=[l / 2, w / 2, h / 2])
@@ -70,6 +80,19 @@ class SimRig:
         self.rest = REST_POSES[int(rng.integers(2))]
         rest_xy = Kin().cloud_world(self.rest)[:, :2]
         clear = lambda p, r: np.linalg.norm(rest_xy - p, axis=1).min() > r + 0.02
+        if scene is not None:
+            info = self.scene_info = scene(spec, rng, clear)
+            self.obj_xy, self.place_xy = np.asarray(info['obj_xy'], float), info.get('place_xy')
+            self.dims, self.shape, self.colour_name = info['dims'], info['shape'], info['colour']
+            self.mu_grip = info['mu_grip']
+        else:
+            self._add_object(spec, wb, rng, clear, objects, friction, gkw)
+        sticker_ok = (lambda p: True) if scene is None else info['sticker_ok']
+        self._stickers_camera_compile(spec, wb, rng, n_stickers, cam_fovy, cam_dist, cam_up, friction, servo,
+                                      sticker_ok)
+
+    def _add_object(self, spec, wb, rng, clear, objects, friction, gkw):
+        h = self.dims['height']
         half = 0.5 * np.hypot(self.dims['width'], self.dims['length'])
         while True:
             self.obj_xy = polar(rng.uniform(0.14, 0.25), rng.uniform(-55, 55))
@@ -108,12 +131,17 @@ class SimRig:
         self.mu_grip = max(mu, 1.0) if friction is None else mu      # coefficient acting at the jaws
         tors = 0.005 if friction is None else 0.005 * mu               # torsional friction scales with the coefficient
         ob.add_geom(name='object', **gkw, rgba=rgba, density=0, friction=[mu, tors, 0.0001], condim=4, group=group)
+        self._mu = mu
+
+    def _stickers_camera_compile(self, spec, wb, rng, n_stickers, cam_fovy, cam_dist, cam_up, friction, servo,
+                                 sticker_ok):
         # ---- stickers for the camera calibration: white paper dots, glued flat ----
         self.stickers = []
         for k in range(n_stickers):
             for _ in range(200):
                 p = polar(rng.uniform(0.11, 0.28), rng.uniform(-60, 60))
-                if all(np.linalg.norm(p - q) > 0.06 for q in self.stickers) and np.linalg.norm(p - self.obj_xy) > 0.05:
+                if all(np.linalg.norm(p - q) > 0.06 for q in self.stickers) and np.linalg.norm(p - self.obj_xy) > 0.05 \
+                        and sticker_ok(p):
                     break
             self.stickers.append(p)
             wb.add_geom(name=f'sticker{k}', type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[0.005, 0.0002, 0],
@@ -137,9 +165,9 @@ class SimRig:
         wb.add_camera(name='webcam', pos=list(pos), xyaxes=look_at_xyaxes(pos, ctr).tolist(), fovy=fovy)
         self.cam_pos, self.fovy = pos, fovy
         self.m = spec.compile()
-        if friction is not None:
+        if friction is not None and self.scene_info is None:
             for pad in ('pad_fixed', 'pad_moving'):
-                self.m.geom_friction[self.m.geom(pad).id] = [mu, 0.01 * mu, 0.0001]
+                self.m.geom_friction[self.m.geom(pad).id] = [self._mu, 0.01 * self._mu, 0.0001]
         self.d = mujoco.MjData(self.m)
         self.d.qpos[:6] = self.rest
         self.d.ctrl[:6] = self.rest

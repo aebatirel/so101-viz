@@ -21,6 +21,8 @@ COLOURS = {
     'yellow': (22, 35, 90, 80, None),
     'purple': (125, 12, 20, 60, 'dark'),         # a very dark plum bowl: purple hue on its lit rim, plain dark
                                                  # inside (the table reads a faint pink-purple, but bright)
+    'magenta': (140, 175, 90, 60, None),         # toy plates (hot pink to magenta); the pink table is paler (s < 70)
+    'teal': (80, 100, 80, 50, None),             # a teal toy dish rack (only checked, never picked)
 }
 BOWL_COLOURS = ('blue', 'orange', 'purple')     # the bowls there are (looked for as obstacles; green is the tray)
 
