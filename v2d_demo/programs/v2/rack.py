@@ -33,6 +33,8 @@ SEAT_ABOVE_SEEN = 0.004            # ... when the lowest point is measured (the 
 STEP_OFF = 0.004                   # after opening: fixed pad this far down off the well wall
 BACK_OUT = 0.045                   # ... then this far back towards the base, out of the well
 GRIP_DEEPER = 0.006               # jaw target this much inside the plate's edge-to-wall width: the moving jaw swings in
+APPROACH_CLEAR = 0.010   # the fixed pad goes down this far inside the lip, then the centring close slides it out:
+                         # a plate seen 5.6 mm off put a 6 mm clearance on the lip's edge (seed 1030)
                                    # under the overhanging brim, so its encoder reads 3-4 mm narrower than the gap at
                                    # the brim (measured, seed 1004); without this it stops on its target before it
                                    # has pushed the plate's well wall against the fixed jaw
@@ -127,17 +129,18 @@ def peaks_1d(u, lo, hi, bin_=0.001, min_sep=0.012, min_frac=0.25):
     return sorted((e[i] + bin_ / 2) for i in out)
 
 
-def fit_comb(qu, lo, hi, plate_t, occ_u, bin_=0.001):
+def fit_comb(qu, lo, hi, plate_t, standing, bin_=0.001):
     """Fins along the row from the positions qu of points near the fins' tops: the evenly spaced comb (spacing at
     least the plate's thickness + 8 mm) whose teeth sit on the most points, scored only outside the stretches
-    where a plate already stands (occ_u: those plates' positions). Returns (fin positions, spacing, scored teeth
-    positions) or None."""
+    where a plate already stands (standing: those plates, where each is at the fins' top and at the floor), with
+    each standing plate between two teeth and no two in the same slot (seed 1030: a comb twice too wide). Returns (fin positions, spacing, scored teeth positions)
+    or None."""
     e = np.arange(lo, hi + bin_, bin_)
     H = np.convolve(np.histogram(qu, bins=e)[0], np.ones(3) / 3, mode='same')
     x = e[:-1] + bin_ / 2
     valid = np.ones(len(x), bool)
-    for ou in occ_u:
-        valid &= ~((x > ou - plate_t / 2 - 0.006) & (x < ou + plate_t / 2 + 0.003))
+    for pl in standing:
+        valid &= ~((x > pl['fin'] - plate_t / 2 - 0.003) & (x < pl['fin'] + plate_t / 2 + 0.003))
     if valid.sum() < 10 or H[valid].max() <= 0:
         return None
     Hn = H / H[valid].max()
@@ -148,9 +151,11 @@ def fit_comb(qu, lo, hi, plate_t, occ_u, bin_=0.001):
             i = np.clip(np.round((t - x[0]) / bin_).astype(int), 0, len(x) - 1)
             ok = valid[i]
             sc = float((Hn[i[ok]] - 0.35).sum())
-            if occ_u and len(t) > 1:                 # each standing plate in a slot (leaning up to ~1 cm away)
+            if standing and len(t) > 1:              # each standing plate between two fins, one plate per slot
                 mid = (t[:-1] + t[1:]) / 2
-                sc -= sum(1.0 for ou in occ_u if not (-0.004 < ou - mid[np.argmin(np.abs(mid - ou))] < 0.012))
+                k = [int(np.argmin(np.abs(mid - pl['fin']))) for pl in standing]
+                sc -= sum(1.0 for pl, k_ in zip(standing, k) if abs(mid[k_] - pl['fin']) > p / 2 - plate_t / 2 + 0.002)
+                sc -= len(k) - len(set(k))
             if int((Hn[i[ok]] > 0.35).sum()) >= 2 and (best is None or sc > best[0]):
                 best = (sc, p, t, t[ok])
     if best is None:
@@ -162,6 +167,8 @@ def fit_comb(qu, lo, hi, plate_t, occ_u, bin_=0.001):
         j = int(np.clip(round((tk - x[0]) / bin_), 0, len(x) - 1))
         if not valid[j] or Hn[j] <= 0.35:
             continue
+        if any(abs(tk - pl['fin']) < plate_t / 2 + 0.006 for pl in standing):
+            continue                                 # a plate leaning on this fin: its face would pull the centroid
         w = (np.abs(x - tk) < 0.0025) & valid
         if H[w].sum() > 0:
             k_.append(k)
@@ -170,6 +177,33 @@ def fit_comb(qu, lo, hi, plate_t, occ_u, bin_=0.001):
         u0, p = np.linalg.lstsq(np.c_[np.ones(len(k_)), k_], np.array(c_), rcond=None)[0]
         t = u0 + p * np.arange(len(t))
     return t, float(p), np.array(c_)
+
+
+def split_plates(tu, plate_t, bin_=0.002):
+    """Plates standing in the rack, from where their lower parts lie along the row (tu, sorted): one peak of the
+    histogram per plate. Two peaks are two plates when a clear valley lies between them and they are farther apart
+    than a plate is thick (+4 mm): neighbouring plates are a slot pitch apart, and a few stray points between them
+    must not join them (seed 1028: two plates 28 mm apart read as one, its slot then taken as free)."""
+    x = np.arange(tu[0] - 2 * bin_, tu[-1] + 3 * bin_, bin_)
+    H = np.convolve(np.histogram(tu, np.r_[x, x[-1] + bin_])[0], [0.25, 0.5, 0.25], 'same')
+    pk = [i for i in range(1, len(H) - 1) if H[i] >= 2 and H[i] >= H[i - 1] and H[i] > H[i + 1]]
+    merged = True
+    while merged and len(pk) > 1:
+        merged = False
+        for a, b in zip(pk[:-1], pk[1:]):
+            valley = H[a:b + 1].min()
+            if (x[b] - x[a]) < plate_t + 0.004 or valley > 0.35 * min(H[a], H[b]):
+                pk.remove(a if H[a] < H[b] else b)
+                merged = True
+                break
+    cuts = [x[a + int(np.argmin(H[a:b + 1]))] + bin_ / 2 for a, b in zip(pk[:-1], pk[1:])]
+    groups = np.split(tu, np.searchsorted(tu, cuts))
+    out = []
+    for g in groups:                                   # within a group, a gap of over 8 mm still splits off strays
+        for h in np.split(g, np.nonzero(np.diff(g) > 0.008)[0] + 1):
+            if len(h) >= 8:
+                out.append(float(np.median(h)))
+    return out
 
 
 def find_rack(objs, plate_t):
@@ -198,19 +232,31 @@ def find_rack(objs, plate_t):
     floor = float(np.percentile(Q[inner, 2], 3)) if inner.sum() > 30 else 0.008
     # plates standing in the rack: points well above the walls; their slot from their lower part
     tall = inner & (Q[:, 2] > z_wall + 0.012)
-    occ_u = []
-    if tall.sum() > 20:
-        tu = np.sort(qu[tall & (Q[:, 2] < z_wall + 0.04)]) if (tall & (Q[:, 2] < z_wall + 0.04)).sum() > 10 \
-            else np.sort(qu[tall])
-        groups = np.split(tu, np.nonzero(np.diff(tu) > 0.008)[0] + 1)
-        occ_u = [float(np.median(g)) for g in groups if len(g) >= 8]
+    standing = []                     # each plate standing in the rack: where it is along the row at the fins' top
+    if tall.sum() > 20:               # and at the floor (a line through its points: it may lean)
+        low = tall & (Q[:, 2] < z_wall + 0.04)
+        sel = low if low.sum() > 10 else tall
+        z_ref = float(np.median(Q[sel, 2]))
+        lines = [(c0, 0.0) for c0 in split_plates(np.sort(qu[sel]), plate_t)]
+        U, Z = qu[tall], Q[tall, 2] - z_ref
+        for _ in range(3):
+            pred = np.array([a + b * Z for a, b in lines]).reshape(len(lines), -1)
+            lab = np.argmin(np.abs(U - pred), 0) if lines else None
+            for k, (a, b) in enumerate(lines):
+                m = (lab == k) & (np.abs(U - pred[k]) < 0.015)
+                if m.sum() >= 8 and np.ptp(Z[m]) > 0.02:
+                    b_, a_ = np.polyfit(Z[m], U[m], 1)
+                    lines[k] = (float(a_), float(np.clip(b_, -0.6, 0.6)))      # leaning 30 degrees at most
+        standing = [dict(fin=a + b * (z_wall - 0.012 - z_ref), bottom=a + b * (floor - z_ref),
+                         lean_deg=float(np.degrees(np.arctan(b)))) for a, b in lines]
+    occ_u = [pl['fin'] for pl in standing]
     # fins: thin lines across the row, a little below the walls' top. A comb: evenly spaced teeth. The faces of
     # plates already standing in the rack make peaks of their own (seed 1000: 5 slots found for 4), so the comb is
     # fitted only where no plate stands, by a grid search over spacing and phase.
     band = inner & (Q[:, 2] > z_wall - 0.022) & (Q[:, 2] < z_wall - 0.003)
     if band.sum() < 30:
         return None, 'fins not found (no points)'
-    comb = fit_comb(qu[band], -Lu / 2 + 0.012, Lu / 2 - 0.012, plate_t, occ_u)   # clear of the end walls' faces
+    comb = fit_comb(qu[band], -Lu / 2 + 0.012, Lu / 2 - 0.012, plate_t, standing)   # clear of the end walls
     if comb is None:
         return None, 'fins not found (no comb)'
     fins, pitch, pk = comb
@@ -218,7 +264,7 @@ def find_rack(objs, plate_t):
     occupied = [bool(any(abs(ou - su) < pitch / 2 for ou in occ_u)) for su in slots]
     return dict(c=c, u=u, v=v, Lu=Lu, Lv=Lv, z_wall=z_wall, floor=floor, fin_top=z_wall - 0.01, pitch=pitch,
                 top=float(np.percentile(Q[:, 2], 99.5)), fins=fins, slots=[c + u * su for su in slots],
-                occupied=occupied, occ_u=occ_u, peaks=pk), None
+                occupied=occupied, occ_u=occ_u, standing=standing, peaks=pk), None
 
 
 def new_points(P, P_before, vox=VOX):
@@ -388,7 +434,8 @@ def run(r, sk, max_retries=2):
                     return True, 0.0, dict(slot=i)
             return False, 0.0, dict(slot=None)
         plan = plan_grasp(r, centre, width, pl['top'], z=z_tcp, ref=np.r_[pl['c'], pl['top'] / 2],
-                          az=[az + np.radians(o) for o in (0, 8, -8, 15, -15)], check=check, first_ok=True)
+                          az=[az + np.radians(o) for o in (0, 8, -8, 15, -15)], check=check, first_ok=True,
+                          clear=APPROACH_CLEAR)
         if plan.ok:
             transit(plan)
         return plan
