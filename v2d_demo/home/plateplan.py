@@ -49,9 +49,11 @@ STEP_DOWN = 0.008        # after opening: lower the hand this much (the plate re
 BACK_OUT = 0.015         # then pull back towards the robot this far: the fixed jaw leaves the well (it is `hook`
                          # inside it); further back at that height is out of reach with the gripper level
 RISE = 0.04              # then up, with the gripper allowed to tilt
-INSERT_TILT = np.radians(10)   # the plate goes into the slot leaning this much away from the robot (as it will rest,
-                         # ~15 deg in simulation): the wrist, ~8 cm behind the fingers, is then ~14 mm higher over the
-                         # rack's near wall (home sim seeds 3001, 3006: 5-8 mm into it when upright)
+INSERT_TILTS = np.radians([0, 3, 6, 10])   # the plate goes into the slot leaning this much away from the robot: the
+                         # most upright that plans. Upright leaves the most room between the dividers (a 10 deg lean
+                         # sweeps the plate ~8 mm along the row over the fins' height; in the home sim plates caught on
+                         # the far divider); leaning lifts the wrist, ~8 cm behind the fingers, over the rack's near
+                         # wall (~1.5 mm per degree), which a small plate in a near slot needs
 V_LINE = 0.03            # m/s, straight moves near the plate (full speed; the executor scales it)
 V_CARRY = 0.06
 W_JOINT = 0.8            # rad/s, joint moves
@@ -248,11 +250,10 @@ def let_go(rb, kin, p_seat, R_in, ps):
     return w, float((rb.fk(rb.q_des)[0] - p_low) @ h)
 
 
-def insert_centres(ps, rs, dz_hover):
-    """Where the plate's centre goes, leaning INSERT_TILT away from the robot: seated (its lowest point SEAT_ABOVE
+def insert_centres(ps, rs, dz_hover, d):
+    """Where the plate's centre goes, leaning d (rad) away from the robot: seated (its lowest point SEAT_ABOVE
     over the rack floor) and at the hover (dz_hover higher, straight above). Going straight down, the plate's
     crossing of the fins' top slides away from the robot by `sweep`; it is centred on the slot."""
-    d = INSERT_TILT
     az = np.arctan2(rs.slot_y, rs.slot_x)
     u = np.array([np.cos(az), np.sin(az)])
     z_c = rs.floor + SEAT_ABOVE + ps.R * np.cos(d) + ps.height / 2 * np.sin(d)
@@ -292,7 +293,20 @@ def plan_plate(kin, jm, q0, ps: PlateSpec, c, rs: RackSpec, sk=None, robot_id='m
     """c: the plate's centre (x, y) on the table. Returns a dict with ok, reason, segments (name, 100 Hz joint
     array), abort (segments for a missed grasp), checks, and what plate.py needs (the expected jaw gap, the plate in
     the hand). limits: (lo, hi) joint ranges in model radians; default: from the LeRobot calibration of robot_id
-    (None: the model's ranges)."""
+    (None: the model's ranges). Tries the insert leans INSERT_TILTS in turn and keeps the first plan that passes;
+    if none does, returns the last one's reasons."""
+    tried = []
+    for d in INSERT_TILTS:
+        out = _plan_plate(kin, jm, q0, ps, c, rs, sk, robot_id, limits, d)
+        tried.append(dict(tilt_deg=round(float(np.degrees(d)), 1), ok=out['ok'], reason=out['reason']))
+        if out['ok']:
+            break
+    out['insert_tilt_deg'] = round(float(np.degrees(d)), 1)
+    out['tilts_tried'] = tried
+    return out
+
+
+def _plan_plate(kin, jm, q0, ps, c, rs, sk, robot_id, limits, tilt):
     sk = load_skill() if sk is None else sk
     q0 = np.asarray(q0, float)
     if limits is None and robot_id:
@@ -301,7 +315,8 @@ def plan_plate(kin, jm, q0, ps: PlateSpec, c, rs: RackSpec, sk=None, robot_id='m
     out = dict(ok=False, reason=None, plate=np.asarray(c, float).tolist(), slot=rs.slot.tolist())
     D, R_ = ps.diameter, ps.R
     gap_open = ps.brim + APPROACH_CLEAR + OPEN_EXTRA
-    q_open, q_close = kin.q_for_gap(gap_open), kin.q_for_gap(0.0)
+    q_open = kin.q_for_gap(gap_open)
+    q_close = kin.q_for_gap(0.0)               # closing fully tells a brim from nothing; plate.py then eases off
     g_open, g_closed, az, u = grasp_geometry(ps, c)
     above = g_open + [0, 0, ABOVE]
     Rg = topdown_R(az)
@@ -344,8 +359,8 @@ def plan_plate(kin, jm, q0, ps: PlateSpec, c, rs: RackSpec, sk=None, robot_id='m
             break
     out['carry_clearance_mm'] = round(clr * 1000)
     out['turn_up_out_mm'] = round(out_r * 1000)
-    R_in = upright_R(az_s, np.pi / 2 - INSERT_TILT)
-    c_hover, c_seat = insert_centres(ps, rs, hover_c - seat_c)
+    R_in = upright_R(az_s, np.pi / 2 - tilt)
+    c_hover, c_seat = insert_centres(ps, rs, hover_c - seat_c, tilt)
     p_hover, p_seat = tcp_for(c_hover, R_in), tcp_for(c_seat, R_in)
     q_h, e_h, r_h = _ik(rb, p_hover, R_in, [q_cs] + _seeds(az_s, q_close))
     q_s, e_s, r_s = _ik(rb, p_seat, R_in, [q_h] + _seeds(az_s, q_close))
@@ -426,7 +441,7 @@ def plan_plate(kin, jm, q0, ps: PlateSpec, c, rs: RackSpec, sk=None, robot_id='m
     # ---------- hover: down to just above the fins, wait ----------
     p_c = rb.fk(rb.q_des)[0]
     w_hover = track(rb, lambda s: p_c + min_jerk(s) * (p_hover - p_c),
-                    lambda s: upright_R(az_s, np.pi / 2 - INSERT_TILT * min_jerk(s)),
+                    lambda s: upright_R(az_s, np.pi / 2 - tilt * min_jerk(s)),
                     max(1.5, (p_carry[2] - p_hover[2]) / 0.05), 0.5)
     rb.hold(0.5)
     rb.cut('hover')

@@ -84,10 +84,14 @@ def bowl_outline(cam, spec, c, z0, R=None):
     return cv2.convexHull(cam.project(P).astype(np.float32)).reshape(-1, 2)
 
 
-def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False):
+def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False, ignore=None):
     """The largest blob of the bowl's colour within reach, with the bowl's outline fitted to it.
-    Returns None or dict(center, R, iou, outline_px, z0, area_px)."""
+    ignore: optional uint8 mask of pixels that may hide the bowl (e.g. the arm); they count for neither the blob nor
+    the outline, and 'visible' says what share of the fitted outline is outside them.
+    Returns None or dict(center, R, iou, visible, outline_px, z0, area_px)."""
     m = colour_mask(bgr, spec.colour)
+    if ignore is not None:
+        m = m * (ignore == 0).astype(m.dtype)
     n, lab, stats, cent = cv2.connectedComponentsWithStats(m)
     best = None
     for i in range(1, n):
@@ -109,6 +113,8 @@ def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False):
     W, H = min(m.shape[1], x0 + w + pad) - X0, min(m.shape[0], y0 + h + pad) - Y0
     blob = np.zeros((H, W), np.float32)
     cv2.fillConvexPoly(blob, (hull.reshape(-1, 2) - [X0, Y0]).astype(np.int32), 1.0)
+    keep = np.ones_like(blob) if ignore is None else (ignore[Y0:Y0 + H, X0:X0 + W] == 0).astype(np.float32)
+    blob *= keep
 
     def render(c, R):
         img = np.zeros_like(blob)
@@ -120,7 +126,7 @@ def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False):
         R = x[2] if fit_size else spec.R
         if not 0.02 < R < 0.15:
             return 2.0
-        r = render(x[:2], R)
+        r = render(x[:2], R) * keep
         return 1.0 - np.minimum(r, blob).sum() / max(np.maximum(r, blob).sum(), 1e-6)
 
     c0 = cam.on_plane(cent[best][None], z0 + spec.height)[0][:2]
@@ -131,7 +137,9 @@ def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False):
                                                                  maxiter=800))
     R = float(res.x[2]) if fit_size else spec.R
     c = res.x[:2].copy()
-    return dict(center=c, R=R, iou=float(1 - res.fun), z0=z0, area_px=int(stats[best, cv2.CC_STAT_AREA]),
+    r = render(c, R)
+    visible = float((r * keep).sum() / max(r.sum(), 1e-6))
+    return dict(center=c, R=R, iou=float(1 - res.fun), visible=visible, z0=z0, area_px=int(stats[best, cv2.CC_STAT_AREA]),
                 outline_px=bowl_outline(cam, spec, c, z0, R).tolist(), name=spec.name)
 
 

@@ -15,6 +15,7 @@ import sys
 import time
 from dataclasses import asdict, dataclass, field
 
+import cv2
 import mujoco
 import numpy as np
 
@@ -96,6 +97,26 @@ class Kin:
         self.d.qpos[:6] = q
         mujoco.mj_kinematics(self.m, self.d)
         return np.vstack([P @ self.d.xmat[b].reshape(3, 3).T + self.d.xpos[b] for b, P in self.cloud])
+
+    def silhouette_px(self, cam, q, shape, pad_px=4):
+        """Where the arm at joints q covers the image (uint8 mask, 1 = arm): each visual mesh's projected convex hull,
+        grown by pad_px. Used to leave the arm out when fitting an object's outline it may hide."""
+        self.d.qpos[:6] = q
+        mujoco.mj_kinematics(self.m, self.d)
+        mask = np.zeros(shape[:2], np.uint8)
+        for g in range(self.m.ngeom):
+            if self.m.geom_type[g] != mujoco.mjtGeom.mjGEOM_MESH or self.m.geom_group[g] != 2:
+                continue
+            mid = self.m.geom_dataid[g]
+            v = self.m.mesh_vert[self.m.mesh_vertadr[mid]:self.m.mesh_vertadr[mid] + self.m.mesh_vertnum[mid]]
+            pw = v @ self.d.geom_xmat[g].reshape(3, 3).T + self.d.geom_xpos[g]
+            if (cam.R @ pw.T + np.reshape(cam.t, (3, 1)))[2].min() <= 0.01:     # behind or at the camera
+                continue
+            uv = cam.project(pw).astype(np.float32)
+            cv2.fillConvexPoly(mask, np.round(cv2.convexHull(uv).reshape(-1, 2)).astype(np.int32), 1)
+        if pad_px > 0:
+            mask = cv2.dilate(mask, np.ones((2 * pad_px + 1, 2 * pad_px + 1), np.uint8))
+        return mask
 
 
 @dataclass

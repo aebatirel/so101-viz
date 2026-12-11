@@ -132,7 +132,13 @@ def trial(seed, servo='fitted', speed=0.5, save_dir=None):
                 finally:
                     P, Rm = rig.object_pose()
                     st = simrack.plate_state(s, P, Rm)
+                    f = s.fins_u()
                     trace.append(dict(seg=name, t=round(rig.d.time, 2), centre=np.round(st['centre'], 4).tolist(),
+                                      d_along_mm=round((st['cu'] - (f[free] + f[free + 1]) / 2) * 1000, 1),
+                                      d_across_mm=round(st['cv'] * 1000, 1),
+                                      tcp_along_mm=round(((rig.d.site('tcp').xpos[:2] - s.row()[0]) @ s.row()[1]
+                                                          - (f[free] + f[free + 1]) / 2) * 1000, 1),
+                                      tcp_z_mm=round(rig.d.site('tcp').xpos[2] * 1000, 1),
                                       lean=round(st['lean'], 1), low_mm=round(st['low'] * 1000, 1),
                                       gap_mm=round(rig.kin.gap(rig.d.qpos[5]) * 1000, 1)))
         opts = dict(execute=True, yes=True, pause=False, speed=speed, robot_id=None, limits=None,
@@ -143,7 +149,12 @@ def trial(seed, servo='fitted', speed=0.5, save_dir=None):
         tp, _ = rig.object_pose()
         if 'plate' in log:
             r['plate_err_mm'] = round(float(np.hypot(*(np.asarray(log['plate']['center']) - s.plate_xy))) * 1000, 1)
-        r['program'] = {k: log.get(k) for k in ('result', 'plan', 'after', 'rack_colour_seen', 'execution')}
+        pl = log.get('plan') or {}
+        if pl.get('loc') and pl.get('R_insert'):
+            u_row = s.row()[1]
+            off = np.array(pl['R_insert']) @ np.array(pl['loc'])
+            r['plan_plate_from_tcp_mm'] = dict(along=round(float(off[:2] @ u_row) * 1000, 1), z=round(float(off[2]) * 1000, 1))
+        r['program'] = {k: log.get(k) for k in ('result', 'plan', 'after', 'rack_colour_seen', 'execution', 'plate_fit', 'rack_fit', 'plate', 'rack_used')}
         result = dict(success=False, failure=LABELS.get(log['result'], log['result']), seed=seed)
 
         def truth(name):

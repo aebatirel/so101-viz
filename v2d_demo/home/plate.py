@@ -31,6 +31,7 @@ What it does:
 Every run is logged to home_calib/runs/<time>_plate.json. Ctrl-C stops the arm where it is.
 """
 import argparse
+import dataclasses
 import json
 import os
 import sys
@@ -48,9 +49,16 @@ from home.rig import N_ARM, Clock, JointMap, Kin  # noqa: E402
 from home.vision import CamModel  # noqa: E402
 
 MIN_FIT = 0.6            # outline match below which a coloured patch is not taken for the plate
+MIN_VISIBLE = 0.5        # share of the plate's outline that must be outside the arm's silhouette
 GAP_NOTHING = 0.004      # jaws closer than this: closed on nothing
 GAP_BELOW, GAP_ABOVE = 0.010, 0.008     # jaw gap accepted around the brim's width (the encoder reads a few mm off)
 MAX_SHIFT = 0.03         # a correction typed in at the pause, at most (more: measure the slot again)
+GRIP_SQUEEZE = 0.008     # once the brim is found, the jaw is held this far inside the gap it closed to: a firm
+                         # pinch without the full force, which in simulation pushed the brim slowly out of the jaws
+                         # (seed 3002; 4 and 8 mm held still, 12 mm and fully closed let it creep 7 mm and drop)
+HOLD_SEGMENTS = ('turn_up', 'carry', 'hover', 'shift', 'insert')
+RACK_TURN_MAX = np.radians(8)   # the rack seen by the camera may be this far round the pan axis from rack.json
+RACK_MIN_FIT = 0.7       # outline match of the rack below which rack.json is used as measured
 
 
 # ------------------------------------------------------------------------------------------------ seeing
@@ -66,12 +74,94 @@ def rack_outline_px(cam, rs, margin=0.01, top=None):
     return cv2.convexHull(cam.project(P).astype(np.float32)).reshape(-1, 2)
 
 
-def find_plate(img, cam, ps, rs):
-    """The plate lying on the table: the largest blob of its colour outside the rack, with its outline fitted.
-    Returns find_bowl's dict or None."""
-    img2 = img.copy()
-    cv2.fillConvexPoly(img2, np.round(rack_outline_px(cam, rs)).astype(np.int32), (128, 128, 128))
-    return find_bowl(img2, cam, ps.bowl(), z0=0.0)
+def rack_hide_px(cam, rs, shape, margin=0.01, lean=np.radians(20)):
+    """Where the rack and the plates standing in it may show in the image (uint8 mask, 1 = there): the rack's box up
+    to wall_top, and beyond the slot used, up to `top` (leaning away from the base up to `lean`). A plate lying on the
+    table may be partly behind this; those pixels count for neither the blob nor the outline."""
+    m = np.zeros(shape[:2], np.uint8)
+    cv2.fillConvexPoly(m, np.round(rack_outline_px(cam, rs, margin, rs.wall_top)).astype(np.int32), 1)
+    if rs.top > rs.wall_top:
+        az = np.arctan2(rs.slot_y, rs.slot_x)
+        u, v = np.array([np.cos(az), np.sin(az)]), np.array([-np.sin(az), np.cos(az)])
+        r_slot = float(np.hypot(*rs.slot))
+        far = (r_slot + 0.05 if rs.far is None else rs.far) + margin
+        a0 = r_slot + rs.slot_gap / 2
+        b = rs.width / 2 + margin
+        P = [np.r_[u * a + v * bb, 0.0] for a in (a0, far) for bb in (-b, b)]
+        P += [np.r_[u * (a + (rs.top - rs.floor) * np.tan(lean)) + v * bb, rs.top] for a in (a0, far) for bb in (-b, b)]
+        hull = cv2.convexHull(cam.project(np.array(P)).astype(np.float32)).reshape(-1, 2)
+        cv2.fillConvexPoly(m, np.round(hull).astype(np.int32), 1)
+    return m
+
+
+def find_plate(img, cam, ps, rs, ignore=None):
+    """The plate lying on the table: the largest blob of its colour, with its outline fitted. Pixels where the rack
+    and the plates standing in it may show (rack_hide_px), and those in `ignore` (where the arm covers the image),
+    count for neither the blob nor the outline. Returns find_bowl's dict (with 'visible': the share of the fitted
+    outline outside those pixels) or None."""
+    hide = rack_hide_px(cam, rs, img.shape)
+    if ignore is not None:
+        hide |= (ignore > 0).astype(np.uint8)
+    return find_bowl(img, cam, ps.bowl(), z0=0.0, ignore=hide)
+
+
+def moved_rack(rs, turn, shift):
+    """rack.json's rack turned by `turn` (rad) about the pan axis and moved `shift` (m) along its row, away from the
+    base. A pan zero that is a few degrees off turns the arm's whole frame about the pan axis; the ruler's numbers
+    are in the base's true frame, so the camera (calibrated in the arm's frame) is used to move them into it."""
+    r = float(np.hypot(*rs.slot))
+    az = float(np.arctan2(rs.slot_y, rs.slot_x)) + turn
+    return dataclasses.replace(rs, slot_x=(r + shift) * np.cos(az), slot_y=(r + shift) * np.sin(az),
+                               near=None if rs.near is None else rs.near + shift,
+                               far=None if rs.far is None else rs.far + shift)
+
+
+def fit_rack(img, cam, rs, ps, ignore=None):
+    """How far the rack is turned about the pan axis in the arm's frame from where rack.json puts it: rack.json's
+    outline (a box from the table to wall_top) is turned until it matches the rack's colour in the image best
+    (overlap of the outline with the hull of the coloured pixels; pixels the arm covers and plate-coloured pixels
+    count for neither). Only the turn: along the row the ruler is better (in simulation the camera's estimate along
+    the row was off by up to 13 mm, the ruler's 2 mm; the turn fixed misses of up to 22 mm across the row).
+    Returns dict(turn_deg, iou, ok, at_ruler_iou) or None when the rack's colour is not seen near rack.json's place."""
+    H, W = img.shape[:2]
+    pts = np.vstack([rack_outline_px(cam, moved_rack(rs, t, 0.0), 0.0, rs.wall_top)
+                     for t in (-RACK_TURN_MAX - 0.03, 0.0, RACK_TURN_MAX + 0.03)])
+    x0, y0 = np.maximum(np.floor(pts.min(0)).astype(int) - 10, 0)
+    x1, y1 = np.minimum(np.ceil(pts.max(0)).astype(int) + 10, [W, H])
+    if x1 - x0 < 10 or y1 - y0 < 10:
+        return None
+    crop = img[y0:y1, x0:x1]
+    teal = colour_mask(crop, rs_colour(rs)) > 0
+    teal = cv2.morphologyEx(teal.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(teal)
+    keep_lab = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= 30]
+    if not keep_lab or sum(stats[i, cv2.CC_STAT_AREA] for i in keep_lab) < 400:
+        return None
+    ys, xs = np.nonzero(np.isin(lab, keep_lab))
+    blob = np.zeros(teal.shape, np.uint8)
+    cv2.fillConvexPoly(blob, cv2.convexHull(np.c_[xs, ys].astype(np.int32)).reshape(-1, 2), 1)
+    unknown = cv2.dilate((colour_mask(crop, ps.colour) > 0).astype(np.uint8), np.ones((5, 5), np.uint8))
+    if ignore is not None:
+        unknown |= ignore[y0:y1, x0:x1] > 0
+    known = unknown == 0
+    blob = (blob > 0) & known
+
+    def iou(t):
+        m = np.zeros(teal.shape, np.uint8)
+        poly = rack_outline_px(cam, moved_rack(rs, t, 0.0), 0.0, rs.wall_top) - [x0, y0]
+        cv2.fillConvexPoly(m, np.round(poly).astype(np.int32), 1)
+        m = (m > 0) & known
+        return (m & blob).sum() / max((m | blob).sum(), 1)
+    ts = np.radians(np.arange(-10, 10.01, 0.5))
+    f = np.array([iou(t) for t in ts])
+    k = int(np.argmax(f))
+    t = ts[k]
+    for step in np.radians([0.25, 0.1, 0.05]):                  # refine around the best
+        t = max((t - step, t, t + step), key=iou)
+    fit = iou(t)
+    ok = fit >= RACK_MIN_FIT and abs(t) <= RACK_TURN_MAX
+    return dict(turn_deg=round(float(np.degrees(t)), 2), iou=round(float(fit), 3), ok=bool(ok),
+                at_ruler_iou=round(float(iou(0.0)), 3))
 
 
 def slot_region_px(cam, rs, ps):
@@ -138,6 +228,19 @@ def grip_state(arm, jm, kin, ps):
     return True, g
 
 
+def ease_grip(segs, q_hold):
+    """The jaw's target in the segments that carry the plate set to q_hold (the release only opens from there)."""
+    out = []
+    for name, Q in segs:
+        Q = np.array(Q, float)
+        if name in HOLD_SEGMENTS:
+            Q[:, 5] = q_hold
+        elif name == 'release':
+            Q[:, 5] = np.maximum(Q[:, 5], q_hold)
+        out.append((name, Q))
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ the run
 def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input, log=None):
     """Look, plan and (opts['execute']) do it. opts: speed, execute, yes, pause, robot_id, limits, preview (a path),
@@ -147,18 +250,34 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input
     sk = load_skill()
     img = camera.read()
     t0 = time.time()
-    plate = find_plate(img, cam, ps, rs)
+    arm_px = kin.silhouette_px(cam, q0, img.shape)          # the arm may hide part of the plate
+    plate = find_plate(img, cam, ps, rs, ignore=arm_px)
+    if plate is not None:
+        log['plate_fit'] = dict(iou=round(plate['iou'], 3), visible=round(plate['visible'], 3))
+    if opts.get('rack_fit', True):
+        rf = log['rack_fit'] = fit_rack(img, cam, rs, ps, ignore=arm_px)
+        if rf is None:
+            say(f'warning: no {rs_colour(rs)} seen near where rack.json puts the rack: using rack.json as measured')
+        elif not rf['ok']:
+            say(f'warning: the rack in the image does not match rack.json (best {rf["iou"]:.0%}, '
+                f'{rf["turn_deg"]:+.1f} deg round the base): using rack.json as measured; check it and the preview')
+        else:
+            rs = moved_rack(rs, np.radians(rf['turn_deg']), 0.0)
+            say(f'rack seen {rf["turn_deg"]:+.1f} deg round the base from where rack.json puts it (outline fit '
+                f'{rf["iou"]:.0%}); using that')
+        log['rack_used'] = spec_dict(rs)
     rack_seen = colour_fraction(img, rack_outline_px(cam, rs, 0.0, rs.wall_top), rs_colour(rs))
     log['rack_colour_seen'] = round(rack_seen, 2)
     if rack_seen < 0.3:
         say(f'warning: only {rack_seen:.0%} of where rack.json puts the rack looks {rs_colour(rs)} in the image: '
             f'check the slot position (--slot-cm) and the preview')
-    if plate is None or plate['iou'] < MIN_FIT:
+    if plate is None or plate['iou'] < MIN_FIT or plate['visible'] < MIN_VISIBLE:
         if opts.get('preview'):
             cv2.imwrite(opts['preview'], preview(img, cam, plate, ps, rs, None))
         log['result'] = 'no_plate'
         say(f'no {ps.colour} plate found on the table' + ('' if plate is None else
-                                                         f' (the best patch matches its outline {plate["iou"]:.0%})'))
+                                                         f' (the best patch matches its outline {plate["iou"]:.0%}, '
+                                                         f'{plate["visible"]:.0%} of it not behind the arm)'))
         return log
     c = plate['center']
     log['plate'] = {k: v for k, v in plate.items() if k != 'outline_px'}
@@ -166,7 +285,7 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input
     plan = plan_plate(kin, jm, q0, ps, c, rs, sk, robot_id=opts.get('robot_id'), limits=opts.get('limits'))
     log['plan_s'] = round(time.time() - t0, 1)
     log['plan'] = {k: plan.get(k) for k in ('ok', 'reason', 'checks', 'grasp', 'carry_clearance_mm', 'turn_up_out_mm',
-                                            'expected_gap_mm', 'ik_err_mm')}
+                                            'expected_gap_mm', 'ik_err_mm', 'loc', 'R_insert', 'insert_tilt_deg', 'tilts_tried')}
     if opts.get('preview'):
         cv2.imwrite(opts['preview'], preview(img, cam, plate, ps, rs, plan if plan['ok'] else None))
     if not plan['ok']:
@@ -202,6 +321,9 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input
             return log
         if firm:
             res['firm_grip'] = arm.firm_grip(True)
+        q_hold = kin.q_for_gap(max(float(kin.rb.jaw_gap[0]), g['gap_mm'] / 1000 - GRIP_SQUEEZE))
+        segs = dict(ease_grip(list(segs.items()), q_hold))
+        res['hold_gap_mm'] = round(max(float(kin.rb.jaw_gap[0]), g['gap_mm'] / 1000 - GRIP_SQUEEZE) * 1000, 1)
         say(f'holding the brim (gap {g["gap_mm"]:.0f} mm); standing it up')
         ex.run(segs['turn_up'], 'turn_up')
         ok, g = grip_state(arm, jm, kin, ps)
@@ -236,7 +358,7 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input
                     say(f'cannot go there ({rp.get("why", "")}); try a smaller correction')
                     continue
                 du, dv = du + a_, dv + b_
-                rsegs = dict(rp['segments'])
+                rsegs = dict(ease_grip(rp['segments'], q_hold))
                 ex.run(rsegs['shift'], 'shift')
                 q_now = rsegs['shift'][-1]
                 tail = [('insert', rsegs['insert']), ('release', rsegs['release']), ('return', rsegs['return'])]
@@ -258,7 +380,7 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input
     # look again: is the plate off the table, and does something plate-coloured stand in the slot?
     clock.sleep_until(clock.now() + 0.5)
     img2 = camera.read()
-    p2 = find_plate(img2, cam, ps, rs)
+    p2 = find_plate(img2, cam, ps, rs, ignore=kin.silhouette_px(cam, jm.to_q(arm.read()), img2.shape))
     on_table = p2 is not None and p2['iou'] >= MIN_FIT and np.hypot(*(p2['center'] - c)) < ps.R
     in_slot = colour_fraction(img2, slot_region_px(cam, rs, ps), ps.colour)
     log['after'] = dict(still_on_table=bool(on_table), slot_plate_colour=round(in_slot, 2))
