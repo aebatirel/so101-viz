@@ -12,7 +12,7 @@ Lid off (plan_off):
   lift      straight up 1.5 cm (lid.py checks the grip again here)
   remove    the video's removal path: up, sideways and down onto the table beside the pot, at the video's distance
             (1.31 pot diameters), the lid's flange kept above the pot's rim while it is over the pot
-  release   open, back the fixed jaw off the knob, rise
+  release   ease the jaw just off the knob, step back, rise, open wide (opened wide at once, the jaw drags the lid)
   return    back to where the arm started
 
 Lid on (plan_on):
@@ -59,7 +59,9 @@ LIFT_CHECK = 0.015        # after the close: straight up this far, then lid.py c
 SET_PRESS = 0.0015        # the lid is set down this far into the table (it stops on it; sim/lid.py)
 SEAT_ABOVE = 0.0005       # the final descent ends with the lid this far above its seat (sim/lid.py)
 KEEP_CLEAR = 0.005        # the flange's bottom at least this far above the pot's rim while over the pot (sim/lid.py)
-BACK_OFF = 0.003          # after opening: the fixed pad moves this far off the knob before rising
+EASE = 0.004              # to let go, the jaw first opens only this far wider than the knob: opened wide at once, the
+                          # moving pad dragged the lid 0.3-25 mm along with it (home sim dev 9000-9019, mean 15 mm)
+BACK_OFF = 0.002          # then the hand moves this far back (both pads then clear the knob), rises, and opens wide
 RISE = 0.030              # then up this far
 ASIDE_DIRS = ('left', 'right', 'left_in', 'right_in', 'in')   # tried in turn (sim/lid.py's order)
 REACH = (0.12, 0.27)      # the lid's centre on the table within this distance of the pan axis
@@ -369,7 +371,7 @@ def _plan_part(kind, kin, q0, limits, lid, pot, az, pick, zu_pick, place, zu_pla
 
     # ---------- release: open, back off the knob, rise ----------
     need = lid.knob_top(zu_place) + 0.005 - (p_end[2] - PAD_HALF_H)     # fingertips over the knob's top
-    w_rel = release(rb, kin, R, cv, gap_open, need)
+    w_rel = release(rb, kin, R, cv, gap_open, need, lid.knob_diameter)
     rb.cut('release')
 
     # ---------- return ----------
@@ -479,11 +481,12 @@ def _lowest_over(X, c, lid, pot):
     return (X[sel, 2] - lid.flange_depth - pot.height).min() if sel.any() else np.inf
 
 
-def release(rb, kin, R, cv, gap_open, need=0.0):
-    """Open, move the fixed pad off the knob, rise: RISE, or less where the arm cannot hold the gripper down so high,
-    but at least `need` (the fingertips over the knob's top) if the gripper leaning a little more gets it there (as
-    plateplan.rise lets it lean). Returns the worst IK error of the open and back-off."""
-    rb.move_joints(rb.q_des, 0.6, jaw=kin.q_for_gap(gap_open))
+def release(rb, kin, R, cv, gap_open, need=0.0, knob_d=0.0):
+    """Let go of the knob without dragging the lid: open just off the knob (EASE), move back BACK_OFF, rise (RISE,
+    or less where the arm cannot hold the gripper down so high, but at least `need` (the fingertips over the knob's
+    top) if the gripper leaning a little more gets it there, as plateplan.rise lets it lean), then open wide.
+    Returns the worst IK error of the opening and the back-off."""
+    rb.move_joints(rb.q_des, 0.5, jaw=kin.q_for_gap(knob_d + EASE))
     rb.hold(0.2)
     p, _ = rb.fk(rb.q_des)
     p_off = p - np.r_[cv * BACK_OFF, 0.0]
@@ -499,6 +502,7 @@ def release(rb, kin, R, cv, gap_open, need=0.0):
             break
     up, w_up = best or (0.01, 0.03)
     line(rb, p_off + [0, 0, up], R, max(1.0, up / V_LINE), VERT, w_up)
+    rb.move_joints(rb.q_des, 0.4, jaw=kin.q_for_gap(gap_open))
     return w
 
 
@@ -637,7 +641,7 @@ def replan_descent(kin, q_now, lid, pot, on_plan, shift_u=0.0, shift_v=0.0, sk=N
     rb.hold(0.3)
     rb.cut('descend')
     need = lid.knob_top(pot.height) + 0.005 - (p_end[2] - PAD_HALF_H)
-    w = max(w, release(rb, kin, R, cv, on_plan['gap_open_mm'] / 1000, need))
+    w = max(w, release(rb, kin, R, cv, on_plan['gap_open_mm'] / 1000, need, lid.knob_diameter))
     rb.cut('release')
     go_back(rb, kin, q_rest, kin.cloud_world(q_rest)[:, 2].min() < 0.06)
     rb.cut('return')
