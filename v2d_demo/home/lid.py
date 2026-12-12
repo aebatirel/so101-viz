@@ -59,7 +59,11 @@ from home.vision import CamModel  # noqa: E402
 
 MIN_FIT = 0.6            # outline match below which a coloured patch is not taken for the pot or the lid
 MIN_VISIBLE = 0.5        # share of the outline that must be outside the arm's silhouette
-MIN_ON = 0.5             # share of the band above the pot's rim that must be lid-coloured for "the lid is on"
+MIN_ON = 0.3             # share of the band above the pot's rim (what the lid adds to the open pot's outline) that is
+                         # lid-coloured, above which the lid is taken to be on the pot. A weak sign (home sim dev
+                         # 9000-9019: lid on 0.29-0.95 at the first look, 0.09-0.92 at the last, the arm's shadow
+                         # darkening it; lid off 0-0.21): it only words the messages, it stops nothing
+SPOT_EMPTY = 0.3         # the lid's outline at the spot less covered than this: the lid is no longer there
 GAP_NOTHING = 0.004      # jaws closer than this: closed on nothing
 GAP_BELOW, GAP_ABOVE = 0.008, 0.008   # jaw gap accepted around the knob's diameter (the encoder reads a few mm off)
 GRIP_SQUEEZE = 0.006     # once the knob is found, the jaw is held this far inside the gap it closed to (sim/lid.py
@@ -182,17 +186,25 @@ def find_lid_on_pot(img, cam, lid, pot, ignore=None, guess=None):
         guess = g[0][0]
     (c,), iou, (cover,) = fit_outlines(mask, keep, cam, [rings], [guess])
     return dict(center=c, iou=iou, cover=cover, visible=visible_share(cam, c, rings, keep),
-                on=lid_band(img, cam, lid, pot, c, keep), outline_px=outline_px(cam, c, rings).tolist())
+                on=lid_band(img, cam, lid, pot, c, keep), on_raw=lid_band(img, cam, lid, pot, c, keep, True),
+                outline_px=outline_px(cam, c, rings).tolist())
 
 
-def lid_band(img, cam, lid, pot, c, keep):
+def lid_band(img, cam, lid, pot, c, keep, raw=False):
     """Share of what the lid adds to the open pot's outline (the band from the rim up to the lid's top and the knob)
-    that shows the lid's colour."""
+    that is inside the lid colour's patches (holes filled: the arm's shadow darkens a lid's top; raw: the plain
+    colour mask)."""
     full = fill(img.shape[:2], [outline_px(cam, c, lid_on_pot_rings(lid, pot))])
     opn = fill(img.shape[:2], [outline_px(cam, c, open_pot_rings(pot))])
     band = (full > 0) & (opn == 0) & (keep > 0)
-    m = colour_mask(img, lid.colour) > 0
+    m = (colour_mask(img, lid.colour) > 0) if raw else colour_px(img, [lid.colour]) > 0
     return float((band & m).sum() / max(band.sum(), 1))
+
+
+def lid_at(img, cam, lid, c, keep):
+    """Share of the outline of a lid lying on the table at c that is lid-coloured (where kept)."""
+    r = fill(img.shape[:2], [outline_px(cam, c, lid_on_table_rings(lid))]) * keep
+    return float((r * colour_px(img, [lid.colour])).sum() / max(r.sum(), 1e-6))
 
 
 def find_open_pot_and_lid(img, cam, lid, pot, ignore=None, guess_pot=None, guess_lid=None):
@@ -429,15 +441,15 @@ def check_aside(img, ign, cam, lid, pot, c0_cam, exp_lid, log):
     seen = find_open_pot_and_lid(img, cam, lid, pot, ign, guess_pot=c0_cam, guess_lid=exp_lid)
     keep = np.ones(img.shape[:2], np.uint8) if ign is None else (ign == 0).astype(np.uint8)
     band = lid_band(img, cam, lid, pot, seen['pot'] if seen else c0_cam, keep)
+    band_raw = lid_band(img, cam, lid, pot, seen['pot'] if seen else c0_cam, keep, True)
     log['look_aside'] = None if seen is None else dict(
         pot=np.round(seen['pot'], 4).tolist(), lid=np.round(seen['lid'], 4).tolist(), iou=round(seen['iou'], 3),
         cover_pot=round(seen['cover_pot'], 2), cover_lid=round(seen['cover_lid'], 2), lid_band_on_pot=round(band, 2),
+        lid_band_raw=round(band_raw, 2),
         lid_from_expected_mm=round(float(np.hypot(*(seen['lid'] - exp_lid))) * 1000, 1),
         pot_from_first_look_mm=round(float(np.hypot(*(seen['pot'] - c0_cam))) * 1000, 1))
-    if band >= MIN_ON:
-        return seen, 'not_removed'
     if seen is None or seen['cover_lid'] < MIN_FIT or seen['visible_lid'] < MIN_VISIBLE:
-        return seen, 'lost_lid'
+        return seen, 'not_removed' if band >= MIN_ON else 'lost_lid'
     if seen['cover_pot'] < MIN_FIT:
         return seen, 'lost_pot'
     return seen, None
@@ -492,15 +504,17 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
         if found is not None:
             log['found'] = {k: (np.round(v, 4).tolist() if k == 'center' else round(v, 3))
                             for k, v in found.items() if k != 'outline_px'}
-        if found is None or found['iou'] < MIN_FIT or found['visible'] < MIN_VISIBLE or found['on'] < MIN_ON:
+        if found is None or found['iou'] < MIN_FIT or found['visible'] < MIN_VISIBLE:
             if prev:
                 cv2.imwrite(prev, preview(img, cam, lid, pot, None if found is None else found['center']))
             log['result'] = 'no_lid'
             say(f'no {pot.colour} pot with its {lid.colour} lid on found' + ('' if found is None else
                 f' (the best patch matches their outline {found["iou"]:.0%}, {found["visible"]:.0%} of it not behind '
-                f'the arm, {found["on"]:.0%} of where the lid would be is {lid.colour})'
-                + ('; is the lid off? use --on' if found['iou'] >= MIN_FIT and found['on'] < MIN_ON else '')))
+                f'the arm)'))
             return log
+        if found['on'] < MIN_ON:
+            say(f'warning: only {found["on"]:.0%} of the band just above the pot\'s rim looks {lid.colour}: if the lid '
+                f'is already off, stop here and use --on (with the lid on, the arm\'s shadow can do this too)')
         c0_cam = found['center']
         say(f'pot with its lid at x {c0_cam[0] * 100:.1f}, y {c0_cam[1] * 100:.1f} cm (outline fit {found["iou"]:.2f})')
         plan = plan_lid(kin, q0, lid, pot, c0_cam, sk, limits,
@@ -626,13 +640,20 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
     img3, ign3 = look(camera, clock, cam, kin, jm.to_q(arm.read()))
     seat_cam = c0_cam if c0_cam is not None else np.asarray(seen['pot'], float)     # where the camera saw the pot
     back = find_lid_on_pot(img3, cam, lid, pot, ign3, guess=seat_cam)
-    on_pot = back is not None and back['on'] >= MIN_ON and back['iou'] >= MIN_FIT
+    keep3 = (ign3 == 0).astype(np.uint8)
+    spot = plan.get('spot') if plan.get('spot') is not None else (None if seen is None else seen['lid'])
+    at_spot = None if spot is None else lid_at(img3, cam, lid, np.asarray(spot, float), keep3)
+    on_pot = back is not None and back['iou'] >= MIN_FIT and (at_spot is None or at_spot < SPOT_EMPTY)
     log['after'] = dict(lid_on_pot=bool(on_pot), band=None if back is None else round(back['on'], 2),
-                        iou=None if back is None else round(back['iou'], 3))
+                        band_raw=None if back is None else round(back['on_raw'], 2),
+                        iou=None if back is None else round(back['iou'], 3),
+                        lid_colour_at_spot=None if at_spot is None else round(at_spot, 2))
     if prev:
         cv2.imwrite(prev.replace('.jpg', '_after.jpg'), preview(img3, cam, lid, pot, None if back is None
                                                                 else back['center']))
-    say('the lid is back on the pot' if on_pot else 'the lid does not look to be on the pot: look at it')
+    say('the lid is back on the pot' if on_pot else
+        'the lid still seems to be beside the pot: look at it' if at_spot is not None and at_spot >= SPOT_EMPTY else
+        'the pot with its lid on is not where it was: look at it')
     return log
 
 

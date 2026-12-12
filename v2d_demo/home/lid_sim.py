@@ -16,7 +16,11 @@ the pot (its underside within 2 mm of the rim, centred within 4.5 mm, tilted und
 1 cm; failures labelled as in sim/lid.py (perception, unreachable, grasp_miss, dropped, not_removed, not_seated,
 pot_moved), plus 'stopped' (the program stopped the arm) and 'crash'.
 
+--variant split runs ./lid --off and then ./lid --on (with the record --off leaves); --variant camera runs --off and
+then --on without that record (the lid and the pot found by the camera alone). The default is the full run.
+
 Usage:  MUJOCO_GL=egl python -m home.lid_sim --trials 20 --seed0 9000 [--servo fitted|none] [--workers 2] [--out DIR]
+                                             [--variant both|split|camera]
 """
 import argparse
 import json
@@ -110,7 +114,7 @@ LABELS = dict(no_lid='perception', not_found='perception', lost_lid='perception'
               not_removed='not_removed', stopped='stopped', done=None)
 
 
-def trial(seed, servo='fitted', speed=0.5, save_dir=None):
+def trial(seed, servo='fitted', speed=0.5, save_dir=None, variant='both'):
     rig = SimRig(seed, scene=lid_scene, servo=servo)
     t0 = time.time()
     quiet = lambda *a: None
@@ -150,10 +154,21 @@ def trial(seed, servo='fitted', speed=0.5, save_dir=None):
                                       tcp=np.round(rig.d.site('tcp').xpos, 4).tolist(),
                                       gap_mm=round(rig.kin.gap(rig.d.qpos[5]) * 1000, 1)))
         states = []
-        opts = dict(mode='both', execute=True, yes=True, pause=False, speed=speed, robot_id=None, limits=None,
-                    executor=TracingExecutor(arm, jm, rig.clock, rig.kin, speed=speed), save_state=states.append,
+        opts = dict(mode='both' if variant == 'both' else 'off', execute=True, yes=True, pause=False, speed=speed,
+                    robot_id=None, limits=None, executor=TracingExecutor(arm, jm, rig.clock, rig.kin, speed=speed),
+                    save_state=states.append,
                     preview=None if save_dir is None else os.path.join(save_dir, f'preview_{seed}.jpg'))
         log = lid_prog.run(arm, rig.cam, rig.clock, cam, jm, rig.kin, lid, pot, q0, opts, say=quiet)
+        if variant != 'both':
+            r['program_off'] = {k: log.get(k) for k in ('result', 'found', 'plan', 'look_aside', 'execution')}
+            if log['result'] == 'off_done':                     # then ./lid --on, from the rest pose it came back to
+                spot = (log.get('plan') or {}).get('spot')
+                opts.update(mode='on', state=states[-1] if variant == 'split' else None,
+                            executor=TracingExecutor(arm, jm, rig.clock, rig.kin, speed=speed),
+                            preview=None if save_dir is None else os.path.join(save_dir, f'preview_{seed}_on.jpg'))
+                log = lid_prog.run(arm, rig.cam, rig.clock, cam, jm, rig.kin, lid, pot, jm.to_q(arm.read()), opts,
+                                   say=quiet)
+                log.setdefault('plan', {})['spot'] = spot
         rig.clock.sleep_until(rig.clock.now() + 1.0)
         lp0 = np.asarray(s.pot_xy) + np.asarray(s.lid_off)
         if log.get('found') and 'center' in log['found']:
@@ -186,6 +201,7 @@ def main():
     ap.add_argument('--speed', type=float, default=0.5)
     ap.add_argument('--workers', type=int, default=1)
     ap.add_argument('--out', default=None)
+    ap.add_argument('--variant', default='both', choices=['both', 'split', 'camera'])
     a = ap.parse_args()
     servo = None if a.servo == 'none' else a.servo
     if a.out:
@@ -194,9 +210,9 @@ def main():
     if a.workers > 1:
         from multiprocessing import Pool
         with Pool(a.workers) as pool:
-            res = pool.starmap(trial, [(sd, servo, a.speed, a.out) for sd in seeds])
+            res = pool.starmap(trial, [(sd, servo, a.speed, a.out, a.variant) for sd in seeds])
     else:
-        res = [trial(sd, servo, a.speed, a.out) for sd in seeds]
+        res = [trial(sd, servo, a.speed, a.out, a.variant) for sd in seeds]
     for r in res:
         pr = r.get('program') or {}
         print(r['seed'], 'OK  ' if r['success'] else f'FAIL {r["failure"]}', f'seat {r.get("seat_offset_mm")} mm',
@@ -209,7 +225,7 @@ def main():
         if not r['success']:
             fails[r['failure']] = fails.get(r['failure'], 0) + 1
     summary = dict(trials=len(res), successes=n_ok, failures=fails, servo=a.servo, speed=a.speed,
-                   seeds=[seeds[0], seeds[-1]])
+                   seeds=[seeds[0], seeds[-1]], variant=a.variant)
     print(json.dumps(summary))
     if a.out:
         json.dump(dict(summary=summary, trials=res), open(os.path.join(a.out, 'trials.json'), 'w'), indent=1,
