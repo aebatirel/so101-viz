@@ -1,0 +1,21 @@
+9000 OK   seat 1.8 mm dz -0.0 tilt 0.0 pot 0.0 aside 5.9 seen 5.5 done   25.6 s
+9001 OK   seat 1.2 mm dz -0.0 tilt 0.0 pot 0.0 aside 7.4 seen 6.2 done   28.8 s
+9002 OK   seat 2.2 mm dz -0.0 tilt 0.0 pot 0.0 aside 7.5 seen 7.2 done   17.7 s
+9003 OK   seat 2.1 mm dz -0.0 tilt 0.0 pot 0.0 aside 6.0 seen 3.6 done   20.5 s
+9004 OK   seat 1.2 mm dz -0.0 tilt 0.0 pot 0.0 aside 11.8 seen 10.0 done   25.8 s
+9005 OK   seat 1.4 mm dz -0.0 tilt 0.0 pot 0.0 aside 5.0 seen 4.6 done   19.2 s
+9006 OK   seat 1.9 mm dz -0.0 tilt 0.0 pot 2.8 aside 11.3 seen 10.3 done   19.5 s
+9007 OK   seat 1.0 mm dz -0.0 tilt 0.0 pot 0.0 aside 11.3 seen 8.9 done   15.3 s
+9008 OK   seat 1.4 mm dz -0.0 tilt 0.0 pot 0.0 aside 5.3 seen 3.6 done   21.6 s
+9009 OK   seat 1.7 mm dz -0.0 tilt 0.0 pot 0.0 aside 12.3 seen 8.5 done   16.5 s
+9010 OK   seat 1.0 mm dz -0.0 tilt 0.0 pot 0.0 aside 13.4 seen 11.7 done   22.1 s
+9011 OK   seat 2.7 mm dz -0.0 tilt 0.0 pot 0.0 aside 8.1 seen 5.5 done   15.9 s
+9012 OK   seat 0.8 mm dz -0.0 tilt 0.0 pot 0.0 aside 5.4 seen 4.4 done   22.6 s
+9013 OK   seat 1.8 mm dz -0.0 tilt 0.0 pot 0.0 aside 4.9 seen 4.6 done   19.8 s
+9014 OK   seat 2.9 mm dz -0.0 tilt 0.0 pot 0.0 aside 4.2 seen 7.0 done   20.7 s
+9015 OK   seat 0.7 mm dz -0.0 tilt 0.0 pot 0.0 aside 9.5 seen 7.7 done   24.4 s
+9016 OK   seat 0.6 mm dz -0.0 tilt 0.0 pot 0.0 aside 13.8 seen 10.7 done   24.1 s
+9017 OK   seat 2.9 mm dz -0.0 tilt 0.0 pot 0.0 aside 14.8 seen 10.3 done   19.3 s
+9018 OK   seat 2.2 mm dz -0.0 tilt 0.0 pot 0.0 aside 5.0 seen 3.5 done   17.2 s
+9019 OK   seat 1.4 mm dz -0.0 tilt 0.0 pot 0.0 aside 12.3 seen 7.8 done   16.7 s
+{"trials": 20, "successes": 20, "failures": {}, "servo": "fitted", "speed": 0.5, "seeds": [9000, 9019], "variant": "both"}

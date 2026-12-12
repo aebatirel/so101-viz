@@ -1,0 +1,25 @@
+# Regenerated from the run's trials.json (its printout was not kept). Code: 2e4f937 plus, in the working tree,
+# the band logging of 7bedb41 with the first-look band test switched off (a data run for the band's thresholds).
+# seed, result, then the band (share lid-coloured) at the first look (lid on), the look between (lid off) and the
+# last look (lid on)
+9000 OK   seat 0.7 mm band first 0.946 aside 0.0 after 0.92
+9001 OK   seat 2.9 mm band first 0.749 aside 0.0 after 0.52
+9002 OK   seat 1.8 mm band first 0.771 aside 0.0 after 0.77
+9003 OK   seat 2.3 mm band first 0.739 aside 0.0 after 0.61
+9004 OK   seat 2.7 mm band first 0.285 aside 0.0 after 0.09
+9005 OK   seat 2.9 mm band first 0.759 aside 0.18 after 0.82
+9006 OK   seat 2.8 mm band first 0.602 aside 0.0 after 0.71
+9007 OK   seat 1.1 mm band first 0.605 aside 0.0 after 0.41
+9008 OK   seat 2.8 mm band first 0.924 aside 0.01 after 0.88
+9009 OK   seat 2.9 mm band first 0.851 aside 0.0 after 0.7
+9010 OK   seat 2.9 mm band first 0.924 aside 0.03 after 0.81
+9011 OK   seat 2.9 mm band first 0.888 aside 0.08 after 0.89
+9012 OK   seat 2.9 mm band first 0.862 aside 0.08 after 0.84
+9013 OK   seat 2.9 mm band first 0.81 aside 0.0 after 0.48
+9014 OK   seat 2.8 mm band first 0.869 aside 0.02 after 0.87
+9015 OK   seat 2.8 mm band first 0.736 aside 0.21 after 0.8
+9016 OK   seat 2.8 mm band first 0.538 aside 0.0 after 0.44
+9017 OK   seat 2.8 mm band first 0.561 aside 0.0 after 0.54
+9018 OK   seat 2.9 mm band first 0.87 aside 0.0 after 0.62
+9019 OK   seat 2.8 mm band first 0.921 aside 0.07 after 0.89
+{"trials": 20, "successes": 20, "failures": {}, "servo": "fitted", "speed": 0.5, "seeds": [9000, 9019]}

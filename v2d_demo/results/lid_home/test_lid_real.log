@@ -1,0 +1,15 @@
+PASS check    (  1.5 s) all good: next ./lid --dry
+PASS dry      (  5.9 s) plan ok, lid set down left of the pot, found 0.1 mm off
+PASS colour   (  7.0 s) red: saved, no lid seen; purple,blue saved; "pink" refused; yellow: plan ok; nothing moved
+PASS cancel   ( 15.2 s) no / Ctrl-C / Ctrl-D: cancelled, no goal sent, motors off again
+PASS full     (  5.9 s) done; grips 19.0 / 19.0 mm (knob 18.9), shift [2.0, 0.0], lid 1.7 mm from the pot's centre, 1764 goal writes, motors off
+PASS ctrlc    (  6.7 s) stopped holding the lid; --rest refused with it in the jaws; Ctrl-C in --rest held; then home
+PASS move     (  4.7 s) stopped in remove, holding, jaw still squeezing
+PASS miss     (  4.7 s) grasp_miss (closed on nothing), back at rest, motors off
+PASS offon    (  7.8 s) --off: lid set down at x 22.5, y 3.0 cm; --on: the pot as the arm left it, the lid as the arm left it, 0.1 mm from the pot's centre
+PASS oncam    (  8.9 s) --on by the camera alone: lid 0.3 mm from the pot's centre
+PASS onon     (  1.1 s) no open yellow pot with its yellow lid lying beside it found (pot 100%, lid 100% of their outlines matched; they overlap
+PASS twocol   (  5.7 s) done; lid 0.2 mm from the pot's centre
+PASS notrest  (  0.1 s) the arm is not at rest (a run stopped it partway?): ./lid --rest (python -m home.lid --rest --execute)
+PASS missing  (  0.1 s) missing joint_map.json, port and servo calibration: clear messages
+14/14 passed
