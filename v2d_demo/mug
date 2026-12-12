@@ -1,0 +1,36 @@
+#!/bin/zsh
+# Put a mug into the basket (the green tray by default), standing, its handle turned forward (+x) (home/mug.py; the
+# motion comes from the V2D cup-into-cup video). Looks with the webcam (keep the "robot webcam" tab open in Chrome),
+# plans, shows the plan (home_calib/mug_preview.jpg), and asks you to type yes before the arm moves. Above the basket
+# it stops and asks: Enter puts the mug down, or type a correction "x,y" in mm (e.g. 5,0) or "x,y,deg" with a turn
+# (e.g. 0,0,-10) and it moves there first.
+#   ./mug --check              # set-up check: packages, files, USB port, servos (read only), webcam; nothing moves
+#   ./mug --mug-colour red     # the mug's colour (a finder.COLOURS name; saved in mug.json), then a dry run
+#   ./mug --basket-colour green   # the basket's colour (saved in basket.json), then a dry run
+#   ./mug --dry                # look and plan only, nothing moves
+#   ./mug                      # look, plan, ask, do it
+#   ./mug --rest               # after a stop partway: slowly back to the rest pose, then motors off
+#   ./mug --speed 0.4          # any other option of home.mug goes through (python -m home.mug --help)
+# KIT_PY=/path/to/python ./mug ...   uses another Python than the LeRobot venv's
+cd "${0:A:h}" || exit 1
+PY=${KIT_PY:-$HOME/Documents/Code/lerobot/.venv/bin/python}
+if [[ ! -x "$PY" ]]; then
+  echo "no Python at $PY (the LeRobot venv); set KIT_PY=/path/to/python" >&2
+  exit 1
+fi
+dry=0; rest=0; args=()
+for x in "$@"; do
+  if [[ "$x" == "--dry" ]]; then dry=1
+  elif [[ "$x" == "--rest" ]]; then rest=1
+  else
+    [[ "$x" == --mug-colour* || "$x" == --basket-colour* || "$x" == "--check" || "$x" == "-h" || "$x" == "--help" ]] && dry=1
+    args+=("$x")
+  fi
+done
+if (( rest )); then
+  exec "$PY" -W ignore -m home.mug --rest --execute "${args[@]}"
+fi
+if (( dry )); then
+  exec "$PY" -W ignore -m home.mug "${args[@]}"
+fi
+exec "$PY" -W ignore -m home.mug --execute "${args[@]}"

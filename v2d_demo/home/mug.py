@@ -71,6 +71,9 @@ HIDDEN_FRAC = 0.15       # mug-coloured pixels outside the body under this share
 SCORE_BAND = 0.15        # handle directions scoring within this of the best are all kept
 AIR_AGREE = np.radians(50)   # the look in the air must agree this well with a direction the first look kept
 PLACE_TRIES = 6
+EASY_REACH = 0.20        # place spots further from the base than this cost a cm of room from the walls per cm: the
+                         # carry height over the tray is at the edge of the arm's reach from about 23 cm out (there a
+                         # correction typed at the pause outwards could not be planned in the fake-arm test)
 
 
 # ------------------------------------------------------------------------------------------------ the mug
@@ -440,7 +443,7 @@ def place_spots(b, ms, bs, near):
     handle (pointing +x) fits with the margin (finder.place_candidates), shifted half the handle's reach to -x."""
     rad = ms.R + ms.handle_out / 2 + bs.margin
     cands = place_candidates(dict(poly=np.asarray(b['inner'], np.float32)), rad,
-                             keep_out=lambda p: np.hypot(*p) < 0.11, near=near)
+                             keep_out=lambda p: np.hypot(*p) < 0.11, near=near, easy_reach=EASY_REACH)
     out = []
     for p, d in cands:
         q = p - np.array([ms.handle_out / 2, 0.0])
@@ -909,6 +912,58 @@ def choose_handle(plan, air):
                          f'the first look could not see it: taking the edge')
 
 
+REST_TCP_R = 0.16        # folded at rest, the hand is this close to the pan axis (the owner's rest: 13.5 cm)
+
+
+def folded(kin, q):
+    """At rest for a start: home.auto.at_rest_pose (the arm's lowest point near the table) and the hand close in
+    front of the base. at_rest_pose alone also takes the arm stopped low over the tray, holding the mug (its fingers
+    5-6 cm up), for rest."""
+    from home.auto import at_rest_pose
+    return bool(at_rest_pose(kin, q)) and float(np.hypot(*kin.tcp(q)[0][:2])) < REST_TCP_R
+
+
+def go_rest(a, jm, kin, d):
+    """home.auto.go_rest with a stricter test for "already at rest": within 4 deg of rest_pose.json on every joint
+    (auto.go_rest also takes at_rest_pose, which a stop low over the tray passes: it would switch the motors off with
+    the mug in the jaws). From anywhere else: refuses while the jaws hold something, else a slow joint move back to
+    the rest pose a run started from, then motors off."""
+    from home.auto import open_arm
+    from home.executor import Executor
+    from home.planner import KinRobot
+    path = os.path.join(d, 'rest_pose.json')
+    if not os.path.exists(path):
+        raise SystemExit(f'no rest pose saved yet ({path} is written by a run that starts at rest)')
+    q_rest = np.array(json.load(open(path))['q'])
+    a.execute = True
+    arm = open_arm(a)
+    try:
+        q = jm.to_q(arm.read())
+        if np.abs(q[:N_ARM] - q_rest[:N_ARM]).max() < np.radians(4):
+            print('the arm is at rest')
+        else:
+            if hasattr(arm, 'gripper'):
+                g = arm.gripper()
+                if g['load'] > 8 and g['pct'] > jm.notes.get('gripper_contact_pct', 1.7) + 1.0:
+                    raise SystemExit(f'the jaws hold something (at {g["pct"]:.1f} %, load {g["load"]:.0f}): take it '
+                                     f'out by hand first; the arm stays where it is')
+            T = max(3.0, float(np.abs(q_rest[:N_ARM] - q[:N_ARM]).max()) / 0.5)
+            rb = KinRobot(kin.m, q)
+            rb.move_joints(q_rest, T, jaw=q_rest[5])
+            rb.cut('rest')
+            Q = rb.segments()[0][1]
+            low = min(kin.cloud_world(Q[0])[:, 2].min(), kin.cloud_world(Q[-1])[:, 2].min())
+            if min(kin.cloud_world(p)[:, 2].min() for p in Q[::10]) < low - 0.005:
+                raise SystemExit('the straight way back to rest would dip toward the table: move the arm by hand')
+            ex = Executor(arm, jm, Clock(), kin, speed=0.5)
+            print(f'back to rest ({len(Q) * 0.01 / ex.speed:.0f} s, slowly)')
+            ex.run(Q, 'rest')
+        arm.release()
+        print('at rest: motors off')
+    finally:
+        arm.disconnect()
+
+
 def bs_colour(bs):
     return getattr(bs, 'colour', None) or 'green'
 
@@ -939,7 +994,7 @@ def main():
 
 
 def _main():
-    from home.auto import at_rest_pose, go_rest, lock_arm, open_arm, open_camera
+    from home.auto import lock_arm, open_arm, open_camera
     from home.camtrack import follow
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_kit_args(ap)
@@ -986,7 +1041,7 @@ def _main():
     try:
         arm = open_arm(a)
         q0 = jm.to_q(arm.read())
-        if not at_rest_pose(kin, q0):
+        if not folded(kin, q0):
             raise SystemExit('the arm is not at rest (a run stopped it partway?): ./mug --rest '
                              '(python -m home.mug --rest --execute)')
         json.dump(dict(q=q0.tolist(), t=time.strftime('%Y-%m-%d %H:%M:%S')), open(os.path.join(d, 'rest_pose.json'), 'w'))

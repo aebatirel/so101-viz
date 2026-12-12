@@ -57,6 +57,8 @@ SQUEEZE = 0.004          # the jaw is closed to this far inside the mug's width 
                          # onto the rim hard enough to tip the mug, dev seed 10002)
 RELEASE_OPEN = 0.012     # let go: open to the mug's width + this (wider swings a jaw towards a wall)
 RISE_OVER = 0.012        # after letting go, rise until the fingertips are this far over the mug's rim (and the basket's)
+STEP_OFF = 0.004         # ... after moving the fixed jaw this far off the mug's wall (the moving jaw, RELEASE_OPEN off
+                         # the other side, comes this much closer)
 LOOK_TURN = np.pi / 2    # the quarter turn in the air for a second look
 GRASP_OFFSETS = np.radians([0, 15, -15, 30, -30, 40, -40])   # closing direction off square to the handle, in turn
                          # (the full simulation's program: up to 40)
@@ -333,8 +335,11 @@ def _plan_one(kin, q0, ms, c, hyps, place, basket, sk, limits, a_g, tau):
     # ---------- the key poses ----------
     az_c = float(np.arctan2(c[1], c[0]))
     q_go, e_go, r_go = _ik(rb, g_open, Rg, _seeds(az_c, q_open))
-    above = g_open + [0, 0, (H + TIP_BELOW_TCP + ABOVE_RIM) - g_open[2]]
-    q_ab, e_ab, r_ab = _ik(rb, above, Rg, [q_go] + _seeds(az_c, q_open))
+    for clear in (ABOVE_RIM, 0.006, 0.003):        # further from the base the wrist can't point down so high
+        above = g_open + [0, 0, (H + TIP_BELOW_TCP + clear) - g_open[2]]
+        q_ab, e_ab, r_ab = _ik(rb, above, Rg, [q_go] + _seeds(az_c, q_open))
+        if e_ab <= 0.003 and r_ab <= MAX_ROT_DEG:
+            break
     if max(e_go, e_ab) > 0.003 or max(r_go, r_ab) > MAX_ROT_DEG:
         out['reason'] = ('unreachable: the gripper cannot point straight down over the mug '
                          f'(misses by {max(e_go, e_ab) * 1000:.0f} mm); move it closer to the robot')
@@ -454,16 +459,55 @@ def _plan_one(kin, q0, ms, c, hyps, place, basket, sk, limits, a_g, tau):
     return out
 
 
+class BasketMap:
+    """The basket on a 2 mm grid, for fast clearance checks: where it is (its outline, grown by `grow`), and how far
+    each point is inside its inside (m; negative outside it)."""
+    STEP = 0.002
+
+    def __init__(self, basket, pad=0.02):
+        import cv2
+        outer, inner = np.asarray(basket['outer'], float), np.asarray(basket['inner'], float)
+        self.lo = outer.min(0) - pad
+        n = np.ceil((outer.max(0) + pad - self.lo) / self.STEP).astype(int) + 1
+        cell = lambda P: np.round((np.asarray(P) - self.lo) / self.STEP).astype(np.int32)
+        mo, mi = np.zeros((n[1], n[0]), np.uint8), np.zeros((n[1], n[0]), np.uint8)
+        cv2.fillPoly(mo, [cell(outer)], 1)
+        cv2.fillPoly(mi, [cell(inner)], 1)
+        self.d_out = cv2.distanceTransform(1 - mo, cv2.DIST_L2, 5) * self.STEP       # outside the outline: how far
+        self.d_in = cv2.distanceTransform(mi, cv2.DIST_L2, 5) * self.STEP           # inside the inside: how far
+        self.n = n
+        self.rim, self.floor = basket['rim'], basket['floor']
+
+    def _ij(self, P):
+        ij = np.round((np.asarray(P)[:, :2] - self.lo) / self.STEP).astype(int)
+        ok = (ij[:, 0] >= 0) & (ij[:, 0] < self.n[0]) & (ij[:, 1] >= 0) & (ij[:, 1] < self.n[1])
+        return np.clip(ij, 0, self.n - 1), ok
+
+    def over(self, P, grow=0.0):
+        ij, ok = self._ij(P)
+        return ok & (self.d_out[ij[:, 1], ij[:, 0]] <= grow)
+
+    def inside_by(self, P):
+        ij, ok = self._ij(P)
+        return np.where(ok, self.d_in[ij[:, 1], ij[:, 0]], 0.0)
+
+
+def basket_map(basket):
+    if '_map' not in basket:
+        basket['_map'] = BasketMap(basket)
+    return basket['_map']
+
+
 def basket_gap(kin, q, basket, cloud=None):
     """How far the hand (its point cloud) is above the basket where it is over it: over the walls (the outline
     less the inside) the walls' top, over the inside the floor. inf when nowhere over it."""
     X = kin.cloud_world(q) if cloud is None else cloud
-    over = inside_poly(X[:, :2], basket['outer'])
+    bm = basket_map(basket)
+    over = bm.over(X)
     if not over.any():
         return np.inf
     Xo = X[over]
-    inner = inside_poly(Xo[:, :2], basket['inner']) & (dist_to_poly(Xo[:, :2], basket['inner']) > 0.003)
-    top = np.where(inner, basket['floor'], basket['rim'])
+    top = np.where(bm.inside_by(Xo) > 0.003, basket['floor'], basket['rim'])
     return float((Xo[:, 2] - top).min())
 
 
@@ -542,8 +586,13 @@ def plan_tail(kin, q_now, ms, phi, a_now, loc, place, basket, sk, limits, q0, re
     rb.move_joints(rb.q_des, 0.6, jaw=q_open)
     rb.hold(0.2)
     p_set = rb.fk(rb.q_des)[0]
+    # the fixed jaw off the mug's wall first (actions2.let_go's step_off): rising along it, the finger would drag it
+    cv = topdown_R(a_end)[:, 0]
+    p_set = p_set - cv * STEP_OFF
+    w_off = line(rb, p_set, topdown_R(a_end), 0.6, VERT)
     rise_to = max(basket['floor'] + SET_DOWN + H, basket['rim']) + TIP_BELOW_TCP + RISE_OVER
-    w_rise = line(rb, np.r_[p_set[:2], max(rise_to, p_set[2] + 0.02)], topdown_R(a_end), 1.2, VERT, SOFT)
+    w_rise = line(rb, np.r_[p_set[:2], max(rise_to, p_set[2] + 0.02)], topdown_R(a_end), 1.5, VERT, CARRY_W,
+                  span=(0.0, 0.7))           # far out the wrist cannot point down so high: it may lean (checked below)
     rb.cut('release')
 
     # ---------- return ----------
@@ -557,6 +606,14 @@ def plan_tail(kin, q_now, ms, phi, a_now, loc, place, basket, sk, limits, q0, re
     vel = np.degrees(np.abs(np.diff(Q[:, :N_ARM], axis=0)).max(0) / 0.01)
     low_hand, hand_basket, mug_low, mug_wall = [], np.inf, np.inf, np.inf
     mug_pts = mug_points(ms, loc, rel)
+    hand_in_mug = 0                          # the fingers leaving the mug standing in the basket: outside its wall
+    for name in ('release', 'return'):
+        for q in dict(rb.segments())[name][::2]:
+            if kin.gap(q[5]) < ms.diameter + 0.002:       # still squeezing it, or opening: from when the jaw is clear
+                continue
+            X = kin.cloud_world(q)
+            r = np.hypot(*(X[:, :2] - target).T)
+            hand_in_mug += int(((r < R_ - 0.001) & (X[:, 2] < b_set[2] + H)).sum())
     for name, Qs in segs:
         for i, q in enumerate(Qs[::3]):
             X = kin.cloud_world(q)
@@ -567,13 +624,12 @@ def plan_tail(kin, q_now, ms, phi, a_now, loc, place, basket, sk, limits, q0, re
                 tcp, Rq = rb.fk(q)
                 pts = tcp + mug_pts @ Rq.T
                 mug_low = min(mug_low, float(pts[:, 2].min()))
-                over = inside_poly(pts[:, :2], basket['outer']) | (dist_to_poly(pts[:, :2], basket['outer']) < 0.004)
-                deep = inside_poly(pts[:, :2], basket['inner']) & (dist_to_poly(pts[:, :2], basket['inner']) > 0.002)
-                wall = over & ~deep
+                bm = basket_map(basket)
+                wall = bm.over(pts, 0.004) & ~(bm.inside_by(pts) > 0.002)
                 if wall.any():
                     mug_wall = min(mug_wall, float(pts[wall, 2].min() - basket['rim']))
     low_hand = min(low_hand) if low_hand else None
-    errs = dict(res['errs'], rise=w_rise)
+    errs = dict(res['errs'], step_off=w_off, rise=w_rise)
     out['checks'] = dict(ik_err_mm={k: round(v[0] * 1000, 1) for k, v in errs.items()},
                          rot_err_deg={k: round(v[1], 1) for k, v in errs.items()},
                          lean_deg={k: round(v[2], 1) for k, v in errs.items()},
@@ -582,15 +638,20 @@ def plan_tail(kin, q_now, ms, phi, a_now, loc, place, basket, sk, limits, q0, re
                          min_hand_height_mm=None if low_hand is None else round(low_hand * 1000, 1),
                          hand_over_basket_mm=None if not np.isfinite(hand_basket) else round(hand_basket * 1000, 1),
                          mug_over_walls_mm=None if not np.isfinite(mug_wall) else round(mug_wall * 1000, 1),
-                         mug_lowest_mm=round(mug_low * 1000, 1), duration_s=round(len(Q) * 0.01, 1))
+                         mug_lowest_mm=round(mug_low * 1000, 1), hand_in_mug_leaving=hand_in_mug,
+                         duration_s=round(len(Q) * 0.01, 1))
     out['segments'] = segs
     out['a_place'] = float(a_end)
     out['over_tcp'] = tcp_for(b_over, a_end).tolist()
     out['q_over'] = res['q_over'].tolist()
     if vel.max() > 120:
         out['reason'] = f'a joint would move at {vel.max():.0f} deg/s (an IK jump)'
-    elif w_rise[0] > 0.02:
-        out['reason'] = f'the arm cannot rise straight up after letting go ({w_rise[0] * 1000:.0f} mm off)'
+    elif w_off[0] > 0.003:
+        out['reason'] = f'the arm cannot move the fixed jaw off the mug after letting go ({w_off[0] * 1000:.0f} mm off)'
+    elif w_rise[0] > 0.01:
+        out['reason'] = f'the arm cannot rise after letting go ({w_rise[0] * 1000:.0f} mm off)'
+    elif hand_in_mug:
+        out['reason'] = f'a finger would catch the mug\'s rim on the way out ({hand_in_mug} points)'
     elif low_hand is not None and low_hand < 0.004:
         out['reason'] = f'part of the gripper would come within {low_hand * 1000:.1f} mm of the table'
     elif hand_basket < 0.004:
