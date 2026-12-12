@@ -458,7 +458,7 @@ def place_spots(b, ms, bs, near):
 def preview(img, cam, ms, mug, hand, basket, plan, place=None):
     vis = img.copy()
     if basket is not None:
-        for poly, col in ((basket['outer'], (255, 255, 0)), (basket['inner'], (0, 200, 255))):
+        for poly, col in ((basket['outer'], (255, 255, 0)), (basket['inner'], (255, 60, 0))):
             P = np.asarray(poly, float)
             uv = cam.project(np.c_[P, np.full(len(P), 0.0)])
             cv2.polylines(vis, [np.round(uv).astype(np.int32)], True, col, 2, cv2.LINE_AA)
