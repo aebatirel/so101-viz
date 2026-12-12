@@ -1,0 +1,21 @@
+10000 OK   place 15.7 handle 2.1 tilt 0.0 seen {'hidden': True, 'hyps_deg': [-90.0, 90.0], 'err_deg': [20.3, 159.7]} choice seen in the air at -22 deg None  17.0 s
+10001 OK   place 17.2 handle 3.3 tilt 0.0 seen {'hidden': True, 'hyps_deg': [74.0, -110.0], 'err_deg': [7.6, 168.4]} choice as the first look saw it None  15.3 s
+10002 OK   place 15.2 handle 3.1 tilt 0.0 seen {'hidden': False, 'hyps_deg': [138.0], 'err_deg': [3.3]} choice as the first look saw it None  9.7 s
+10003 OK   place 17.1 handle 5.9 tilt 0.0 seen {'hidden': True, 'hyps_deg': [84.0, -96.0], 'err_deg': [6.0, 174.0]} choice seen in the air at 166 deg None  15.2 s
+10004 OK   place 18.9 handle 6.5 tilt 0.0 seen {'hidden': False, 'hyps_deg': [-38.0], 'err_deg': [5.4]} choice as the first look saw it None  11.4 s
+10005 OK   place 18.0 handle 2.3 tilt 0.0 seen {'hidden': False, 'hyps_deg': [-42.0], 'err_deg': [1.0]} choice as the first look saw it None  9.3 s
+10006 OK   place 14.5 handle 5.7 tilt 0.0 seen {'hidden': False, 'hyps_deg': [-163.0], 'err_deg': [5.4]} choice as the first look saw it None  8.2 s
+10007 OK   place 19.0 handle 0.2 tilt 0.0 seen {'hidden': True, 'hyps_deg': [102.0, -78.0], 'err_deg': [11.6, 168.4]} choice seen in the air at -156 deg None  12.8 s
+10008 OK   place 9.3 handle 3.3 tilt 0.0 seen {'hidden': True, 'hyps_deg': [-152.0, 30.0], 'err_deg': [28.2, 153.8]} choice seen in the air at -37 deg None  10.7 s
+10009 OK   place 23.7 handle 0.7 tilt 0.0 seen {'hidden': False, 'hyps_deg': [55.0], 'err_deg': [0.7]} choice as the first look saw it None  11.5 s
+10010 OK   place 20.4 handle 8.3 tilt 0.0 seen {'hidden': True, 'hyps_deg': [-166.0, 14.0], 'err_deg': [8.3, 171.7]} choice seen in the air at -75 deg None  15.6 s
+10011 OK   place 10.6 handle 2.3 tilt 0.0 seen {'hidden': False, 'hyps_deg': [-94.0], 'err_deg': [2.6]} choice as the first look saw it None  8.8 s
+10012 OK   place 12.1 handle 1.7 tilt 0.0 seen {'hidden': True, 'hyps_deg': [-146.0, 34.0], 'err_deg': [158.2, 21.8]} choice as the first look saw it None  107.0 s
+10013 OK   place 10.9 handle 10.3 tilt 0.0 seen {'hidden': False, 'hyps_deg': [-5.0], 'err_deg': [9.6]} choice as the first look saw it None  8.2 s
+10014 OK   place 12.7 handle 0.9 tilt 0.0 seen {'hidden': False, 'hyps_deg': [-88.0], 'err_deg': [0.8]} choice as the first look saw it None  6.7 s
+10015 OK   place 12.1 handle 2.8 tilt 0.0 seen {'hidden': False, 'hyps_deg': [108.0], 'err_deg': [3.0]} choice as the first look saw it None  7.8 s
+10016 OK   place 10.2 handle 3.4 tilt 0.0 seen {'hidden': False, 'hyps_deg': [-68.0], 'err_deg': [3.5]} choice as the first look saw it None  6.9 s
+10017 OK   place 23.3 handle 4.4 tilt 0.0 seen {'hidden': True, 'hyps_deg': [-104.0, 74.0], 'err_deg': [23.8, 158.2]} choice seen in the air at -33 deg None  15.8 s
+10018 OK   place 17.5 handle 0.9 tilt 0.0 seen {'hidden': False, 'hyps_deg': [-145.0], 'err_deg': [0.7]} choice as the first look saw it None  7.5 s
+10019 OK   place 10.2 handle 2.2 tilt 0.0 seen {'hidden': True, 'hyps_deg': [-162.0, 20.0], 'err_deg': [159.0, 23.0]} choice seen in the air at 90 deg None  9.4 s
+{"trials": 20, "successes": 20, "failures": {}, "servo": "fitted", "speed": 0.5, "shape": "box", "seeds": [10000, 10019]}
