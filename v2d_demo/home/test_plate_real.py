@@ -247,10 +247,13 @@ def sc_ctrlc_pause(w):
     w.bus.write_goals({})                                      # the jaw closes to its goal meanwhile
     for _ in range(10):
         w.bus.write_goals({})
+    w.bus.interrupt_after = 20                                # Ctrl-C on the way back
+    code, out3, _, _ = w.run(w.args('--rest', '--execute'))
+    expect(code == 1 and 'STOPPED' in out3 and 'Traceback' not in out3 and all(w.torque()), f'{code}\n{out3}')
     code, out3, _, _ = w.run(w.args('--rest', '--execute'))
     expect(code in (None, 0) and 'motors off' in out3, f'{code}\n{out3}')
     expect(not any(w.torque()), 'motors on after --rest')
-    return 'stopped holding the plate; --rest refused with it in the jaws, then took the arm home'
+    return 'stopped holding the plate; --rest refused with it in the jaws; Ctrl-C in --rest held; then home'
 
 
 def sc_ctrlc_carry(w):

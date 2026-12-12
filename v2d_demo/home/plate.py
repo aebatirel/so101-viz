@@ -562,6 +562,9 @@ def main():
     except KeyboardInterrupt:                               # outside the run (opening the arm or the webcam, looking)
         print('\nstopped by you (Ctrl-C) before the arm moved')
         return 1
+    except Abort as e:                                      # --rest stopped on the way (Ctrl-C, a stall)
+        print(f'\nSTOPPED: {e}\n{AFTER_STOP}')
+        return 1
 
 
 def _main():
