@@ -78,7 +78,7 @@ were not kept (only the ones listed under Files), and their results are as print
 | dev_any_606c4e4 | 606c4e4 | `--trials 20 --seed0 10000 --workers 2 --shape any` | 14/20 (6 unreachable) | The tray's way of finding the basket (the outline as seen) on this small basket with 3 cm walls next to the base: the dark wall faces and the arm hide too much of it, so the mug and its handle did not fit inside what was seen; it never put the mug in the wrong place. The README advises `shape: box` for such a basket. |
 
 All dev commands: `MUJOCO_GL=egl python3 -m home.mug_sim <options> --out <scratch dir>` (t1–t9 with one worker or
-two). The full diagnosis is in this session's work; the steps that changed the code are in the commit messages of
+two). The table above is the diagnosis in short; the code changes are also described in the commit messages of
 da62bea, c5bb3c4 and 606c4e4.
 
 dev_606c4e4 in numbers (20 placed): handle error median 3.0°, 90th percentile 6.7°, largest 10.3°; the mug's bottom
