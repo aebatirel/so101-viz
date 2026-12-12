@@ -1,0 +1,12 @@
+PASS check    (  1.4 s) all good: next ./mug --dry
+PASS dry      (  2.8 s) mug found 0.3 mm off, handle -121 deg (1 off); place [20.0, -8.0] cm: the mug 23 mm and its handle 74 mm inside the tray's outline (found by colour: any)
+PASS colour   (  3.6 s) red saved (no mug found then), "pink" refused, yellow and green saved again: dry run
+PASS cancel   (  8.0 s) no / Ctrl-C / Ctrl-D: cancelled, no goal sent
+PASS full     (  4.2 s) done; grip 45.0 mm (mug 45.0), correction [5.0, 0.0, -10.0], 1384 goal writes, motors off; seen in the tray 4.8 mm from the spot
+PASS hidden   (  3.2 s) barely seen: taken at -30 deg (0 off, sectors [[-32.0, -28.0]]); done
+PASS ctrlc    (  3.2 s) stopped holding the mug; --rest refused with it in the jaws; Ctrl-C in --rest held; then home
+PASS carry    (  2.8 s) stopped in lift, holding, jaw still squeezing
+PASS miss     (  2.8 s) grasp_miss (closed on nothing (no load on the gripper)), back at rest, motors off
+PASS notrest  (  0.1 s) the arm is not at rest (a run stopped it partway?): ./mug --rest (python -m home.mug --rest --execute)
+PASS missing  (  0.1 s) missing joint_map.json, port and servo calibration: clear messages
+11/11 passed
