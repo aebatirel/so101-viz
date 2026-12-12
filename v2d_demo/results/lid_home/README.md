@@ -28,7 +28,7 @@ Code at commit 8069c96 (run from 6c07dde, which adds only logs). **99/100 lids b
 
 | Failure | n | Seed | What happened |
 |---|---|---|---|
-| not_seated | 1 | 29018 | The robot's left of the pot had no room, so the lid went down turned towards the robot (`right_in`, 14 cm from the base). It stayed there: letting go moved it 0.9 mm. But the camera, at the far side of the table looking back at the robot, saw it 7.3 mm across the jaws' line from where the arm had left it. That is over the 6 mm window, so the program went by the camera instead of the arm's record, and the camera was the one that was off. The knob was taken 7 mm off the pads' middle and the lid came down 7 mm off the seat: on the rim, tilted 6.7°. The last look still said "back on the pot": it tells a lid from no lid, not a seated lid from one resting on the rim. |
+| not_seated | 1 | 29018 | Setting the lid down to the left or right of the pot could not be planned (the arm could not follow the removal path within 5 mm), and turned left towards the robot is where the arm rests, so the lid went down turned right towards the robot (`right_in`, 14 cm from the base). It stayed there: letting go moved it 0.9 mm. But the camera, at the far side of the table looking back at the robot, saw it 7.3 mm across the jaws' line from where the arm had left it. That is over the 6 mm window, so the program went by the camera instead of the arm's record, and the camera was the one that was off. The knob was taken 7 mm off the pads' middle and the lid came down 7 mm off the seat: on the rim, tilted 6.7°. The last look still said "back on the pot": it tells a lid from no lid, not a seated lid from one resting on the rim. |
 
 Other numbers from the same run:
 - 98 lids were put back from the arm's record ("the pot as the arm left it, the lid as the arm left it"). 2 went by
@@ -38,7 +38,8 @@ Other numbers from the same run:
 - The camera's reading of where the lid lay beside the pot, against where the arm had let go of it: −6.0 to +3.0 mm
   along the jaws, −7.3 to +4.5 mm across. The windows for trusting the arm's record (−5 to +18 along, ±6 across) are
   no wider than that noise: two false "moved" readings, one of which failed.
-- The lid went down to the robot's left of the pot in 98 runs.
+- The lid went down to the robot's left of the pot in 98 runs; in 29003 (left and right: a joint jump in the
+  plan) turned left towards the robot, and in 29018 turned right towards it.
 - The last look agreed with the scorer in 98 runs; it said "on" for 29018 and "not on" for one seated lid.
 - The path's rise was scaled down (`rise_scale` below 1) in every removal (0.2–0.8) and in 27 of the replacements.
 - Each run took 67 s of simulated time at half speed (median); 14 s of wall time per trial.
