@@ -1,0 +1,61 @@
+# Plate approach: lowest arm point over the plate during the joint moves out of rest (before the straight descent onto the brim).
+# Why: the pour kit found its joint move from the folded rest swung the jaws through the cup's top (6.5 cm tall); the plate is 2 cm.
+# Planned paths re-planned from dev6_trials.json (dev seeds 3000-3019: true plate centre, measured specs, true rest pose), no simulation.
+# Commit: d16216b; command: python3 approach_clear.py (from v2d_demo/; script below)
+
+3000 approach 467 steps, descent from 326; lowest arm point over the plate 31.9 mm above its top at step 324/467
+3001 approach 372 steps, descent from 234; lowest arm point over the plate 32.4 mm above its top at step 232/372
+3002 approach 386 steps, descent from 248; lowest arm point over the plate 32.4 mm above its top at step 246/386
+3003 approach 477 steps, descent from 335; lowest arm point over the plate 32.1 mm above its top at step 334/477
+3004 approach 354 steps, descent from 218; lowest arm point over the plate 32.2 mm above its top at step 216/354
+3005 approach 470 steps, descent from 329; lowest arm point over the plate 31.9 mm above its top at step 328/470
+3006 approach 354 steps, descent from 218; lowest arm point over the plate 32.2 mm above its top at step 216/354
+3007 approach 473 steps, descent from 332; lowest arm point over the plate 32.0 mm above its top at step 330/473
+3008 approach 468 steps, descent from 327; lowest arm point over the plate 31.9 mm above its top at step 326/468
+3009 approach 374 steps, descent from 235; lowest arm point over the plate 32.4 mm above its top at step 234/374
+3010 approach 488 steps, descent from 344; lowest arm point over the plate 32.3 mm above its top at step 342/488
+3011 approach 466 steps, descent from 325; lowest arm point over the plate 31.9 mm above its top at step 324/466
+3012 approach 487 steps, descent from 344; lowest arm point over the plate 32.2 mm above its top at step 342/487
+3013 approach 473 steps, descent from 332; lowest arm point over the plate 32.0 mm above its top at step 330/473
+3014 no plan the hand would come down into the rack (-1 mm from its top)
+3015 approach 480 steps, descent from 337; lowest arm point over the plate 32.2 mm above its top at step 336/480
+3016 approach 484 steps, descent from 341; lowest arm point over the plate 32.1 mm above its top at step 340/484
+3017 approach 379 steps, descent from 242; lowest arm point over the plate 32.3 mm above its top at step 240/379
+3018 approach 468 steps, descent from 327; lowest arm point over the plate 32.0 mm above its top at step 326/468
+3019 approach 471 steps, descent from 330; lowest arm point over the plate 32.0 mm above its top at step 328/471
+
+# Result: 31.9-32.4 mm in every planned run, at the end of the joint move (the pose above the plate). No change to plateplan.py.
+# Dev logs agree: the approach moved the plate at most 0.1 mm (plate_trace in dev6_trials.json).
+
+# ---- approach_clear.py ----
+# # How close does any part of the arm come to the plate's top during the planned approach (dev seeds only)?
+# import json, sys, numpy as np
+# sys.path.insert(0, '.')
+# from home.plateplan import PlateSpec, RackSpec, plan_plate
+# from home.rig import Kin
+# T = json.load(open('results/plate_home/dev/dev6_trials.json'))
+# T = T['trials'] if isinstance(T, dict) else T
+# kin = Kin()
+# for t in T:
+#     if 'specs' not in t: continue
+#     ps = PlateSpec(**t['specs']['plate']); rs = RackSpec(**t['specs']['rack'])
+#     c = np.array(t['scene']['plate_xy'][:2]); q0 = np.array(t['rest'])
+#     pl = plan_plate(kin, None, q0, ps, c, rs, robot_id=None)
+#     if not pl.get('ok'): print(t['seed'], 'no plan', pl.get('reason')); continue
+#     Q = dict(pl['segments'])['approach']
+#     R = ps.diameter / 2 if hasattr(ps, 'diameter') else 0.055
+#     top = ps.height
+#     worst = 9.0; worst_i = None
+#     n = len(Q)
+#     xy = np.array([kin.tcp(q)[0][:2] for q in Q])
+#     far = np.where(np.hypot(*(xy - xy[-1]).T) > 0.001)[0]
+#     i_desc = int(far[-1]) + 1 if len(far) else 0       # from here on the hand goes straight down onto the brim
+#     for i in range(0, i_desc, 2):
+#         P = kin.cloud_world(Q[i])
+#         d = np.hypot(P[:, 0] - c[0], P[:, 1] - c[1])
+#         over = P[d < R + 0.005]
+#         if len(over):
+#             z = over[:, 2].min() - top
+#             # the last straight descent goes to the brim on purpose: report the joint-move part separately
+#             if z < worst: worst, worst_i = z, i
+#     print(t['seed'], f'approach {n} steps, descent from {i_desc}; lowest arm point over the plate {worst*1000:.1f} mm above its top at step {worst_i}/{n}')
