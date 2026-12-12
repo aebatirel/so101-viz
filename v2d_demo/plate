@@ -10,9 +10,9 @@
 #   ./plate                 # look, plan, ask, do it
 #   ./plate --rest          # after a stop partway: slowly back to the rest pose, then motors off
 #   ./plate --speed 0.4     # any other option of home.plate goes through (python -m home.plate --help)
-# PLATE_PY=/path/to/python ./plate ...   uses another Python than the LeRobot venv's
+# KIT_PY=/path/to/python ./plate ...   uses another Python than the LeRobot venv's (PLATE_PY works too)
 cd "${0:A:h}" || exit 1
-PY=${PLATE_PY:-$HOME/Documents/Code/lerobot/.venv/bin/python}
+PY=${KIT_PY:-${PLATE_PY:-$HOME/Documents/Code/lerobot/.venv/bin/python}}
 if [[ ! -x "$PY" ]]; then
   echo "no Python at $PY (the LeRobot venv); set PLATE_PY=/path/to/python" >&2
   exit 1

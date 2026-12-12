@@ -54,7 +54,7 @@ class World:
 
     def __init__(self, tmp, plate_in_reach=True, start_at_rest=True):
         from sim import rack as simrack
-        from home import auto, plate, rawarm, rimgrasp
+        from home import auto, kitrun, plate, rawarm, rimgrasp
         from home.plateplan import spec_dict
         from home.plate_sim import measured_specs
         from home.rig import JointMap, Kin
@@ -68,7 +68,7 @@ class World:
         os.makedirs(caldir)
         shutil.copy(os.path.join(OWNER, 'lerobot_calibration', 'my_follower.json'), caldir)
         cal_fmt = os.path.join(caldir, '{}.json')
-        rawarm.CAL = rimgrasp.LEROBOT_CAL = plate.LEROBOT_CAL = cal_fmt
+        rawarm.CAL = rimgrasp.LEROBOT_CAL = kitrun.LEROBOT_CAL = cal_fmt
         plate.Clock = auto.Clock = mockarm.FakeClock
         import home.preview                                     # the arm "ghost" in the preview needs OpenGL; made
         home.preview.Ghost = _no_ghost                         # again and again in one headless process it aborts
@@ -287,7 +287,7 @@ def sc_not_at_rest(w):
 
 def sc_missing(w):
     """Missing calibration files, servo calibration and USB port: one clear message, nothing opened."""
-    from home import plate
+    from home import kitrun
     os.remove(os.path.join(w.calib, 'joint_map.json'))
     code, out, _, _ = w.run(w.args('--execute'))
     expect(isinstance(code, str) and 'joint_map.json' in code and 'step1_joints' in code, code)
@@ -295,7 +295,7 @@ def sc_missing(w):
     code, out, _, _ = w.run(['plate', '--calib-dir', w.calib, '--port', '/dev/tty.usbmodemNOPE', '--execute'])
     expect('joint_map' not in code, code)
     expect('/dev/tty.usbmodemNOPE' in code and '--port' in code, code)
-    plate.LEROBOT_CAL = os.path.join(w.tmp, 'nowhere', '{}.json')
+    kitrun.LEROBOT_CAL = os.path.join(w.tmp, 'nowhere', '{}.json')
     code, out, _, _ = w.run(w.args('--execute'))
     expect('lerobot-calibrate' in code, code)
     code, out, _, _ = w.run(w.args('--check'))
