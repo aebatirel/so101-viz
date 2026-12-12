@@ -74,6 +74,24 @@ PLACE_TRIES = 6
 
 
 # ------------------------------------------------------------------------------------------------ the mug
+def thin_colour_mask(bgr, name, v_scale=0.8):
+    """finder.colour_mask's thresholds (a little darker allowed: v_scale of its brightness floor) without its 5 x 5
+    opening, which wipes out a handle a few pixels thick; specks of under 6 pixels are dropped instead."""
+    lo, hi, s_min, v_min, extra = COLOURS[name]
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    h, s, v = hsv[..., 0].astype(int), hsv[..., 1], hsv[..., 2]
+    hue_ok = (h >= lo) & (h <= hi) if lo <= hi else (h >= lo) | (h <= hi)
+    if extra == 'dark':
+        m = (hue_ok & (s >= s_min) & (v <= v_min)) | (v <= 35)
+    else:
+        m = hue_ok & (s >= s_min) & (v >= v_scale * v_min)
+    if extra == 'g_dominant':
+        b, g, r = (bgr[..., k].astype(int) for k in range(3))
+        m &= (g > r + 4) & (g > b - 3)
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+    return np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= 6])
+
+
 def _scale(cam, P):
     """Pixels per metre at the point P."""
     return float(cam.K[0, 0] / np.linalg.norm(np.asarray(P, float) - cam.center))
@@ -192,7 +210,7 @@ def fit_handle(img, cam, ms, c, z0, ignore=None, offsets=None):
         return None
     crop = img[y0:y1, x0:x1]
     s = _scale(cam, np.r_[c, z0 + ms.height / 2])
-    colour = colour_mask(crop, ms.colour) > 0
+    colour = thin_colour_mask(crop, ms.colour)
     unk = np.zeros(crop.shape[:2], bool) if ignore is None else ignore[y0:y1, x0:x1] > 0
     th = max(2, int(round(ms.handle_thick * s)))
 
@@ -203,8 +221,7 @@ def fit_handle(img, cam, ms, c, z0, ignore=None, offsets=None):
                            1)
         body = cv2.dilate(body, np.ones((5, 5), np.uint8))
         known = (body == 0) & ~unk
-        seen = cv2.morphologyEx((colour & known).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
-        return cc, zz, known, seen
+        return cc, zz, known, colour & known
 
     def drawn(cc, zz, known, phi):
         m = np.zeros(crop.shape[:2], np.uint8)

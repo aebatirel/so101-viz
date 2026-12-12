@@ -65,6 +65,7 @@ V_CARRY = 0.06
 W_JOINT = 0.8            # rad/s, joint moves
 VERT = 0.25              # IK orientation weight: gripper vertical
 SOFT = 0.1
+CARRY_W = 0.02           # ... while the mug is carried high: it may lean (rimgrasp.py's SOFT), at most MAX_LEAN
 MAX_ROT_DEG = 4.0        # orientation error allowed where the gripper must point down
 MAX_LEAN = 12.0          # deg: the gripper may lean this much while it carries the mug high (near the base it cannot
                          # point straight down with the mug over a 3 cm wall: the wrist flex stops; rimgrasp.py too)
@@ -361,14 +362,14 @@ def _plan_one(kin, q0, ms, c, hyps, place, basket, sk, limits, a_g, tau):
     q_grasped = rb.q_des.copy()
 
     # ---------- lift: straight up ----------
-    w_lift = line(rb, tcp_for(b_lift, a_g), Rg, max(1.2, z_carry / V_LINE * 1.5), VERT, SOFT, span=(0.3, 1.0))
+    w_lift = line(rb, tcp_for(b_lift, a_g), Rg, max(1.2, z_carry / V_LINE * 1.5), VERT, CARRY_W, span=(0.3, 1.0))
     rb.cut('lift')
 
     # ---------- turn (only to look again): a quarter turn about the mug's axis ----------
     w_turn = (0.0,) * 5
     if tau:
         w_turn = track(rb, lambda s: tcp_for(b_lift, a_g + tau * min_jerk(s)),
-                       lambda s: topdown_R(a_g + tau * min_jerk(s)), 2.5, SOFT)
+                       lambda s: topdown_R(a_g + tau * min_jerk(s)), 2.5, CARRY_W)
         rb.hold(0.3)
         rb.cut('turn')
     q_look = rb.q_des.copy()
@@ -643,21 +644,21 @@ def _carry_and_place(kin, rb, ms, b_now, b_over, b_set, a_now, d, loc, z_carry, 
             return np.r_[r * np.cos(t), r * np.sin(t), za + k * (zb - za)]
         T = max(2.5, arc / V_CARRY, abs(d) / 0.8)
         errs['carry'] = track(rb, lambda s: tcp_for(b_swing(s), a_now + d * min_jerk(s)),
-                              lambda s: topdown_R(a_now + d * min_jerk(s)), T, SOFT)
+                              lambda s: topdown_R(a_now + d * min_jerk(s)), T, CARRY_W)
         rb.hold(0.4)
         rb.cut('carry')
     else:                                       # a correction at the pause: across to the new spot, turning
         b0 = b_now.copy()
         errs['shift'] = track(rb, lambda s: tcp_for(b0 + min_jerk(s) * (b_over - b0), a_now + d * min_jerk(s)),
                               lambda s: topdown_R(a_now + d * min_jerk(s)),
-                              max(1.0, float(np.hypot(*(b_over - b0)[:2])) / V_LINE, abs(d) / 0.5), SOFT)
+                              max(1.0, float(np.hypot(*(b_over - b0)[:2])) / V_LINE, abs(d) / 0.5), CARRY_W)
         rb.hold(0.3)
         rb.cut('shift')
     q_over = rb.q_des.copy()
     a_end = a_now + d
     p_over = rb.fk(rb.q_des)[0]
     p_set = tcp_for(b_set, a_end)
-    errs['lower'] = line(rb, p_set, topdown_R(a_end), max(1.0, (p_over[2] - p_set[2]) / v_down), SOFT, VERT,
+    errs['lower'] = line(rb, p_set, topdown_R(a_end), max(1.0, (p_over[2] - p_set[2]) / v_down), CARRY_W, VERT,
                          span=(0.0, 0.6))
     worst = max(e[0] for e in errs.values())
     lean = max(e[2] for e in errs.values())
