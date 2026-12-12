@@ -89,7 +89,7 @@ other side, then placed.
 ## Fake-arm test of the real path
 
 `python3 -m home.test_mug_real` at 606c4e4: 11/11 scenarios pass (check, dry, colour, cancel, full, hidden, ctrlc,
-carry, miss, notrest, missing). See `home/mug_README.md`.
+carry, miss, notrest, missing). See `home/README.md`, the mug section.
 
 ## Files
 
