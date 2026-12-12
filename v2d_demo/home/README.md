@@ -527,7 +527,9 @@ From `v2d_demo/` on the Mac, in this order:
    - **the pause above the slot:** look from the side, level with the rack. The plate should hang over the middle of
      the gap between the two dividers. Start with **`-5,0`**: in simulation the plate hung on average 5.6 mm too far
      along the row, away from the robot. Look again, correct more if needed (each answer adds to the last; at most
-     30 mm in all), then press Enter.
+     30 mm in all), then press Enter. If the plate visibly shakes, swings or turns in the jaws here, do not insert:
+     Ctrl-C, take the plate out, `./plate --rest`. The simulation models neither gear backlash in the jaws nor a
+     heavier plate shaking more.
    - **into the slot / let go / back to rest:** the plate goes down, the jaws open, the hand backs out towards the
      robot and rises. Ctrl-C if the hand drags the plate out again.
 8. Afterwards it says whether the plate left the table and whether the slot shows plate colour. Keep
@@ -551,6 +553,10 @@ webcam with calibration errors, random plates, racks and rack poses; `python -m 
 |---|---|---|---|
 | Development | 3000–3019 | 18/20 | 1 refused (a small plate in a near slot: the hand would hit the rack's near wall); 1 dropped in a neighbouring slot (the plate crept out of the jaws while held for 21 s, a contact effect of the simulator) |
 | Scored once, untuned | 23000–23099 | **90/100** | 6 stopped safely (5 refused before moving, as above; 1 grasp check found the jaws had slipped off the brim, opened and backed off); 3 caught on the far divider and fell over; 1 placed leaning 30.9° (limit 30°) |
+
+With a servo model that also reproduces your arm's 5 Hz shoulder-pan buzz (`--servo pan_buzz`, fit v3c), the
+same seeds gave 17/20 (dev: 3002 failed, which had leaned 28.9° of the allowed 30°) and 91/100 (fresh). The buzz is
+about 0.5 mm at the gripper against a slot 25–30 mm wide; the 5.6 mm bias below matters far more.
 
 The real-arm path (servo bus, webcam tab, prompts, Ctrl-C, `--rest`) was run end to end on a fake arm and webcam
 with your 2026-12-08 calibration: `python -m home.test_plate_real`, 10/10 scenarios. That checks the program's
