@@ -1,0 +1,86 @@
+{
+ "source": "HD-EPIC (Perrett et al., CVPR 2025), video P02-20240209-194141, 3:20-3:24; licence CC BY-NC 4.0 (non-commercial). Aria RGB mp4 + Aria MPS SLAM poses, online calibration and hand tracking from the dataset; plate masks from SAM 2.1 hiera-tiny with one box prompt typed after viewing frame 80.",
+ "method": "plate3d.py: rest centre = least-squares intersection of mask-centroid rays over 6 rest frames; diameter from the outline angular span at the rest distance; moving frames: distance from the measured diameter.",
+ "plate_diameter_m": {
+  "median": 0.2578,
+  "p10": 0.2531,
+  "p90": 0.2594
+ },
+ "rest_centre_world_m": [
+  -1.5846,
+  -2.4185,
+  -0.5097
+ ],
+ "rest_ray_miss_m": {
+  "median": 0.0034,
+  "max": 0.0068
+ },
+ "times_s": {
+  "lift_palm": 201.233,
+  "over_spot": 202.133,
+  "set_down": 202.733,
+  "release_between": [
+   203.133,
+   203.233
+  ]
+ },
+ "carry_s": 1.5,
+ "peak_centre_above_rest_m": 0.117,
+ "peak_centre_above_rest_over_D": 0.453,
+ "peak_palm_above_rest_m": 0.236,
+ "peak_speed_mps": 0.806,
+ "hover_above_rest_m": {
+  "low": 0.03,
+  "high": 0.096
+ },
+ "final_descent_s": 0.6,
+ "final_descent_speed_mps": {
+  "low": 0.05,
+  "high": 0.16
+ },
+ "palm_descent_speed_mps": 0.16,
+ "release_wait_s": {
+  "low": 0.4,
+  "high": 0.5
+ },
+ "grip_offset_carry_m": [
+  -0.065,
+  0.067,
+  -0.132
+ ],
+ "grip_offset_set_down_m": [
+  -0.006,
+  0.031,
+  -0.097
+ ],
+ "not_measured": [
+  "rack top height (the SLAM points show the rack, other plates and utensils merged; not separated)",
+  "clearance over the rack top at entry / at the hover (needs the rack top)",
+  "turn timing (needs the plate orientation; not estimated)"
+ ],
+ "v2d_for_comparison": {
+  "note": "skill_rack.json (V2D track 3 episodes 27, 12, 13: pot and cup, our pipeline)",
+  "release_wait_s": [
+   1.25,
+   0.55,
+   0.25
+  ],
+  "carry_s": [
+   8.45,
+   4.7,
+   7.0
+  ],
+  "peak_speed_mps": [
+   0.351,
+   0.404,
+   0.477
+  ],
+  "hover_above_rest_m": [
+   0.177,
+   0.079
+  ],
+  "final_descent_speed_mps_used": 0.067,
+  "release_wait_s_used": 0.55
+ },
+ "plate2": "P02 3:41-3:43: tracked in 2-D (SAM 2) through the lift and the insertion, but the arm covers the plate during the insertion, MPS has no hand at 3:42.3-3:43.0, and the clip has no clear view of it at rest: no 3-D numbers."
+}
