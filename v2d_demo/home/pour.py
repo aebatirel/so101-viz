@@ -8,7 +8,7 @@ where it stood. One command, the webcam and the arm, like plate.py for the plate
     python -m home.pour --execute --no-pause      # no pause above the target
     python -m home.pour --rest --execute          # after a stop partway: back to rest, motors off
 
-Set-up (pour_README.md):
+Set-up (home/README.md, the pour section):
   - two cups of different colours (home.finder.COLOURS presets; defaults: the cup with the beads yellow, the target
     red), straight or slightly tapered, rigid (the jaws squeeze), the cup with the beads at most 6.4 cm across
   - pour_cup.json, pour_target.json: their sizes (ruler) and colours (written with defaults on the first run: edit)
