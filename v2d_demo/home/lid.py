@@ -243,7 +243,8 @@ def find_open_pot_and_lid(img, cam, lid, pot, ignore=None, guess_pot=None, guess
         (cp, i1, fp), (cl, i2, fl) = res
         iou = min(i1, i2)
     return dict(pot=cp, lid=cl, iou=iou, cover_pot=fp, cover_lid=fl, visible_pot=visible_share(cam, cp, models[0], keep),
-                visible_lid=visible_share(cam, cl, models[1], keep))
+                visible_lid=visible_share(cam, cl, models[1], keep),
+                apart=bool(np.hypot(*(np.asarray(cp) - cl)) > pot.R + lid.R - 0.01))   # side by side, not one on the other
 
 
 def spot_free(img, cam, lid, pot, c0, xy, ignore=None):
@@ -448,7 +449,7 @@ def check_aside(img, ign, cam, lid, pot, c0_cam, exp_lid, log):
         lid_band_raw=round(band_raw, 2),
         lid_from_expected_mm=round(float(np.hypot(*(seen['lid'] - exp_lid))) * 1000, 1),
         pot_from_first_look_mm=round(float(np.hypot(*(seen['pot'] - c0_cam))) * 1000, 1))
-    if seen is None or seen['cover_lid'] < MIN_FIT or seen['visible_lid'] < MIN_VISIBLE:
+    if seen is None or seen['cover_lid'] < MIN_FIT or seen['visible_lid'] < MIN_VISIBLE or not seen['apart']:
         return seen, 'not_removed' if band >= MIN_ON else 'lost_lid'
     if seen['cover_pot'] < MIN_FIT:
         return seen, 'lost_pot'
@@ -530,12 +531,13 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
                                 iou=round(seen['iou'], 3), cover_pot=round(seen['cover_pot'], 2),
                                 cover_lid=round(seen['cover_lid'], 2))
         if seen is None or min(seen['cover_pot'], seen['cover_lid']) < MIN_FIT \
-                or min(seen['visible_pot'], seen['visible_lid']) < MIN_VISIBLE:
+                or min(seen['visible_pot'], seen['visible_lid']) < MIN_VISIBLE or not seen['apart']:
             if prev:
                 cv2.imwrite(prev, preview(img, cam, lid, pot, seen=seen))
             log['result'] = 'not_found'
-            say(f'no open {pot.colour} pot with its {lid.colour} lid beside it found' + ('' if seen is None else
-                f' (pot {seen["cover_pot"]:.0%}, lid {seen["cover_lid"]:.0%} of their outlines matched)'))
+            say(f'no open {pot.colour} pot with its {lid.colour} lid lying beside it found' + ('' if seen is None else
+                f' (pot {seen["cover_pot"]:.0%}, lid {seen["cover_lid"]:.0%} of their outlines matched'
+                + ('' if seen['apart'] else '; they overlap: is the lid still on the pot?') + ')'))
             return log
         wb = where_to_put_back(seen, state)
         log['put_back'] = {k: (np.round(v, 4).tolist() if isinstance(v, np.ndarray) else v) for k, v in wb.items()}
@@ -794,7 +796,11 @@ def _main():
                 cam = cam2
                 cam.save(os.path.join(d, 'camera.json'))
                 cv2.imwrite(ref_path, img)
-        state = load_state(d, jm) if mode == 'on' else None
+        state = load_state(d, jm)
+        if state is not None and mode != 'on':
+            print(f'note: {STATE} says the lid was set down beside the pot ({state["t"]}); if it is still off, stop '
+                  f'and use --on')
+        state = state if mode == 'on' else None
         log['state_used'] = state
 
         def save_state(rec):
@@ -803,8 +809,9 @@ def _main():
                     preview=os.path.join(d, 'lid_preview.jpg'), state=state, save_state=save_state)
         run(arm, camera, Clock(), cam, jm, kin, lid, pot, q0, opts, log=log)
         print(f'preview: {opts["preview"]}')
-        at_rest = (log.get('execution') or {}).get('at_rest') and folded(kin, jm.to_q(arm.read()))
-        if at_rest and a.backend == 'raw':
+        moved = 'execution' in log                       # nothing moved: the arm is as it was, at rest
+        at_rest = (log['execution'].get('at_rest') if moved else True) and folded(kin, jm.to_q(arm.read()))
+        if a.execute and at_rest and a.backend == 'raw':
             arm.release()
             print('at rest: motors off')
         elif log.get('result') in ('stopped', 'dropped'):

@@ -1,7 +1,7 @@
 """The lid program's real-arm path, end to end, with no hardware: `./lid --check`, `--dry`, `--colour`, the full
 `--execute` run (the "yes" prompt and the pause above the pot answered by a script), Ctrl-C at the pause and in the
 middle of a move, `--rest` afterwards, a missed grasp, `--off` then `--on` (with the record --off leaves, and from
-the camera alone), and the set-up errors a first run on a Mac can hit.
+the camera alone, and with the lid still on), and the set-up errors a first run on a Mac can hit.
 
     python -m home.test_lid_real              # all scenarios (about a minute)
     python -m home.test_lid_real full ctrlc   # some of them
@@ -48,6 +48,7 @@ OWNER = os.path.join(ROOT, 'results', 'owner_arm_2026-12-08')
 SEED = 9002
 TABLE_BGR = (150, 150, 150)
 YELLOW = mockarm.hsv_bgr(28, 220, 220)
+BLUE = mockarm.hsv_bgr(110, 200, 160)
 
 
 def _no_ghost(cam):
@@ -57,7 +58,7 @@ def _no_ghost(cam):
 class World:
     """The fake arm, webcam and calibration folder for one scenario, and where the lid is."""
 
-    def __init__(self, tmp, knob_in_reach=True, start_at_rest=True):
+    def __init__(self, tmp, knob_in_reach=True, start_at_rest=True, pot_colour=None):
         from sim import lid as simlid
         from home import auto, kitrun, lid, rawarm, rimgrasp
         from home.lidplan import spec_dict
@@ -83,6 +84,9 @@ class World:
         rng = np.random.default_rng(SEED)
         s = simlid.sample_scene(rng)
         self.lid, self.pot = measured_specs(s, rng)
+        if pot_colour:
+            self.pot.colour = pot_colour
+        self.pot_bgr = BLUE if self.pot.colour == 'blue' else YELLOW
         self.pot_xy = np.asarray(s.pot_xy, float)
         json.dump(spec_dict(self.lid), open(os.path.join(self.calib, 'lid.json'), 'w'), indent=1)
         json.dump(spec_dict(self.pot), open(os.path.join(self.calib, 'pot.json'), 'w'), indent=1)
@@ -162,13 +166,13 @@ class World:
         key = (self.where, tuple(np.round(self.lid_xy, 4)))
         if key not in self.images:
             img = self.base.copy()
-            polys = [outline_px(self.cam, self.pot_xy, open_pot_rings(self.pot))]
+            polys = [(outline_px(self.cam, self.pot_xy, open_pot_rings(self.pot)), self.pot_bgr)]
             if self.where == 'pot':
-                polys.append(outline_px(self.cam, self.lid_xy, lid_on_pot_rings(self.lid, self.pot)))
+                polys.append((outline_px(self.cam, self.lid_xy, lid_on_pot_rings(self.lid, self.pot)), YELLOW))
             elif self.where == 'table':
-                polys.append(outline_px(self.cam, self.lid_xy, lid_on_table_rings(self.lid)))
-            for p in polys:
-                cv2.fillConvexPoly(img, np.round(p).astype(np.int32), YELLOW)
+                polys.append((outline_px(self.cam, self.lid_xy, lid_on_table_rings(self.lid)), YELLOW))
+            for p, col in polys:
+                cv2.fillConvexPoly(img, np.round(p).astype(np.int32), col)
             self.images = {key: img}
         return self.images[key]
 
@@ -266,7 +270,8 @@ def sc_cancel(w):
         expect(log['result'] == 'cancelled', f'{ans}: {log["result"]}\n{out}')
         expect('Traceback' not in out, out)
     expect(w.bus.n_goal_writes == 0, 'the arm moved after a cancel')
-    return 'no / Ctrl-C / Ctrl-D: cancelled, no goal sent'
+    expect(not any(w.torque()), 'motors left on after a cancel')
+    return 'no / Ctrl-C / Ctrl-D: cancelled, no goal sent, motors off again'
 
 
 def sc_full(w):
@@ -383,6 +388,25 @@ def sc_on_camera(w):
     return f'--on by the camera alone: lid {off:.1f} mm from the pot\'s centre'
 
 
+def sc_two_colours(w):
+    """A blue pot with a yellow lid: the lid's outline alone on the pot, then each fitted on its own colour; the
+    whole run."""
+    code, out, log, _ = w.run(w.args('--execute'), ['yes', ''])
+    expect(log['result'] == 'done', f'result {log["result"]}:\n{out}')
+    off = np.hypot(*(w.lid_xy - w.pot_xy)) * 1000
+    expect(w.where == 'pot' and off < 2 and not any(w.torque()), f'the lid ended up {w.where}, {off:.1f} mm off')
+    expect(log['after']['lid_on_pot'] is True, log['after'])
+    return f'done; lid {off:.1f} mm from the pot\'s centre'
+
+
+def sc_on_but_on(w):
+    """--on with the lid still on the pot (no record): it finds no lid beside the pot and nothing moves."""
+    code, out, log, _ = w.run(w.args('--execute', '--on'), ['yes'])
+    expect(log['result'] == 'not_found' and 'no open yellow pot' in out, f'{log["result"]}\n{out}')
+    expect(w.bus.n_goal_writes == 0 and not any(w.torque()), 'moved')
+    return [x for x in out.splitlines() if x.startswith('no open')][0][:120]
+
+
 def sc_not_at_rest(w):
     code, out, log, _ = w.run(w.args('--execute'), ['yes'])
     expect(isinstance(code, str) and './lid --rest' in code, code)
@@ -412,6 +436,7 @@ def sc_missing(w):
 SCENARIOS = dict(check=(sc_check, {}), dry=(sc_dry, {}), colour=(sc_colour, {}), cancel=(sc_cancel, {}),
                  full=(sc_full, {}), ctrlc=(sc_ctrlc_pause, {}), move=(sc_ctrlc_move, {}),
                  miss=(sc_miss, dict(knob_in_reach=False)), offon=(sc_off_on, {}), oncam=(sc_on_camera, {}),
+                 onon=(sc_on_but_on, {}), twocol=(sc_two_colours, dict(pot_colour='blue')),
                  notrest=(sc_not_at_rest, dict(start_at_rest=False)), missing=(sc_missing, {}))
 
 
