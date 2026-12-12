@@ -246,6 +246,34 @@ def ease_grip(segs, q_hold):
     return out
 
 
+class HoldingExecutor(Executor):
+    """The kit's executor, except that a stop (Ctrl-C, a stall) keeps the jaw's last target. Executor.stop_here sends
+    the measured position of every joint, the gripper's too: with the jaws resting on the brim that is a target with
+    no squeeze left, and a plate hanging from its brim would slide out."""
+
+    def stop_here(self):
+        try:
+            q = self.read_q()
+            if self.log:
+                q[5] = self.log[-1]['q_des'][5]
+            self.send_q(q)
+        except Exception:
+            pass
+
+
+def parse_shift(ans):
+    """A correction typed at the pause: "along,across" in mm -> (along, across) in metres, or None."""
+    ans = ans.replace(' ', '').replace('\u2212', '-')
+    parts = ans.split(',')
+    if len(parts) != 2:
+        return None
+    try:
+        a_, b_ = (float(x) / 1000 for x in parts)
+    except ValueError:
+        return None
+    return (a_, b_) if np.isfinite(a_) and np.isfinite(b_) else None
+
+
 # ------------------------------------------------------------------------------------------------ the run
 def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input, log=None):
     """Look, plan and (opts['execute']) do it. opts: speed, execute, yes, pause, robot_id, limits, preview (a path),
@@ -305,10 +333,19 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input
         log['result'] = 'dry_run'
         return log
     speed = opts.get('speed', 0.5)
-    if not opts.get('yes') and ask(f'\nRun it at {speed:.0%} speed? The arm will move. [type yes] ').strip() != 'yes':
+    try:
+        go = opts.get('yes') or ask(f'\nRun it at {speed:.0%} speed? The arm will move. [type yes] ').strip() == 'yes'
+    except (KeyboardInterrupt, EOFError):
+        go = False
+    if not go:
+        say('cancelled: nothing moved')
         log['result'] = 'cancelled'
         return log
-    ex = opts.get('executor') or Executor(arm, jm, clock, kin, speed=speed)
+    ex = opts.get('executor') or HoldingExecutor(arm, jm, clock, kin, speed=speed)
+    limits = opts.get('limits')
+    if limits is None and opts.get('robot_id'):              # the same joint ranges the plan was checked against
+        from home.rimgrasp import real_limits
+        limits = real_limits(jm, opts['robot_id'])
     segs = dict(plan['segments'])
     res = log.setdefault('execution', {})
     firm = hasattr(arm, 'firm_grip')
@@ -349,16 +386,16 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input
                           '(along the row away from the robot +, across to the robot\'s left +), e.g. 4,-2: ').strip()
                 if not ans:
                     break
-                try:
-                    a_, b_ = (float(x) / 1000 for x in ans.replace(' ', '').split(','))
-                except ValueError:
-                    say('type two numbers in mm, like 4,-2 (or just Enter)')
+                sh = parse_shift(ans)
+                if sh is None:
+                    say('type two numbers in mm, like -5,0 (or just Enter)')
                     continue
+                a_, b_ = sh
                 if max(abs(du + a_), abs(dv + b_)) > MAX_SHIFT:
                     say(f'that is more than {MAX_SHIFT * 1000:.0f} mm from the planned slot: measure the slot again '
                         f'(--slot-cm) and start over')
                     continue
-                rp = replan_descent(kin, q_now, ps, plan, rs, du + a_, dv + b_, sk, opts.get('limits'))
+                rp = replan_descent(kin, q_now, ps, plan, rs, du + a_, dv + b_, sk, limits)
                 if not rp['ok']:
                     say(f'cannot go there ({rp.get("why", "")}); try a smaller correction')
                     continue
@@ -379,6 +416,12 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input
         say(f'\nSTOPPED: {e}')
         log['result'] = 'stopped'
         res['reason'] = str(e)
+        return log
+    except (KeyboardInterrupt, EOFError):
+        ex.stop_here()
+        say('\nSTOPPED: stopped by you (Ctrl-C); the arm holds its position')
+        log['result'] = 'stopped'
+        res['reason'] = 'Ctrl-C'
         return log
     finally:
         log['executor'] = ex.log[::5]
@@ -412,7 +455,115 @@ def load_or_default(path, cls, **over):
     return obj
 
 
+LEROBOT_CAL = os.path.expanduser('~/.cache/huggingface/lerobot/calibration/robots/so_follower/{}.json')
+AFTER_STOP = ('The arm holds where it is (motors on). If the plate is still in the jaws, hold it and pull it out (the '
+              'gripper softens a few seconds after a stop); then ./plate --rest (python -m home.plate --rest --execute)')
+
+
+def missing_setup(a):
+    """What the run needs before it opens anything: [(what, how to fix)], empty when all is there."""
+    d, out = a.calib_dir, []
+    if not os.path.isdir(d):
+        out.append((f'{os.path.abspath(d)} (the calibration folder)', 'run from v2d_demo/, or pass --calib-dir'))
+    for f, how in (('joint_map.json', 'kit step 1 (python -m home.step1_joints), or calib_from_poses.py'),
+                   ('camera.json', 'kit step 3 (python -m home.step3_camera), or calib_from_poses.py')):
+        if os.path.isdir(d) and not os.path.exists(os.path.join(d, f)):
+            out.append((os.path.join(d, f), how))
+    cal = LEROBOT_CAL.format(a.robot_id)
+    if not os.path.exists(cal):
+        out.append((cal, f'lerobot-calibrate --robot.type=so101_follower --robot.id={a.robot_id} (or --robot-id)'))
+    if not os.path.exists(a.port):
+        import glob
+        cands = sorted(glob.glob('/dev/tty.usbmodem*') + glob.glob('/dev/ttyACM*'))
+        out.append((f'{a.port} (the arm\'s USB port)', 'is the arm plugged in and powered? ' + (
+            f'ports there now: {", ".join(cands)}; pass the follower\'s with --port' if cands else
+            'no USB serial port found at all')))
+    return out
+
+
+def check(a):
+    """--check: everything a run needs, without moving the arm (it only reads the servos; torque is not touched)."""
+    ok = True
+
+    def line(good, what, note=''):
+        nonlocal ok
+        ok &= bool(good)
+        print(f'  [{"ok" if good else "!!"}] {what}' + (f': {note}' if note else ''))
+    print('python packages:')
+    for mod in ('numpy', 'cv2', 'scipy', 'mujoco', 'trimesh', 'robot_descriptions', 'scservo_sdk'):
+        try:
+            __import__(mod)
+            line(True, mod)
+        except Exception as e:
+            line(False, mod, f'{type(e).__name__}: {e}' + (' (pip install feetech-servo-sdk)'
+                                                             if mod == 'scservo_sdk' else ''))
+    print('files:')
+    miss = missing_setup(a)
+    for what, how in miss:
+        line(False, what, how)
+    d = a.calib_dir
+    for f in ('plate.json', 'rack.json'):
+        p = os.path.join(d, f)
+        line(True, p, 'there' if os.path.exists(p) else 'missing: written with defaults on the first run; measure '
+                                                         'and edit it')
+    if miss:
+        print('fix the files above first')
+        return 1
+    try:
+        jm = JointMap.load(os.path.join(d, 'joint_map.json'))
+        cam = CamModel.load(os.path.join(d, 'camera.json'))
+        kin = Kin()
+        line(True, 'calibration files load')
+    except Exception as e:
+        line(False, 'calibration files load', f'{type(e).__name__}: {e}')
+        return 1
+    print('arm (read only):')
+    from home.auto import at_rest_pose, open_arm, open_camera
+    arm = camera = None
+    try:
+        a.execute = False                                   # connect without switching torque on
+        try:
+            arm = open_arm(a)
+            q = jm.to_q(arm.read())
+            line(True, f'all 6 servos answer on {a.port}')
+            line(at_rest_pose(kin, q), 'the arm is at rest', '' if at_rest_pose(kin, q) else
+                 'fold it onto its rest stops by hand (or ./plate --rest)')
+            if hasattr(arm, 'gripper'):
+                g = arm.gripper()
+                line(g['temp_c'] < 50, f'gripper at {g["pct"]:.1f} %, {g["temp_c"]} C')
+        except Exception as e:
+            line(False, f'servos on {a.port}', f'{type(e).__name__}: {e}')
+        print('webcam:')
+        try:
+            camera = open_camera(a)
+            img = camera.read()
+            line(True, f'frames arrive ({img.shape[1]}x{img.shape[0]})')
+            if tuple(cam.size) != (img.shape[1], img.shape[0]):
+                line(False, 'frame size', f'camera.json was calibrated at {cam.size[0]}x{cam.size[1]}')
+            ps = PlateSpec(**json.load(open(os.path.join(d, 'plate.json')))) if os.path.exists(
+                os.path.join(d, 'plate.json')) else PlateSpec()
+            n_plate = int((colour_mask(img, ps.colour) > 0).sum())
+            line(n_plate > 500, f'{ps.colour} pixels in view: {n_plate}', '' if n_plate > 500 else 'is the plate there?')
+        except Exception as e:
+            line(False, 'webcam', f'{type(e).__name__}: {e} (open the "robot webcam" tab in Chrome)')
+    finally:
+        if arm is not None:
+            arm.disconnect()
+        if camera is not None:
+            camera.close()
+    print('all good: next ./plate --dry' if ok else 'not ready: see the [!!] lines')
+    return 0 if ok else 1
+
+
 def main():
+    try:
+        return _main()
+    except KeyboardInterrupt:                               # outside the run (opening the arm or the webcam, looking)
+        print('\nstopped by you (Ctrl-C) before the arm moved')
+        return 1
+
+
+def _main():
     from home.auto import at_rest_pose, go_rest, lock_arm, open_arm, open_camera
     from home.camtrack import follow
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -429,8 +580,15 @@ def main():
     ap.add_argument('--yes', action='store_true', help='do not ask before moving')
     ap.add_argument('--no-pause', dest='pause', action='store_false', help='do not stop above the slot')
     ap.add_argument('--rest', action='store_true', help='only bring the arm back to rest and switch it off')
+    ap.add_argument('--check', action='store_true', help='check the set-up (packages, files, port, servos, webcam) '
+                                                          'without moving the arm')
     a = ap.parse_args()
     d = a.calib_dir
+    if a.check:
+        return check(a)
+    miss = missing_setup(a)
+    if miss:
+        raise SystemExit('not ready:\n' + '\n'.join(f'  - missing {w}: {h}' for w, h in miss))
     jm = JointMap.load(os.path.join(d, 'joint_map.json'))
     cam = CamModel.load(os.path.join(d, 'camera.json'))
     kin = Kin()
@@ -438,7 +596,13 @@ def main():
     rack_path = os.path.join(d, 'rack.json')
     rs = load_or_default(rack_path, RackSpec, slot_x=0.27, slot_y=0.0)
     if a.slot_cm:
-        rs.slot_x, rs.slot_y = (float(v) / 100 for v in a.slot_cm.split(','))
+        try:
+            rs.slot_x, rs.slot_y = (float(v) / 100 for v in a.slot_cm.replace(' ', '').split(','))
+        except ValueError:
+            raise SystemExit(f'--slot-cm takes x,y in cm, like 27,5 (got {a.slot_cm!r})')
+        if not (0.10 < rs.slot_x < 0.45 and abs(rs.slot_y) < 0.35):
+            raise SystemExit(f'--slot-cm {a.slot_cm}: x is forward from the pan axis and y to the robot\'s left, in '
+                             f'cm; that slot is out of the arm\'s reach')
         json.dump(spec_dict(rs), open(rack_path, 'w'), indent=1)
         print(f'slot at x {rs.slot_x * 100:.1f}, y {rs.slot_y * 100:.1f} cm (saved in {rack_path})')
     _lock = lock_arm(d)                                  # noqa: F841 (held until the program ends)
@@ -451,7 +615,8 @@ def main():
         arm = open_arm(a)
         q0 = jm.to_q(arm.read())
         if not at_rest_pose(kin, q0):
-            raise SystemExit('the arm is not at rest (a run stopped it partway?): python -m home.plate --rest --execute')
+            raise SystemExit('the arm is not at rest (a run stopped it partway?): ./plate --rest '
+                             '(python -m home.plate --rest --execute)')
         json.dump(dict(q=q0.tolist(), t=time.strftime('%Y-%m-%d %H:%M:%S')), open(os.path.join(d, 'rest_pose.json'), 'w'))
         camera = open_camera(a)
         img = camera.read()
@@ -471,6 +636,8 @@ def main():
         if log.get('result') in ('done', 'grasp_miss') and a.backend == 'raw':
             arm.release()
             print('at rest: motors off')
+        elif log.get('result') in ('stopped', 'dropped'):
+            print(AFTER_STOP)
     finally:
         os.makedirs(os.path.join(d, 'runs'), exist_ok=True)
         p = os.path.join(d, 'runs', f'{stamp}_plate.json')
@@ -482,4 +649,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
