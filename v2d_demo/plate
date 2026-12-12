@@ -2,24 +2,34 @@
 # Put a plate into the dish rack, standing up in a slot (home/plate.py; the motion comes from the V2D dish-rack
 # videos). Looks with the webcam (keep the "robot webcam" tab open in Chrome), plans, shows the plan
 # (home_calib/plate_preview.jpg), and asks you to type yes before the arm moves. Above the slot it stops and asks:
-# Enter puts the plate in, or type a correction in mm "along,across" (e.g. 4,-2) and it moves there first.
-#   ./plate --slot-cm 27,5  # once: the middle of the empty slot, x,y in cm from the pan axis (saved in rack.json)
+# Enter puts the plate in, or type a correction in mm "along,across" (e.g. -5,0) and it moves there first.
+#   ./plate --check         # set-up check: packages, files, USB port, servos (read only), webcam; nothing moves
+#   ./plate --slot-cm 27,5  # the middle of the empty slot, x,y in cm from the pan axis (saved in rack.json), then a
+#                           # dry run with it (look and plan only, nothing moves)
 #   ./plate --dry           # look and plan only, nothing moves
 #   ./plate                 # look, plan, ask, do it
 #   ./plate --rest          # after a stop partway: slowly back to the rest pose, then motors off
 #   ./plate --speed 0.4     # any other option of home.plate goes through (python -m home.plate --help)
+# PLATE_PY=/path/to/python ./plate ...   uses another Python than the LeRobot venv's
 cd "${0:A:h}" || exit 1
-PY=~/Documents/Code/lerobot/.venv/bin/python
+PY=${PLATE_PY:-$HOME/Documents/Code/lerobot/.venv/bin/python}
+if [[ ! -x "$PY" ]]; then
+  echo "no Python at $PY (the LeRobot venv); set PLATE_PY=/path/to/python" >&2
+  exit 1
+fi
 dry=0; rest=0; args=()
 for x in "$@"; do
   if [[ "$x" == "--dry" ]]; then dry=1
   elif [[ "$x" == "--rest" ]]; then rest=1
-  else args+=("$x"); fi
+  else
+    [[ "$x" == --slot-cm* || "$x" == "--check" || "$x" == "-h" || "$x" == "--help" ]] && dry=1
+    args+=("$x")
+  fi
 done
 if (( rest )); then
-  exec $PY -W ignore -m home.plate --rest --execute "${args[@]}"
+  exec "$PY" -W ignore -m home.plate --rest --execute "${args[@]}"
 fi
 if (( dry )); then
-  exec $PY -W ignore -m home.plate "${args[@]}"
+  exec "$PY" -W ignore -m home.plate "${args[@]}"
 fi
-exec $PY -W ignore -m home.plate --execute "${args[@]}"
+exec "$PY" -W ignore -m home.plate --execute "${args[@]}"
