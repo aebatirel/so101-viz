@@ -1,0 +1,35 @@
+# The at-rest test over every low working pose in reach (not just the plate and pour plans): bowl, tray, mug, lid included.
+# Commit: 539b894 (at_rest_pose from 41b3c0b); command: python3 rest_sweep.py (from v2d_demo/; script below); IK only, no simulation
+
+693 reachable low poses; lowest-point test alone passes 567; upper arm in those: -60.8 to 59.7 deg (new test needs < -70)
+pass the new test (r cm, az deg, z cm, lift deg): none
+
+# ---- rest_sweep.py ----
+# # Working poses low over the table, anywhere in reach: does any pass the new at-rest test (lowest arm point < 6 cm and
+# # upper arm past -70 deg)? Top-down and leaning (SOFT orientation weight) hand poses, TCP 2-8 cm above the table, at
+# # 8-32 cm from the pan axis, azimuth -60..60 deg. Reports the poses that pass and how far the hand is from the base.
+# import sys, numpy as np
+# sys.path.insert(0, '.')
+# from home.rig import Kin
+# from home.plateplan import _ik, _seeds, VERT, SOFT
+# from home.planner import KinRobot
+# from home.auto import at_rest_pose, FOLDED_LIFT
+# from sim.control import topdown_R
+# kin = Kin()
+# q_rest = np.radians([2.2, -96.5, 86.1, 65.2, -106.9, -9.7])      # the owner's rest_pose.json
+# rb = KinRobot(kin.m, q_rest)
+# passed, n, lifts = [], 0, []
+# for r in np.arange(0.08, 0.33, 0.02):
+#     for az in np.radians(np.arange(-60, 61, 15)):
+#         for z in (0.02, 0.04, 0.06, 0.08):
+#             for w in (VERT, SOFT):
+#                 p = np.r_[r * np.cos(az), r * np.sin(az), z]
+#                 q, ep, er = _ik(rb, p, topdown_R(az + np.pi / 2), _seeds(az, 0.3), w=w)
+#                 if ep > 0.005: continue
+#                 n += 1
+#                 low = kin.cloud_world(q)[:, 2].min() < 0.06
+#                 if low: lifts.append(np.degrees(q[1]))
+#                 if at_rest_pose(kin, q): passed.append((round(r * 100), round(np.degrees(az)), round(z * 100), round(float(np.degrees(q[1])), 1)))
+# print(f'{n} reachable low poses; lowest-point test alone passes {len(lifts)}; upper arm in those: '
+#       f'{min(lifts):.1f} to {max(lifts):.1f} deg (new test needs < {np.degrees(FOLDED_LIFT):.0f})')
+# print('pass the new test (r cm, az deg, z cm, lift deg):', passed or 'none')
