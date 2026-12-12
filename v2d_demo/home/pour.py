@@ -422,7 +422,8 @@ def _main():
                     preview=os.path.join(d, 'pour_preview.jpg'))
         run(arm, camera, Clock(), cam, jm, kin, cs, ts, q0, opts, log=log)
         print(f'preview: {opts["preview"]}')
-        if log.get('result') in ('done', 'grasp_miss') and a.backend == 'raw':
+        if log.get('result') in ('done', 'grasp_miss', 'cancelled', 'no_plan', 'no_cups') and a.execute \
+                and a.backend == 'raw':                 # back at rest, or never left it
             arm.release()
             print('at rest: motors off')
         elif log.get('result') in ('stopped', 'dropped'):

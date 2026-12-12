@@ -1,0 +1,36 @@
+#!/bin/zsh
+# Pour beads from one cup into another, then put the empty cup back (home/pour.py; the motion comes from the V2D
+# pouring video). Looks with the webcam (keep the "robot webcam" tab open in Chrome), plans, shows the plan
+# (home_calib/pour_preview.jpg), and asks you to type yes before the arm moves. Above the target cup, tilted 40 deg
+# (nothing pours yet), it stops and asks: Enter pours, or type a correction in mm "along,across" (e.g. -5,0) and it
+# moves the cup's lip there first.
+#   ./pour --check               # set-up check: packages, files, USB port, servos (read only), webcam; nothing moves
+#   ./pour --colours yellow,red  # the cups' colours, the cup with the beads first (saved in pour_cup.json and
+#                                # pour_target.json), then a dry run with them (look and plan only, nothing moves)
+#   ./pour --dry                 # look and plan only, nothing moves
+#   ./pour                       # look, plan, ask, do it
+#   ./pour --rest                # after a stop partway: slowly back to the rest pose, then motors off
+#   ./pour --speed 0.4           # any other option of home.pour goes through (python -m home.pour --help)
+# KIT_PY=/path/to/python ./pour ...   uses another Python than the LeRobot venv's
+cd "${0:A:h}" || exit 1
+PY=${KIT_PY:-$HOME/Documents/Code/lerobot/.venv/bin/python}
+if [[ ! -x "$PY" ]]; then
+  echo "no Python at $PY (the LeRobot venv); set KIT_PY=/path/to/python" >&2
+  exit 1
+fi
+dry=0; rest=0; args=()
+for x in "$@"; do
+  if [[ "$x" == "--dry" ]]; then dry=1
+  elif [[ "$x" == "--rest" ]]; then rest=1
+  else
+    [[ "$x" == --colours* || "$x" == "--check" || "$x" == "-h" || "$x" == "--help" ]] && dry=1
+    args+=("$x")
+  fi
+done
+if (( rest )); then
+  exec "$PY" -W ignore -m home.pour --rest --execute "${args[@]}"
+fi
+if (( dry )); then
+  exec "$PY" -W ignore -m home.pour "${args[@]}"
+fi
+exec "$PY" -W ignore -m home.pour --execute "${args[@]}"
