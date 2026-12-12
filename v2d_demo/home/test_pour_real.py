@@ -1,7 +1,7 @@
 """The pour program's real-arm path, end to end, with no hardware: `./pour --check`, `--dry`, `--colours`, the full
 `--execute` run (the "yes" prompt and the pause above the target answered by a script), Ctrl-C in the middle of the
-tilt and `--rest` afterwards, a missed grasp, a target out of reach, and the set-up errors a first run on a Mac can
-hit.
+tilt and `--rest` afterwards, a missed grasp, the cup slipping out in the lift, a target out of reach, and the set-up
+errors a first run on a Mac can hit.
 
     python -m home.test_pour_real              # all scenarios (about a minute)
     python -m home.test_pour_real full tilt    # some of them
@@ -306,6 +306,27 @@ def sc_miss(w):
     return f'grasp_miss ({g["why"]}), back at rest, motors off'
 
 
+def sc_drop(w):
+    """The cup slips out of the jaws as the lift starts (right after the firm grip goes on): the check after the lift
+    stops the run, the arm holds where it is; --rest then brings it back (the jaws hold nothing) and switches off."""
+    orig = w.bus.write_goals
+
+    def write_goals(goals):
+        if w.bus.jaw_stop_tick is not None and w.bus.reg[6][48] == 850:     # firm grip on: the cup slips out
+            w.bus.jaw_stop_tick, w.bus.blocked = None, False
+            w.state = 'table'
+        return orig(goals)
+    w.bus.write_goals = write_goals
+    code, out, log, _ = w.run(w.args('--execute'), ['yes'])
+    ex = log.get('execution', {})
+    expect(log['result'] == 'dropped' and 'slipped' in ex.get('grip_after_lift', {}).get('why', ''), f'{out}')
+    expect(all(w.torque()) and 'Traceback' not in out and './pour --rest' in out, out)
+    expect('may still be tilted' not in out, 'tilted note after a drop in the lift')
+    code, out2, _, _ = w.run(w.args('--rest', '--execute'))
+    expect(code in (None, 0) and 'motors off' in out2 and not any(w.torque()), f'{code}\n{out2}')
+    return f'dropped ({ex["grip_after_lift"]["why"]}, gap {ex["grip_after_lift"]["gap_mm"]} mm), held; --rest: home'
+
+
 def sc_reach(w):
     """The target cup too close to the base for the pour: refused before moving, with where to put the cups."""
     code, out, log, _ = w.run(w.args('--execute'), [])
@@ -353,7 +374,7 @@ def sc_defaults(w):
 
 SCENARIOS = dict(check=(sc_check, {}), dry=(sc_dry, {}), colours=(sc_colours, {}), defaults=(sc_defaults, {}),
                  cancel=(sc_cancel, {}), full=(sc_full, {}), tilt=(sc_ctrlc_tilt, {}), pause=(sc_ctrlc_pause, {}),
-                 miss=(sc_miss, dict(cup_in_reach=False)), reach=(sc_reach, dict(target_xy=(0.155, -0.05))),
+                 miss=(sc_miss, dict(cup_in_reach=False)), drop=(sc_drop, {}), reach=(sc_reach, dict(target_xy=(0.155, -0.05))),
                  notrest=(sc_not_at_rest, dict(start_at_rest=False)), missing=(sc_missing, {}))
 
 
