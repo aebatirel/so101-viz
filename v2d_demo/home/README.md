@@ -556,7 +556,8 @@ webcam with calibration errors, random plates, racks and rack poses; `python -m 
 
 With a servo model that also reproduces your arm's 5 Hz shoulder-pan buzz (`--servo pan_buzz`, fit v3c), the
 same seeds gave 17/20 (dev: 3002 failed, which had leaned 28.9° of the allowed 30°) and 91/100 (fresh). The buzz is
-about 0.5 mm at the gripper against a slot 25–30 mm wide; the 5.6 mm bias below matters far more.
+about 0.5 mm at the gripper against a slot 25–30 mm wide; the 5.6 mm bias below matters far more. Ideal servos gave 91/100 on the
+fresh seeds too (`results/plate_home/shake/README.md`).
 
 The real-arm path (servo bus, webcam tab, prompts, Ctrl-C, `--rest`) was run end to end on a fake arm and webcam
 with your 2026-12-08 calibration: `python -m home.test_plate_real`, 10/10 scenarios. That checks the program's
