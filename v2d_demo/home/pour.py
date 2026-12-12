@@ -55,8 +55,12 @@ MIN_VISIBLE = 0.5        # share of a cup's outline that must be outside the arm
 GAP_NOTHING = 0.010      # jaws closer than this: closed on nothing
 GAP_BELOW, GAP_ABOVE = 0.012, 0.010     # jaw gap accepted around the cup's width (the encoder reads a few mm off,
                          # more at wide openings: the moving jaw turns as it opens)
-GRIP_SQUEEZE = 0.008     # once the cup is found, the jaw is held this far inside the gap it closed to (as plate.py);
-                         # on the real arm firm_grip also raises the gripper's torque cap and P gain while it holds
+GRIP_SQUEEZE = 0.016     # once the cup is found, the jaw is held this far inside the gap it closed to; on the real
+                         # arm firm_grip also raises the gripper's torque cap and P gain while it holds. The pour turns
+                         # the cup about the jaws' closing axis, and only the squeeze stops it turning in the jaws.
+                         # The jaw reading over-reads a 46 mm cup by ~6 mm, so plate.py's 8 mm was ~2 mm past the wall:
+                         # home sim dev seed 11011, the cup turned 4.3 deg in the jaws and stayed below 90 deg (not
+                         # poured); 16 mm: 1.0 deg, all poured (fully closed: the same)
 HOLD_SEGMENTS = ('lift', 'carry', 'shift', 'pour', 'tilt_back', 'put_back')
 TILTED = ('carry', 'shift', 'pour', 'tilt_back')
 MAX_SHIFT = 0.03         # a correction typed in at the pause, at most (more: move the cups and start over)

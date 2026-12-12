@@ -35,7 +35,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from sim.control import min_jerk, topdown_R
+from sim.control import min_jerk, rot_err, topdown_R
 from sim.scene import FIXED_FACE_X, PAD_HALF_H, PAD_Z
 
 from .planner import KinRobot, line, track
@@ -65,6 +65,14 @@ V_LINE = 0.03            # m/s, straight moves near the cup (full speed; the exe
 W_JOINT = 0.8            # rad/s, joint moves
 VERT = 0.25              # IK orientation weights
 SOFT = 0.1
+LEAN_W = 0.005           # ... where the gripper may lean (high above the cup, close to the base, the wrist cannot
+                         # point it straight down)
+HIGH = 0.03              # the joint moves out of and back to rest end this far above the pre-grasp pose, the gripper
+                         # leaning if it must; straight lines from there (a joint move to the pre-grasp pose itself
+                         # swung the jaws 2-15 mm down through the cup's top: home sim dev seeds 11005, 11007, 11013-18)
+BACK_LIFT = np.radians(20)  # ... and through the same pose with the upper arm tilted back this much: the hand comes
+                         # down onto it from above (a joint move from a folded rest straight to it still crossed the
+                         # cup's top in dev seeds 11014, 11016, 11017)
 POUR_W = 0.5             # during the pour (as sim/pour.py)
 N_S = 161                # steps of the pour plan
 W_POUR_MAX = np.radians(100)   # rad/s at full speed: the video's timing is slowed where a joint would go faster (the
@@ -176,13 +184,23 @@ def cup_points(tcp, R, axis_x, cup, z_bottom, n=16, m=6):
     return np.asarray(tcp) + loc @ R.T
 
 
+WRIST_FLEX = 3
+
+
 def _robot(kin, q0, limits):
+    """The planning robot: each arm joint within its range less LIMIT_MARGIN_DEG (the model's range, and the real
+    one from the servo calibration when known), as plateplan.py; except the wrist flex, whose limit sets the peak tilt:
+    with the real range known, it may go to that less the margin, up to the model's own limit (the owner's arm:
+    +-94 deg instead of +-91.5; each degree is a degree more tilt)."""
     rb = KinRobot(kin.m, q0)
     if limits is not None:
         m = np.radians(LIMIT_MARGIN_DEG)
         lo, hi = limits
         rb.lo[:N_ARM] = np.maximum(rb.lo[:N_ARM], np.minimum(lo + m, q0[:N_ARM]))
         rb.hi[:N_ARM] = np.minimum(rb.hi[:N_ARM], np.maximum(hi - m, q0[:N_ARM]))
+        j = WRIST_FLEX
+        rb.lo[j] = max(kin.lo[j], min(lo[j] + m, q0[j]))
+        rb.hi[j] = min(kin.hi[j], max(hi[j] - m, q0[j]))
     return rb
 
 
@@ -199,6 +217,16 @@ def _ik(rb, p, R, seeds, w=VERT, iters=300):
         if best is None or ep + 0.02 * er < best[1] + 0.02 * best[2]:
             best = (q, ep, er)
     return best
+
+
+def line_turn(rb, p1, R1, T, w=VERT):
+    """A straight line from where the hand is to p1 while the gripper turns evenly from its present orientation to
+    R1 (both ends reachable: the path in between nearly so). Returns the worst IK position error."""
+    p0, R0 = rb.fk(rb.q_des)
+    v = rot_err(np.asarray(R1, float), R0)
+    a = float(np.linalg.norm(v))
+    R_fn = (lambda u: R0) if a < 1e-9 else (lambda u: rot(v / a, a * min_jerk(u)) @ R0)
+    return track(rb, lambda u: p0 + min_jerk(u) * (np.asarray(p1, float) - p0), R_fn, T, w)
 
 
 class PourPath:
@@ -358,8 +386,12 @@ def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', lim
         q_g0, e0, r0 = _ik(rb, g0, Rg, _seeds(az, q_open))
         q_g1, e1, r1 = _ik(rb, g1, Rg, [q_g0] + _seeds(az, q_open))
         q_pre, e2, r2 = _ik(rb, pre, Rg, [q_g0] + _seeds(az, q_open))
-        return dict(g0=g0, g1=g1, pre=pre, Rg=Rg, psi=psi_g, az=az, q_g0=q_g0, q_g1=q_g1, q_pre=q_pre,
-                    err=max(e0, e1, e2), rerr=max(r0, r1, r2))
+        q_hi, e3, _ = _ik(rb, pre + [0, 0, HIGH], Rg, [q_pre] + _seeds(az, q_open), w=LEAN_W)
+        q_back = q_hi.copy()
+        q_back[1] = max(q_back[1] - BACK_LIFT, rb.lo[1])
+        return dict(g0=g0, g1=g1, pre=pre, hi=pre + [0, 0, HIGH], R_hi=rb.fk(q_hi)[1], Rg=Rg, psi=psi_g, az=az,
+                    q_g0=q_g0, q_g1=q_g1, q_pre=q_pre, q_hi=q_hi, q_back=q_back, err=max(e0, e1, e2, e3),
+                    rerr=max(r0, r1, r2))
 
     # ---------- the grasp side and the peak tilt: the first the arm can pour with ----------
     rb0 = _robot(kin, q0, limits)
@@ -402,16 +434,13 @@ def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', lim
     rb = _robot(kin, q0, limits)
     Rg, az = G['Rg'], G['az']
 
-    # ---------- approach ----------
-    low_start = kin.cloud_world(q0)[:, 2].min() < 0.06
-    if low_start:                                              # out of a folded rest: rise in front first
-        r = 0.13
-        q_ready, er, _ = _ik(rb, np.r_[r * np.cos(az_c), r * np.sin(az_c), 0.13], Rg,
-                             _seeds(az, q_open), w=SOFT)
-        if er < 0.01:
-            rb.move_joints(q_ready, max(1.5, float(np.abs(q_ready[:N_ARM] - q0[:N_ARM]).max()) / W_JOINT), jaw=q_open)
-    rb.move_joints(G['q_pre'], max(1.2, float(np.abs(G['q_pre'][:N_ARM] - rb.q_des[:N_ARM]).max()) / W_JOINT),
-                   jaw=q_open)
+    # ---------- approach: a joint move to above the cup (HIGH over the pre-grasp pose), then straight down ----------
+    # the jaws open only once the hand is up: opened low in front of the base, the moving jaw swings out over a cup
+    # standing near the rest pose (dev seed 11016)
+    rb.move_joints(G['q_back'], max(1.5, float(np.abs(G['q_back'][:N_ARM] - q0[:N_ARM]).max()) / W_JOINT))
+    rb.move_joints(G['q_hi'], max(1.0, float(BACK_LIFT) / W_JOINT), jaw=q_open)
+    w_ready = line_turn(rb, G['pre'], Rg, max(1.2, HIGH / V_LINE))
+    i_desc = len(rb.traj) - 1                                  # above the cup, about to go down
     h_desc = G['pre'][2] - G['g0'][2]
     w_desc = line(rb, G['g0'], Rg, max(1.0, h_desc / V_LINE), VERT)
     rb.cut('approach')
@@ -437,8 +466,9 @@ def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', lim
     rb.cut('carry')
     q_pause = rb.q_des.copy()
     ctx_out = {k: v for k, v in ctx.items() if k not in ('cup', 'sk')}
-    ctx_out.update(peak=float(pk), g0=g0.tolist(), g1=g1.tolist(), pre=G['pre'].tolist(), Rg=Rg.tolist(), az=az,
-                   az_c=az_c, q_open=float(q_open), gap_open=gap_open, low_start=bool(low_start),
+    ctx_out.update(peak=float(pk), g0=g0.tolist(), g1=g1.tolist(), pre=G['pre'].tolist(), hi=G['hi'].tolist(),
+                   R_hi=G['R_hi'].tolist(), q_back=G['q_back'].tolist(),
+                   Rg=Rg.tolist(), az=az, az_c=az_c, c=c.tolist(), q_open=float(q_open), gap_open=gap_open,
                    lip_out=lip_out, lip_clear=lip_clear, q_lift=q_lift.tolist())
     w_tail = _tail(kin, rb, q0, P, ctx_out)
     segs = rb.segments()
@@ -446,15 +476,21 @@ def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', lim
     # ---------- if the jaws miss the cup: open, back up, go home ----------
     ab = _robot(kin, q_grasped, limits)
     ab.move_joints(q_grasped, 0.6, jaw=q_open)
-    line(ab, G['pre'], Rg, max(1.0, h_desc / V_LINE), VERT, SOFT)
-    _home(ab, kin, q0, az, az_c, q_open, low_start)
+    line(ab, G['g0'], Rg, 0.6, VERT)
+    line(ab, G['pre'], Rg, max(1.0, h_desc / V_LINE), VERT)
+    i_abort_up = len(ab.traj) - 1
+    w_home_ab = _home(ab, q0, G['hi'], G['R_hi'], G['q_back'])
     ab.cut('abort')
 
     # ---------- checks ----------
     names = [n for n, _ in segs]
     Q = np.vstack([s[1] for s in segs])
-    checks = check_segments(kin, rb, segs, ctx_out, cup, tgt, ct, q0)
-    pieces = dict(descent=w_desc, close=w_close, lift=w_lift, carry=w_carry, **w_tail)
+    abort_Q = ab.segments()[0][1]
+    free = [('approach', dict(segs)['approach'][:i_desc + 1]), ('return', dict(segs)['return']),
+            ('abort', abort_Q[i_abort_up:])]
+    checks = check_segments(kin, rb, segs, ctx_out, cup, tgt, ct, q0, free=free, c=c)
+    pieces = dict(ready=w_ready, descent=w_desc, close=w_close, lift=w_lift, carry=w_carry, **w_tail,
+                  abort_home=w_home_ab)
     checks.update(ik_err_mm={k: round(v * 1000, 1) for k, v in pieces.items()},
                   grasp_ik_mm=round(G['err'] * 1000, 1), plan_ik_mm=round(P.worst_p * 1000, 1),
                   lip_raised_mm=round(P.raised * 1000, 1), duration_s=round(len(Q) * 0.01, 1), segments=names,
@@ -472,16 +508,16 @@ def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', lim
     return out
 
 
-def _home(rb, kin, q0, az, az_c, q_open, low_start):
-    """From wherever the hand is to the start pose, through a raised pose in front when the start is folded (az: the
-    jaws' closing azimuth, az_c: the cup's)."""
-    if low_start:
-        r = 0.13
-        q_r2, er2, _ = _ik(rb, np.r_[r * np.cos(az_c), r * np.sin(az_c), 0.15],
-                           topdown_R(az), [rb.q_des.copy()] + _seeds(az, q_open), w=SOFT)
-        if er2 < 0.01:
-            rb.move_joints(q_r2, max(1.5, float(np.abs(q_r2[:N_ARM] - rb.q_des[:N_ARM]).max()) / W_JOINT))
+def _home(rb, q0, hi, R_hi, q_back):
+    """From the pre-grasp pose above the cup: straight up to `hi`, the gripper turning to R_hi (leaning: straight
+    down is out of reach there), the upper arm back (to q_back), then a joint move to the start pose. Returns the IK
+    error of the line."""
+    w = line_turn(rb, hi, R_hi, max(1.2, HIGH / V_LINE))
+    q_b = rb.q_des.copy()
+    q_b[1] = q_back[1]
+    rb.move_joints(q_b, max(1.0, float(BACK_LIFT) / W_JOINT), jaw=q0[5])
     rb.move_joints(q0, max(2.0, float(np.abs(q0[:N_ARM] - rb.q_des[:N_ARM]).max()) / W_JOINT), jaw=q0[5])
+    return w
 
 
 def _tail(kin, rb, q0, P, ctx):
@@ -502,17 +538,18 @@ def _tail(kin, rb, q0, P, ctx):
     w_off = line(rb, g0 + [0, 0, SET_DOWN], Rg, 0.6, VERT)
     w_up = max(w_off, line(rb, pre, Rg, max(1.0, (pre[2] - g0[2]) / V_LINE), VERT))
     rb.cut('release')
-    _home(rb, kin, np.asarray(q0, float), ctx['az'], ctx['az_c'], ctx['q_open'], ctx['low_start'])
+    w_home = _home(rb, np.asarray(q0, float), ctx['hi'], ctx['R_hi'], ctx['q_back'])
     rb.cut('return')
-    return dict(pour=w_pour, tilt_back=w_back, put_back=w_down, release=w_up)
+    return dict(pour=w_pour, tilt_back=w_back, put_back=w_down, release=w_up, home=w_home)
 
 
 HOLDING = ('lift', 'carry', 'shift', 'pour', 'tilt_back', 'put_back')
 
 
-def check_segments(kin, rb, segs, ctx, cup, tgt, ct, q0):
+def check_segments(kin, rb, segs, ctx, cup, tgt, ct, q0, free=(), c=None):
     """Joint speeds; the hand above the table; the held cup above the table; the hand and the held cup above the
-    target cup's rim wherever they pass over it."""
+    target cup's rim wherever they pass over it; in the parts `free` [(name, joints)], where the hand does not hold
+    the cup, the hand above the cup's top wherever it passes over it (centre c)."""
     Q = np.vstack([s[1] for s in segs])
     vel = np.degrees(np.abs(np.diff(Q[:, :N_ARM], axis=0)).max(0) / 0.01)
     low_hand, cup_low, over_target = [], [], []
@@ -533,7 +570,16 @@ def check_segments(kin, rb, segs, ctx, cup, tgt, ct, q0):
             if near.any():
                 over_target.append((name, float(B[near, 2].min() - tgt.height)))
     worst_over = min(over_target, key=lambda x: x[1]) if over_target else None
-    return dict(max_joint_speed_deg_s=vel.round(0).tolist(),
+    over_cup = []
+    for name, Qs in free:
+        for q in Qs[::2]:
+            X = kin.cloud_world(q)
+            near = np.linalg.norm(X[:, :2] - np.asarray(c), axis=1) < cup.R + 0.003
+            if near.any():
+                over_cup.append((name, float(X[near, 2].min() - cup.height)))
+    worst_cup = min(over_cup, key=lambda x: x[1]) if over_cup else None
+    return dict(over_cup_mm=None if worst_cup is None else round(worst_cup[1] * 1000, 1),
+                over_cup_in=None if worst_cup is None else worst_cup[0],max_joint_speed_deg_s=vel.round(0).tolist(),
                 min_hand_height_mm=round(min(low_hand) * 1000, 1) if low_hand else None,
                 cup_lowest_mm=round(min(cup_low) * 1000, 1) if cup_low else None,
                 over_target_mm=None if worst_over is None else round(worst_over[1] * 1000, 1),
@@ -546,13 +592,17 @@ def verdict(checks, pieces):
     far = max(pieces.get('carry', 0), pieces.get('shift', 0), pieces['pour'], pieces['tilt_back'])
     if vel > 120:
         return f'a joint would move at {vel:.0f} deg/s (an IK jump)'
-    if near > 0.003 or far > 0.006 or pieces['release'] > 0.004:
-        return (f'the arm cannot follow the path closely (IK error {max(near, far, pieces["release"]) * 1000:.1f} mm); '
-                + WHERE)
+    soft = max(pieces.get('ready', 0), pieces.get('home', 0), pieces.get('abort_home', 0))
+    if near > 0.003 or far > 0.006 or pieces['release'] > 0.004 or soft > 0.01:
+        return (f'the arm cannot follow the path closely (IK error '
+                f'{max(near, far, pieces["release"], soft) * 1000:.1f} mm); ' + WHERE)
     if checks['min_hand_height_mm'] is not None and checks['min_hand_height_mm'] < 3:
         return f'part of the gripper would come within {checks["min_hand_height_mm"]:.1f} mm of the table'
     if checks['cup_lowest_mm'] is not None and checks['cup_lowest_mm'] < 5:
         return f'the carried cup would come within {checks["cup_lowest_mm"]:.0f} mm of the table'
+    if checks.get('over_cup_mm') is not None and checks['over_cup_mm'] < 4:
+        return (f'the hand would come {checks["over_cup_mm"]:.0f} mm over the top of the {checks.get("cup_name", "cup")} '
+                f'({checks["over_cup_in"]})')
     if checks['over_target_mm'] is not None and checks['over_target_mm'] < 5:
         return (f'the hand or the cup would pass {checks["over_target_mm"]:.0f} mm over the target cup\'s rim '
                 f'({checks["over_target_in"]}); move the cups further apart')
@@ -580,7 +630,8 @@ def replan_tail(kin, q_now, plan, cup, tgt, du=0.0, dv=0.0, sk=None, limits=None
     rb.cut('shift')
     w_tail = _tail(kin, rb, q0, P, ctx)
     segs = rb.segments()
-    checks = check_segments(kin, rb, segs, ctx, cup, tgt, ct, np.asarray(q0, float))
+    checks = check_segments(kin, rb, segs, ctx, cup, tgt, ct, np.asarray(q0, float),
+                            free=[('return', dict(segs)['return'])], c=ctx['c'])
     pieces = dict(descent=0.0, close=0.0, lift=0.0, shift=w_shift, **w_tail)
     why = verdict(checks, pieces)
     return dict(ok=why is None, why=why, worst_mm=round(max(pieces.values()) * 1000, 1), checks=checks,
