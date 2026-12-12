@@ -1,0 +1,25 @@
+11000 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 7.1 target err 6.2 mm back 0.7 mm   28.7 s
+11001 OK   poured 1.0 spilled 0.0 left 0.0 peak 98.0 cup err 3.0 target err 5.2 mm back 1.3 mm   24.8 s
+11002 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 0.5 target err 0.8 mm back 1.4 mm   18.6 s
+11003 OK   poured 1.0 spilled 0.0 left 0.0 peak 98.0 cup err 8.8 target err 11.3 mm back 1.3 mm   24.2 s
+11004 OK   poured 1.0 spilled 0.0 left 0.0 peak 94.0 cup err 7.6 target err 9.7 mm back 4.0 mm   24.1 s
+11005 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 13.1 target err 14.4 mm back 2.0 mm   16.0 s
+11006 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 4.7 target err 4.0 mm back 2.7 mm   19.4 s
+11007 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 5.7 target err 7.7 mm back 2.6 mm   18.6 s
+11008 OK   poured 1.0 spilled 0.0 left 0.0 peak 94.0 cup err 3.1 target err 4.8 mm back 1.5 mm   20.8 s
+11009 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 5.4 target err 9.0 mm back 2.5 mm   17.9 s
+11010 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 15.1 target err 17.5 mm back 2.2 mm   18.4 s
+11011 OK   poured 1.0 spilled 0.0 left 0.0 peak 92.0 cup err 2.4 target err 6.5 mm back 3.1 mm   23.9 s
+11012 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 7.6 target err 11.5 mm back 1.1 mm   23.4 s
+11013 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 5.2 target err 3.7 mm back 1.7 mm   21.3 s
+11014 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 2.4 target err 3.0 mm back 1.1 mm   16.5 s
+11015 OK   poured 1.0 spilled 0.0 left 0.0 peak 100.0 cup err 6.9 target err 10.0 mm back 3.9 mm   25.1 s
+11016 OK   poured 1.0 spilled 0.0 left 0.0 peak 98.0 cup err 2.9 target err 1.2 mm back 1.6 mm   19.7 s
+11017 OK   poured 1.0 spilled 0.0 left 0.0 peak 96.0 cup err 12.8 target err 13.8 mm back 3.3 mm   15.3 s
+11018 OK   poured 1.0 spilled 0.0 left 0.0 peak 98.0 cup err 8.2 target err 9.0 mm back 2.1 mm   15.1 s
+11019 OK   poured 1.0 spilled 0.0 left 0.0 peak 100.0 cup err 6.1 target err 6.2 mm back 1.5 mm   14.5 s
+{"trials": 20, "successes": 20, "failures": {}, "servo": "fitted", "speed": 0.5, "seeds": [11000, 11019]}
+
+real	3m38.916s
+user	5m42.634s
+sys	0m5.906s

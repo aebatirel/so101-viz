@@ -1,0 +1,5771 @@
+{
+ "summary": {
+  "trials": 20,
+  "successes": 20,
+  "failures": {},
+  "servo": "fitted",
+  "speed": 0.5,
+  "seeds": [
+   11000,
+   11019
+  ]
+ },
+ "trials": [
+  {
+   "seed": 11000,
+   "scene": {
+    "vessel_r": 0.02241933240481961,
+    "vessel_h": 0.06557505467328713,
+    "vessel_xy": [
+     0.1008,
+     0.0999
+    ],
+    "target_r": 0.03766194627117275,
+    "target_h": 0.05133823395278379,
+    "target_xy": [
+     0.1907,
+     0.0128
+    ],
+    "n_beads": 32,
+    "bead_mass": 0.0004963757714455609,
+    "friction": 0.6750445844162224,
+    "vessel_rgba": [
+     0.85,
+     0.85,
+     0.82,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2009,
+     -0.2985,
+     0.5171
+    ],
+    "cam_target": [
+     0.1885,
+     -0.0343,
+     0.0042
+    ]
+   },
+   "cam_pos": [
+    0.278,
+    -0.371,
+    0.472
+   ],
+   "fovy": 55.7,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    1.19,
+    -0.22,
+    0.08,
+    -2.8,
+    -2.43
+   ],
+   "focal_err_pct": 14.1,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04564553302704499,
+     "height": 0.06415511370489685,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07557942082846919,
+     "height": 0.05105638299346391,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.5,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 71.6
+    },
+    {
+     "seg": "grasp",
+     "t": 19.7,
+     "cup_tilt": 0.4,
+     "cup_z_mm": 0.1,
+     "beads_in_target": 0,
+     "gap_mm": 49.7
+    },
+    {
+     "seg": "lift",
+     "t": 21.7,
+     "cup_tilt": 0.5,
+     "cup_z_mm": 24.9,
+     "beads_in_target": 0,
+     "gap_mm": 49.6
+    },
+    {
+     "seg": "carry",
+     "t": 28.87,
+     "cup_tilt": 39.4,
+     "cup_z_mm": 52.3,
+     "beads_in_target": 0,
+     "gap_mm": 50.2
+    },
+    {
+     "seg": "pour",
+     "t": 37.64,
+     "cup_tilt": 40.5,
+     "cup_z_mm": 50.1,
+     "beads_in_target": 32,
+     "gap_mm": 50.2
+    },
+    {
+     "seg": "tilt_back",
+     "t": 43.57,
+     "cup_tilt": 3.0,
+     "cup_z_mm": 23.5,
+     "beads_in_target": 32,
+     "gap_mm": 50.2
+    },
+    {
+     "seg": "put_back",
+     "t": 46.17,
+     "cup_tilt": 3.0,
+     "cup_z_mm": 0.9,
+     "beads_in_target": 32,
+     "gap_mm": 50.2
+    },
+    {
+     "seg": "release",
+     "t": 52.77,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 32,
+     "gap_mm": 71.6
+    },
+    {
+     "seg": "return",
+     "t": 64.9,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 32,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 7.1,
+   "target_err_mm": 6.2,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 59.7,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       27.0,
+       67.0,
+       81.0,
+       107.0,
+       46.0
+      ],
+      "min_hand_height_mm": 13.6,
+      "cup_lowest_mm": 22.9,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.7,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 43.5,
+      "duration_s": 32.2,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.4
+     },
+     "grasp": {
+      "open_at": [
+       0.12542360091824628,
+       0.07909174366251212,
+       0.032077556852448424
+      ],
+      "closed_at": [
+       0.12172621295498934,
+       0.08381713488961308,
+       0.032077556852448424
+      ],
+      "azimuth_deg": 128.0,
+      "height_mm": 32.1
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.2189594260847439,
+      0.011346647257482242,
+      0.07605638299346391
+     ],
+     "lip_from_base_cm": 21.9,
+     "cup_from_base_cm": 14.8,
+     "target_from_base_cm": 19.7,
+     "expected_gap_mm": 45.6,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 13.8,
+       "ik_deg": 5.9
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 5.3,
+       "ik_deg": 2.3
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 0.9,
+     "target_moved_mm": 0.1
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 49.7,
+      "cup_mm": 45.6
+     },
+     "hold_gap_mm": 33.7,
+     "grip_after_lift": {
+      "gap_mm": 49.6,
+      "cup_mm": 45.6
+     }
+    },
+    "cup_fit": {
+     "iou": 0.814,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.982,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 32,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 0.7,
+   "sim_time_s": 66.4,
+   "wall_s": 17.4
+  },
+  {
+   "seed": 11001,
+   "scene": {
+    "vessel_r": 0.021462360216077038,
+    "vessel_h": 0.0657711587510608,
+    "vessel_xy": [
+     0.1477,
+     0.1001
+    ],
+    "target_r": 0.038878140203037925,
+    "target_h": 0.04543380810179801,
+    "target_xy": [
+     0.206,
+     -0.0011
+    ],
+    "n_beads": 32,
+    "bead_mass": 0.00038850271814155484,
+    "friction": 0.8708415172864636,
+    "vessel_rgba": [
+     0.8,
+     0.25,
+     0.2,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1983,
+     -0.3006,
+     0.5198
+    ],
+    "cam_target": [
+     0.1902,
+     -0.0285,
+     -0.0035
+    ]
+   },
+   "cam_pos": [
+    0.659,
+    0.152,
+    0.353
+   ],
+   "fovy": 47.0,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    0.88,
+    -0.0,
+    -0.19,
+    1.36,
+    -2.98
+   ],
+   "focal_err_pct": 2.2,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04438853835896628,
+     "height": 0.06635348571359038,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.077532257775194,
+     "height": 0.0464559457618938,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.5,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 70.4
+    },
+    {
+     "seg": "grasp",
+     "t": 19.7,
+     "cup_tilt": 1.1,
+     "cup_z_mm": 0.4,
+     "beads_in_target": 0,
+     "gap_mm": 47.9
+    },
+    {
+     "seg": "lift",
+     "t": 21.7,
+     "cup_tilt": 1.6,
+     "cup_z_mm": 25.0,
+     "beads_in_target": 0,
+     "gap_mm": 48.1
+    },
+    {
+     "seg": "carry",
+     "t": 28.47,
+     "cup_tilt": 40.5,
+     "cup_z_mm": 49.2,
+     "beads_in_target": 0,
+     "gap_mm": 48.1
+    },
+    {
+     "seg": "pour",
+     "t": 37.24,
+     "cup_tilt": 42.0,
+     "cup_z_mm": 47.9,
+     "beads_in_target": 32,
+     "gap_mm": 48.1
+    },
+    {
+     "seg": "tilt_back",
+     "t": 42.74,
+     "cup_tilt": 2.3,
+     "cup_z_mm": 23.5,
+     "beads_in_target": 32,
+     "gap_mm": 48.1
+    },
+    {
+     "seg": "put_back",
+     "t": 45.34,
+     "cup_tilt": 2.3,
+     "cup_z_mm": 0.7,
+     "beads_in_target": 32,
+     "gap_mm": 48.1
+    },
+    {
+     "seg": "release",
+     "t": 52.0,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 32,
+     "gap_mm": 70.4
+    },
+    {
+     "seg": "return",
+     "t": 64.07,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 32,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 3.0,
+   "target_err_mm": 5.2,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 65.1,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       23.0,
+       63.0,
+       78.0,
+       105.0,
+       44.0
+      ],
+      "min_hand_height_mm": 14.7,
+      "cup_lowest_mm": 21.7,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.4,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 43.9,
+      "duration_s": 31.8,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.0
+     },
+     "grasp": {
+      "open_at": [
+       0.16213602838916966,
+       0.07881317552944582,
+       0.03317674285679519
+      ],
+      "closed_at": [
+       0.1590730494593959,
+       0.08397245455618609,
+       0.03317674285679519
+      ],
+      "azimuth_deg": 120.7,
+      "height_mm": 33.2
+     },
+     "side": 1,
+     "peak_deg": 98.0,
+     "lip": [
+      0.23309484757399643,
+      0.002608870265481813,
+      0.07145594576189379
+     ],
+     "lip_from_base_cm": 23.3,
+     "cup_from_base_cm": 18.0,
+     "target_from_base_cm": 21.0,
+     "expected_gap_mm": 44.4,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 8.2,
+       "ik_deg": 3.4
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 1.2,
+     "target_moved_mm": 0.1
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 47.9,
+      "cup_mm": 44.4
+     },
+     "hold_gap_mm": 31.9,
+     "grip_after_lift": {
+      "gap_mm": 48.1,
+      "cup_mm": 44.4
+     }
+    },
+    "cup_fit": {
+     "iou": 0.869,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.976,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 32,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.3,
+   "sim_time_s": 65.57,
+   "wall_s": 17.9
+  },
+  {
+   "seed": 11002,
+   "scene": {
+    "vessel_r": 0.02380253830321181,
+    "vessel_h": 0.06572873711424287,
+    "vessel_xy": [
+     0.1531,
+     0.036
+    ],
+    "target_r": 0.03303081642758261,
+    "target_h": 0.0489961689958244,
+    "target_xy": [
+     0.1839,
+     -0.0728
+    ],
+    "n_beads": 36,
+    "bead_mass": 0.0003316466775813431,
+    "friction": 0.9951903761371208,
+    "vessel_rgba": [
+     0.8,
+     0.25,
+     0.2,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1996,
+     -0.3024,
+     0.5183
+    ],
+    "cam_target": [
+     0.1864,
+     -0.0299,
+     0.0004
+    ]
+   },
+   "cam_pos": [
+    0.736,
+    -0.17,
+    0.507
+   ],
+   "fovy": 53.2,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.03,
+    -0.2,
+    0.2,
+    0.17,
+    0.55
+   ],
+   "focal_err_pct": -6.1,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04915276345803017,
+     "height": 0.0650195139170357,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.06732029691651314,
+     "height": 0.04904043891194461,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.4,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 75.2
+    },
+    {
+     "seg": "grasp",
+     "t": 19.6,
+     "cup_tilt": 1.1,
+     "cup_z_mm": 0.3,
+     "beads_in_target": 0,
+     "gap_mm": 53.3
+    },
+    {
+     "seg": "lift",
+     "t": 21.6,
+     "cup_tilt": 0.8,
+     "cup_z_mm": 23.8,
+     "beads_in_target": 0,
+     "gap_mm": 53.2
+    },
+    {
+     "seg": "carry",
+     "t": 28.27,
+     "cup_tilt": 40.1,
+     "cup_z_mm": 53.9,
+     "beads_in_target": 0,
+     "gap_mm": 53.3
+    },
+    {
+     "seg": "pour",
+     "t": 37.04,
+     "cup_tilt": 43.9,
+     "cup_z_mm": 56.7,
+     "beads_in_target": 36,
+     "gap_mm": 53.3
+    },
+    {
+     "seg": "tilt_back",
+     "t": 42.6,
+     "cup_tilt": 1.6,
+     "cup_z_mm": 22.5,
+     "beads_in_target": 36,
+     "gap_mm": 53.4
+    },
+    {
+     "seg": "put_back",
+     "t": 45.2,
+     "cup_tilt": 1.5,
+     "cup_z_mm": 0.5,
+     "beads_in_target": 36,
+     "gap_mm": 53.4
+    },
+    {
+     "seg": "release",
+     "t": 51.8,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 36,
+     "gap_mm": 75.2
+    },
+    {
+     "seg": "return",
+     "t": 63.8,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 36,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 0.5,
+   "target_err_mm": 0.8,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 62.4,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       25.0,
+       67.0,
+       81.0,
+       106.0,
+       46.0
+      ],
+      "min_hand_height_mm": 14.1,
+      "cup_lowest_mm": 22.4,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.1,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 43.6,
+      "duration_s": 31.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.0
+     },
+     "grasp": {
+      "open_at": [
+       0.15756976652860852,
+       0.005900041082164219,
+       0.03250975695851785
+      ],
+      "closed_at": [
+       0.1567758995767777,
+       0.011847290468459608,
+       0.03250975695851785
+      ],
+      "azimuth_deg": 97.6,
+      "height_mm": 32.5
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.20275529596026734,
+      -0.0792801703819507,
+      0.07404043891194462
+     ],
+     "lip_from_base_cm": 21.8,
+     "cup_from_base_cm": 15.8,
+     "target_from_base_cm": 19.8,
+     "expected_gap_mm": 49.2,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 16.4,
+       "ik_deg": 7.0
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 6.7,
+       "ik_deg": 2.9
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 1.4,
+     "target_moved_mm": 0.1
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 53.4,
+      "cup_mm": 49.2
+     },
+     "hold_gap_mm": 37.4,
+     "grip_after_lift": {
+      "gap_mm": 53.2,
+      "cup_mm": 49.2
+     }
+    },
+    "cup_fit": {
+     "iou": 0.843,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.97,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 36,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.4,
+   "sim_time_s": 65.3,
+   "wall_s": 17.4
+  },
+  {
+   "seed": 11003,
+   "scene": {
+    "vessel_r": 0.0238217103128705,
+    "vessel_h": 0.062207596572716024,
+    "vessel_xy": [
+     0.1561,
+     0.0573
+    ],
+    "target_r": 0.03859360916220013,
+    "target_h": 0.05093917715991226,
+    "target_xy": [
+     0.2022,
+     -0.0637
+    ],
+    "n_beads": 36,
+    "bead_mass": 0.0003132806248756699,
+    "friction": 0.9187114684683252,
+    "vessel_rgba": [
+     0.85,
+     0.85,
+     0.82,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1996,
+     -0.3003,
+     0.519
+    ],
+    "cam_target": [
+     0.187,
+     -0.0337,
+     -0.0047
+    ]
+   },
+   "cam_pos": [
+    0.297,
+    -0.429,
+    0.502
+   ],
+   "fovy": 48.8,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -2.81,
+    -0.13,
+    0.01,
+    1.52,
+    0.82
+   ],
+   "focal_err_pct": -6.5,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.047692176909601015,
+     "height": 0.06159984223416303,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07724062500519624,
+     "height": 0.050970216061362573,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.23,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 73.7
+    },
+    {
+     "seg": "grasp",
+     "t": 19.43,
+     "cup_tilt": 0.6,
+     "cup_z_mm": 0.1,
+     "beads_in_target": 0,
+     "gap_mm": 53.3
+    },
+    {
+     "seg": "lift",
+     "t": 21.43,
+     "cup_tilt": 1.8,
+     "cup_z_mm": 23.7,
+     "beads_in_target": 0,
+     "gap_mm": 53.7
+    },
+    {
+     "seg": "carry",
+     "t": 28.6,
+     "cup_tilt": 40.7,
+     "cup_z_mm": 59.4,
+     "beads_in_target": 0,
+     "gap_mm": 53.7
+    },
+    {
+     "seg": "pour",
+     "t": 37.37,
+     "cup_tilt": 41.5,
+     "cup_z_mm": 55.3,
+     "beads_in_target": 36,
+     "gap_mm": 53.7
+    },
+    {
+     "seg": "tilt_back",
+     "t": 43.14,
+     "cup_tilt": 2.7,
+     "cup_z_mm": 22.4,
+     "beads_in_target": 36,
+     "gap_mm": 53.7
+    },
+    {
+     "seg": "put_back",
+     "t": 45.74,
+     "cup_tilt": 2.7,
+     "cup_z_mm": 0.8,
+     "beads_in_target": 36,
+     "gap_mm": 53.7
+    },
+    {
+     "seg": "release",
+     "t": 52.24,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 36,
+     "gap_mm": 73.7
+    },
+    {
+     "seg": "return",
+     "t": 64.21,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 36,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 8.8,
+   "target_err_mm": 11.3,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 62.9,
+      "over_cup_in": "return",
+      "max_joint_speed_deg_s": [
+       25.0,
+       63.0,
+       81.0,
+       103.0,
+       45.0
+      ],
+      "min_hand_height_mm": 12.4,
+      "cup_lowest_mm": 23.3,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.4,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 41.6,
+      "duration_s": 31.8,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.3
+     },
+     "grasp": {
+      "open_at": [
+       0.16166010348944473,
+       0.019346682562111805,
+       0.030799921117081516
+      ],
+      "closed_at": [
+       0.16040130839957614,
+       0.025213149550148365,
+       0.030799921117081516
+      ],
+      "azimuth_deg": 102.1,
+      "height_mm": 30.8
+     },
+     "side": 1,
+     "peak_deg": 98.0,
+     "lip": [
+      0.2170436299936084,
+      -0.08082975710005688,
+      0.07597021606136257
+     ],
+     "lip_from_base_cm": 23.2,
+     "cup_from_base_cm": 16.3,
+     "target_from_base_cm": 20.8,
+     "expected_gap_mm": 47.7,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 5.4,
+       "ik_deg": 2.3
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 0.8,
+     "target_moved_mm": 0.3
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 53.2,
+      "cup_mm": 47.7
+     },
+     "hold_gap_mm": 37.2,
+     "grip_after_lift": {
+      "gap_mm": 53.7,
+      "cup_mm": 47.7
+     }
+    },
+    "cup_fit": {
+     "iou": 0.847,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.973,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 36,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.3,
+   "sim_time_s": 65.71,
+   "wall_s": 19.8
+  },
+  {
+   "seed": 11004,
+   "scene": {
+    "vessel_r": 0.021006005240710227,
+    "vessel_h": 0.06484200289558203,
+    "vessel_xy": [
+     0.1591,
+     0.0707
+    ],
+    "target_r": 0.036125204676658716,
+    "target_h": 0.04601915091078798,
+    "target_xy": [
+     0.1906,
+     -0.047
+    ],
+    "n_beads": 32,
+    "bead_mass": 0.000378832457118281,
+    "friction": 0.7733346878709619,
+    "vessel_rgba": [
+     0.8,
+     0.25,
+     0.2,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2,
+     -0.2981,
+     0.5212
+    ],
+    "cam_target": [
+     0.1918,
+     -0.0276,
+     -0.0025
+    ]
+   },
+   "cam_pos": [
+    0.551,
+    -0.403,
+    0.346
+   ],
+   "fovy": 46.6,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    2.76,
+    0.28,
+    -0.61,
+    0.19,
+    -2.69
+   ],
+   "focal_err_pct": 0.3,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04273527224904025,
+     "height": 0.06579539233213416,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07083610720056709,
+     "height": 0.044130279277457884,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.43,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 68.7
+    },
+    {
+     "seg": "grasp",
+     "t": 19.63,
+     "cup_tilt": 0.8,
+     "cup_z_mm": 0.2,
+     "beads_in_target": 0,
+     "gap_mm": 45.3
+    },
+    {
+     "seg": "lift",
+     "t": 21.63,
+     "cup_tilt": 0.4,
+     "cup_z_mm": 25.3,
+     "beads_in_target": 0,
+     "gap_mm": 45.5
+    },
+    {
+     "seg": "carry",
+     "t": 28.4,
+     "cup_tilt": 41.2,
+     "cup_z_mm": 47.1,
+     "beads_in_target": 0,
+     "gap_mm": 45.5
+    },
+    {
+     "seg": "pour",
+     "t": 37.04,
+     "cup_tilt": 40.8,
+     "cup_z_mm": 46.2,
+     "beads_in_target": 32,
+     "gap_mm": 46.0
+    },
+    {
+     "seg": "tilt_back",
+     "t": 42.6,
+     "cup_tilt": 3.2,
+     "cup_z_mm": 23.6,
+     "beads_in_target": 32,
+     "gap_mm": 46.0
+    },
+    {
+     "seg": "put_back",
+     "t": 45.2,
+     "cup_tilt": 2.8,
+     "cup_z_mm": 0.9,
+     "beads_in_target": 32,
+     "gap_mm": 46.0
+    },
+    {
+     "seg": "release",
+     "t": 51.84,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 32,
+     "gap_mm": 68.7
+    },
+    {
+     "seg": "return",
+     "t": 63.84,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 32,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 7.6,
+   "target_err_mm": 9.7,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 63.9,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       25.0,
+       67.0,
+       78.0,
+       106.0,
+       44.0
+      ],
+      "min_hand_height_mm": 14.4,
+      "cup_lowest_mm": 19.9,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.4,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 43.5,
+      "duration_s": 31.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 8.9
+     },
+     "grasp": {
+      "open_at": [
+       0.16726647901658329,
+       0.05268823258271519,
+       0.03289769616606708
+      ],
+      "closed_at": [
+       0.16498093286724577,
+       0.05823586980943148,
+       0.03289769616606708
+      ],
+      "azimuth_deg": 112.4,
+      "height_mm": 32.9
+     },
+     "side": 1,
+     "peak_deg": 94.0,
+     "lip": [
+      0.21267355316846065,
+      -0.04142784099163702,
+      0.06913027927745788
+     ],
+     "lip_from_base_cm": 21.7,
+     "cup_from_base_cm": 17.5,
+     "target_from_base_cm": 19.5,
+     "expected_gap_mm": 42.7,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 15.5,
+       "ik_deg": 6.7
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 15.1,
+       "ik_deg": 6.5
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 7.3,
+       "ik_deg": 3.2
+      },
+      {
+       "side": 1,
+       "peak_deg": 94.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 6.0,
+     "target_moved_mm": 0.0
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 45.4,
+      "cup_mm": 42.7
+     },
+     "hold_gap_mm": 29.4,
+     "grip_after_lift": {
+      "gap_mm": 45.5,
+      "cup_mm": 42.7
+     }
+    },
+    "cup_fit": {
+     "iou": 0.83,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.975,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 32,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 4.0,
+   "sim_time_s": 65.34,
+   "wall_s": 16.9
+  },
+  {
+   "seed": 11005,
+   "scene": {
+    "vessel_r": 0.02474790278982872,
+    "vessel_h": 0.0692072482193288,
+    "vessel_xy": [
+     0.1682,
+     0.0591
+    ],
+    "target_r": 0.03336666399176583,
+    "target_h": 0.044091074481919824,
+    "target_xy": [
+     0.1828,
+     -0.0759
+    ],
+    "n_beads": 32,
+    "bead_mass": 0.00037116402342475676,
+    "friction": 0.6631401518378803,
+    "vessel_rgba": [
+     0.85,
+     0.85,
+     0.82,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2004,
+     -0.2992,
+     0.5197
+    ],
+    "cam_target": [
+     0.1882,
+     -0.0329,
+     0.0025
+    ]
+   },
+   "cam_pos": [
+    0.195,
+    -0.53,
+    0.478
+   ],
+   "fovy": 53.4,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    4.46,
+    0.11,
+    -0.07,
+    0.19,
+    -2.42
+   ],
+   "focal_err_pct": -3.4,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.0511571753226473,
+     "height": 0.06964273836526032,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.06537917111258743,
+     "height": 0.04384314410228094,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 12.87,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 77.1
+    },
+    {
+     "seg": "grasp",
+     "t": 16.07,
+     "cup_tilt": 1.6,
+     "cup_z_mm": 0.5,
+     "beads_in_target": 0,
+     "gap_mm": 56.3
+    },
+    {
+     "seg": "lift",
+     "t": 18.07,
+     "cup_tilt": 2.1,
+     "cup_z_mm": 23.6,
+     "beads_in_target": 0,
+     "gap_mm": 56.3
+    },
+    {
+     "seg": "carry",
+     "t": 25.2,
+     "cup_tilt": 39.6,
+     "cup_z_mm": 47.3,
+     "beads_in_target": 0,
+     "gap_mm": 56.2
+    },
+    {
+     "seg": "pour",
+     "t": 34.0,
+     "cup_tilt": 39.1,
+     "cup_z_mm": 38.2,
+     "beads_in_target": 32,
+     "gap_mm": 56.2
+    },
+    {
+     "seg": "tilt_back",
+     "t": 39.9,
+     "cup_tilt": 3.3,
+     "cup_z_mm": 22.2,
+     "beads_in_target": 32,
+     "gap_mm": 56.2
+    },
+    {
+     "seg": "put_back",
+     "t": 42.5,
+     "cup_tilt": 3.3,
+     "cup_z_mm": 1.1,
+     "beads_in_target": 32,
+     "gap_mm": 56.3
+    },
+    {
+     "seg": "release",
+     "t": 49.27,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 32,
+     "gap_mm": 77.2
+    },
+    {
+     "seg": "return",
+     "t": 57.67,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 32,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 13.1,
+   "target_err_mm": 14.4,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 61.1,
+      "over_cup_in": "approach",
+      "max_joint_speed_deg_s": [
+       25.0,
+       66.0,
+       82.0,
+       107.0,
+       86.0
+      ],
+      "min_hand_height_mm": 16.4,
+      "cup_lowest_mm": 18.7,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.5,
+      "plan_ik_mm": 0.5,
+      "lip_raised_mm": 46.2,
+      "duration_s": 28.6,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.4
+     },
+     "grasp": {
+      "open_at": [
+       0.17763873213766623,
+       0.015540054582981029,
+       0.03482136918263016
+      ],
+      "closed_at": [
+       0.17661489489316923,
+       0.021452055707539514,
+       0.03482136918263016
+      ],
+      "azimuth_deg": 99.8,
+      "height_mm": 34.8
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.19475727130406678,
+      -0.09797861657801257,
+      0.06884314410228094
+     ],
+     "lip_from_base_cm": 21.8,
+     "cup_from_base_cm": 17.8,
+     "target_from_base_cm": 19.8,
+     "expected_gap_mm": 51.2,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 19.4,
+       "ik_deg": 8.3
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 9.7,
+       "ik_deg": 4.1
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 0.5,
+       "ik_deg": 0.2
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 2.1,
+     "target_moved_mm": 1.0
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 56.4,
+      "cup_mm": 51.2
+     },
+     "hold_gap_mm": 40.4,
+     "grip_after_lift": {
+      "gap_mm": 56.4,
+      "cup_mm": 51.2
+     }
+    },
+    "cup_fit": {
+     "iou": 0.879,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.949,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 32,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 2.0,
+   "sim_time_s": 59.17,
+   "wall_s": 13.2
+  },
+  {
+   "seed": 11006,
+   "scene": {
+    "vessel_r": 0.02350580532558153,
+    "vessel_h": 0.06044717852377366,
+    "vessel_xy": [
+     0.0873,
+     -0.1403
+    ],
+    "target_r": 0.03309273984795264,
+    "target_h": 0.045188719589244294,
+    "target_xy": [
+     0.1907,
+     -0.0769
+    ],
+    "n_beads": 41,
+    "bead_mass": 0.0003187244231647945,
+    "friction": 0.6953296814654621,
+    "vessel_rgba": [
+     0.25,
+     0.6,
+     0.35,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2015,
+     -0.3002,
+     0.5192
+    ],
+    "cam_target": [
+     0.1874,
+     -0.0366,
+     -0.0003
+    ]
+   },
+   "cam_pos": [
+    0.692,
+    -0.192,
+    0.491
+   ],
+   "fovy": 50.3,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.2,
+    -0.08,
+    -0.12,
+    -0.56,
+    0.19
+   ],
+   "focal_err_pct": -0.8,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.0474302422802143,
+     "height": 0.05957851769634716,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.06516010722137174,
+     "height": 0.045183134240555534,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.2,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 73.4
+    },
+    {
+     "seg": "grasp",
+     "t": 19.4,
+     "cup_tilt": 3.3,
+     "cup_z_mm": 1.0,
+     "beads_in_target": 0,
+     "gap_mm": 53.1
+    },
+    {
+     "seg": "lift",
+     "t": 21.4,
+     "cup_tilt": 2.4,
+     "cup_z_mm": 22.9,
+     "beads_in_target": 0,
+     "gap_mm": 53.0
+    },
+    {
+     "seg": "carry",
+     "t": 28.57,
+     "cup_tilt": 39.6,
+     "cup_z_mm": 53.5,
+     "beads_in_target": 0,
+     "gap_mm": 53.1
+    },
+    {
+     "seg": "pour",
+     "t": 37.34,
+     "cup_tilt": 41.3,
+     "cup_z_mm": 51.1,
+     "beads_in_target": 41,
+     "gap_mm": 53.1
+    },
+    {
+     "seg": "tilt_back",
+     "t": 43.24,
+     "cup_tilt": 2.9,
+     "cup_z_mm": 22.6,
+     "beads_in_target": 41,
+     "gap_mm": 53.1
+    },
+    {
+     "seg": "put_back",
+     "t": 45.84,
+     "cup_tilt": 2.9,
+     "cup_z_mm": 0.9,
+     "beads_in_target": 41,
+     "gap_mm": 53.1
+    },
+    {
+     "seg": "release",
+     "t": 52.27,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 41,
+     "gap_mm": 73.4
+    },
+    {
+     "seg": "return",
+     "t": 64.27,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 41,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 4.7,
+   "target_err_mm": 4.0,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 62.6,
+      "over_cup_in": "approach",
+      "max_joint_speed_deg_s": [
+       33.0,
+       69.0,
+       79.0,
+       104.0,
+       45.0
+      ],
+      "min_hand_height_mm": 11.3,
+      "cup_lowest_mm": 21.6,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 2.8,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.4,
+      "plan_ik_mm": 2.6,
+      "lip_raised_mm": 38.8,
+      "duration_s": 31.9,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.4
+     },
+     "grasp": {
+      "open_at": [
+       0.0560773232892644,
+       -0.1514601169085196,
+       0.02978925884817358
+      ],
+      "closed_at": [
+       0.061486242901600235,
+       -0.1488632748595515,
+       0.02978925884817358
+      ],
+      "azimuth_deg": 25.6,
+      "height_mm": 29.8
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.20479987770624236,
+      -0.0842734361478221,
+      0.07018313424055553
+     ],
+     "lip_from_base_cm": 22.1,
+     "cup_from_base_cm": 16.1,
+     "target_from_base_cm": 20.2,
+     "expected_gap_mm": 47.4,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 16.5,
+       "ik_deg": 7.1
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 12.1,
+       "ik_deg": 5.2
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 2.6,
+       "ik_deg": 1.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 2.9,
+     "target_moved_mm": 0.1
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 53.1,
+      "cup_mm": 47.4
+     },
+     "hold_gap_mm": 37.1,
+     "grip_after_lift": {
+      "gap_mm": 53.0,
+      "cup_mm": 47.4
+     }
+    },
+    "cup_fit": {
+     "iou": 0.885,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.991,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 41,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 2.7,
+   "sim_time_s": 65.77,
+   "wall_s": 19.1
+  },
+  {
+   "seed": 11007,
+   "scene": {
+    "vessel_r": 0.02427514512759748,
+    "vessel_h": 0.06153080046352348,
+    "vessel_xy": [
+     0.163,
+     0.0585
+    ],
+    "target_r": 0.035753820261039515,
+    "target_h": 0.04307539784672033,
+    "target_xy": [
+     0.1972,
+     -0.0902
+    ],
+    "n_beads": 41,
+    "bead_mass": 0.0005332351567427778,
+    "friction": 0.7008710189648112,
+    "vessel_rgba": [
+     0.85,
+     0.85,
+     0.82,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1986,
+     -0.3019,
+     0.52
+    ],
+    "cam_target": [
+     0.1882,
+     -0.0291,
+     0.0022
+    ]
+   },
+   "cam_pos": [
+    0.28,
+    -0.41,
+    0.484
+   ],
+   "fovy": 50.7,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    1.13,
+    -0.47,
+    0.47,
+    1.59,
+    -1.39
+   ],
+   "focal_err_pct": -4.3,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04767483348613892,
+     "height": 0.0608650299436987,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07067992314168775,
+     "height": 0.0422329979080841,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 12.77,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 73.7
+    },
+    {
+     "seg": "grasp",
+     "t": 15.97,
+     "cup_tilt": 0.3,
+     "cup_z_mm": 0.1,
+     "beads_in_target": 0,
+     "gap_mm": 54.7
+    },
+    {
+     "seg": "lift",
+     "t": 17.97,
+     "cup_tilt": 0.7,
+     "cup_z_mm": 24.4,
+     "beads_in_target": 0,
+     "gap_mm": 54.6
+    },
+    {
+     "seg": "carry",
+     "t": 25.34,
+     "cup_tilt": 39.3,
+     "cup_z_mm": 50.8,
+     "beads_in_target": 0,
+     "gap_mm": 55.2
+    },
+    {
+     "seg": "pour",
+     "t": 34.07,
+     "cup_tilt": 39.6,
+     "cup_z_mm": 46.9,
+     "beads_in_target": 41,
+     "gap_mm": 55.1
+    },
+    {
+     "seg": "tilt_back",
+     "t": 40.3,
+     "cup_tilt": 3.4,
+     "cup_z_mm": 22.8,
+     "beads_in_target": 41,
+     "gap_mm": 55.1
+    },
+    {
+     "seg": "put_back",
+     "t": 42.9,
+     "cup_tilt": 3.4,
+     "cup_z_mm": 1.1,
+     "beads_in_target": 41,
+     "gap_mm": 55.1
+    },
+    {
+     "seg": "release",
+     "t": 49.37,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 41,
+     "gap_mm": 73.7
+    },
+    {
+     "seg": "return",
+     "t": 57.87,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 41,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 5.7,
+   "target_err_mm": 7.7,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 58.6,
+      "over_cup_in": "return",
+      "max_joint_speed_deg_s": [
+       26.0,
+       62.0,
+       79.0,
+       103.0,
+       86.0
+      ],
+      "min_hand_height_mm": 12.0,
+      "cup_lowest_mm": 19.1,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.4,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 39.2,
+      "duration_s": 28.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.6
+     },
+     "grasp": {
+      "open_at": [
+       0.167404219781798,
+       0.03384545349656031,
+       0.03043251497184935
+      ],
+      "closed_at": [
+       0.1657032945481341,
+       0.03959930901694708,
+       0.03043251497184935
+      ],
+      "azimuth_deg": 106.5,
+      "height_mm": 30.4
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.2153544204876474,
+      -0.09080566166316027,
+      0.0672329979080841
+     ],
+     "lip_from_base_cm": 23.4,
+     "cup_from_base_cm": 17.1,
+     "target_from_base_cm": 21.3,
+     "expected_gap_mm": 47.7,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 13.6,
+       "ik_deg": 5.7
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 4.5,
+       "ik_deg": 1.9
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 1.9,
+     "target_moved_mm": 0.3
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 54.7,
+      "cup_mm": 47.7
+     },
+     "hold_gap_mm": 38.7,
+     "grip_after_lift": {
+      "gap_mm": 54.6,
+      "cup_mm": 47.7
+     }
+    },
+    "cup_fit": {
+     "iou": 0.88,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.977,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 41,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 2.6,
+   "sim_time_s": 59.37,
+   "wall_s": 15.9
+  },
+  {
+   "seed": 11008,
+   "scene": {
+    "vessel_r": 0.022502622985629304,
+    "vessel_h": 0.060288663684376825,
+    "vessel_xy": [
+     0.1521,
+     0.0727
+    ],
+    "target_r": 0.03736696462532487,
+    "target_h": 0.04306816997474656,
+    "target_xy": [
+     0.1995,
+     -0.0345
+    ],
+    "n_beads": 44,
+    "bead_mass": 0.0005535519504680903,
+    "friction": 0.9765997130393342,
+    "vessel_rgba": [
+     0.8,
+     0.25,
+     0.2,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1976,
+     -0.3006,
+     0.5222
+    ],
+    "cam_target": [
+     0.1889,
+     -0.0282,
+     -0.0004
+    ]
+   },
+   "cam_pos": [
+    0.579,
+    -0.037,
+    0.483
+   ],
+   "fovy": 44.2,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -1.28,
+    -0.55,
+    -0.54,
+    -0.45,
+    -2.1
+   ],
+   "focal_err_pct": 1.8,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04382854326619757,
+     "height": 0.05975703306577301,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07531960356261296,
+     "height": 0.0417648768488566,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.2,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 69.8
+    },
+    {
+     "seg": "grasp",
+     "t": 19.4,
+     "cup_tilt": 0.5,
+     "cup_z_mm": 0.1,
+     "beads_in_target": 0,
+     "gap_mm": 50.2
+    },
+    {
+     "seg": "lift",
+     "t": 21.4,
+     "cup_tilt": 0.4,
+     "cup_z_mm": 24.2,
+     "beads_in_target": 0,
+     "gap_mm": 50.1
+    },
+    {
+     "seg": "carry",
+     "t": 28.0,
+     "cup_tilt": 42.3,
+     "cup_z_mm": 49.9,
+     "beads_in_target": 0,
+     "gap_mm": 50.4
+    },
+    {
+     "seg": "pour",
+     "t": 36.6,
+     "cup_tilt": 41.0,
+     "cup_z_mm": 45.5,
+     "beads_in_target": 44,
+     "gap_mm": 50.6
+    },
+    {
+     "seg": "tilt_back",
+     "t": 41.9,
+     "cup_tilt": 2.0,
+     "cup_z_mm": 22.8,
+     "beads_in_target": 44,
+     "gap_mm": 50.6
+    },
+    {
+     "seg": "put_back",
+     "t": 44.5,
+     "cup_tilt": 2.0,
+     "cup_z_mm": 0.6,
+     "beads_in_target": 44,
+     "gap_mm": 50.6
+    },
+    {
+     "seg": "release",
+     "t": 50.93,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 44,
+     "gap_mm": 69.8
+    },
+    {
+     "seg": "return",
+     "t": 62.93,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 44,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 3.1,
+   "target_err_mm": 4.8,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 62.9,
+      "over_cup_in": "return",
+      "max_joint_speed_deg_s": [
+       25.0,
+       65.0,
+       78.0,
+       104.0,
+       45.0
+      ],
+      "min_hand_height_mm": 11.4,
+      "cup_lowest_mm": 21.9,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.3,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 38.5,
+      "duration_s": 31.2,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 8.7
+     },
+     "grasp": {
+      "open_at": [
+       0.16195904353424953,
+       0.04337689472373458,
+       0.029878516532886507
+      ],
+      "closed_at": [
+       0.15989451411849173,
+       0.04901051862771244,
+       0.029878516532886507
+      ],
+      "azimuth_deg": 110.1,
+      "height_mm": 29.9
+     },
+     "side": 1,
+     "peak_deg": 94.0,
+     "lip": [
+      0.21966150282817773,
+      -0.0431810669372067,
+      0.0667648768488566
+     ],
+     "lip_from_base_cm": 22.4,
+     "cup_from_base_cm": 16.7,
+     "target_from_base_cm": 20.1,
+     "expected_gap_mm": 43.8,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 15.8,
+       "ik_deg": 6.8
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 14.9,
+       "ik_deg": 6.3
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 6.5,
+       "ik_deg": 2.8
+      },
+      {
+       "side": 1,
+       "peak_deg": 94.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 1.7,
+     "target_moved_mm": 0.1
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 50.2,
+      "cup_mm": 43.8
+     },
+     "hold_gap_mm": 34.2,
+     "grip_after_lift": {
+      "gap_mm": 50.1,
+      "cup_mm": 43.8
+     }
+    },
+    "cup_fit": {
+     "iou": 0.882,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.982,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 44,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.5,
+   "sim_time_s": 64.43,
+   "wall_s": 15.7
+  },
+  {
+   "seed": 11009,
+   "scene": {
+    "vessel_r": 0.023900979863289457,
+    "vessel_h": 0.06081569391710128,
+    "vessel_xy": [
+     0.1114,
+     -0.1169
+    ],
+    "target_r": 0.03627907236783857,
+    "target_h": 0.049437176273196756,
+    "target_xy": [
+     0.1888,
+     -0.0249
+    ],
+    "n_beads": 33,
+    "bead_mass": 0.0005422099846143949,
+    "friction": 0.886718098965418,
+    "vessel_rgba": [
+     0.25,
+     0.6,
+     0.35,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2007,
+     -0.3001,
+     0.5221
+    ],
+    "cam_target": [
+     0.1897,
+     -0.0304,
+     0.0009
+    ]
+   },
+   "cam_pos": [
+    0.711,
+    -0.013,
+    0.535
+   ],
+   "fovy": 46.1,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -2.63,
+    -0.16,
+    -0.06,
+    1.1,
+    -1.51
+   ],
+   "focal_err_pct": 1.8,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.0474365572792446,
+     "height": 0.059162598389194104,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07166055308810704,
+     "height": 0.04879701141025526,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.27,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 73.4
+    },
+    {
+     "seg": "grasp",
+     "t": 19.47,
+     "cup_tilt": 2.2,
+     "cup_z_mm": 0.6,
+     "beads_in_target": 0,
+     "gap_mm": 54.2
+    },
+    {
+     "seg": "lift",
+     "t": 21.47,
+     "cup_tilt": 2.3,
+     "cup_z_mm": 22.6,
+     "beads_in_target": 0,
+     "gap_mm": 54.1
+    },
+    {
+     "seg": "carry",
+     "t": 28.67,
+     "cup_tilt": 39.5,
+     "cup_z_mm": 52.8,
+     "beads_in_target": 0,
+     "gap_mm": 54.1
+    },
+    {
+     "seg": "pour",
+     "t": 37.44,
+     "cup_tilt": 41.2,
+     "cup_z_mm": 50.3,
+     "beads_in_target": 33,
+     "gap_mm": 54.1
+    },
+    {
+     "seg": "tilt_back",
+     "t": 43.44,
+     "cup_tilt": 2.9,
+     "cup_z_mm": 22.5,
+     "beads_in_target": 33,
+     "gap_mm": 54.1
+    },
+    {
+     "seg": "put_back",
+     "t": 46.04,
+     "cup_tilt": 2.9,
+     "cup_z_mm": 0.9,
+     "beads_in_target": 33,
+     "gap_mm": 54.2
+    },
+    {
+     "seg": "release",
+     "t": 52.44,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 33,
+     "gap_mm": 73.4
+    },
+    {
+     "seg": "return",
+     "t": 64.5,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 33,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 5.4,
+   "target_err_mm": 9.0,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 62.8,
+      "over_cup_in": "approach",
+      "max_joint_speed_deg_s": [
+       27.0,
+       71.0,
+       80.0,
+       104.0,
+       44.0
+      ],
+      "min_hand_height_mm": 11.1,
+      "cup_lowest_mm": 22.7,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 2.3,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.4,
+      "plan_ik_mm": 2.2,
+      "lip_raised_mm": 39.5,
+      "duration_s": 32.0,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.5
+     },
+     "grasp": {
+      "open_at": [
+       0.09357214866220924,
+       -0.13375522689048122,
+       0.029581299194597052
+      ],
+      "closed_at": [
+       0.09815166547573567,
+       -0.1298786271233362,
+       0.029581299194597052
+      ],
+      "azimuth_deg": 40.2,
+      "height_mm": 29.6
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.21535677631201003,
+      -0.019334667777661244,
+      0.07379701141025527
+     ],
+     "lip_from_base_cm": 21.6,
+     "cup_from_base_cm": 16.3,
+     "target_from_base_cm": 19.5,
+     "expected_gap_mm": 47.4,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 16.2,
+       "ik_deg": 7.0
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 11.9,
+       "ik_deg": 5.1
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 2.2,
+       "ik_deg": 0.9
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 2.4,
+     "target_moved_mm": 3.3
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 54.1,
+      "cup_mm": 47.4
+     },
+     "hold_gap_mm": 38.1,
+     "grip_after_lift": {
+      "gap_mm": 54.1,
+      "cup_mm": 47.4
+     }
+    },
+    "cup_fit": {
+     "iou": 0.883,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.949,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 33,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 2.5,
+   "cup_back_err_mm": 2.5,
+   "sim_time_s": 66.0,
+   "wall_s": 13.5
+  },
+  {
+   "seed": 11010,
+   "scene": {
+    "vessel_r": 0.022625245712654594,
+    "vessel_h": 0.06383075470511972,
+    "vessel_xy": [
+     0.1586,
+     0.0341
+    ],
+    "target_r": 0.03934387012130757,
+    "target_h": 0.042938380154116315,
+    "target_xy": [
+     0.1866,
+     -0.081
+    ],
+    "n_beads": 39,
+    "bead_mass": 0.0003120089124731513,
+    "friction": 0.7436256174052516,
+    "vessel_rgba": [
+     0.25,
+     0.6,
+     0.35,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2004,
+     -0.296,
+     0.5189
+    ],
+    "cam_target": [
+     0.189,
+     -0.0299,
+     0.001
+    ]
+   },
+   "cam_pos": [
+    0.241,
+    0.423,
+    0.386
+   ],
+   "fovy": 56.8,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    5.12,
+    0.06,
+    -0.19,
+    -0.17,
+    -2.26
+   ],
+   "focal_err_pct": 0.9,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04560378238977361,
+     "height": 0.06378006748281122,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07855102813974418,
+     "height": 0.042243879843648774,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.33,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 71.6
+    },
+    {
+     "seg": "grasp",
+     "t": 19.53,
+     "cup_tilt": 0.8,
+     "cup_z_mm": 0.2,
+     "beads_in_target": 0,
+     "gap_mm": 50.4
+    },
+    {
+     "seg": "lift",
+     "t": 21.53,
+     "cup_tilt": 0.4,
+     "cup_z_mm": 24.1,
+     "beads_in_target": 0,
+     "gap_mm": 50.4
+    },
+    {
+     "seg": "carry",
+     "t": 28.23,
+     "cup_tilt": 39.5,
+     "cup_z_mm": 46.2,
+     "beads_in_target": 0,
+     "gap_mm": 50.4
+    },
+    {
+     "seg": "pour",
+     "t": 37.0,
+     "cup_tilt": 40.9,
+     "cup_z_mm": 43.2,
+     "beads_in_target": 39,
+     "gap_mm": 50.8
+    },
+    {
+     "seg": "tilt_back",
+     "t": 42.57,
+     "cup_tilt": 2.7,
+     "cup_z_mm": 23.2,
+     "beads_in_target": 39,
+     "gap_mm": 50.8
+    },
+    {
+     "seg": "put_back",
+     "t": 45.17,
+     "cup_tilt": 2.8,
+     "cup_z_mm": 0.8,
+     "beads_in_target": 39,
+     "gap_mm": 50.8
+    },
+    {
+     "seg": "release",
+     "t": 51.74,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 39,
+     "gap_mm": 71.6
+    },
+    {
+     "seg": "return",
+     "t": 63.71,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 39,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 15.1,
+   "target_err_mm": 17.5,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 62.4,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       25.0,
+       63.0,
+       78.0,
+       103.0,
+       45.0
+      ],
+      "min_hand_height_mm": 13.4,
+      "cup_lowest_mm": 21.3,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 1.6,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.1,
+      "plan_ik_mm": 1.5,
+      "lip_raised_mm": 41.4,
+      "duration_s": 31.6,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.0
+     },
+     "grasp": {
+      "open_at": [
+       0.1616001261173943,
+       -0.00964872089670254,
+       0.03189003374140561
+      ],
+      "closed_at": [
+       0.16140124218965035,
+       -0.003652018037356819,
+       0.03189003374140561
+      ],
+      "azimuth_deg": 91.9,
+      "height_mm": 31.9
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.19883198435239757,
+      -0.10745965525484948,
+      0.06724387984364877
+     ],
+     "lip_from_base_cm": 22.6,
+     "cup_from_base_cm": 16.2,
+     "target_from_base_cm": 20.2,
+     "expected_gap_mm": 45.6,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 15.2,
+       "ik_deg": 6.4
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 10.5,
+       "ik_deg": 4.5
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 1.5,
+       "ik_deg": 0.6
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 2.2,
+     "target_moved_mm": 0.3
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 50.3,
+      "cup_mm": 45.6
+     },
+     "hold_gap_mm": 34.3,
+     "grip_after_lift": {
+      "gap_mm": 50.3,
+      "cup_mm": 45.6
+     }
+    },
+    "cup_fit": {
+     "iou": 0.917,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.985,
+     "visible": 0.975
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 39,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 2.2,
+   "sim_time_s": 65.21,
+   "wall_s": 16.4
+  },
+  {
+   "seed": 11011,
+   "scene": {
+    "vessel_r": 0.023258615714033145,
+    "vessel_h": 0.06114727369930365,
+    "vessel_xy": [
+     0.106,
+     -0.1396
+    ],
+    "target_r": 0.03595026209426086,
+    "target_h": 0.04274483582581363,
+    "target_xy": [
+     0.1882,
+     -0.0295
+    ],
+    "n_beads": 45,
+    "bead_mass": 0.00039646849292128585,
+    "friction": 0.9457145253949837,
+    "vessel_rgba": [
+     0.25,
+     0.6,
+     0.35,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2027,
+     -0.3004,
+     0.5195
+    ],
+    "cam_target": [
+     0.1891,
+     -0.0311,
+     -0.0018
+    ]
+   },
+   "cam_pos": [
+    0.493,
+    0.129,
+    0.359
+   ],
+   "fovy": 44.8,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    1.52,
+    0.36,
+    0.26,
+    0.33,
+    -0.16
+   ],
+   "focal_err_pct": 1.7,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04581312719246067,
+     "height": 0.06220878639027837,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07228050096015602,
+     "height": 0.04213213213152153,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.3,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 71.8
+    },
+    {
+     "seg": "grasp",
+     "t": 19.5,
+     "cup_tilt": 2.8,
+     "cup_z_mm": 0.8,
+     "beads_in_target": 0,
+     "gap_mm": 52.1
+    },
+    {
+     "seg": "lift",
+     "t": 21.5,
+     "cup_tilt": 2.0,
+     "cup_z_mm": 23.0,
+     "beads_in_target": 0,
+     "gap_mm": 51.9
+    },
+    {
+     "seg": "carry",
+     "t": 28.97,
+     "cup_tilt": 40.4,
+     "cup_z_mm": 48.4,
+     "beads_in_target": 0,
+     "gap_mm": 51.8
+    },
+    {
+     "seg": "pour",
+     "t": 37.5,
+     "cup_tilt": 45.2,
+     "cup_z_mm": 49.0,
+     "beads_in_target": 45,
+     "gap_mm": 51.8
+    },
+    {
+     "seg": "tilt_back",
+     "t": 43.7,
+     "cup_tilt": 1.1,
+     "cup_z_mm": 22.3,
+     "beads_in_target": 45,
+     "gap_mm": 51.8
+    },
+    {
+     "seg": "put_back",
+     "t": 46.3,
+     "cup_tilt": 1.1,
+     "cup_z_mm": 0.3,
+     "beads_in_target": 45,
+     "gap_mm": 51.8
+    },
+    {
+     "seg": "release",
+     "t": 52.8,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 45,
+     "gap_mm": 71.8
+    },
+    {
+     "seg": "return",
+     "t": 64.8,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 45,
+     "gap_mm": 16.8
+    }
+   ],
+   "cup_err_mm": 2.4,
+   "target_err_mm": 6.5,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 64.4,
+      "over_cup_in": "return",
+      "max_joint_speed_deg_s": [
+       30.0,
+       69.0,
+       75.0,
+       105.0,
+       45.0
+      ],
+      "min_hand_height_mm": 12.7,
+      "cup_lowest_mm": 17.9,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.4,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 39.7,
+      "duration_s": 32.2,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.6
+     },
+     "grasp": {
+      "open_at": [
+       0.08287268967512065,
+       -0.15327735495513428,
+       0.031104393195139184
+      ],
+      "closed_at": [
+       0.08788539126809396,
+       -0.1499799585974298,
+       0.031104393195139184
+      ],
+      "azimuth_deg": 33.3,
+      "height_mm": 31.1
+     },
+     "side": 1,
+     "peak_deg": 92.0,
+     "lip": [
+      0.2091761891211988,
+      -0.02564740060165178,
+      0.06713213213152153
+     ],
+     "lip_from_base_cm": 21.1,
+     "cup_from_base_cm": 17.4,
+     "target_from_base_cm": 18.9,
+     "expected_gap_mm": 45.8,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 18.7,
+       "ik_deg": 8.1
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 19.1,
+       "ik_deg": 8.3
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 14.8,
+       "ik_deg": 6.4
+      },
+      {
+       "side": 1,
+       "peak_deg": 94.0,
+       "ik_mm": 5.0,
+       "ik_deg": 2.2
+      },
+      {
+       "side": 1,
+       "peak_deg": 92.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 3.2,
+     "target_moved_mm": 0.2
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 52.1,
+      "cup_mm": 45.8
+     },
+     "hold_gap_mm": 36.1,
+     "grip_after_lift": {
+      "gap_mm": 52.0,
+      "cup_mm": 45.8
+     }
+    },
+    "cup_fit": {
+     "iou": 0.859,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.984,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 45,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 3.1,
+   "sim_time_s": 66.3,
+   "wall_s": 17.0
+  },
+  {
+   "seed": 11012,
+   "scene": {
+    "vessel_r": 0.021651596161012997,
+    "vessel_h": 0.06414419822051225,
+    "vessel_xy": [
+     0.1516,
+     0.019
+    ],
+    "target_r": 0.0333181693455463,
+    "target_h": 0.05146826836494857,
+    "target_xy": [
+     0.1827,
+     -0.1008
+    ],
+    "n_beads": 31,
+    "bead_mass": 0.00030197686099874514,
+    "friction": 0.7879710434329336,
+    "vessel_rgba": [
+     0.85,
+     0.85,
+     0.82,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2007,
+     -0.2982,
+     0.5217
+    ],
+    "cam_target": [
+     0.192,
+     -0.0318,
+     0.0026
+    ]
+   },
+   "cam_pos": [
+    0.772,
+    -0.024,
+    0.566
+   ],
+   "fovy": 51.9,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    0.72,
+    0.38,
+    0.88,
+    -3.64,
+    -1.95
+   ],
+   "focal_err_pct": 57.5,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.042384895547948366,
+     "height": 0.0650325785801774,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.06624303461172823,
+     "height": 0.05174389587730396,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.27,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 68.4
+    },
+    {
+     "seg": "grasp",
+     "t": 19.47,
+     "cup_tilt": 3.3,
+     "cup_z_mm": 1.1,
+     "beads_in_target": 0,
+     "gap_mm": 48.6
+    },
+    {
+     "seg": "lift",
+     "t": 21.47,
+     "cup_tilt": 2.4,
+     "cup_z_mm": 25.8,
+     "beads_in_target": 0,
+     "gap_mm": 48.4
+    },
+    {
+     "seg": "carry",
+     "t": 28.44,
+     "cup_tilt": 40.2,
+     "cup_z_mm": 60.1,
+     "beads_in_target": 0,
+     "gap_mm": 48.4
+    },
+    {
+     "seg": "pour",
+     "t": 37.24,
+     "cup_tilt": 42.6,
+     "cup_z_mm": 61.9,
+     "beads_in_target": 31,
+     "gap_mm": 48.4
+    },
+    {
+     "seg": "tilt_back",
+     "t": 42.9,
+     "cup_tilt": 2.2,
+     "cup_z_mm": 25.1,
+     "beads_in_target": 31,
+     "gap_mm": 48.4
+    },
+    {
+     "seg": "put_back",
+     "t": 45.5,
+     "cup_tilt": 2.3,
+     "cup_z_mm": 0.9,
+     "beads_in_target": 31,
+     "gap_mm": 48.4
+    },
+    {
+     "seg": "release",
+     "t": 52.1,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 31,
+     "gap_mm": 68.4
+    },
+    {
+     "seg": "return",
+     "t": 63.97,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 31,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 7.6,
+   "target_err_mm": 11.5,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 58.6,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       26.0,
+       68.0,
+       80.0,
+       106.0,
+       46.0
+      ],
+      "min_hand_height_mm": 14.1,
+      "cup_lowest_mm": 22.8,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.8,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 44.3,
+      "duration_s": 31.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.2
+     },
+     "grasp": {
+      "open_at": [
+       0.14515159446926096,
+       -0.009245940741285447,
+       0.0325162892900887
+      ],
+      "closed_at": [
+       0.14491344193997635,
+       -0.0032506689899137603,
+       0.0325162892900887
+      ],
+      "azimuth_deg": 92.3,
+      "height_mm": 32.5
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.19026082513066525,
+      -0.10447519106704609,
+      0.07674389587730396
+     ],
+     "lip_from_base_cm": 21.7,
+     "cup_from_base_cm": 14.5,
+     "target_from_base_cm": 19.7,
+     "expected_gap_mm": 42.4,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 11.6,
+       "ik_deg": 5.0
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 7.5,
+       "ik_deg": 3.2
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 6.3,
+     "target_moved_mm": 0.2
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 48.6,
+      "cup_mm": 42.4
+     },
+     "hold_gap_mm": 32.6,
+     "grip_after_lift": {
+      "gap_mm": 48.4,
+      "cup_mm": 42.4
+     }
+    },
+    "cup_fit": {
+     "iou": 0.823,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.93,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 31,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.1,
+   "sim_time_s": 65.47,
+   "wall_s": 16.1
+  },
+  {
+   "seed": 11013,
+   "scene": {
+    "vessel_r": 0.02276652554374507,
+    "vessel_h": 0.06240081005650613,
+    "vessel_xy": [
+     0.127,
+     0.0787
+    ],
+    "target_r": 0.03779233363053581,
+    "target_h": 0.050569109257460124,
+    "target_xy": [
+     0.1939,
+     -0.0226
+    ],
+    "n_beads": 36,
+    "bead_mass": 0.0003355077769512987,
+    "friction": 0.9563685820484465,
+    "vessel_rgba": [
+     0.8,
+     0.25,
+     0.2,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2012,
+     -0.3013,
+     0.5221
+    ],
+    "cam_target": [
+     0.1891,
+     -0.0292,
+     -0.0015
+    ]
+   },
+   "cam_pos": [
+    0.23,
+    -0.451,
+    0.435
+   ],
+   "fovy": 49.9,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    0.34,
+    -0.37,
+    0.34,
+    -1.42,
+    2.58
+   ],
+   "focal_err_pct": -3.2,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04616435414259128,
+     "height": 0.06394158655867244,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07720676467354987,
+     "height": 0.04961108427759596,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 12.7,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 72.2
+    },
+    {
+     "seg": "grasp",
+     "t": 15.9,
+     "cup_tilt": 2.4,
+     "cup_z_mm": 0.7,
+     "beads_in_target": 0,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "lift",
+     "t": 17.9,
+     "cup_tilt": 2.0,
+     "cup_z_mm": 24.5,
+     "beads_in_target": 0,
+     "gap_mm": 51.3
+    },
+    {
+     "seg": "carry",
+     "t": 24.87,
+     "cup_tilt": 39.7,
+     "cup_z_mm": 58.3,
+     "beads_in_target": 0,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "pour",
+     "t": 33.67,
+     "cup_tilt": 40.9,
+     "cup_z_mm": 56.1,
+     "beads_in_target": 36,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "tilt_back",
+     "t": 39.44,
+     "cup_tilt": 3.0,
+     "cup_z_mm": 23.2,
+     "beads_in_target": 36,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "put_back",
+     "t": 42.04,
+     "cup_tilt": 3.1,
+     "cup_z_mm": 0.9,
+     "beads_in_target": 36,
+     "gap_mm": 51.3
+    },
+    {
+     "seg": "release",
+     "t": 48.6,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 36,
+     "gap_mm": 72.2
+    },
+    {
+     "seg": "return",
+     "t": 57.0,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 36,
+     "gap_mm": 17.0
+    }
+   ],
+   "cup_err_mm": 5.2,
+   "target_err_mm": 3.7,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 43.2,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       27.0,
+       69.0,
+       80.0,
+       105.0,
+       86.0
+      ],
+      "min_hand_height_mm": 13.5,
+      "cup_lowest_mm": 22.7,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.8,
+      "plan_ik_mm": 0.6,
+      "lip_raised_mm": 43.0,
+      "duration_s": 28.3,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.3
+     },
+     "grasp": {
+      "open_at": [
+       0.1353600273764363,
+       0.050209641144171334,
+       0.03197079327933622
+      ],
+      "closed_at": [
+       0.13270016965094558,
+       0.05558785245278942,
+       0.03197079327933622
+      ],
+      "azimuth_deg": 116.3,
+      "height_mm": 32.0
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.21395268238478393,
+      -0.02285860803057665,
+      0.07461108427759597
+     ],
+     "lip_from_base_cm": 21.5,
+     "cup_from_base_cm": 14.4,
+     "target_from_base_cm": 19.2,
+     "expected_gap_mm": 46.2,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 15.4,
+       "ik_deg": 6.6
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 10.0,
+       "ik_deg": 4.3
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 0.6,
+       "ik_deg": 0.3
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 1.5,
+     "target_moved_mm": 0.0
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 51.2,
+      "cup_mm": 46.2
+     },
+     "hold_gap_mm": 35.2,
+     "grip_after_lift": {
+      "gap_mm": 51.2,
+      "cup_mm": 46.2
+     }
+    },
+    "cup_fit": {
+     "iou": 0.889,
+     "visible": 0.852
+    },
+    "target_fit": {
+     "iou": 0.957,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 36,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.7,
+   "sim_time_s": 58.5,
+   "wall_s": 16.2
+  },
+  {
+   "seed": 11014,
+   "scene": {
+    "vessel_r": 0.02278787331559002,
+    "vessel_h": 0.06361657761678784,
+    "vessel_xy": [
+     0.132,
+     0.0676
+    ],
+    "target_r": 0.036177875824777474,
+    "target_h": 0.04586945320610765,
+    "target_xy": [
+     0.1893,
+     -0.0433
+    ],
+    "n_beads": 34,
+    "bead_mass": 0.0005757516051459227,
+    "friction": 0.6502032521831445,
+    "vessel_rgba": [
+     0.25,
+     0.6,
+     0.35,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1994,
+     -0.3019,
+     0.5218
+    ],
+    "cam_target": [
+     0.1896,
+     -0.0296,
+     -0.0018
+    ]
+   },
+   "cam_pos": [
+    0.528,
+    0.329,
+    0.563
+   ],
+   "fovy": 47.4,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.12,
+    -0.53,
+    0.52,
+    1.31,
+    -1.64
+   ],
+   "focal_err_pct": 2.0,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.046769923787515745,
+     "height": 0.06379765144401958,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07179759392042366,
+     "height": 0.04560655661905695,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 12.73,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 72.8
+    },
+    {
+     "seg": "grasp",
+     "t": 15.93,
+     "cup_tilt": 0.4,
+     "cup_z_mm": 0.1,
+     "beads_in_target": 0,
+     "gap_mm": 50.8
+    },
+    {
+     "seg": "lift",
+     "t": 17.93,
+     "cup_tilt": 0.4,
+     "cup_z_mm": 24.0,
+     "beads_in_target": 0,
+     "gap_mm": 50.6
+    },
+    {
+     "seg": "carry",
+     "t": 25.0,
+     "cup_tilt": 39.9,
+     "cup_z_mm": 49.2,
+     "beads_in_target": 0,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "pour",
+     "t": 33.77,
+     "cup_tilt": 41.4,
+     "cup_z_mm": 49.0,
+     "beads_in_target": 34,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "tilt_back",
+     "t": 39.64,
+     "cup_tilt": 2.7,
+     "cup_z_mm": 22.9,
+     "beads_in_target": 34,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "put_back",
+     "t": 42.24,
+     "cup_tilt": 2.8,
+     "cup_z_mm": 0.8,
+     "beads_in_target": 34,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "release",
+     "t": 48.81,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 34,
+     "gap_mm": 72.8
+    },
+    {
+     "seg": "return",
+     "t": 57.21,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 34,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 2.4,
+   "target_err_mm": 3.0,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 43.0,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       27.0,
+       69.0,
+       79.0,
+       107.0,
+       86.0
+      ],
+      "min_hand_height_mm": 13.5,
+      "cup_lowest_mm": 20.7,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 2.8,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.6,
+      "plan_ik_mm": 2.6,
+      "lip_raised_mm": 42.0,
+      "duration_s": 28.3,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.3
+     },
+     "grasp": {
+      "open_at": [
+       0.14462078422414365,
+       0.04208122740190342,
+       0.03189882572200979
+      ],
+      "closed_at": [
+       0.14237904119618638,
+       0.04764670924956091,
+       0.03189882572200979
+      ],
+      "azimuth_deg": 111.9,
+      "height_mm": 31.9
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.2132174630484717,
+      -0.04899488984045539,
+      0.07060655661905696
+     ],
+     "lip_from_base_cm": 21.9,
+     "cup_from_base_cm": 15.1,
+     "target_from_base_cm": 19.7,
+     "expected_gap_mm": 46.8,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 16.5,
+       "ik_deg": 7.1
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 12.1,
+       "ik_deg": 5.2
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 2.6,
+       "ik_deg": 1.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 1.2,
+     "target_moved_mm": 1.4
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 50.8,
+      "cup_mm": 46.8
+     },
+     "hold_gap_mm": 34.8,
+     "grip_after_lift": {
+      "gap_mm": 50.7,
+      "cup_mm": 46.8
+     }
+    },
+    "cup_fit": {
+     "iou": 0.938,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.956,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 34,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.1,
+   "sim_time_s": 58.71,
+   "wall_s": 18.1
+  },
+  {
+   "seed": 11015,
+   "scene": {
+    "vessel_r": 0.02313411742082471,
+    "vessel_h": 0.06813869033127024,
+    "vessel_xy": [
+     0.0874,
+     -0.127
+    ],
+    "target_r": 0.03321041247794703,
+    "target_h": 0.045594358528261034,
+    "target_xy": [
+     0.2095,
+     -0.0606
+    ],
+    "n_beads": 45,
+    "bead_mass": 0.00039330361343496007,
+    "friction": 0.7497623418907172,
+    "vessel_rgba": [
+     0.85,
+     0.85,
+     0.82,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1998,
+     -0.2982,
+     0.5191
+    ],
+    "cam_target": [
+     0.1897,
+     -0.0341,
+     -0.0008
+    ]
+   },
+   "cam_pos": [
+    0.246,
+    -0.482,
+    0.552
+   ],
+   "fovy": 52.3,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    2.13,
+    -0.47,
+    -0.93,
+    1.75,
+    2.6
+   ],
+   "focal_err_pct": 4.6,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04606108663151486,
+     "height": 0.0685107520311594,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.0655081221845523,
+     "height": 0.04616779354415703,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.6,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 72.1
+    },
+    {
+     "seg": "grasp",
+     "t": 19.8,
+     "cup_tilt": 0.5,
+     "cup_z_mm": 0.1,
+     "beads_in_target": 0,
+     "gap_mm": 50.7
+    },
+    {
+     "seg": "lift",
+     "t": 21.8,
+     "cup_tilt": 0.6,
+     "cup_z_mm": 25.0,
+     "beads_in_target": 0,
+     "gap_mm": 50.6
+    },
+    {
+     "seg": "carry",
+     "t": 29.63,
+     "cup_tilt": 40.2,
+     "cup_z_mm": 50.3,
+     "beads_in_target": 0,
+     "gap_mm": 50.5
+    },
+    {
+     "seg": "pour",
+     "t": 38.43,
+     "cup_tilt": 42.4,
+     "cup_z_mm": 42.9,
+     "beads_in_target": 45,
+     "gap_mm": 50.5
+    },
+    {
+     "seg": "tilt_back",
+     "t": 45.13,
+     "cup_tilt": 2.5,
+     "cup_z_mm": 23.1,
+     "beads_in_target": 45,
+     "gap_mm": 51.3
+    },
+    {
+     "seg": "put_back",
+     "t": 47.73,
+     "cup_tilt": 2.5,
+     "cup_z_mm": 0.8,
+     "beads_in_target": 45,
+     "gap_mm": 51.2
+    },
+    {
+     "seg": "release",
+     "t": 54.47,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 45,
+     "gap_mm": 72.1
+    },
+    {
+     "seg": "return",
+     "t": 66.57,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 45,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 6.9,
+   "target_err_mm": 10.0,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 60.7,
+      "over_cup_in": "return",
+      "max_joint_speed_deg_s": [
+       30.0,
+       56.0,
+       77.0,
+       105.0,
+       46.0
+      ],
+      "min_hand_height_mm": 15.8,
+      "cup_lowest_mm": 18.0,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 1.1,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.8,
+      "plan_ik_mm": 1.1,
+      "lip_raised_mm": 45.3,
+      "duration_s": 33.0,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 10.2
+     },
+     "grasp": {
+      "open_at": [
+       0.06783485801719488,
+       -0.1376698496373438,
+       0.0342553760155797
+      ],
+      "closed_at": [
+       0.07293200911082154,
+       -0.13450456122572307,
+       0.0342553760155797
+      ],
+      "azimuth_deg": 31.8,
+      "height_mm": 34.3
+     },
+     "side": 1,
+     "peak_deg": 100.0,
+     "lip": [
+      0.2333363082183762,
+      -0.056370129273807336,
+      0.07116779354415703
+     ],
+     "lip_from_base_cm": 24.0,
+     "cup_from_base_cm": 15.3,
+     "target_from_base_cm": 22.0,
+     "expected_gap_mm": 46.1,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 1.1,
+       "ik_deg": 0.4
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 4.5,
+     "target_moved_mm": 0.0
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 50.7,
+      "cup_mm": 46.1
+     },
+     "hold_gap_mm": 34.7,
+     "grip_after_lift": {
+      "gap_mm": 50.6,
+      "cup_mm": 46.1
+     }
+    },
+    "cup_fit": {
+     "iou": 0.877,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.971,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 45,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 3.9,
+   "sim_time_s": 68.07,
+   "wall_s": 22.0
+  },
+  {
+   "seed": 11016,
+   "scene": {
+    "vessel_r": 0.023199871148636413,
+    "vessel_h": 0.0647838863197245,
+    "vessel_xy": [
+     0.1642,
+     0.0317
+    ],
+    "target_r": 0.0361620647212803,
+    "target_h": 0.04622654229393398,
+    "target_xy": [
+     0.1907,
+     -0.088
+    ],
+    "n_beads": 34,
+    "bead_mass": 0.0005011077958958533,
+    "friction": 0.6436242549847055,
+    "vessel_rgba": [
+     0.85,
+     0.85,
+     0.82,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1996,
+     -0.3013,
+     0.5209
+    ],
+    "cam_target": [
+     0.1883,
+     -0.0312,
+     -0.0007
+    ]
+   },
+   "cam_pos": [
+    0.546,
+    -0.136,
+    0.462
+   ],
+   "fovy": 46.8,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -0.42,
+    0.22,
+    -0.03,
+    -0.51,
+    5.58
+   ],
+   "focal_err_pct": 9.6,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04701556493493515,
+     "height": 0.067610679066691,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07124126710729282,
+     "height": 0.047918950617007613,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 13.17,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 73.0
+    },
+    {
+     "seg": "grasp",
+     "t": 16.37,
+     "cup_tilt": 1.6,
+     "cup_z_mm": 0.5,
+     "beads_in_target": 0,
+     "gap_mm": 52.2
+    },
+    {
+     "seg": "lift",
+     "t": 18.37,
+     "cup_tilt": 2.1,
+     "cup_z_mm": 24.6,
+     "beads_in_target": 0,
+     "gap_mm": 52.2
+    },
+    {
+     "seg": "carry",
+     "t": 25.44,
+     "cup_tilt": 39.4,
+     "cup_z_mm": 54.3,
+     "beads_in_target": 0,
+     "gap_mm": 52.1
+    },
+    {
+     "seg": "pour",
+     "t": 34.24,
+     "cup_tilt": 40.7,
+     "cup_z_mm": 53.5,
+     "beads_in_target": 34,
+     "gap_mm": 52.1
+    },
+    {
+     "seg": "tilt_back",
+     "t": 39.94,
+     "cup_tilt": 3.7,
+     "cup_z_mm": 23.3,
+     "beads_in_target": 34,
+     "gap_mm": 52.1
+    },
+    {
+     "seg": "put_back",
+     "t": 42.54,
+     "cup_tilt": 3.8,
+     "cup_z_mm": 1.2,
+     "beads_in_target": 34,
+     "gap_mm": 52.1
+    },
+    {
+     "seg": "release",
+     "t": 49.24,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 34,
+     "gap_mm": 73.0
+    },
+    {
+     "seg": "return",
+     "t": 57.94,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 34,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 2.9,
+   "target_err_mm": 1.2,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 33.8,
+      "over_cup_in": "approach",
+      "max_joint_speed_deg_s": [
+       24.0,
+       64.0,
+       79.0,
+       106.0,
+       86.0
+      ],
+      "min_hand_height_mm": 15.4,
+      "cup_lowest_mm": 21.8,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.1,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 45.1,
+      "duration_s": 28.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.3
+     },
+     "grasp": {
+      "open_at": [
+       0.1645167935448799,
+       0.0028152040109509693,
+       0.0338053395333455
+      ],
+      "closed_at": [
+       0.16386766647471596,
+       0.008779986827347586,
+       0.0338053395333455
+      ],
+      "azimuth_deg": 96.2,
+      "height_mm": 33.8
+     },
+     "side": 1,
+     "peak_deg": 98.0,
+     "lip": [
+      0.20916651592057858,
+      -0.09611652160340026,
+      0.07291895061700762
+     ],
+     "lip_from_base_cm": 23.0,
+     "cup_from_base_cm": 16.4,
+     "target_from_base_cm": 20.9,
+     "expected_gap_mm": 47.0,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 7.2,
+       "ik_deg": 3.0
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 2.1,
+     "target_moved_mm": 0.0
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 52.2,
+      "cup_mm": 47.0
+     },
+     "hold_gap_mm": 36.2,
+     "grip_after_lift": {
+      "gap_mm": 52.2,
+      "cup_mm": 47.0
+     }
+    },
+    "cup_fit": {
+     "iou": 0.803,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.977,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 34,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.6,
+   "sim_time_s": 59.44,
+   "wall_s": 14.4
+  },
+  {
+   "seed": 11017,
+   "scene": {
+    "vessel_r": 0.02164730140275317,
+    "vessel_h": 0.06348948920203716,
+    "vessel_xy": [
+     0.1332,
+     0.0611
+    ],
+    "target_r": 0.036563352767756824,
+    "target_h": 0.05145062610113505,
+    "target_xy": [
+     0.1885,
+     -0.0458
+    ],
+    "n_beads": 34,
+    "bead_mass": 0.0005734940844671632,
+    "friction": 0.9388362140399527,
+    "vessel_rgba": [
+     0.8,
+     0.25,
+     0.2,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2017,
+     -0.2996,
+     0.5222
+    ],
+    "cam_target": [
+     0.1925,
+     -0.0294,
+     0.0027
+    ]
+   },
+   "cam_pos": [
+    0.787,
+    -0.002,
+    0.512
+   ],
+   "fovy": 47.4,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    4.13,
+    0.19,
+    0.04,
+    0.36,
+    -4.32
+   ],
+   "focal_err_pct": 10.8,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04266421263886005,
+     "height": 0.06443778810903728,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07437411676205048,
+     "height": 0.05294718970506997,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 13.0,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 68.7
+    },
+    {
+     "seg": "grasp",
+     "t": 16.2,
+     "cup_tilt": 1.5,
+     "cup_z_mm": 0.5,
+     "beads_in_target": 0,
+     "gap_mm": 48.3
+    },
+    {
+     "seg": "lift",
+     "t": 18.2,
+     "cup_tilt": 1.8,
+     "cup_z_mm": 25.5,
+     "beads_in_target": 0,
+     "gap_mm": 48.2
+    },
+    {
+     "seg": "carry",
+     "t": 25.33,
+     "cup_tilt": 39.3,
+     "cup_z_mm": 58.3,
+     "beads_in_target": 0,
+     "gap_mm": 48.1
+    },
+    {
+     "seg": "pour",
+     "t": 34.13,
+     "cup_tilt": 40.8,
+     "cup_z_mm": 57.9,
+     "beads_in_target": 34,
+     "gap_mm": 48.1
+    },
+    {
+     "seg": "tilt_back",
+     "t": 39.83,
+     "cup_tilt": 3.1,
+     "cup_z_mm": 23.7,
+     "beads_in_target": 34,
+     "gap_mm": 48.1
+    },
+    {
+     "seg": "put_back",
+     "t": 42.43,
+     "cup_tilt": 3.1,
+     "cup_z_mm": 0.9,
+     "beads_in_target": 34,
+     "gap_mm": 48.2
+    },
+    {
+     "seg": "release",
+     "t": 49.03,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 34,
+     "gap_mm": 68.7
+    },
+    {
+     "seg": "return",
+     "t": 57.67,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 34,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 12.8,
+   "target_err_mm": 13.8,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 36.3,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       28.0,
+       69.0,
+       81.0,
+       106.0,
+       86.0
+      ],
+      "min_hand_height_mm": 13.8,
+      "cup_lowest_mm": 23.2,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.8,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 44.2,
+      "duration_s": 28.6,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.3
+     },
+     "grasp": {
+      "open_at": [
+       0.13735270151842116,
+       0.04687383067356148,
+       0.03221889405451864
+      ],
+      "closed_at": [
+       0.13483832270863128,
+       0.0523215732519952,
+       0.03221889405451864
+      ],
+      "azimuth_deg": 114.8,
+      "height_mm": 32.2
+     },
+     "side": 1,
+     "peak_deg": 96.0,
+     "lip": [
+      0.21184908136388675,
+      -0.035768707002355925,
+      0.07794718970506997
+     ],
+     "lip_from_base_cm": 21.5,
+     "cup_from_base_cm": 14.5,
+     "target_from_base_cm": 19.3,
+     "expected_gap_mm": 42.7,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 11.8,
+       "ik_deg": 5.1
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 7.7,
+       "ik_deg": 3.3
+      },
+      {
+       "side": 1,
+       "peak_deg": 96.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 2.7,
+     "target_moved_mm": 0.8
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 48.2,
+      "cup_mm": 42.7
+     },
+     "hold_gap_mm": 32.2,
+     "grip_after_lift": {
+      "gap_mm": 48.2,
+      "cup_mm": 42.7
+     }
+    },
+    "cup_fit": {
+     "iou": 0.881,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.973,
+     "visible": 0.998
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 34,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 3.3,
+   "sim_time_s": 59.17,
+   "wall_s": 18.7
+  },
+  {
+   "seed": 11018,
+   "scene": {
+    "vessel_r": 0.022027348994151378,
+    "vessel_h": 0.0670376063602552,
+    "vessel_xy": [
+     0.1252,
+     0.0825
+    ],
+    "target_r": 0.03940174578625202,
+    "target_h": 0.05069241888192969,
+    "target_xy": [
+     0.205,
+     -0.0112
+    ],
+    "n_beads": 41,
+    "bead_mass": 0.0003034889733852224,
+    "friction": 0.9104704050231164,
+    "vessel_rgba": [
+     0.25,
+     0.6,
+     0.35,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.2009,
+     -0.3013,
+     0.5205
+    ],
+    "cam_target": [
+     0.1935,
+     -0.0271,
+     -0.0014
+    ]
+   },
+   "cam_pos": [
+    0.432,
+    -0.37,
+    0.557
+   ],
+   "fovy": 44.6,
+   "rest": [
+    0.0,
+    -1.74,
+    1.57,
+    1.3,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    -2.63,
+    0.41,
+    -0.67,
+    0.99,
+    0.28
+   ],
+   "focal_err_pct": 7.7,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.0433901560966036,
+     "height": 0.06577018453860395,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07904703388253467,
+     "height": 0.05130301061525712,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 12.87,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 69.4
+    },
+    {
+     "seg": "grasp",
+     "t": 16.07,
+     "cup_tilt": 0.3,
+     "cup_z_mm": 0.1,
+     "beads_in_target": 0,
+     "gap_mm": 48.9
+    },
+    {
+     "seg": "lift",
+     "t": 18.07,
+     "cup_tilt": 0.4,
+     "cup_z_mm": 25.0,
+     "beads_in_target": 0,
+     "gap_mm": 48.9
+    },
+    {
+     "seg": "carry",
+     "t": 25.17,
+     "cup_tilt": 40.6,
+     "cup_z_mm": 53.4,
+     "beads_in_target": 0,
+     "gap_mm": 49.4
+    },
+    {
+     "seg": "pour",
+     "t": 33.9,
+     "cup_tilt": 42.5,
+     "cup_z_mm": 52.3,
+     "beads_in_target": 41,
+     "gap_mm": 49.4
+    },
+    {
+     "seg": "tilt_back",
+     "t": 39.74,
+     "cup_tilt": 2.3,
+     "cup_z_mm": 23.5,
+     "beads_in_target": 41,
+     "gap_mm": 49.4
+    },
+    {
+     "seg": "put_back",
+     "t": 42.34,
+     "cup_tilt": 2.2,
+     "cup_z_mm": 0.7,
+     "beads_in_target": 41,
+     "gap_mm": 49.4
+    },
+    {
+     "seg": "release",
+     "t": 48.97,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 41,
+     "gap_mm": 69.4
+    },
+    {
+     "seg": "return",
+     "t": 57.4,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 41,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 8.2,
+   "target_err_mm": 9.0,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 52.1,
+      "over_cup_in": "abort",
+      "max_joint_speed_deg_s": [
+       26.0,
+       62.0,
+       79.0,
+       106.0,
+       86.0
+      ],
+      "min_hand_height_mm": 14.4,
+      "cup_lowest_mm": 22.6,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 0.2,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.7,
+      "plan_ik_mm": 0.2,
+      "lip_raised_mm": 44.6,
+      "duration_s": 28.4,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.3
+     },
+     "grasp": {
+      "open_at": [
+       0.13636399234300156,
+       0.06642023591693488,
+       0.032885092269301974
+      ],
+      "closed_at": [
+       0.13321604494514436,
+       0.07152811484857804,
+       0.032885092269301974
+      ],
+      "azimuth_deg": 121.6,
+      "height_mm": 32.9
+     },
+     "side": 1,
+     "peak_deg": 98.0,
+     "lip": [
+      0.23003053445617025,
+      -0.002628801519667867,
+      0.07630301061525713
+     ],
+     "lip_from_base_cm": 23.0,
+     "cup_from_base_cm": 15.1,
+     "target_from_base_cm": 20.6,
+     "expected_gap_mm": 43.4,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 6.2,
+       "ik_deg": 2.6
+      },
+      {
+       "side": 1,
+       "peak_deg": 98.0,
+       "ik_mm": 0.2,
+       "ik_deg": 0.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 2.6,
+     "target_moved_mm": 0.3
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 48.9,
+      "cup_mm": 43.4
+     },
+     "hold_gap_mm": 32.9,
+     "grip_after_lift": {
+      "gap_mm": 48.9,
+      "cup_mm": 43.4
+     }
+    },
+    "cup_fit": {
+     "iou": 0.845,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.975,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 41,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 2.1,
+   "sim_time_s": 58.9,
+   "wall_s": 16.3
+  },
+  {
+   "seed": 11019,
+   "scene": {
+    "vessel_r": 0.02445886690862064,
+    "vessel_h": 0.06789280304050493,
+    "vessel_xy": [
+     0.1656,
+     0.0564
+    ],
+    "target_r": 0.03678426610845068,
+    "target_h": 0.049667208681229355,
+    "target_xy": [
+     0.2035,
+     -0.0615
+    ],
+    "n_beads": 38,
+    "bead_mass": 0.000415184123864514,
+    "friction": 0.8599031827182873,
+    "vessel_rgba": [
+     0.8,
+     0.25,
+     0.2,
+     1.0
+    ],
+    "target_rgba": [
+     0.2,
+     0.4,
+     0.8,
+     1.0
+    ],
+    "cam_pos": [
+     0.1981,
+     -0.2978,
+     0.5182
+    ],
+    "cam_target": [
+     0.1888,
+     -0.0266,
+     -0.0015
+    ]
+   },
+   "cam_pos": [
+    0.472,
+    -0.263,
+    0.571
+   ],
+   "fovy": 51.8,
+   "rest": [
+    0.0,
+    -1.74,
+    1.2,
+    -1.4,
+    0.0,
+    0.0
+   ],
+   "zero_err_deg": [
+    1.39,
+    -0.05,
+    0.11,
+    -1.2,
+    -0.86
+   ],
+   "focal_err_pct": -16.7,
+   "specs": {
+    "cup": {
+     "colour": "yellow",
+     "diameter": 0.04773588042682108,
+     "height": 0.06788535518879528,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "cup with the beads"
+    },
+    "target": {
+     "colour": "red",
+     "diameter": 0.07324183188758245,
+     "height": 0.05144196849584957,
+     "foot_diameter": null,
+     "wall": 0.0025,
+     "name": "target cup"
+    }
+   },
+   "trace": [
+    {
+     "seg": "approach",
+     "t": 16.47,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 0,
+     "gap_mm": 73.7
+    },
+    {
+     "seg": "grasp",
+     "t": 19.67,
+     "cup_tilt": 1.9,
+     "cup_z_mm": 0.6,
+     "beads_in_target": 0,
+     "gap_mm": 55.4
+    },
+    {
+     "seg": "lift",
+     "t": 21.67,
+     "cup_tilt": 2.2,
+     "cup_z_mm": 23.5,
+     "beads_in_target": 0,
+     "gap_mm": 55.4
+    },
+    {
+     "seg": "carry",
+     "t": 28.57,
+     "cup_tilt": 41.1,
+     "cup_z_mm": 57.4,
+     "beads_in_target": 0,
+     "gap_mm": 55.5
+    },
+    {
+     "seg": "pour",
+     "t": 37.4,
+     "cup_tilt": 42.7,
+     "cup_z_mm": 55.8,
+     "beads_in_target": 38,
+     "gap_mm": 55.5
+    },
+    {
+     "seg": "tilt_back",
+     "t": 43.07,
+     "cup_tilt": 3.1,
+     "cup_z_mm": 22.7,
+     "beads_in_target": 38,
+     "gap_mm": 55.5
+    },
+    {
+     "seg": "put_back",
+     "t": 45.67,
+     "cup_tilt": 3.1,
+     "cup_z_mm": 1.0,
+     "beads_in_target": 38,
+     "gap_mm": 55.4
+    },
+    {
+     "seg": "release",
+     "t": 52.37,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 38,
+     "gap_mm": 73.7
+    },
+    {
+     "seg": "return",
+     "t": 64.34,
+     "cup_tilt": 0.0,
+     "cup_z_mm": -0.0,
+     "beads_in_target": 38,
+     "gap_mm": 16.9
+    }
+   ],
+   "cup_err_mm": 6.1,
+   "target_err_mm": 6.2,
+   "program": {
+    "result": "done",
+    "plan": {
+     "ok": true,
+     "reason": null,
+     "checks": {
+      "over_cup_mm": 64.5,
+      "over_cup_in": "return",
+      "max_joint_speed_deg_s": [
+       24.0,
+       62.0,
+       79.0,
+       106.0,
+       45.0
+      ],
+      "min_hand_height_mm": 15.5,
+      "cup_lowest_mm": 22.2,
+      "over_target_mm": 10.9,
+      "over_target_in": "tilt_back",
+      "ik_err_mm": {
+       "ready": 0.2,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "carry": 0.2,
+       "pour": 2.8,
+       "tilt_back": 0.2,
+       "put_back": 0.2,
+       "release": 0.2,
+       "home": 0.2,
+       "abort_home": 0.2
+      },
+      "grasp_ik_mm": 0.5,
+      "plan_ik_mm": 2.7,
+      "lip_raised_mm": 45.9,
+      "duration_s": 31.9,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "pour",
+       "tilt_back",
+       "put_back",
+       "release",
+       "return"
+      ],
+      "pour_s": 9.2
+     },
+     "grasp": {
+      "open_at": [
+       0.17127709413184652,
+       0.021069230308884475,
+       0.03394267759439764
+      ],
+      "closed_at": [
+       0.170029680628543,
+       0.02693812795254602,
+       0.03394267759439764
+      ],
+      "azimuth_deg": 102.0,
+      "height_mm": 33.9
+     },
+     "side": 1,
+     "peak_deg": 100.0,
+     "lip": [
+      0.21908800756871272,
+      -0.07173680264841328,
+      0.07644196849584957
+     ],
+     "lip_from_base_cm": 23.1,
+     "cup_from_base_cm": 17.3,
+     "target_from_base_cm": 20.9,
+     "expected_gap_mm": 47.7,
+     "tried": [
+      {
+       "side": 1,
+       "peak_deg": 100.0,
+       "ik_mm": 2.7,
+       "ik_deg": 1.1
+      }
+     ]
+    },
+    "after": {
+     "cup_back_mm": 1.4,
+     "target_moved_mm": 1.1
+    },
+    "execution": {
+     "grip_after_close": {
+      "gap_mm": 55.4,
+      "cup_mm": 47.7
+     },
+     "hold_gap_mm": 39.4,
+     "grip_after_lift": {
+      "gap_mm": 55.4,
+      "cup_mm": 47.7
+     }
+    },
+    "cup_fit": {
+     "iou": 0.828,
+     "visible": 1.0
+    },
+    "target_fit": {
+     "iou": 0.916,
+     "visible": 1.0
+    }
+   },
+   "success": true,
+   "failure": null,
+   "poured_frac": 1.0,
+   "left_frac": 0.0,
+   "spilled_frac": 0.0,
+   "n_beads": 38,
+   "cup_tilt_deg": 0.0,
+   "target_tilt_deg": 0.0,
+   "target_shift_mm": 0.0,
+   "cup_back_err_mm": 1.5,
+   "sim_time_s": 65.84,
+   "wall_s": 15.9
+  }
+ ]
+}

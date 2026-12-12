@@ -126,6 +126,8 @@ def preview(img, cam, cup, tgt, cs, ts, plan):
         p = cam.project(np.array(plan['lip']))[0]
         cv2.drawMarker(vis, (int(p[0]), int(p[1])), (0, 0, 255), cv2.MARKER_CROSS, 22, 2)
     cv2.putText(vis, f'green: {cs.name}; orange: {ts.name}; red cross: where the lip pours from; magenta: hand path',
+                (10, vis.shape[0] - 40), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1)
+    cv2.putText(vis, 'arm ghosts: green at the grasp, grey at the pause above the target, blue at the peak tilt',
                 (10, vis.shape[0] - 15), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1)
     return vis
 
