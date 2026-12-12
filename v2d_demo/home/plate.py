@@ -222,7 +222,7 @@ def grip_state(arm, jm, kin, ps):
     g = dict(gap_mm=round(gap * 1000, 1), brim_mm=round(ps.brim * 1000, 1))
     if hasattr(arm, 'gripper'):
         g.update(arm.gripper())
-    if gap < GAP_NOTHING:
+    if gap < max(GAP_NOTHING, float(kin.rb.jaw_gap[0]) + 0.001):    # the model's jaw reads >= 5.9 mm shut
         return False, {**g, 'why': 'closed on nothing'}
     if gap > ps.brim + GAP_ABOVE:
         return False, {**g, 'why': 'stopped wide: caught the edge of the rim only'}
@@ -275,11 +275,12 @@ def parse_shift(ans):
 
 
 # ------------------------------------------------------------------------------------------------ the run
-def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=input, log=None):
+def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None, log=None):
     """Look, plan and (opts['execute']) do it. opts: speed, execute, yes, pause, robot_id, limits, preview (a path),
     executor (an Executor to use instead of a new one). Returns the log dict; log['result'] is one of no_plate,
     no_plan, dry_run, cancelled, grasp_miss, dropped, stopped, done."""
     log = {} if log is None else log
+    ask = ask or (lambda prompt: input(prompt))           # looked up when asked (a test may stand in for input)
     sk = load_skill()
     img = camera.read()
     t0 = time.time()
@@ -476,8 +477,8 @@ def missing_setup(a):
         import glob
         cands = sorted(glob.glob('/dev/tty.usbmodem*') + glob.glob('/dev/ttyACM*'))
         out.append((f'{a.port} (the arm\'s USB port)', 'is the arm plugged in and powered? ' + (
-            f'ports there now: {", ".join(cands)}; pass the follower\'s with --port' if cands else
-            'no USB serial port found at all')))
+            f'ports there now: {", ".join(cands)}' if cands else 'no USB serial port found at all (ls /dev/tty.usbmodem*)')
+            + '; pass the follower\'s port with --port'))
     return out
 
 
