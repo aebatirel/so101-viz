@@ -135,9 +135,16 @@ def lock_arm(d):
 MIN_FIT = 0.6        # outline match below which a coloured patch is not taken for a bowl (bowls: 0.87-0.97)
 
 
+FOLDED_LIFT = np.radians(-70)   # at rest the upper arm leans back on its stop: the owner's arm -96.5 deg (rest_pose.json,
+                                # 2026-12-08), the simulated rigs -100 deg; in the plate, pour and lid plans it is past
+                                # -70 deg only within a few degrees of rest (results/plate_home/dev/rest_test_check.log)
+
+
 def at_rest_pose(kin, q):
-    """Folded down on its rest stops (the lowest point of the arm near the table)."""
-    return kin.cloud_world(q)[:, 2].min() < 0.06
+    """Folded down on its rest stops: the lowest point of the arm near the table and the upper arm leaning back on its
+    stop. The height alone also passes a hand working low over the table (gripping a plate or a cup, the plate down in
+    the rack, the cup pouring), and --rest then switched the motors off there."""
+    return kin.cloud_world(q)[:, 2].min() < 0.06 and q[1] < FOLDED_LIFT
 
 
 def go_rest(a, jm, kin, d):
@@ -151,14 +158,14 @@ def go_rest(a, jm, kin, d):
     arm = open_arm(a)
     try:
         q = jm.to_q(arm.read())
+        if hasattr(arm, 'gripper'):                     # first: holding something, it is not at rest whatever the pose
+            g = arm.gripper()
+            if g['load'] > 8 and g['pct'] > jm.notes.get('gripper_contact_pct', 1.7) + 1.0:
+                raise SystemExit(f'the jaws hold something (at {g["pct"]:.1f} %, load {g["load"]:.0f}): take it '
+                                 f'out by hand first; the arm stays where it is')
         if np.abs(q[:N_ARM] - q_rest[:N_ARM]).max() < np.radians(4) or at_rest_pose(kin, q):
             print('the arm is at rest')
         else:
-            if hasattr(arm, 'gripper'):
-                g = arm.gripper()
-                if g['load'] > 8 and g['pct'] > jm.notes.get('gripper_contact_pct', 1.7) + 1.0:
-                    raise SystemExit(f'the jaws hold something (at {g["pct"]:.1f} %, load {g["load"]:.0f}): take it '
-                                     f'out by hand first; the arm stays where it is')
             from home.planner import KinRobot
             T = max(3.0, float(np.abs(q_rest[:N_ARM] - q[:N_ARM]).max()) / 0.5)
             rb = KinRobot(kin.m, q)

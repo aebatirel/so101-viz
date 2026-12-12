@@ -271,6 +271,31 @@ def sc_ctrlc_carry(w):
     return f'stopped in {log["executor"][-1]["seg"]}, holding, jaw still squeezing'
 
 
+def sc_ctrlc_grasp(w):
+    """Ctrl-C just after the jaws close on the brim, the hand down at the table: --rest must not take that low pose
+    for the rest pose (motors off there would drop the arm onto the plate); it refuses while the jaws hold the plate,
+    then, the plate taken out, brings the arm back and switches it off."""
+    def arm_interrupt():
+        w.state = 'held'
+        w.bus.interrupt_after = 3
+    w.bus.on_grip = arm_interrupt
+    code, out, log, _ = w.run(w.args('--execute'), ['yes'])
+    seg = log['executor'][-1]['seg'] if log.get('executor') else None
+    expect(log['result'] == 'stopped' and seg in ('grasp', 'turn_up'), f'{log["result"]} in {seg}\n{out}')
+    expect(all(w.torque()), 'torque dropped after the stop')
+    code, out2, _, _ = w.run(w.args('--rest', '--execute'))
+    expect('the arm is at rest' not in out2 and all(w.torque()), f'--rest took the grasp pose for rest:\n{code}\n{out2}')
+    expect(isinstance(code, str) and 'hold something' in code, f'--rest with the plate in the jaws: {code}\n{out2}')
+    w.bus.jaw_stop_tick, w.bus.blocked = None, False          # the person pulls the plate out
+    w.state = 'table'
+    for _ in range(10):
+        w.bus.write_goals({})
+    code, out3, _, _ = w.run(w.args('--rest', '--execute'))
+    expect(code in (None, 0) and 'back to rest' in out3 and 'motors off' in out3, f'{code}\n{out3}')
+    expect(not any(w.torque()), 'motors on after --rest')
+    return f'stopped in {seg} at the table; --rest refused with the plate in the jaws; then home'
+
+
 def sc_miss(w):
     """Nothing between the jaws (the plate is seen but the jaws close on air): opens, backs off, rest, motors off."""
     code, out, log, _ = w.run(w.args('--execute'), ['yes'])
@@ -306,7 +331,7 @@ def sc_missing(w):
 
 
 SCENARIOS = dict(check=(sc_check, {}), dry=(sc_dry, {}), slot=(sc_slot_cm, {}), cancel=(sc_cancel, {}),
-                 full=(sc_full, {}), ctrlc=(sc_ctrlc_pause, {}), carry=(sc_ctrlc_carry, {}),
+                 full=(sc_full, {}), ctrlc=(sc_ctrlc_pause, {}), carry=(sc_ctrlc_carry, {}), grasp=(sc_ctrlc_grasp, {}),
                  miss=(sc_miss, dict(plate_in_reach=False)), notrest=(sc_not_at_rest, dict(start_at_rest=False)),
                  missing=(sc_missing, {}))
 

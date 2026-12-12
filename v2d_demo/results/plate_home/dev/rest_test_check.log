@@ -1,0 +1,91 @@
+# The at-rest test (home.auto.at_rest_pose) along planned paths: where would --rest (and the start-of-run check) take the arm for 'at rest'?
+# old: the arm's lowest point < 6 cm; new: and the upper arm leaning back past -70 deg (q[1]). Poses within 4 deg of the start (rest) pose skipped.
+# Planned paths re-planned from dev trial logs (plate dev6_trials.json seeds 3000-3019, pour dev3_trials.json seeds 11000-11019; true positions, measured specs); no simulation.
+# Owner's rest pose (results/owner_arm_2026-12-08/calib/rest_pose.json): q[1] = -96.5 deg, lowest point 29.6 mm: passes both.
+# Commit: 4b854dd + the at_rest_pose change; commands: python3 rest_test_check.py plate; python3 rest_test_check.py pour (from v2d_demo/; script below)
+
+plate 3000 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3001 old test passes in: ['abort', 'approach', 'grasp', 'return', 'turn_up'] | new test passes in: ['abort', 'approach', 'return'] min lift -99.7
+plate 3002 old test passes in: ['abort', 'approach', 'grasp', 'return', 'turn_up'] | new test passes in: ['abort', 'approach', 'return'] min lift -99.7
+plate 3003 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3004 old test passes in: ['abort', 'approach', 'grasp', 'return', 'turn_up'] | new test passes in: ['abort', 'approach', 'return'] min lift -99.7
+plate 3005 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3006 old test passes in: ['abort', 'approach', 'grasp', 'release', 'return', 'turn_up'] | new test passes in: ['abort', 'approach', 'return'] min lift -99.7
+plate 3007 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3008 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3009 old test passes in: ['abort', 'approach', 'grasp', 'return', 'turn_up'] | new test passes in: ['abort', 'approach', 'return'] min lift -99.7
+plate 3010 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3011 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3012 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3013 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3015 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3016 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3017 old test passes in: ['abort', 'approach', 'grasp', 'return', 'turn_up'] | new test passes in: ['abort', 'approach', 'return'] min lift -99.7
+plate 3018 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+plate 3019 old test passes in: ['abort', 'approach', 'grasp', 'turn_up'] | new test passes in: - 
+
+pour 11000 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11001 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11002 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11003 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11004 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11005 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'return', 'tilt_back'] | new test passes in: ['approach', 'return'] min lift -96.8
+pour 11006 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11007 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'return', 'tilt_back'] | new test passes in: ['approach', 'return'] min lift -96.9
+pour 11008 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11009 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11010 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11011 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11012 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11013 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'return', 'tilt_back'] | new test passes in: ['approach', 'return'] min lift -97.6
+pour 11014 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'return', 'tilt_back'] | new test passes in: ['approach', 'return'] min lift -97.6
+pour 11015 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+pour 11016 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'pour', 'put_back', 'release', 'return', 'tilt_back'] | new test passes in: ['approach', 'return'] min lift -97.0
+pour 11017 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'return', 'tilt_back'] | new test passes in: ['approach', 'return'] min lift -97.7
+pour 11018 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'return', 'tilt_back'] | new test passes in: ['approach', 'return'] min lift -97.6
+pour 11019 old test passes in: ['approach', 'carry', 'grasp', 'lift', 'put_back', 'release', 'tilt_back'] | new test passes in: - 
+
+# Result: the old test passes while the hand grips the plate at the table (grasp, turn_up) and in nearly every pour stage (pour included): --rest there said 'the arm is at rest' and switched the motors off (reproduced on the fake arm: test_plate_real 'grasp'). The new test passes only where the arm leaves or reaches rest (upper arm still on its stop, -96.8 to -99.7 deg).
+
+# ---- rest_test_check.py ----
+# # Which planned poses would pass the at-rest tests? old: lowest arm point < 6 cm; new: and the upper arm leaning back
+# # past -70 deg (q[1]). Planned paths re-planned from dev trial logs (plate dev 3000-3019, pour dev 11000-11019).
+# import json, sys, numpy as np
+# sys.path.insert(0, '.')
+# from home.rig import Kin
+# kin = Kin()
+# LIFT = np.radians(-70)
+# def low(q): return kin.cloud_world(q)[:, 2].min() < 0.06
+# def report(tag, seed, segs, q0):
+#     old, new, oldv = [], [], 0
+#     for name, Q in segs:
+#         for i in range(0, len(Q), 3):
+#             q = Q[i]
+#             near_start = np.abs(q[:5] - q0[:5]).max() < np.radians(4)
+#             if near_start: continue                     # at (or within 4 deg of) the rest pose it started from
+#             if low(q):
+#                 old.append(name)
+#                 if q[1] < LIFT: new.append((name, round(float(np.degrees(q[1])), 1)))
+#     print(tag, seed, 'old test passes in:', sorted(set(old)) or '-', '| new test passes in:', sorted(set(n for n, _ in new)) or '-',
+#           ('min lift %.1f' % min(l for _, l in new)) if new else '')
+# which = sys.argv[1]
+# if which == 'plate':
+#     from home.plateplan import PlateSpec, RackSpec, plan_plate
+#     T = json.load(open('results/plate_home/dev/dev6_trials.json')); T = T['trials'] if isinstance(T, dict) else T
+#     for t in T:
+#         if 'specs' not in t: continue
+#         q0 = np.array(t['rest'])
+#         pl = plan_plate(kin, None, q0, PlateSpec(**t['specs']['plate']), np.array(t['scene']['plate_xy'][:2]),
+#                         RackSpec(**t['specs']['rack']), robot_id=None)
+#         if pl.get('ok'): report('plate', t['seed'], pl['segments'] + [('abort', pl['abort'][0][1])] if pl.get('abort') else pl['segments'], q0)
+# else:
+#     from home.pourplan import CupSpec, plan_pour, load_skill
+#     sk = load_skill()
+#     T = json.load(open('results/pour_home/dev/dev3_trials.json')); T = T['trials'] if isinstance(T, dict) else T
+#     for t in T:
+#         q0 = np.array(t['rest']); p = t['program']
+#         cs, ts = CupSpec(**t['specs']['cup']), CupSpec(**t['specs']['target'])
+#         c, ct = np.array(t['scene']['vessel_xy'][:2]), np.array(t['scene']['target_xy'][:2])
+#         pl = plan_pour(kin, None, q0, cs, c, ts, ct, sk, robot_id=None, limits=None)
+#         if pl.get('ok'): report('pour', t['seed'], pl['segments'], q0)
+#         else: print('pour', t['seed'], 'no plan', pl.get('reason'))

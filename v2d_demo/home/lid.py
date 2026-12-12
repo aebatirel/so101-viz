@@ -699,25 +699,16 @@ def load_state(d, jm):
 
 
 AFTER_STOP = after_stop('the lid', './lid', 'home.lid')
-FOLDED_LIFT = np.radians(-70)   # at rest the upper arm leans back on its stop (owner's arm -96 deg; sim -100 deg)
-
-
 def folded(kin, q):
-    """At rest: folded on its stops. home.auto.at_rest_pose only asks that the arm's lowest point be near the table,
-    which a hand held just above the pot also is (the lid's pause: 5-6 cm); here the upper arm must also lean back."""
-    return kin.cloud_world(q)[:, 2].min() < 0.06 and q[1] < FOLDED_LIFT
+    """At rest: folded on its stops (home.auto.at_rest_pose, which now also asks that the upper arm lean back; this
+    program brought that test in: a hand held just above the pot, 5-6 cm, passed the old one)."""
+    from home.auto import at_rest_pose
+    return at_rest_pose(kin, q)
 
 
 def go_rest(a, jm, kin, d):
-    """home.auto.go_rest with folded() as its test for "already at rest": with auto's own test it would switch the
-    motors off at once with the hand held low over the pot."""
     from home import auto
-    weak = auto.at_rest_pose
-    auto.at_rest_pose = folded
-    try:
-        return auto.go_rest(a, jm, kin, d)
-    finally:
-        auto.at_rest_pose = weak
+    return auto.go_rest(a, jm, kin, d)
 
 
 def main():
