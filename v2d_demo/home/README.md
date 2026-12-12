@@ -136,6 +136,14 @@ ls ~/.cache/huggingface/lerobot/calibration/robots/
 - If LeRobot finds no file, the first step that connects starts LeRobot's own calibration. It switches the motors
   off and asks you to move the joints. That is safe, but unexpected; stop with Ctrl-C and sort out the file first.
 
+**The servo SDK for `./bowl` and `./plate`.** Those two drive the servos directly (`--backend raw`, `rawarm.py`)
+through Feetech's `scservo_sdk`. LeRobot 0.7's `feetech` extra no longer installs it (it uses `rustypot`). If
+`./plate --check` reports `scservo_sdk` missing, install it into the same venv:
+
+```bash
+pip install feetech-servo-sdk
+```
+
 ## Try it in simulation first (5 minutes, no robot)
 
 Every step takes `--sim SEED`. It then runs on a simulated arm, table and webcam, and a scripted "person" does the
@@ -456,11 +464,18 @@ It has been run in simulation only (numbers below). Watch the first runs with a 
 **Run it** (from `v2d_demo/`, after the kit's calibration steps 1 and 3):
 
 ```
-./plate --slot-cm 27,5   # once: the slot's middle, x,y in cm from the pan axis (saved in rack.json)
+./plate --check          # set-up check: packages, files, USB port, servos (read only), webcam; nothing moves
+./plate --slot-cm 27,5   # the slot's middle, x,y in cm from the pan axis (x forward, y to the robot's left);
+                         # saved in rack.json, then a dry run with it; nothing moves
 ./plate --dry            # look and plan only: home_calib/plate_preview.jpg shows the plate, the rack and the path
 ./plate                  # look, plan, ask yes, do it at half speed
 ./plate --rest           # after a stop partway: slowly back to rest, then motors off (take the plate out first)
 ```
+
+`./plate` runs `~/Documents/Code/lerobot/.venv/bin/python`; for another Python, `PLATE_PY=/path/to/python ./plate`.
+The USB port defaults to the follower's port from the bowl runs (`/dev/tty.usbmodem5B3E0890521`); if `--check` says
+it is missing, it lists the `/dev/tty.usbmodem*` ports there are: pass the follower's with `--port` (not the
+leader arm's).
 
 During a run:
 - **After the grasp.** It checks the jaw gap: on nothing, or on the edge only, it opens and backs off. It checks
@@ -475,6 +490,60 @@ During a run:
 
 Every run is logged to `home_calib/runs/<time>_plate.json`.
 
+**If you stop it.** Ctrl-C at any point (the prompts included) stops the arm where it is. The motors stay on and the
+jaws keep squeezing what they hold, so a plate does not drop. Then:
+1. Hold the plate and pull it out of the jaws. The gripper softens a few seconds after a stop.
+2. `./plate --rest`: the arm goes slowly back to the rest pose and the motors switch off. It refuses while the jaws
+   still hold something.
+3. If `--rest` says the way back would dip toward the table, hold the arm and guide it to rest by hand, then switch
+   the power off.
+
+The power switch is the last resort: everything goes limp and the arm falls, so hold it first.
+
+### First run on the real arm: checklist
+
+From `v2d_demo/` on the Mac, in this order:
+
+1. `git pull` (branch `claude/sharp-hawking-6an1uy`).
+2. `./plate --check`. Every line should say `[ok]`. It reads the servos but does not switch them on. It needs the
+   "robot webcam" tab open in Chrome and the arm folded at rest.
+3. Optional, no arm needed, about a minute: `~/Documents/Code/lerobot/.venv/bin/python -m home.test_plate_real`.
+   It runs the whole program on a fake arm and webcam with your calibration from 2026-12-08. All 10 lines should
+   say `PASS`.
+4. Measure the plate and the rack with a ruler into `home_calib/plate.json` and `rack.json` (see the tables above).
+   The first `--dry` or `--slot-cm` writes them with defaults.
+5. `./plate --slot-cm X,Y` with the free slot's middle. Open `home_calib/plate_preview.jpg` and check:
+   - the green outline sits on the plate;
+   - the cyan box sits on the rack;
+   - the yellow band is over the empty slot;
+   - the magenta line is the hand's path.
+   If it warns that the rack does not match, or the yellow band is off the slot, measure `X,Y` again.
+6. `./plate --dry` after any change to the table. Nothing moves.
+7. `./plate`, then type `yes`. Keep one hand free for Ctrl-C. The messages name each stage. Watch for:
+   - **grasp the brim:** the fixed jaw goes down inside the plate's well, the moving jaw outside the rim. Ctrl-C if a
+     jaw is coming down on top of the rim or on the table.
+   - **standing it up / carry:** the plate turns up in the jaws and passes over the rack's top. Ctrl-C if it slides
+     or swings in the jaws, or heads into the rack.
+   - **the pause above the slot:** look from the side, level with the rack. The plate should hang over the middle of
+     the gap between the two dividers. Start with **`-5,0`**: in simulation the plate hung on average 5.6 mm too far
+     along the row, away from the robot. Look again, correct more if needed (each answer adds to the last; at most
+     30 mm in all), then press Enter.
+   - **into the slot / let go / back to rest:** the plate goes down, the jaws open, the hand backs out towards the
+     robot and rises. Ctrl-C if the hand drags the plate out again.
+8. Afterwards it says whether the plate left the table and whether the slot shows plate colour. Keep
+   `home_calib/runs/<time>_plate.json` and the two preview pictures; they show what happened.
+
+If the grasp check says the jaws "stopped wide" or "slipped off" while the plate is clearly held, the gripper's gap
+reading is off for this brim: the log has `gap_mm` against `brim_mm`. Send the log rather than changing the numbers.
+
+**Testing a new task without the arm.** `home/mockarm.py` is not specific to plates. It replaces only the servo bus
+(under the real `rawarm.RawArm`), the Chrome webcam tab (feeding the real `BrowserCam`), the clock and the person at
+the keyboard. A new program (a lid onto a pot, say) can be run end to end the way `home/test_plate_real.py` runs
+`plate.py`:
+- draw the objects in their colours through `camera.json`;
+- set `bus.jaw_stop_tick` to the object's width;
+- answer the prompts with a `Script`, including Ctrl-C.
+
 **What was tested** (simulation only: the home kit's simulated rig with the fitted model of the owner's servos, a
 webcam with calibration errors, random plates, racks and rack poses; `python -m home.plate_sim`):
 
@@ -482,6 +551,10 @@ webcam with calibration errors, random plates, racks and rack poses; `python -m 
 |---|---|---|---|
 | Development | 3000–3019 | 18/20 | 1 refused (a small plate in a near slot: the hand would hit the rack's near wall); 1 dropped in a neighbouring slot (the plate crept out of the jaws while held for 21 s, a contact effect of the simulator) |
 | Scored once, untuned | 23000–23099 | **90/100** | 6 stopped safely (5 refused before moving, as above; 1 grasp check found the jaws had slipped off the brim, opened and backed off); 3 caught on the far divider and fell over; 1 placed leaning 30.9° (limit 30°) |
+
+The real-arm path (servo bus, webcam tab, prompts, Ctrl-C, `--rest`) was run end to end on a fake arm and webcam
+with your 2026-12-08 calibration: `python -m home.test_plate_real`, 10/10 scenarios. That checks the program's
+plumbing, not the servos, the grip or the colours.
 
 Details and logs: `results/plate_home/`. The same task with the depth camera in the full simulation
 (`programs/v2/rack.py`) placed 98/100 on fresh seeds.
