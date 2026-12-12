@@ -200,8 +200,9 @@ def sc_cancel(w):
         code, out, log, _ = w.run(w.args('--execute'), [ans])
         expect(log['result'] == 'cancelled', f'{ans}: {log["result"]}\n{out}')
         expect('Traceback' not in out, out)
+        expect(not any(w.torque()) and 'motors off' in out, f'{ans}: motors left on after a cancel: {w.torque()}')
     expect(w.bus.n_goal_writes == 0, 'the arm moved after a cancel')
-    return 'no / Ctrl-C / Ctrl-D: cancelled, no goal sent'
+    return 'no / Ctrl-C / Ctrl-D: cancelled, no goal sent, motors off'
 
 
 def sc_full(w):
