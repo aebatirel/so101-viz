@@ -14,7 +14,7 @@
 cd "${0:A:h}" || exit 1
 PY=${KIT_PY:-${PLATE_PY:-$HOME/Documents/Code/lerobot/.venv/bin/python}}
 if [[ ! -x "$PY" ]]; then
-  echo "no Python at $PY (the LeRobot venv); set PLATE_PY=/path/to/python" >&2
+  echo "no Python at $PY (the LeRobot venv); set KIT_PY=/path/to/python" >&2
   exit 1
 fi
 dry=0; rest=0; args=()
