@@ -1,0 +1,37 @@
+#!/bin/zsh
+# Take the lid off the pot, set it down beside the pot and put it back on (home/lid.py; the motion comes from the V2D
+# pot-with-lid video). Looks with the webcam (keep the "robot webcam" tab open in Chrome), plans, shows the plan
+# (home_calib/lid_preview.jpg), and asks you to type yes before the arm moves. Just above the pot it stops and asks:
+# Enter puts the lid on, or type a correction in mm "along,across" (e.g. 3,-2) and it moves there first.
+#   ./lid --check          # set-up check: packages, files, USB port, servos (read only), webcam; nothing moves
+#   ./lid --colour red     # the lid's and the pot's colour (a finder.COLOURS preset; "red,blue" for lid,pot), saved
+#                          # in lid.json and pot.json, then a dry run with it (look and plan only, nothing moves)
+#   ./lid --dry            # look and plan only, nothing moves
+#   ./lid                  # look, plan, ask, do it: off, set down beside the pot, back on
+#   ./lid --off            # only take it off and set it down beside the pot (remembered in home_calib/lid_state.json)
+#   ./lid --on             # only put it back on (where --off took it from, or where the camera sees the pot)
+#   ./lid --rest           # after a stop partway: slowly back to the rest pose, then motors off
+#   ./lid --speed 0.4      # any other option of home.lid goes through (python -m home.lid --help)
+# KIT_PY=/path/to/python ./lid ...   uses another Python than the LeRobot venv's
+cd "${0:A:h}" || exit 1
+PY=${KIT_PY:-$HOME/Documents/Code/lerobot/.venv/bin/python}
+if [[ ! -x "$PY" ]]; then
+  echo "no Python at $PY (the LeRobot venv); set KIT_PY=/path/to/python" >&2
+  exit 1
+fi
+dry=0; rest=0; args=()
+for x in "$@"; do
+  if [[ "$x" == "--dry" ]]; then dry=1
+  elif [[ "$x" == "--rest" ]]; then rest=1
+  else
+    [[ "$x" == --colour* || "$x" == "--check" || "$x" == "-h" || "$x" == "--help" ]] && dry=1
+    args+=("$x")
+  fi
+done
+if (( rest )); then
+  exec "$PY" -W ignore -m home.lid --rest --execute "${args[@]}"
+fi
+if (( dry )); then
+  exec "$PY" -W ignore -m home.lid "${args[@]}"
+fi
+exec "$PY" -W ignore -m home.lid --execute "${args[@]}"
