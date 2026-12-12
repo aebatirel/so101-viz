@@ -12,7 +12,8 @@ This is the pouring task from the V2D videos, put on the home kit. A person pour
 3. It carries it over the target cup while tilting it to 40° (nothing pours yet), then stops and asks.
 4. It pours by pitching the wrist: the cup turns about the jaws' closing axis and its mouth tips towards the robot.
    The lip stays still, 2.5 cm above the target's rim and a little past its middle (away from the robot), so the
-   beads fall towards the robot across the target cup. The tilt follows the video's timing.
+   beads fall towards the robot across the target cup. The tilt follows the video's timing, slowed where a joint
+   would turn faster than 100°/s (then run at half speed).
 5. It tilts the cup back upright, puts it down where it stood, lets go and goes back to rest.
 
 The arm tilts the cup until its wall slopes down towards the lip: 100° for a straight cup, less for a cup that is
@@ -29,9 +30,8 @@ It has been run in simulation only (numbers below). Watch the first runs with a 
   cups are elsewhere, the plan refuses before anything moves and says where to put them.
 - **The cups.** Two cups of different colours. Both must be rigid: the jaws squeeze the cup with the beads hard (a
   thin, soft stacking cup dents and can slip). The cup with the beads must be at most 6.4 cm across its rim (the
-  jaws open 2.6 cm wider than that); it is gripped at half its height. The simulation used 4.2–5 cm across and 6–7 cm
-  tall.
-  The target should be wider and lower; the simulation used 6.6–8 cm across and 4.2–5.2 cm tall.
+  jaws open 2.6 cm wider than that); it is gripped at half its height. The simulation used 4.2–5 cm across and 6–7
+  cm tall. The target should be wider and lower; the simulation used 6.6–8 cm across and 4.2–5.2 cm tall.
 - **Colours.** The defaults are a **yellow** cup with the beads and a **red** target. Your bowls (blue, orange,
   purple), the green tray, the magenta plates and the teal rack already use the other colours. Keep them out of
   view during a pour: the red preset overlaps the orange bowl's pink-lit inside and the red end of the magenta
@@ -80,7 +80,7 @@ During a run:
   - Press Enter to pour.
   - Or type a correction in mm, `along,across`, e.g. `-5,0`. Along is away from the robot (+) or towards it (−);
     across is to the robot's left (+). The arm moves the lip there and asks again. Corrections add up, to at most
-    30 mm in all.
+    30 mm each way.
 - **At the end.** It puts the cup back where it stood, lets go, returns to rest and goes limp. It then looks again
   and reports how far the cup is from where it stood and whether the target cup has moved.
 
@@ -134,8 +134,8 @@ From `v2d_demo/` on the Mac, in this order:
    the two preview pictures; they show what happened.
 
 If the grasp check says the jaws "stopped wider than the cup" or "slipped off it" while the cup is clearly held, the
-gripper's gap reading is off at this width (in simulation it read about 4–6 mm wide on a 4.2–5 cm cup): the log has
-`gap_mm` against `cup_mm`. Send the log rather than changing the numbers.
+gripper's gap reading is off at this width (in simulation it read 3–9 mm wide on a 4.2–5 cm cup; the check allows
+10 mm): the log has `gap_mm` against `cup_mm`. Send the log rather than changing the numbers.
 
 **What was tested** (simulation only: the home kit's simulated rig with the fitted model of your servos, a webcam
 with calibration errors, the kit's own calibration done by a scripted person, two cups and 30–45 beads from the pour
@@ -143,11 +143,13 @@ task's distribution, coloured yellow and red, sizes measured with 1 mm ruler err
 
 | | Seeds | Success | Failures |
 |---|---|---|---|
-| Development | 11000–11019 | 20/20 | – (first version 12/20: 7 cups knocked over on the way back to rest, 1 not poured; fixed, see below) |
-| Scored once, untuned | 31000–31099 | **FRESH_RESULT** | FRESH_FAILURES |
+| Development | 11000–11019 | 20/20 | – (first version 12/20: 7 cups knocked over on the way back to rest, 1 not poured; the fixes are in `results/pour_home/README.md`) |
+| Scored once, untuned | 31000–31099 | **90/100** | 9 stopped safely before moving: 5 did not recognise the yellow cup (its shaded side, seen from the webcam, fell outside the yellow preset), 4 refused by the plan (the hand would pass 4–5 mm over the target's rim; in one, the jaw opening to let go would pass 4 mm from the target's side). 1 poured 88 % (the limit is 90 %) at a 94° peak |
 
 Success means at least 90 % of the beads in the target, at most 10 % spilled, the target not knocked over or moved
-more than 2 cm, and the cup put back upright on the table (`sim/pour.py`'s scorer).
+more than 2 cm, and the cup put back upright on the table (`sim/pour.py`'s scorer). In the scored run no beads were
+spilled, no cup was knocked over or dropped, and every cup that was moved was put back upright, at most 7 mm from
+where it stood.
 
 The real-arm path (servo bus, webcam tab, prompts, Ctrl-C mid-tilt, `--rest`) was run end to end on a fake arm and
 webcam with your 2026-12-08 calibration: `python -m home.test_pour_real`, 13/13 scenarios. That checks the program's
@@ -159,14 +161,20 @@ Details and logs: `results/pour_home/`. The same task with the depth camera in t
 Known limits:
 - **The cup can turn in the jaws.** The pour turns the cup about the jaws' closing axis, and only the squeeze stops
   it turning. In simulation (two dev seeds measured) the cup lagged the gripper by 1.0° and 2.6° with the program's
-  grip. With half the squeeze one of them lagged 4.3° and stayed below horizontal: nothing poured. On the real arm, `firm_grip` raises the gripper's torque
-  cap and P gain while it holds. Whether hard printed jaws on a smooth plastic cup hold it is not known (the full
-  simulation's grip study, `results/pour/README.md`). Watch the first pours: if the cup's tilt lags the gripper's,
-  stop. Rubber or TPU pads on the jaws would help.
+  grip. With half the squeeze one of them lagged 4.3° and stayed below horizontal: nothing poured. On the real arm,
+  `firm_grip` raises the gripper's torque cap and P gain while it holds. Whether hard printed jaws on a smooth
+  plastic cup hold it is not known (the full simulation's grip study, `results/pour/README.md`). Watch the first
+  pours: if the cup's tilt lags the gripper's, stop. Rubber or TPU pads on the jaws would help.
 - **The tilt is limited by the wrist.** The planner keeps every joint 3.5° inside its calibrated range. That leaves
   92–100° of tilt where the cups are placed as above. The simulated beads are frictionless and roll out past 90°.
   Real beads roll too; rice and sugar slide only on a steeper slope and may partly stay in the cup.
 - **Colour only tells the cups apart.** A cup of the wrong size but the right colour is taken for the cup. Keep
   other things of the two colours out of view.
+- **Light the cups from the webcam's side.** In 5 of the 100 scored runs the webcam saw the yellow cup's shaded side;
+  in shade it read olive, outside the yellow preset, and the program said the cup was not found. If that happens on
+  the real table, light the cups or move the lamp, and check that the green outline in the preview covers the cup.
+- **The jaw reading.** In simulation the jaws read 3–9 mm wider than the cup after closing on it (the moving jaw
+  turns as it opens). The grip check refuses more than 10 mm, so a cup might be refused even though it is held; the
+  log shows `gap_mm` and `cup_mm`.
 - **The ruler matters.** The lip's height above the target comes from the two heights you measured, and the grasp
   height from the cup's. A few mm are fine; a centimetre is not.
