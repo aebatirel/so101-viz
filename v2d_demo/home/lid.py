@@ -697,6 +697,25 @@ def load_state(d, jm):
 
 
 AFTER_STOP = after_stop('the lid', './lid', 'home.lid')
+FOLDED_LIFT = np.radians(-70)   # at rest the upper arm leans back on its stop (owner's arm -96 deg; sim -100 deg)
+
+
+def folded(kin, q):
+    """At rest: folded on its stops. home.auto.at_rest_pose only asks that the arm's lowest point be near the table,
+    which a hand held just above the pot also is (the lid's pause: 5-6 cm); here the upper arm must also lean back."""
+    return kin.cloud_world(q)[:, 2].min() < 0.06 and q[1] < FOLDED_LIFT
+
+
+def go_rest(a, jm, kin, d):
+    """home.auto.go_rest with folded() as its test for "already at rest": with auto's own test it would switch the
+    motors off at once with the hand held low over the pot."""
+    from home import auto
+    weak = auto.at_rest_pose
+    auto.at_rest_pose = folded
+    try:
+        return auto.go_rest(a, jm, kin, d)
+    finally:
+        auto.at_rest_pose = weak
 
 
 def main():
@@ -711,7 +730,7 @@ def main():
 
 
 def _main():
-    from home.auto import at_rest_pose, go_rest, lock_arm, open_arm, open_camera
+    from home.auto import lock_arm, open_arm, open_camera
     from home.camtrack import follow
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_kit_args(ap)
@@ -760,7 +779,7 @@ def _main():
     try:
         arm = open_arm(a)
         q0 = jm.to_q(arm.read())
-        if not at_rest_pose(kin, q0):
+        if not folded(kin, q0):
             raise SystemExit('the arm is not at rest (a run stopped it partway?): ./lid --rest '
                              '(python -m home.lid --rest --execute)')
         json.dump(dict(q=q0.tolist(), t=time.strftime('%Y-%m-%d %H:%M:%S')), open(os.path.join(d, 'rest_pose.json'), 'w'))
@@ -784,7 +803,7 @@ def _main():
                     preview=os.path.join(d, 'lid_preview.jpg'), state=state, save_state=save_state)
         run(arm, camera, Clock(), cam, jm, kin, lid, pot, q0, opts, log=log)
         print(f'preview: {opts["preview"]}')
-        at_rest = (log.get('execution') or {}).get('at_rest')
+        at_rest = (log.get('execution') or {}).get('at_rest') and folded(kin, jm.to_q(arm.read()))
         if at_rest and a.backend == 'raw':
             arm.release()
             print('at rest: motors off')
