@@ -131,6 +131,17 @@ KEY_FILE = os.path.expanduser('~/.config/so101-home/webcam.key')
 MAX_BODY = 64 << 20               # bytes: a 4K frame as raw pixels is 33 MB
 
 
+def launcher(url, path=None):
+    """A local HTML file (readable by this user only) that sends the browser on to url: opening it keeps the key out of
+    the command line (which other accounts can see) and out of anything printed."""
+    path = path or os.path.join(os.path.dirname(KEY_FILE), 'open-webcam.html')
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
+        f.write(f'<!doctype html><meta charset=utf-8><title>robot webcam</title>'
+                f'<script>location.replace({json.dumps(url)})</script>')
+    return path
+
+
 def cam_key(path=KEY_FILE):
     """The key the webcam page sends with every request; the server refuses requests without it. Any web page open in
     the browser can send requests to 127.0.0.1, and frames from one would be what the robot sees and plans from. The
@@ -255,18 +266,19 @@ class BrowserCam:
         except OSError as e:
             raise RuntimeError(f'port {port} is in use ({e}); pick another with --camera browser:<port>')
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.url = f'http://127.0.0.1:{port}/?k={key}'      # the page is served only with the key
+        self.url = f'http://127.0.0.1:{port}/?k={key}'      # the page is served only with the key (never printed)
+        self.launcher = launcher(self.url)                  # what to open instead: the key stays out of argv and text
         t0 = time.monotonic()
         opened = False
         while self.latest is None:
             if not opened and time.monotonic() - t0 > 4:
-                print(f'waiting for the webcam page: {self.url} (allow the camera if the browser asks)')
+                print(f'waiting for the webcam page (opening {self.launcher}; allow the camera if the browser asks)')
                 if open_page:
-                    subprocess.run(['open', self.url], check=False)
+                    subprocess.run(['open', self.launcher], check=False)
                 opened = True
             if time.monotonic() - t0 > wait_s:
                 self.close()
-                raise RuntimeError(f'no webcam frames: open {self.url} in a browser and allow the camera')
+                raise RuntimeError(f'no webcam frames: open {self.launcher} in a browser and allow the camera')
             time.sleep(0.1)
         if self.constraints:
             self.controls()                                  # applied before the first frame a program uses
