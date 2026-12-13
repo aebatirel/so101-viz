@@ -10,7 +10,8 @@ to the server every 0.1 s (?ms=<interval> changes it). Open the page once in you
 
 Only the page this server serves may talk to it: every request must carry a key (cam_key(), kept in
 ~/.config/so101-home/webcam.key) and come with this server's own address, so another web site open in the browser
-cannot send it frames. A webcam tab opened before the key existed gets 403s: reload it (programs open a fresh one).
+cannot send it frames. The page itself is served only at its address with the key (/?k=...), which the
+programs open for you; a tab at the bare address, or one opened before the key existed, gets 403s: close it.
 
 The page picks the first camera whose name contains "USB" (an external webcam rather than the laptop's own); add
 ?label=<part of the name> to the address to choose another one. Frames stop when the screen locks.
@@ -171,15 +172,20 @@ class BrowserCam:
             def log_message(self, *a):
                 pass
 
-            def allowed(self, need_key=True):
+            def allowed(self):
                 """Only this server's own page: the Host is ours (not a DNS-rebound name), no other site's Origin,
-                and (except for the page itself) the key."""
+                and the key: in the address for the page itself (/?k=...), in X-Cam-Key for everything else."""
                 if self.headers.get('Host') not in hosts:
                     return False
                 origin = self.headers.get('Origin')
                 if origin is not None and origin not in origins:
                     return False
-                return not need_key or hmac.compare_digest(self.headers.get('X-Cam-Key', ''), key)
+                u = urllib.parse.urlparse(self.path)
+                if self.command == 'GET' and u.path == '/':
+                    given = urllib.parse.parse_qs(u.query).get('k', [''])[0]
+                else:
+                    given = self.headers.get('X-Cam-Key', '')
+                return hmac.compare_digest(given.encode(), key.encode())
 
             def refuse(self, code=403):
                 try:                                         # read what was sent (not too much), else the client
@@ -193,7 +199,7 @@ class BrowserCam:
                 self.end_headers()
 
             def do_GET(self):
-                if not self.allowed(need_key=self.path.startswith('/settings')):
+                if not self.allowed():
                     return self.refuse()
                 body, kind = page, 'text/html'
                 if self.path.startswith('/settings'):
@@ -249,7 +255,7 @@ class BrowserCam:
         except OSError as e:
             raise RuntimeError(f'port {port} is in use ({e}); pick another with --camera browser:<port>')
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.url = f'http://127.0.0.1:{port}/'
+        self.url = f'http://127.0.0.1:{port}/?k={key}'      # the page is served only with the key
         t0 = time.monotonic()
         opened = False
         while self.latest is None:
