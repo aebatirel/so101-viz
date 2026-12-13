@@ -8,6 +8,10 @@ to the server every 0.1 s (?ms=<interval> changes it). Open the page once in you
     --camera browser          (port 8931)
     --camera browser:8932     (another port)
 
+Only the page this server serves may talk to it: every request must carry a key (cam_key(), kept in
+~/.config/so101-home/webcam.key) and come with this server's own address, so another web site open in the browser
+cannot send it frames. A webcam tab opened before the key existed gets 403s: reload it (programs open a fresh one).
+
 The page picks the first camera whose name contains "USB" (an external webcam rather than the laptop's own); add
 ?label=<part of the name> to the address to choose another one. Frames stop when the screen locks.
 
@@ -18,6 +22,7 @@ MediaStreamTrack constraints: home_calib/webcam.json, if it exists, is applied b
 import http.server
 import json
 import os
+import hmac
 import secrets
 import subprocess
 import threading
@@ -37,6 +42,7 @@ const v=document.getElementById('v'), c=document.getElementById('c'), st=documen
       sel=document.getElementById('sel'), qs=new URLSearchParams(location.search),
       want=qs.get('label')||'USB', every=+(qs.get('ms')||100);
 let stream=null, n=0, busy=false, gen=0, applied=null;
+const H={'X-Cam-Key':'%(key)s'};   // this server's key: requests without it are refused
 function sent(r){
   n++; st.textContent=stream.getVideoTracks()[0].label+', frames sent: '+n;
   const g=r&&r.headers.get('X-Settings-Gen');
@@ -48,12 +54,12 @@ async function settings(g){
   const t=stream.getVideoTracks()[0];
   let err=null, s={constraints:{}};
   try{
-    s=await (await fetch('/settings')).json();
+    s=await (await fetch('/settings',{headers:H})).json();
     if(Object.keys(s.constraints).length)
       await t.applyConstraints({width:{ideal:%(w)d},height:{ideal:%(h)d},advanced:[s.constraints]});
   }catch(e){ err=String(e); }
   const caps=t.getCapabilities?t.getCapabilities():{};
-  fetch('/caps',{method:'POST',body:JSON.stringify({gen:g,label:t.label,error:err,caps,settings:t.getSettings()})})
+  fetch('/caps',{method:'POST',headers:H,body:JSON.stringify({gen:g,label:t.label,error:err,caps,settings:t.getSettings()})})
     .catch(()=>{});
 }
 // Frames come straight from the camera track (MediaStreamTrackProcessor) and go out as raw pixels: in a background
@@ -71,7 +77,7 @@ async function pump(track, my){
     const buf=new Uint8Array(f.allocationSize()), q=`fmt=${f.format}&w=${f.codedWidth}&h=${f.codedHeight}&v=2`;
     try { await f.copyTo(buf); } catch(e) { f.close(); busy=false; continue; }
     f.close();
-    fetch('/frame?'+q,{method:'POST',body:buf}).then(sent).catch(()=>{}).finally(()=>busy=false);
+    fetch('/frame?'+q,{method:'POST',headers:H,body:buf}).then(sent).catch(()=>{}).finally(()=>busy=false);
   }
   reader.cancel().catch(()=>{});
 }
@@ -96,7 +102,7 @@ sel.onchange=()=>start(sel.value);
 if(!('MediaStreamTrackProcessor' in window)) setInterval(()=>{
   if(!v.videoWidth||busy) return;
   busy=true; c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0);
-  c.toBlob(b=>fetch('/frame?v=2',{method:'POST',body:b}).then(sent).catch(()=>{}).finally(()=>busy=false),
+  c.toBlob(b=>fetch('/frame?v=2',{method:'POST',headers:H,body:b}).then(sent).catch(()=>{}).finally(()=>busy=false),
     'image/jpeg',0.9);
 },every);
 </script></body></html>"""
@@ -120,6 +126,25 @@ def to_bgr(data, q):
 
 
 SETTINGS = 'webcam.json'          # in the calibration folder: the webcam controls every program applies
+KEY_FILE = os.path.expanduser('~/.config/so101-home/webcam.key')
+MAX_BODY = 64 << 20               # bytes: a 4K frame as raw pixels is 33 MB
+
+
+def cam_key(path=KEY_FILE):
+    """The key the webcam page sends with every request; the server refuses requests without it. Any web page open in
+    the browser can send requests to 127.0.0.1, and frames from one would be what the robot sees and plans from. The
+    key lives in a file (readable by this user only), so a webcam tab opened by an earlier run keeps working."""
+    try:
+        k = open(path).read().strip()
+        if len(k) >= 20:
+            return k
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    k = secrets.token_urlsafe(24)
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as f:
+        f.write(k + '\n')
+    return k
 
 
 def load_settings(calib_dir):
@@ -136,14 +161,40 @@ class BrowserCam:
         self.constraints, self.instance, self.gen = dict(settings or {}), secrets.token_hex(3), 0
         self.report = None                                   # the page's last word on the controls (see controls())
         self.v2 = False                                      # a page with the controls is sending: drop older pages'
-        page = (PAGE % dict(w=width, h=height)).encode()
+        key = cam_key()
+        page = (PAGE % dict(w=width, h=height, key=key)).encode()
+        hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
+        origins = {f'http://{h}' for h in hosts}
         cam = self
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def log_message(self, *a):
                 pass
 
+            def allowed(self, need_key=True):
+                """Only this server's own page: the Host is ours (not a DNS-rebound name), no other site's Origin,
+                and (except for the page itself) the key."""
+                if self.headers.get('Host') not in hosts:
+                    return False
+                origin = self.headers.get('Origin')
+                if origin is not None and origin not in origins:
+                    return False
+                return not need_key or hmac.compare_digest(self.headers.get('X-Cam-Key', ''), key)
+
+            def refuse(self, code=403):
+                try:                                         # read what was sent (not too much), else the client
+                    size = int(self.headers.get('Content-Length', 0))    # sees a reset instead of the answer
+                    if 0 < size <= MAX_BODY:
+                        self.rfile.read(size)
+                except (ValueError, OSError):
+                    pass
+                self.send_response(code)
+                self.send_header('Connection', 'close')
+                self.end_headers()
+
             def do_GET(self):
+                if not self.allowed(need_key=self.path.startswith('/settings')):
+                    return self.refuse()
                 body, kind = page, 'text/html'
                 if self.path.startswith('/settings'):
                     body, kind = json.dumps(dict(gen=cam._gen_tag(), constraints=cam.constraints)).encode(), \
@@ -155,7 +206,15 @@ class BrowserCam:
                 self.wfile.write(body)
 
             def do_POST(self):
-                data = self.rfile.read(int(self.headers['Content-Length']))
+                if not self.allowed():
+                    return self.refuse()
+                try:
+                    size = int(self.headers.get('Content-Length', ''))
+                except ValueError:
+                    return self.refuse(411)
+                if not 0 <= size <= MAX_BODY:
+                    return self.refuse(413)
+                data = self.rfile.read(size)
                 t = time.monotonic()
                 if self.path.startswith('/caps'):
                     try:

@@ -179,7 +179,9 @@ class FakeBrowserTab:
     """Posts frame() as JPEG to BrowserCam's server every `every` s, like the "robot webcam" Chrome tab."""
 
     def __init__(self, port, frame, every=0.05):
+        from home.browsercam import cam_key
         self.url, self.frame, self.every = f'http://127.0.0.1:{port}/frame', frame, every
+        self.key = cam_key()                            # as the page served by BrowserCam has it
         self.running = True
         self.n = 0
         self.thread = threading.Thread(target=self._pump, daemon=True)
@@ -189,8 +191,8 @@ class FakeBrowserTab:
         while self.running:
             ok, jpg = cv2.imencode('.jpg', self.frame(), [cv2.IMWRITE_JPEG_QUALITY, 92])
             try:
-                urllib.request.urlopen(urllib.request.Request(self.url, data=jpg.tobytes(), method='POST'),
-                                       timeout=2).read()
+                urllib.request.urlopen(urllib.request.Request(self.url, data=jpg.tobytes(), method='POST',
+                                                              headers={'X-Cam-Key': self.key}), timeout=2).read()
                 self.n += 1
             except Exception:
                 pass                                    # the program has not started its server yet, or closed it
