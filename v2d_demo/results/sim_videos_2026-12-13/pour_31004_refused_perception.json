@@ -1,0 +1,120 @@
+{
+ "task": "pour",
+ "seed": 31004,
+ "success": false,
+ "failure": "perception",
+ "frames": 21,
+ "scored_success": false,
+ "scored_failure": "perception",
+ "matches_scored_run": true,
+ "wall_s": 22.6,
+ "out": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/simvids/pour_31004_refused_perception.mp4",
+ "result": {
+  "seed": 31004,
+  "scene": {
+   "vessel_r": 0.022554453903188977,
+   "vessel_h": 0.06319181675877629,
+   "vessel_xy": [
+    0.144,
+    0.0461
+   ],
+   "target_r": 0.03591118981840024,
+   "target_h": 0.04457209289602676,
+   "target_xy": [
+    0.2059,
+    -0.0625
+   ],
+   "n_beads": 31,
+   "bead_mass": 0.00037200992144029437,
+   "friction": 0.6812853434589058,
+   "vessel_rgba": [
+    0.25,
+    0.6,
+    0.35,
+    1.0
+   ],
+   "target_rgba": [
+    0.2,
+    0.4,
+    0.8,
+    1.0
+   ],
+   "cam_pos": [
+    0.2013,
+    -0.3006,
+    0.5185
+   ],
+   "cam_target": [
+    0.1903,
+    -0.0304,
+    -0.001
+   ]
+  },
+  "cam_pos": [
+   0.279,
+   0.361,
+   0.501
+  ],
+  "fovy": 53.1,
+  "rest": [
+   0.0,
+   -1.74,
+   1.2,
+   -1.4,
+   0.0,
+   0.0
+  ],
+  "zero_err_deg": [
+   -2.35,
+   0.22,
+   -0.58,
+   -1.22,
+   4.17
+  ],
+  "focal_err_pct": -12.1,
+  "specs": {
+   "cup": {
+    "colour": "yellow",
+    "diameter": 0.04651787774886994,
+    "height": 0.06437476527933138,
+    "foot_diameter": null,
+    "wall": 0.0025,
+    "name": "cup with the beads"
+   },
+   "target": {
+    "colour": "red",
+    "diameter": 0.07109042826672,
+    "height": 0.044819646335794085,
+    "foot_diameter": null,
+    "wall": 0.0025,
+    "name": "target cup"
+   }
+  },
+  "program": {
+   "result": "no_cups",
+   "plan": null,
+   "after": null,
+   "execution": null,
+   "cup_fit": {
+    "iou": 0.352,
+    "visible": 1.0
+   },
+   "target_fit": {
+    "iou": 0.952,
+    "visible": 1.0
+   }
+  },
+  "success": false,
+  "failure": "perception",
+  "poured_frac": 0.0,
+  "left_frac": 1.0,
+  "spilled_frac": 0.0,
+  "n_beads": 31,
+  "cup_tilt_deg": 0.0,
+  "target_tilt_deg": 0.0,
+  "target_shift_mm": 0.0,
+  "cup_back_err_mm": 0.0,
+  "sim_time_s": 1.6,
+  "wall_s": 21.6
+ }
+}

@@ -1,0 +1,474 @@
+{
+ "task": "lid",
+ "seed": 29018,
+ "success": false,
+ "failure": "not_seated",
+ "frames": 1085,
+ "scored_success": false,
+ "scored_failure": "not_seated",
+ "matches_scored_run": true,
+ "wall_s": 1224.6,
+ "out": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/simvids/lid_29018_fail_not_seated.mp4",
+ "result": {
+  "seed": 29018,
+  "scene": {
+   "pot_r": 0.0526,
+   "pot_h": 0.0493,
+   "pot_xy": [
+    0.1918,
+    -0.0552
+   ],
+   "lid_off": [
+    -0.0004,
+    0.0008
+   ],
+   "lid_mass": 0.1361,
+   "knob_r": 0.0115,
+   "knob_h": 0.0184,
+   "friction": 0.5177
+  },
+  "cam_pos": [
+   0.801,
+   -0.06,
+   0.355
+  ],
+  "fovy": 52.7,
+  "rest": [
+   0.0,
+   -1.74,
+   1.57,
+   1.3,
+   0.0,
+   0.0
+  ],
+  "zero_err_deg": [
+   -2.35,
+   0.22,
+   0.5,
+   -0.47,
+   -3.32
+  ],
+  "focal_err_pct": -7.7,
+  "specs": {
+   "lid": {
+    "colour": "yellow",
+    "diameter": 0.11080530866522295,
+    "thickness": 0.004074832445398694,
+    "rest_height": 0.012009444747489897,
+    "knob_diameter": 0.02312776218660366,
+    "knob_height": 0.018025833258412748,
+    "dome": 0.0,
+    "flange_diameter": 0.09340035658656771,
+    "name": "lid"
+   },
+   "pot": {
+    "colour": "yellow",
+    "diameter": 0.10326929460760505,
+    "height": 0.04969182954504853,
+    "name": "pot"
+   }
+  },
+  "lid_seen_err_mm": 6.2,
+  "program": {
+   "result": "done",
+   "found": {
+    "center": [
+     0.1898,
+     -0.0604
+    ],
+    "iou": 0.904,
+    "cover": 0.904,
+    "visible": 0.91,
+    "on": 0.692,
+    "on_raw": 0.692
+   },
+   "plan": {
+    "ok": true,
+    "reason": null,
+    "side": "right_in",
+    "spot": [
+     0.06960277387752387,
+     -0.12253340990209947
+    ],
+    "tried": [
+     {
+      "side": "left",
+      "spot": [
+       0.2308,
+       0.0685
+      ],
+      "ok": false,
+      "why": "off: the arm cannot follow the path closely (IK error 8.4 mm)"
+     },
+     {
+      "side": "right",
+      "spot": [
+       0.1487,
+       -0.1893
+      ],
+      "ok": false,
+      "why": "off: the arm cannot follow the path closely (IK error 7.7 mm)"
+     },
+     {
+      "side": "left_in",
+      "spot": [
+       0.1276,
+       0.0598
+      ],
+      "ok": false,
+      "why": "where the arm rests"
+     },
+     {
+      "side": "right_in",
+      "spot": [
+       0.0696,
+       -0.1225
+      ],
+      "ok": true
+     }
+    ],
+    "off": {
+     "ok": true,
+     "reason": null,
+     "kind": "off",
+     "az_deg": -17.7,
+     "pick": [
+      0.18976456035465367,
+      -0.060383795779689005
+     ],
+     "place": [
+      0.06960277387752387,
+      -0.12253340990209947
+     ],
+     "checks": {
+      "ik_err_mm": {
+       "grasp": 0.1,
+       "above_knob": 0.1,
+       "lifted": 0.1,
+       "set_down": 0.0,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "path": 1.4,
+       "final": 0.0,
+       "release": 0.2,
+       "ret": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       56.0,
+       86.0,
+       79.0,
+       32.0,
+       55.0
+      ],
+      "min_hand_height_mm": 10.4,
+      "hand_clearance_mm": {
+       "approach": 1.7,
+       "grasp": 0.0,
+       "release": 0.2,
+       "return": 11.1,
+       "abort": 0.1
+      },
+      "lid_lowest_over_pot_mm": 5.0,
+      "path_lean_deg": 0.5,
+      "rise_scale": 0.2,
+      "seg_max_speed_deg_s": {
+       "approach": 86.0,
+       "grasp": 17.0,
+       "lift": 20.0,
+       "remove": 55.0,
+       "release": 26.0,
+       "return": 68.0
+      },
+      "duration_s": 13.2,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "remove",
+       "release",
+       "return"
+      ]
+     },
+     "gap_open_mm": 51.1,
+     "expected_gap_mm": 23.1,
+     "ik_err_mm": null,
+     "above_knob_mm": 4,
+     "rise_scale": 0.2,
+     "lid_held": [
+      0.18976157388291334,
+      -0.060393167391116005
+     ],
+     "lid_set": [
+      0.06959978740578354,
+      -0.12254278151352647
+     ],
+     "hover_mm": null,
+     "grasp_tcp": [
+      0.17874510979152808,
+      -0.05687736522614104,
+      0.07426666199044722
+     ],
+     "end_tcp": [
+      0.05858332331439828,
+      -0.11902697934855151,
+      0.0310094447474899
+     ],
+     "size_ratio": 0.544
+    },
+    "on": {
+     "ok": true,
+     "reason": null,
+     "kind": "on",
+     "az_deg": -17.7,
+     "pick": [
+      0.06959978740578354,
+      -0.12254278151352647
+     ],
+     "place": [
+      0.18976157388291334,
+      -0.060393167391116005
+     ],
+     "checks": {
+      "ik_err_mm": {
+       "grasp": 0.1,
+       "above_knob": 0.0,
+       "lifted": 0.1,
+       "set_down": 0.1,
+       "hover": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "path": 1.2,
+       "final": 0.2,
+       "release": 0.2,
+       "ret": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       74.0,
+       86.0,
+       80.0,
+       51.0,
+       52.0
+      ],
+      "min_hand_height_mm": 10.2,
+      "hand_clearance_mm": {
+       "approach": 1.7,
+       "grasp": 0.1,
+       "release": 0.6,
+       "return": 3.0,
+       "abort": 0.1
+      },
+      "lid_lowest_over_pot_mm": 5.0,
+      "path_lean_deg": 0.5,
+      "rise_scale": 0.8,
+      "seg_max_speed_deg_s": {
+       "approach": 86.0,
+       "grasp": 11.0,
+       "lift": 22.0,
+       "carry": 62.0,
+       "descend": 16.0,
+       "release": 17.0,
+       "return": 86.0
+      },
+      "duration_s": 13.0,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "descend",
+       "release",
+       "return"
+      ]
+     },
+     "gap_open_mm": 51.1,
+     "expected_gap_mm": 23.1,
+     "ik_err_mm": null,
+     "above_knob_mm": 15,
+     "rise_scale": 0.8,
+     "lid_held": null,
+     "lid_set": null,
+     "hover_mm": 13.6,
+     "grasp_tcp": [
+      0.05858332331439828,
+      -0.11902697934855151,
+      0.0325094447474899
+     ],
+     "end_tcp": [
+      0.17874510979152808,
+      -0.05687736522614104,
+      0.07426666199044722
+     ],
+     "size_ratio": 0.544
+    }
+   },
+   "look_aside": {
+    "pot": [
+     0.1895,
+     -0.0609
+    ],
+    "lid": [
+     0.0643,
+     -0.1285
+    ],
+    "iou": 0.945,
+    "cover_pot": 0.93,
+    "cover_lid": 1.0,
+    "lid_band_on_pot": 0.58,
+    "lid_band_raw": 0.58,
+    "lid_from_expected_mm": 8.0,
+    "pot_from_first_look_mm": 0.5
+   },
+   "put_back": {
+    "az": null,
+    "pot_moved_mm": 0.6,
+    "lid_moved_mm": [
+     -3.3,
+     -7.3
+    ],
+    "seat_xy": [
+     0.1898,
+     -0.0604
+    ],
+    "lid_xy": [
+     0.0643,
+     -0.1286
+    ],
+    "how": "the pot as the arm left it, the lid moved -3 mm along the jaws, -7 across: as seen"
+   },
+   "plan_on_again": {
+    "ok": true,
+    "reason": null,
+    "side": null,
+    "spot": null,
+    "tried": null,
+    "on": {
+     "ok": true,
+     "reason": null,
+     "kind": "on",
+     "az_deg": -17.7,
+     "pick": [
+      0.0642669907323386,
+      -0.12855061123104872
+     ],
+     "place": [
+      0.18976157388291334,
+      -0.060393167391116005
+     ],
+     "checks": {
+      "ik_err_mm": {
+       "grasp": 0.0,
+       "above_knob": 0.0,
+       "lifted": 0.0,
+       "set_down": 0.1,
+       "hover": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "path": 1.1,
+       "final": 0.2,
+       "release": 0.2,
+       "ret": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       75.0,
+       86.0,
+       80.0,
+       48.0,
+       54.0
+      ],
+      "min_hand_height_mm": 10.7,
+      "hand_clearance_mm": {
+       "approach": 1.7,
+       "grasp": 0.1,
+       "release": 0.6,
+       "return": 3.0,
+       "abort": 0.1
+      },
+      "lid_lowest_over_pot_mm": 7.1,
+      "path_lean_deg": 0.5,
+      "rise_scale": 0.8,
+      "seg_max_speed_deg_s": {
+       "approach": 86.0,
+       "grasp": 11.0,
+       "lift": 22.0,
+       "carry": 48.0,
+       "descend": 16.0,
+       "release": 17.0,
+       "return": 86.0
+      },
+      "duration_s": 13.0,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "descend",
+       "release",
+       "return"
+      ]
+     },
+     "gap_open_mm": 51.1,
+     "expected_gap_mm": 23.1,
+     "ik_err_mm": null,
+     "above_knob_mm": 15,
+     "rise_scale": 0.8,
+     "lid_held": null,
+     "lid_set": null,
+     "hover_mm": 13.6,
+     "grasp_tcp": [
+      0.05324771337280568,
+      -0.1250436364073996,
+      0.0325094447474899
+     ],
+     "end_tcp": [
+      0.17874229652338042,
+      -0.0568861925674669,
+      0.07426666199044722
+     ],
+     "size_ratio": 0.544
+    }
+   },
+   "after": {
+    "lid_on_pot": true,
+    "band": 0.14,
+    "band_raw": 0.14,
+    "iou": 0.869,
+    "lid_colour_at_spot": 0.28
+   },
+   "execution": {
+    "at_rest": true,
+    "off_grip_after_close": {
+     "gap_mm": 20.7,
+     "knob_mm": 23.1
+    },
+    "off_hold_gap_mm": 14.7,
+    "off_grip_after_lift": {
+     "gap_mm": 21.2,
+     "knob_mm": 23.1
+    },
+    "on_grip_after_close": {
+     "gap_mm": 20.7,
+     "knob_mm": 23.1
+    },
+    "on_hold_gap_mm": 14.7,
+    "on_grip_after_lift": {
+     "gap_mm": 21.2,
+     "knob_mm": 23.1
+    }
+   },
+   "plan_s": 82.6
+  },
+  "success": false,
+  "failure": "not_seated",
+  "seat_offset_mm": 8.1,
+  "seat_tilt_deg": 6.7,
+  "seat_dz_mm": 4.8,
+  "pot_shift_mm": 0.1,
+  "sim_time_s": 54.2,
+  "aside_err_mm": 5.9,
+  "aside_on_table": true,
+  "wall_s": 1223.1
+ }
+}

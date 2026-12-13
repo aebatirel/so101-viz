@@ -1,0 +1,409 @@
+{
+ "task": "plate",
+ "seed": 23048,
+ "success": false,
+ "failure": "tilted",
+ "frames": 1129,
+ "scored_success": false,
+ "scored_failure": "tilted",
+ "matches_scored_run": true,
+ "wall_s": 1044.4,
+ "out": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/simvids/plate_23048_fail_tilted.mp4",
+ "result": {
+  "seed": 23048,
+  "scene": {
+   "plate": {
+    "D": 0.10479804765979425,
+    "h": 0.014348957304344424,
+    "r_floor": 0.025235202303043172,
+    "taper": 0.6410492051533835,
+    "mass": 0.03432701676258122,
+    "friction": 0.7424988413290119
+   },
+   "plate_xy": [
+    0.13241691843450856,
+    -0.14813272409006636
+   ],
+   "row_az": 0.023891649671451885,
+   "row_dir_err": 0.01090512761511208,
+   "row_offset": 0.0013807231072185764,
+   "r_near": 0.25416304437168796,
+   "n_slots": 3,
+   "pitch": 0.0321690531306273,
+   "fin_h": 0.04081734407394239,
+   "inner_w": 0.12630938273394782,
+   "wall_z": 0.05821750197439302,
+   "n_pre": 2,
+   "pre_lean": [
+    0.048262800962491983,
+    0.09016955894716092
+   ],
+   "cam_pos": [
+    0.19825161371614486,
+    -0.29883910498718297,
+    0.5184101687446222
+   ],
+   "cam_target": [
+    0.1954965319629584,
+    -0.02780161460114024,
+    -0.002734437362584143
+   ],
+   "slot_centres": [
+    [
+     0.2541,
+     0.0075
+    ],
+    [
+     0.2862,
+     0.0086
+    ],
+    [
+     0.3184,
+     0.0097
+    ]
+   ]
+  },
+  "cam_pos": [
+   0.616,
+   0.37,
+   0.367
+  ],
+  "fovy": 57.2,
+  "rest": [
+   0.0,
+   -1.74,
+   1.2,
+   -1.4,
+   0.0,
+   0.0
+  ],
+  "zero_err_deg": [
+   -1.08,
+   -0.15,
+   0.4,
+   1.01,
+   -0.53
+  ],
+  "focal_err_pct": 4.0,
+  "slot_free": 0,
+  "specs": {
+   "plate": {
+    "colour": "magenta",
+    "diameter": 0.10546350893553036,
+    "height": 0.014432322192051776,
+    "foot_diameter": 0.05136512627555324,
+    "brim": 0.019316967583930426,
+    "hook": 0.003,
+    "name": "plate"
+   },
+   "rack": {
+    "slot_x": 0.2557700585050693,
+    "slot_y": 0.005862626279355373,
+    "colour": "teal",
+    "floor": 0.007557231430885683,
+    "fin_top": 0.04740630312967665,
+    "wall_top": 0.05905990509656844,
+    "top": 0.1146017105559472,
+    "slot_gap": 0.030397081565247435,
+    "near": 0.21913705827011945,
+    "far": 0.3549347546042261,
+    "width": 0.13655812039741924
+   }
+  },
+  "plate_trace": [
+   {
+    "seg": "approach",
+    "t": 9.53,
+    "centre": [
+     0.1324,
+     -0.1481,
+     0.0071
+    ],
+    "d_along_mm": -127.0,
+    "d_across_mm": -151.3,
+    "tcp_along_mm": -110.0,
+    "tcp_z_mm": 27.8,
+    "lean": 90.0,
+    "low_mm": 14.3,
+    "gap_mm": 44.1
+   },
+   {
+    "seg": "grasp",
+    "t": 12.73,
+    "centre": [
+     0.1346,
+     -0.149,
+     0.0077
+    ],
+    "d_along_mm": -124.8,
+    "d_across_mm": -152.2,
+    "tcp_along_mm": -104.8,
+    "tcp_z_mm": 29.9,
+    "lean": 88.0,
+    "low_mm": 13.1,
+    "gap_mm": 20.9
+   },
+   {
+    "seg": "turn_up",
+    "t": 18.73,
+    "centre": [
+     0.17,
+     -0.1847,
+     0.2316
+    ],
+    "d_along_mm": -90.7,
+    "d_across_mm": -189.2,
+    "tcp_along_mm": -105.8,
+    "tcp_z_mm": 261.3,
+    "lean": 3.6,
+    "low_mm": 178.8,
+    "gap_mm": 20.8
+   },
+   {
+    "seg": "carry",
+    "t": 25.5,
+    "centre": [
+     0.2592,
+     0.0034,
+     0.2306
+    ],
+    "d_along_mm": 5.0,
+    "d_across_mm": -4.2,
+    "tcp_along_mm": -18.8,
+    "tcp_z_mm": 260.4,
+    "lean": 3.7,
+    "low_mm": 177.9,
+    "gap_mm": 20.7
+   },
+   {
+    "seg": "hover",
+    "t": 30.87,
+    "centre": [
+     0.2628,
+     0.0035,
+     0.1193
+    ],
+    "d_along_mm": 8.6,
+    "d_across_mm": -4.3,
+    "tcp_along_mm": -12.6,
+    "tcp_z_mm": 151.1,
+    "lean": 1.4,
+    "low_mm": 67.1,
+    "gap_mm": 20.7
+   },
+   {
+    "seg": "insert",
+    "t": 36.44,
+    "centre": [
+     0.2648,
+     0.0033,
+     0.0749
+    ],
+    "d_along_mm": 10.6,
+    "d_across_mm": -4.5,
+    "tcp_along_mm": -8.5,
+    "tcp_z_mm": 105.5,
+    "lean": 3.6,
+    "low_mm": 23.1,
+    "gap_mm": 21.1
+   },
+   {
+    "seg": "release",
+    "t": 41.24,
+    "centre": [
+     0.2583,
+     0.0032,
+     0.0731
+    ],
+    "d_along_mm": 4.0,
+    "d_across_mm": -4.4,
+    "tcp_along_mm": -30.9,
+    "tcp_z_mm": 90.6,
+    "lean": 11.0,
+    "low_mm": 20.3,
+    "gap_mm": 31.0
+   },
+   {
+    "seg": "return",
+    "t": 54.91,
+    "centre": [
+     0.2432,
+     0.0075,
+     0.0565
+    ],
+    "d_along_mm": -10.8,
+    "d_across_mm": 0.4,
+    "tcp_along_mm": -272.3,
+    "tcp_z_mm": 343.1,
+    "lean": 30.9,
+    "low_mm": 7.9,
+    "gap_mm": 17.0
+   }
+  ],
+  "plate_err_mm": 4.7,
+  "plan_plate_from_tcp_mm": {
+   "along": 17.7,
+   "z": -35.1
+  },
+  "program": {
+   "result": "done",
+   "plan": {
+    "ok": true,
+    "reason": null,
+    "checks": {
+     "ik_err_mm": {
+      "grasp_open": 0.0,
+      "above_plate": 0.1,
+      "grasp_closed": 0.1,
+      "turned_up": 0.1,
+      "over_slot": 0.1,
+      "hover": 0.1,
+      "seated": 0.1,
+      "descent": 0.2,
+      "close": 0.2,
+      "turn": 0.2,
+      "swing": 0.2,
+      "hover_path": 0.2,
+      "insert": 0.2,
+      "release": 0.2,
+      "rise": 0.1
+     },
+     "max_joint_speed_deg_s": [
+      27.0,
+      85.0,
+      74.0,
+      86.0,
+      0.0
+     ],
+     "min_hand_height_mm": 11.0,
+     "hand_over_rack_top_mm": 15.3,
+     "plate_lowest_mm": 25.0,
+     "plate_over_rack_top_mm": 55.9,
+     "carry_clearance_mm": 56,
+     "backed_out_mm": 15.0,
+     "duration_s": 27.5,
+     "segments": [
+      "approach",
+      "grasp",
+      "turn_up",
+      "carry",
+      "hover",
+      "insert",
+      "release",
+      "return"
+     ]
+    },
+    "grasp": {
+     "open_at": [
+      0.14452731351364573,
+      -0.16241191313808548,
+      0.027932322192051776
+     ],
+     "closed_at": [
+      0.15117509205922414,
+      -0.16988232413139415,
+      0.027932322192051776
+     ],
+     "azimuth_deg": -48.3
+    },
+    "carry_clearance_mm": 56,
+    "turn_up_out_mm": 0,
+    "expected_gap_mm": 19.3,
+    "ik_err_mm": null,
+    "loc": [
+     -0.03341478688383475,
+     -1.9810483019643036e-18,
+     -0.02071616109602589
+    ],
+    "R_insert": [
+     [
+      0.08715499759248939,
+      0.004135132447791362,
+      -0.9961861809291938
+     ],
+     [
+      -0.0003604005398471976,
+      0.999991450303271,
+      0.004119397020396896
+     ],
+     [
+      0.9961946980917455,
+      1.9193976596755696e-19,
+      0.08715574274765803
+     ]
+    ],
+    "insert_tilt_deg": 5.0,
+    "tilts_tried": [
+     {
+      "tilt_deg": 5.0,
+      "ok": true,
+      "reason": null
+     }
+    ]
+   },
+   "after": {
+    "still_on_table": false,
+    "slot_plate_colour": 0.93
+   },
+   "rack_colour_seen": 0.62,
+   "execution": {
+    "grip_after_close": {
+     "gap_mm": 20.9,
+     "brim_mm": 19.3
+    },
+    "hold_gap_mm": 12.9,
+    "grip_after_turn": {
+     "gap_mm": 20.8,
+     "brim_mm": 19.3
+    }
+   },
+   "plate_fit": {
+    "iou": 0.951,
+    "visible": 0.91
+   },
+   "rack_fit": {
+    "turn_deg": -1.55,
+    "iou": 0.924,
+    "ok": true,
+    "at_ruler_iou": 0.868
+   },
+   "plate": {
+    "center": "[ 0.12896168 -0.14492011]",
+    "R": 0.05273175446776518,
+    "iou": 0.9505089521408081,
+    "visible": 0.9098333716392517,
+    "z0": 0.0,
+    "area_px": 2726,
+    "name": "plate"
+   },
+   "rack_used": {
+    "slot_x": 0.25583505236383897,
+    "slot_y": -0.0010579208712147249,
+    "colour": "teal",
+    "floor": 0.007557231430885683,
+    "fin_top": 0.04740630312967665,
+    "wall_top": 0.05905990509656844,
+    "top": 0.1146017105559472,
+    "slot_gap": 0.030397081565247435,
+    "near": 0.21913705827011945,
+    "far": 0.3549347546042261,
+    "width": 0.13655812039741924
+   }
+  },
+  "success": false,
+  "failure": "tilted",
+  "slot": 0,
+  "lean_deg": 30.9,
+  "yaw_deg": 0.0,
+  "bottom_mm": -0.1,
+  "plate_final": [
+   0.2432,
+   0.0075,
+   0.0565
+  ],
+  "across_mm": 0.4,
+  "n_pre": 2,
+  "sim_time_s": 56.41,
+  "wall_s": 1043.1
+ }
+}

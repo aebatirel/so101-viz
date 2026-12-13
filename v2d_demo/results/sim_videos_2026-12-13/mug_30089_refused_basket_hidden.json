@@ -1,0 +1,154 @@
+{
+ "task": "mug",
+ "seed": 30089,
+ "success": false,
+ "failure": "perception",
+ "frames": 21,
+ "scored_success": false,
+ "scored_failure": "perception",
+ "matches_scored_run": true,
+ "wall_s": 22.2,
+ "out": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/simvids/mug_30089_refused_basket_hidden.mp4",
+ "result": {
+  "seed": 30089,
+  "scene": {
+   "cup_xy": [
+    0.1119,
+    -0.0916
+   ],
+   "cup_yaw_deg": -62.5,
+   "R": 0.0223,
+   "H": 0.0563,
+   "mass": 0.044,
+   "friction": 0.69
+  },
+  "cam_pos": [
+   0.148,
+   -0.519,
+   0.417
+  ],
+  "fovy": 50.5,
+  "rest": [
+   0.0,
+   -1.74,
+   1.57,
+   1.3,
+   0.0,
+   0.0
+  ],
+  "zero_err_deg": [
+   -1.22,
+   0.23,
+   0.49,
+   1.45,
+   1.14
+  ],
+  "focal_err_pct": -0.4,
+  "specs": {
+   "mug": {
+    "colour": "yellow",
+    "diameter": 0.04408794709197464,
+    "height": 0.055297349700030245,
+    "foot_diameter": 0.04408794709197464,
+    "handle_out": 0.023317772475214445,
+    "handle_low": 0.007692161454037186,
+    "handle_high": 0.048004625914688036,
+    "handle_thick": 0.0076008503029142225,
+    "name": "mug"
+   },
+   "basket": {
+    "colour": "green",
+    "shape": "box",
+    "rim_height": 0.03070292601543121,
+    "floor": 0.004451684615702405,
+    "wall": 0.00577613109702396,
+    "inside_x": 0.1210933345033179,
+    "inside_y": 0.12008275395567089,
+    "margin": 0.01,
+    "name": "basket"
+   }
+  },
+  "mug_trace": [],
+  "mug_err_mm": 6.8,
+  "handle_seen": {
+   "hidden": false,
+   "hyps_deg": [
+    -60.0
+   ],
+   "err_deg": [
+    2.5
+   ]
+  },
+  "program": {
+   "result": "no_basket",
+   "plan": null,
+   "after": null,
+   "execution": null,
+   "mug_fit": {
+    "iou": 0.889,
+    "visible": 0.919,
+    "handle_px": 538
+   },
+   "mug": {
+    "center": "[ 0.11479692 -0.08545336]",
+    "R": 0.02204397354598732,
+    "iou": 0.8886905908584595,
+    "visible": 0.91926109790802,
+    "z0": 0.0,
+    "area_px": 4254,
+    "name": "mug",
+    "handle_px": 538,
+    "scale_px_m": 1281.0
+   },
+   "handle": {
+    "hyps": [
+     -1.0471975511965965
+    ],
+    "sectors": [
+     [
+      -1.0821041362364845,
+      -1.012290966156712
+     ]
+    ],
+    "sectors_deg": [
+     [
+      -62.0,
+      -58.0
+     ]
+    ],
+    "hidden": false,
+    "n_seen": 120,
+    "n_side_on": 660,
+    "peak": 0.328,
+    "n_sectors": 1,
+    "center": [
+     0.1148,
+     -0.0855
+    ],
+    "z0": 0.0,
+    "offset_mm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hyps_deg": [
+     -60.0
+    ]
+   },
+   "basket": null,
+   "reasons": null
+  },
+  "success": false,
+  "failure": "perception",
+  "cup_final": [
+   0.1119,
+   -0.0916,
+   -0.0001
+  ],
+  "tilt_deg": 0.0,
+  "handle_err_deg": 62.5,
+  "place_err_mm": 291.5,
+  "sim_time_s": 1.0,
+  "wall_s": 21.0
+ }
+}

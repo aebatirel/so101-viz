@@ -1,0 +1,355 @@
+{
+ "task": "lid",
+ "seed": 29000,
+ "success": true,
+ "failure": null,
+ "frames": 1141,
+ "scored_success": true,
+ "scored_failure": null,
+ "matches_scored_run": true,
+ "wall_s": 1205.2,
+ "out": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/simvids/lid_29000_ok.mp4",
+ "result": {
+  "seed": 29000,
+  "scene": {
+   "pot_r": 0.0533,
+   "pot_h": 0.037,
+   "pot_xy": [
+    0.1763,
+    -0.0688
+   ],
+   "lid_off": [
+    0.0001,
+    0.0003
+   ],
+   "lid_mass": 0.1072,
+   "knob_r": 0.0093,
+   "knob_h": 0.0185,
+   "friction": 0.9736
+  },
+  "cam_pos": [
+   0.565,
+   0.425,
+   0.505
+  ],
+  "fovy": 46.8,
+  "rest": [
+   0.0,
+   -1.74,
+   1.57,
+   1.3,
+   0.0,
+   0.0
+  ],
+  "zero_err_deg": [
+   0.08,
+   0.39,
+   0.37,
+   -1.06,
+   -0.16
+  ],
+  "focal_err_pct": 1.5,
+  "specs": {
+   "lid": {
+    "colour": "yellow",
+    "diameter": 0.11322306891409537,
+    "thickness": 0.004444998858006167,
+    "rest_height": 0.012222159796812274,
+    "knob_diameter": 0.018043442758940376,
+    "knob_height": 0.018260596680431705,
+    "dome": 0.0,
+    "flange_diameter": 0.09382988305146742,
+    "name": "lid"
+   },
+   "pot": {
+    "colour": "yellow",
+    "diameter": 0.10747658026254789,
+    "height": 0.03660901749636164,
+    "name": "pot"
+   }
+  },
+  "lid_seen_err_mm": 1.8,
+  "program": {
+   "result": "done",
+   "found": {
+    "center": [
+     0.1748,
+     -0.0677
+    ],
+    "iou": 0.929,
+    "cover": 0.928,
+    "visible": 1.0,
+    "on": 0.619,
+    "on_raw": 0.619
+   },
+   "plan": {
+    "ok": true,
+    "reason": null,
+    "side": "left",
+    "spot": [
+     0.2256135140921708,
+     0.06363655218287309
+    ],
+    "tried": [
+     {
+      "side": "left",
+      "spot": [
+       0.2256,
+       0.0636
+      ],
+      "ok": true
+     }
+    ],
+    "off": {
+     "ok": true,
+     "reason": null,
+     "kind": "off",
+     "az_deg": -21.2,
+     "pick": [
+      0.17478496525945617,
+      -0.06766272126657893
+     ],
+     "place": [
+      0.2256135140921708,
+      0.06363655218287309
+     ],
+     "checks": {
+      "ik_err_mm": {
+       "grasp": 0.0,
+       "above_knob": 0.0,
+       "lifted": 0.0,
+       "set_down": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "path": 4.1,
+       "final": 0.0,
+       "release": 0.2,
+       "ret": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       40.0,
+       86.0,
+       77.0,
+       36.0,
+       40.0
+      ],
+      "min_hand_height_mm": 13.0,
+      "hand_clearance_mm": {
+       "approach": 1.7,
+       "grasp": 0.0,
+       "release": 0.2,
+       "return": 10.7,
+       "abort": 0.0
+      },
+      "lid_lowest_over_pot_mm": 14.4,
+      "path_lean_deg": 1.9,
+      "rise_scale": 0.6,
+      "seg_max_speed_deg_s": {
+       "approach": 86.0,
+       "grasp": 17.0,
+       "lift": 20.0,
+       "remove": 40.0,
+       "release": 22.0,
+       "return": 86.0
+      },
+      "duration_s": 13.7,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "remove",
+       "release",
+       "return"
+      ]
+     },
+     "gap_open_mm": 46.0,
+     "expected_gap_mm": 18.0,
+     "ik_err_mm": null,
+     "above_knob_mm": 15,
+     "rise_scale": 0.6,
+     "lid_held": [
+      0.17478282650599528,
+      -0.06766824067205143
+     ],
+     "lid_set": [
+      0.22561137533870992,
+      0.06363103277740059
+     ],
+     "hover_mm": null,
+     "grasp_tcp": [
+      0.16637166093598038,
+      -0.06440576455680011,
+      0.06155401635436781
+     ],
+     "end_tcp": [
+      0.21720020976869503,
+      0.06689350889265192,
+      0.031222159796812275
+     ],
+     "size_ratio": 0.566
+    },
+    "on": {
+     "ok": true,
+     "reason": null,
+     "kind": "on",
+     "az_deg": -21.2,
+     "pick": [
+      0.22561137533870992,
+      0.06363103277740059
+     ],
+     "place": [
+      0.17478282650599528,
+      -0.06766824067205143
+     ],
+     "checks": {
+      "ik_err_mm": {
+       "grasp": 0.1,
+       "above_knob": 0.1,
+       "lifted": 0.1,
+       "set_down": 0.0,
+       "hover": 0.1,
+       "descent": 0.2,
+       "close": 0.2,
+       "lift": 0.2,
+       "path": 4.5,
+       "final": 0.2,
+       "release": 0.2,
+       "ret": 0.0
+      },
+      "max_joint_speed_deg_s": [
+       29.0,
+       86.0,
+       78.0,
+       31.0,
+       32.0
+      ],
+      "min_hand_height_mm": 14.3,
+      "hand_clearance_mm": {
+       "approach": 1.6,
+       "grasp": 0.0,
+       "release": 0.9,
+       "return": 12.8,
+       "abort": 0.0
+      },
+      "lid_lowest_over_pot_mm": 10.1,
+      "path_lean_deg": 2.2,
+      "rise_scale": 1.0,
+      "seg_max_speed_deg_s": {
+       "approach": 86.0,
+       "grasp": 18.0,
+       "lift": 18.0,
+       "carry": 38.0,
+       "descend": 16.0,
+       "release": 24.0,
+       "return": 86.0
+      },
+      "duration_s": 13.9,
+      "segments": [
+       "approach",
+       "grasp",
+       "lift",
+       "carry",
+       "descend",
+       "release",
+       "return"
+      ]
+     },
+     "gap_open_mm": 46.0,
+     "expected_gap_mm": 18.0,
+     "ik_err_mm": null,
+     "above_knob_mm": 15,
+     "rise_scale": 1.0,
+     "lid_held": null,
+     "lid_set": null,
+     "hover_mm": 14.1,
+     "grasp_tcp": [
+      0.21720020976869503,
+      0.06689350889265192,
+      0.03272215979681228
+     ],
+     "end_tcp": [
+      0.16637166093598038,
+      -0.06440576455680011,
+      0.06155401635436781
+     ],
+     "size_ratio": 0.566
+    }
+   },
+   "look_aside": {
+    "pot": [
+     0.1742,
+     -0.0678
+    ],
+    "lid": [
+     0.2256,
+     0.0643
+    ],
+    "iou": 0.941,
+    "cover_pot": 0.92,
+    "cover_lid": 0.96,
+    "lid_band_on_pot": 0.0,
+    "lid_band_raw": 0.0,
+    "lid_from_expected_mm": 0.6,
+    "pot_from_first_look_mm": 0.6
+   },
+   "put_back": {
+    "az": -0.3700098014227979,
+    "pot_moved_mm": 0.6,
+    "lid_moved_mm": [
+     -0.2,
+     0.6
+    ],
+    "seat_xy": [
+     0.1748,
+     -0.0677
+    ],
+    "lid_xy": [
+     0.2256,
+     0.0636
+    ],
+    "how": "the pot as the arm left it, the lid as the arm left it"
+   },
+   "plan_on_again": null,
+   "after": {
+    "lid_on_pot": true,
+    "band": 0.52,
+    "band_raw": 0.52,
+    "iou": 0.917,
+    "lid_colour_at_spot": 0.0
+   },
+   "execution": {
+    "at_rest": true,
+    "off_grip_after_close": {
+     "gap_mm": 16.6,
+     "knob_mm": 18.0
+    },
+    "off_hold_gap_mm": 10.6,
+    "off_grip_after_lift": {
+     "gap_mm": 17.0,
+     "knob_mm": 18.0
+    },
+    "on_grip_after_close": {
+     "gap_mm": 16.6,
+     "knob_mm": 18.0
+    },
+    "on_hold_gap_mm": 10.6,
+    "on_grip_after_lift": {
+     "gap_mm": 17.0,
+     "knob_mm": 18.0
+    }
+   },
+   "plan_s": 4.6
+  },
+  "success": true,
+  "failure": null,
+  "seat_offset_mm": 0.8,
+  "seat_tilt_deg": 0.0,
+  "seat_dz_mm": -0.0,
+  "pot_shift_mm": 0.0,
+  "sim_time_s": 57.04,
+  "aside_err_mm": 2.5,
+  "aside_on_table": true,
+  "wall_s": 1203.7
+ }
+}

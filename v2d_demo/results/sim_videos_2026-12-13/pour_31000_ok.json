@@ -1,0 +1,227 @@
+{
+ "task": "pour",
+ "seed": 31000,
+ "success": true,
+ "failure": null,
+ "frames": 1325,
+ "scored_success": true,
+ "scored_failure": null,
+ "matches_scored_run": true,
+ "wall_s": 1423.6,
+ "out": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/simvids/pour_31000_ok.mp4",
+ "result": {
+  "seed": 31000,
+  "scene": {
+   "vessel_r": 0.02196823174408223,
+   "vessel_h": 0.06511880021686818,
+   "vessel_xy": [
+    0.1215,
+    -0.1123
+   ],
+   "target_r": 0.03956632642067247,
+   "target_h": 0.05024082419800997,
+   "target_xy": [
+    0.2014,
+    -0.0138
+   ],
+   "n_beads": 39,
+   "bead_mass": 0.0005371500898380179,
+   "friction": 0.7643643520083053,
+   "vessel_rgba": [
+    0.25,
+    0.6,
+    0.35,
+    1.0
+   ],
+   "target_rgba": [
+    0.2,
+    0.4,
+    0.8,
+    1.0
+   ],
+   "cam_pos": [
+    0.2008,
+    -0.2994,
+    0.521
+   ],
+   "cam_target": [
+    0.1902,
+    -0.0267,
+    0.0021
+   ]
+  },
+  "cam_pos": [
+   0.3,
+   -0.487,
+   0.525
+  ],
+  "fovy": 42.4,
+  "rest": [
+   0.0,
+   -1.74,
+   1.2,
+   -1.4,
+   0.0,
+   0.0
+  ],
+  "zero_err_deg": [
+   -1.6,
+   0.09,
+   -0.09,
+   -0.14,
+   1.33
+  ],
+  "focal_err_pct": 4.5,
+  "specs": {
+   "cup": {
+    "colour": "yellow",
+    "diameter": 0.04225087316302225,
+    "height": 0.06541048896633271,
+    "foot_diameter": null,
+    "wall": 0.0025,
+    "name": "cup with the beads"
+   },
+   "target": {
+    "colour": "red",
+    "diameter": 0.07910947409604124,
+    "height": 0.04933148190262336,
+    "foot_diameter": null,
+    "wall": 0.0025,
+    "name": "target cup"
+   }
+  },
+  "cup_err_mm": 5.1,
+  "target_err_mm": 4.4,
+  "program": {
+   "result": "done",
+   "plan": {
+    "ok": true,
+    "reason": null,
+    "checks": {
+     "over_cup_mm": 62.2,
+     "over_cup_in": "abort",
+     "max_joint_speed_deg_s": [
+      25.0,
+      67.0,
+      79.0,
+      106.0,
+      45.0
+     ],
+     "min_hand_height_mm": 14.2,
+     "cup_lowest_mm": 21.2,
+     "over_target_mm": 10.9,
+     "over_target_in": "tilt_back",
+     "ik_err_mm": {
+      "ready": 0.2,
+      "descent": 0.2,
+      "close": 0.2,
+      "lift": 0.2,
+      "carry": 0.2,
+      "pour": 0.2,
+      "tilt_back": 0.2,
+      "put_back": 0.2,
+      "release": 0.2,
+      "home": 0.2,
+      "abort_home": 0.2
+     },
+     "grasp_ik_mm": 0.1,
+     "plan_ik_mm": 0.2,
+     "lip_raised_mm": 43.9,
+     "duration_s": 32.4,
+     "segments": [
+      "approach",
+      "grasp",
+      "lift",
+      "carry",
+      "pour",
+      "tilt_back",
+      "put_back",
+      "release",
+      "return"
+     ],
+     "pour_s": 9.7
+    },
+    "grasp": {
+     "open_at": [
+      0.09709832945853256,
+      -0.13333982144333403,
+      0.032705244483166356
+     ],
+     "closed_at": [
+      0.10160731225194944,
+      -0.1293814033036385,
+      0.032705244483166356
+     ],
+     "azimuth_deg": 41.3,
+     "height_mm": 32.7
+    },
+    "side": 1,
+    "peak_deg": 96.0,
+    "lip": [
+     0.22351902323846715,
+     -0.019951423657739664,
+     0.07433148190262337
+    ],
+    "lip_from_base_cm": 22.4,
+    "cup_from_base_cm": 16.5,
+    "target_from_base_cm": 20.1,
+    "expected_gap_mm": 42.3,
+    "tried": [
+     {
+      "side": 1,
+      "peak_deg": 100.0,
+      "ik_mm": 10.7,
+      "ik_deg": 4.6
+     },
+     {
+      "side": 1,
+      "peak_deg": 98.0,
+      "ik_mm": 4.6,
+      "ik_deg": 2.0
+     },
+     {
+      "side": 1,
+      "peak_deg": 96.0,
+      "ik_mm": 0.2,
+      "ik_deg": 0.1
+     }
+    ]
+   },
+   "after": {
+    "cup_back_mm": 1.8,
+    "target_moved_mm": 2.8
+   },
+   "execution": {
+    "grip_after_close": {
+     "gap_mm": 48.8,
+     "cup_mm": 42.3
+    },
+    "hold_gap_mm": 32.8,
+    "grip_after_lift": {
+     "gap_mm": 48.6,
+     "cup_mm": 42.3
+    }
+   },
+   "cup_fit": {
+    "iou": 0.897,
+    "visible": 1.0
+   },
+   "target_fit": {
+    "iou": 0.99,
+    "visible": 1.0
+   }
+  },
+  "success": true,
+  "failure": null,
+  "poured_frac": 1.0,
+  "left_frac": 0.0,
+  "spilled_frac": 0.0,
+  "n_beads": 39,
+  "cup_tilt_deg": 0.0,
+  "target_tilt_deg": 0.0,
+  "target_shift_mm": 2.9,
+  "cup_back_err_mm": 2.0,
+  "sim_time_s": 66.8,
+  "wall_s": 1422.4
+ }
+}

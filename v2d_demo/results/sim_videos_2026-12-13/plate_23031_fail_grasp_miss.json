@@ -1,0 +1,322 @@
+{
+ "task": "plate",
+ "seed": 23031,
+ "success": false,
+ "failure": "grasp_miss",
+ "frames": 439,
+ "scored_success": false,
+ "scored_failure": "grasp_miss",
+ "matches_scored_run": true,
+ "wall_s": 366.8,
+ "out": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/simvids/plate_23031_fail_grasp_miss.mp4",
+ "result": {
+  "seed": 23031,
+  "scene": {
+   "plate": {
+    "D": 0.11756404663614609,
+    "h": 0.014900905944871371,
+    "r_floor": 0.030580917304173675,
+    "taper": 0.7619949604290273,
+    "mass": 0.024559125328918244,
+    "friction": 0.4834762839520604
+   },
+   "plate_xy": [
+    0.15194695238482625,
+    -0.10091732044205683
+   ],
+   "row_az": 0.23469385867773906,
+   "row_dir_err": -0.02665543176246886,
+   "row_offset": 0.0006906225958632764,
+   "r_near": 0.2664086031259283,
+   "n_slots": 3,
+   "pitch": 0.028691237973718926,
+   "fin_h": 0.04947736797994615,
+   "inner_w": 0.14324155153718457,
+   "wall_z": 0.06773371161052842,
+   "n_pre": 2,
+   "pre_lean": [
+    0.04446202420716421,
+    0.060009972871065985
+   ],
+   "cam_pos": [
+    0.19779576695197523,
+    -0.30112611026146335,
+    0.5204283123162714
+   ],
+   "cam_target": [
+    0.18618260413370255,
+    -0.029344107174777662,
+    -0.0021858190780517555
+   ],
+   "slot_centres": [
+    [
+     0.2589,
+     0.0626
+    ],
+    [
+     0.287,
+     0.0685
+    ],
+    [
+     0.3151,
+     0.0745
+    ]
+   ]
+  },
+  "cam_pos": [
+   0.648,
+   -0.353,
+   0.466
+  ],
+  "fovy": 51.7,
+  "rest": [
+   0.0,
+   -1.74,
+   1.57,
+   1.3,
+   0.0,
+   0.0
+  ],
+  "zero_err_deg": [
+   0.93,
+   -0.22,
+   0.06,
+   -1.45,
+   -2.81
+  ],
+  "focal_err_pct": -13.4,
+  "slot_free": 0,
+  "specs": {
+   "plate": {
+    "colour": "magenta",
+    "diameter": 0.11908780420582711,
+    "height": 0.01635098561419439,
+    "foot_diameter": 0.06166865210763664,
+    "brim": 0.016219580076783,
+    "hook": 0.003,
+    "name": "plate"
+   },
+   "rack": {
+    "slot_x": 0.260875883982877,
+    "slot_y": 0.061115744533347865,
+    "colour": "teal",
+    "floor": 0.006589453576976181,
+    "fin_top": 0.05875638721487674,
+    "wall_top": 0.06685229846164571,
+    "top": 0.1293083350459304,
+    "slot_gap": 0.0263705238368429,
+    "near": 0.23362398979834467,
+    "far": 0.3548210516438802,
+    "width": 0.15238044426119904
+   }
+  },
+  "plate_trace": [
+   {
+    "seg": "approach",
+    "t": 7.47,
+    "centre": [
+     0.1521,
+     -0.101,
+     0.0081
+    ],
+    "d_along_mm": -138.3,
+    "d_across_mm": -138.1,
+    "tcp_along_mm": -109.8,
+    "tcp_z_mm": 31.2,
+    "lean": 88.8,
+    "low_mm": 14.3,
+    "gap_mm": 41.0
+   },
+   {
+    "seg": "grasp",
+    "t": 10.67,
+    "centre": [
+     0.1537,
+     -0.1023,
+     0.0135
+    ],
+    "d_along_mm": -137.1,
+    "d_across_mm": -139.6,
+    "tcp_along_mm": -104.0,
+    "tcp_z_mm": 29.7,
+    "lean": 78.5,
+    "low_mm": 9.0,
+    "gap_mm": 6.1
+   },
+   {
+    "seg": "abort",
+    "t": 20.94,
+    "centre": [
+     0.1512,
+     -0.101,
+     0.0075
+    ],
+    "d_along_mm": -139.2,
+    "d_across_mm": -137.8,
+    "tcp_along_mm": -165.5,
+    "tcp_z_mm": 18.7,
+    "lean": 90.0,
+    "low_mm": 15.0,
+    "gap_mm": 17.1
+   }
+  ],
+  "plate_err_mm": 4.0,
+  "plan_plate_from_tcp_mm": {
+   "along": 17.8,
+   "z": -45.0
+  },
+  "program": {
+   "result": "grasp_miss",
+   "plan": {
+    "ok": true,
+    "reason": null,
+    "checks": {
+     "ik_err_mm": {
+      "grasp_open": 0.0,
+      "above_plate": 0.1,
+      "grasp_closed": 0.1,
+      "turned_up": 0.1,
+      "over_slot": 0.1,
+      "hover": 0.1,
+      "seated": 0.1,
+      "descent": 0.2,
+      "close": 0.2,
+      "turn": 0.2,
+      "swing": 0.2,
+      "hover_path": 0.2,
+      "insert": 0.2,
+      "release": 0.2,
+      "rise": 0.1
+     },
+     "max_joint_speed_deg_s": [
+      25.0,
+      86.0,
+      76.0,
+      86.0,
+      3.0
+     ],
+     "min_hand_height_mm": 12.9,
+     "hand_over_rack_top_mm": 23.3,
+     "plate_lowest_mm": 26.0,
+     "plate_over_rack_top_mm": 63.1,
+     "carry_clearance_mm": 63,
+     "backed_out_mm": 14.9,
+     "duration_s": 25.2,
+     "segments": [
+      "approach",
+      "grasp",
+      "turn_up",
+      "carry",
+      "hover",
+      "insert",
+      "release",
+      "return"
+     ]
+    },
+    "grasp": {
+     "open_at": [
+      0.18337047566578382,
+      -0.11648871039961095,
+      0.029850985614194393
+     ],
+     "closed_at": [
+      0.19181129106740033,
+      -0.12185085878956003,
+      0.029850985614194393
+     ],
+     "azimuth_deg": -32.4
+    },
+    "carry_clearance_mm": 63,
+    "turn_up_out_mm": 0,
+    "expected_gap_mm": 16.2,
+    "ik_err_mm": null,
+    "loc": [
+     -0.043324322026130554,
+     -5.3382857440198496e-18,
+     -0.0216754928070972
+    ],
+    "R_insert": [
+     [
+      0.08473518489672434,
+      -0.2340389832326584,
+      -0.9685275952537137
+     ],
+     [
+      0.02039784141554902,
+      0.9722272133238318,
+      -0.23314839424315723
+     ],
+     [
+      0.9961946980917455,
+      -7.382622374491437e-18,
+      0.08715574274765803
+     ]
+    ],
+    "insert_tilt_deg": 5.0,
+    "tilts_tried": [
+     {
+      "tilt_deg": 5.0,
+      "ok": true,
+      "reason": null
+     }
+    ]
+   },
+   "after": null,
+   "rack_colour_seen": 0.64,
+   "execution": {
+    "grip_after_close": {
+     "gap_mm": 6.0,
+     "brim_mm": 16.2,
+     "why": "closed on nothing"
+    }
+   },
+   "plate_fit": {
+    "iou": 0.955,
+    "visible": 1.0
+   },
+   "rack_fit": {
+    "turn_deg": 0.35,
+    "iou": 0.907,
+    "ok": true,
+    "at_ruler_iou": 0.896
+   },
+   "plate": {
+    "center": "[ 0.15524203 -0.09861971]",
+    "R": 0.059543902102913555,
+    "iou": 0.9546783566474915,
+    "visible": 1.0,
+    "z0": 0.0,
+    "area_px": 7846,
+    "name": "plate"
+   },
+   "rack_used": {
+    "slot_x": 0.26049768410696617,
+    "slot_y": 0.06270819442959749,
+    "colour": "teal",
+    "floor": 0.006589453576976181,
+    "fin_top": 0.05875638721487674,
+    "wall_top": 0.06685229846164571,
+    "top": 0.1293083350459304,
+    "slot_gap": 0.0263705238368429,
+    "near": 0.23362398979834467,
+    "far": 0.3548210516438802,
+    "width": 0.15238044426119904
+   }
+  },
+  "success": false,
+  "failure": "grasp_miss",
+  "slot": null,
+  "lean_deg": 90.0,
+  "yaw_deg": 90.0,
+  "bottom_mm": 7.0,
+  "plate_final": [
+   0.1512,
+   -0.101,
+   0.0075
+  ],
+  "across_mm": -137.8,
+  "n_pre": 2,
+  "sim_time_s": 21.94,
+  "wall_s": 365.9
+ }
+}

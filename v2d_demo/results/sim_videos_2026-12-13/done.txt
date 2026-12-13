@@ -1,0 +1,15 @@
+lid_29000_ok rc=0 1207s
+lid_29018_fail_not_seated rc=0 1226s
+pour_31000_ok rc=0 1425s
+mug_30020_ok_put_back_regrasp rc=0 2002s
+mug_30005_fail_handle rc=0 968s
+plate_23048_fail_tilted rc=0 1045s
+pour_31089_fail_not_poured rc=0 1265s
+rack_table_21002_ok rc=0 572s
+mug_table_57010_ok_v2.1_was_false_dropped_v2.0 rc=0 341s
+mug_table_57000_ok rc=0 347s
+rack_table_21043_fail_perception rc=0 24s
+mug_30089_refused_basket_hidden rc=0 23s
+mug_30000_ok rc=0 853s
+pour_31004_refused_perception rc=0 23s
+plate_23031_fail_grasp_miss rc=0 367s

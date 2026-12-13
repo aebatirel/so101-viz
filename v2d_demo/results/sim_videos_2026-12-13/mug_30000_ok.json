@@ -1,0 +1,520 @@
+{
+ "task": "mug",
+ "seed": 30000,
+ "success": true,
+ "failure": null,
+ "frames": 968,
+ "scored_success": true,
+ "scored_failure": null,
+ "matches_scored_run": true,
+ "wall_s": 853.1,
+ "out": "/tmp/claude-0/-home-user/d9cce413-e3e3-5635-ac3a-7a04ce38e5d7/scratchpad/simvids/mug_30000_ok.mp4",
+ "result": {
+  "seed": 30000,
+  "scene": {
+   "cup_xy": [
+    0.1616,
+    -0.0065
+   ],
+   "cup_yaw_deg": 145.8,
+   "R": 0.0233,
+   "H": 0.0567,
+   "mass": 0.044,
+   "friction": 0.6
+  },
+  "cam_pos": [
+   0.411,
+   0.402,
+   0.342
+  ],
+  "fovy": 49.0,
+  "rest": [
+   0.0,
+   -1.74,
+   1.2,
+   -1.4,
+   0.0,
+   0.0
+  ],
+  "zero_err_deg": [
+   -2.28,
+   0.27,
+   -0.24,
+   0.65,
+   0.61
+  ],
+  "focal_err_pct": 11.2,
+  "specs": {
+   "mug": {
+    "colour": "yellow",
+    "diameter": 0.04614987581437618,
+    "height": 0.05699431586941728,
+    "foot_diameter": 0.04614987581437618,
+    "handle_out": 0.024282502471210603,
+    "handle_low": 0.007461874745725544,
+    "handle_high": 0.04745626087371215,
+    "handle_thick": 0.0073816477386115,
+    "name": "mug"
+   },
+   "basket": {
+    "colour": "green",
+    "shape": "box",
+    "rim_height": 0.02990157282973007,
+    "floor": 0.003981547096829015,
+    "wall": 0.005691342139247897,
+    "inside_x": 0.11931815222644537,
+    "inside_y": 0.1194435370352134,
+    "margin": 0.01,
+    "name": "basket"
+   }
+  },
+  "mug_trace": [
+   {
+    "seg": "approach",
+    "t": 10.1,
+    "pos": [
+     0.1616,
+     -0.0065,
+     -0.0001
+    ],
+    "handle_rel_deg": -93.1,
+    "handle_deg": 145.8,
+    "tilt_deg": 0.0,
+    "gap_mm": 72.0
+   },
+   {
+    "seg": "grasp",
+    "t": 13.3,
+    "pos": [
+     0.1612,
+     -0.0068,
+     -0.0001
+    ],
+    "handle_rel_deg": -93.1,
+    "handle_deg": 145.9,
+    "tilt_deg": 0.5,
+    "gap_mm": 47.8
+   },
+   {
+    "seg": "lift",
+    "t": 17.6,
+    "pos": [
+     0.1614,
+     -0.0069,
+     0.0427
+    ],
+    "handle_rel_deg": -93.1,
+    "handle_deg": 145.8,
+    "tilt_deg": 0.5,
+    "gap_mm": 46.6
+   },
+   {
+    "seg": "carry",
+    "t": 28.4,
+    "pos": [
+     0.0089,
+     0.1787,
+     0.0424
+    ],
+    "handle_rel_deg": -93.1,
+    "handle_deg": -0.2,
+    "tilt_deg": 0.7,
+    "gap_mm": 46.6
+   },
+   {
+    "seg": "lower",
+    "t": 33.57,
+    "pos": [
+     0.0087,
+     0.1781,
+     0.0051
+    ],
+    "handle_rel_deg": -93.1,
+    "handle_deg": -0.1,
+    "tilt_deg": 0.9,
+    "gap_mm": 46.6
+   },
+   {
+    "seg": "release",
+    "t": 39.37,
+    "pos": [
+     0.0086,
+     0.1806,
+     0.0039
+    ],
+    "handle_rel_deg": -93.0,
+    "handle_deg": -0.1,
+    "tilt_deg": 0.0,
+    "gap_mm": 58.0
+   },
+   {
+    "seg": "return",
+    "t": 46.87,
+    "pos": [
+     0.0086,
+     0.1806,
+     0.0039
+    ],
+    "handle_rel_deg": 179.9,
+    "handle_deg": -0.1,
+    "tilt_deg": 0.0,
+    "gap_mm": 17.1
+   }
+  ],
+  "mug_err_mm": 7.2,
+  "handle_seen": {
+   "hidden": false,
+   "hyps_deg": [
+    146.0
+   ],
+   "err_deg": [
+    0.2
+   ]
+  },
+  "basket_err_mm": 10.9,
+  "program": {
+   "result": "done",
+   "plan": {
+    "ok": true,
+    "checks": {
+     "ik_err_mm": {
+      "descent": 0.2,
+      "close": 0.2,
+      "lift": 0.2,
+      "turn": 0.0
+     },
+     "rot_err_deg": {
+      "descent": 0.0,
+      "close": 0.0,
+      "lift": 0.1,
+      "turn": 0.0
+     },
+     "lean_deg": {
+      "descent": 0.0,
+      "close": 0.0,
+      "lift": 0.1,
+      "turn": 0.0
+     },
+     "max_joint_speed_deg_s": [
+      43.0,
+      46.0,
+      28.0,
+      86.0,
+      64.0
+     ],
+     "fingers_in_mug": 0,
+     "min_hand_height_mm": 26.6,
+     "hand_over_basket_mm": null,
+     "tails": {
+      "0": {
+       "ik_err_mm": {
+        "carry": 0.1,
+        "lower": 0.2,
+        "step_off": 0.2,
+        "rise": 0.2
+       },
+       "rot_err_deg": {
+        "carry": 0.1,
+        "lower": 0.1,
+        "step_off": 0.0,
+        "rise": 0.1
+       },
+       "lean_deg": {
+        "carry": 0.1,
+        "lower": 0.1,
+        "step_off": 0.0,
+        "rise": 0.1
+       },
+       "max_joint_speed_deg_s": [
+        43.0,
+        43.0,
+        28.0,
+        86.0,
+        51.0
+       ],
+       "turn_deg": 214.0,
+       "min_hand_height_mm": 32.7,
+       "hand_over_basket_mm": 28.7,
+       "mug_over_walls_mm": 12.9,
+       "mug_lowest_mm": 6.1,
+       "hand_in_mug_leaving": 0,
+       "duration_s": 14.5
+      }
+     },
+     "duration_s": 23.3,
+     "segments": [
+      "approach",
+      "grasp",
+      "lift",
+      "carry",
+      "lower",
+      "release",
+      "return"
+     ]
+    },
+    "grasp": {
+     "open_at": [
+      0.1782498665995865,
+      0.010332121040863632,
+      0.04349431586941728
+     ],
+     "closed_at": [
+      0.17489470917876201,
+      0.005357895605533382,
+      0.04349431586941728
+     ],
+     "azimuth_deg": -124.0,
+     "handle_rel_deg": [
+      -90.0
+     ]
+    },
+    "look": {
+     "again": false,
+     "turn_deg": 0.0,
+     "az": -2.164208272472969,
+     "bottom": [
+      0.1619913676530343,
+      -0.01377209490390014,
+      0.0428392825320878
+     ],
+     "q": [
+      0.011278356485322029,
+      -0.20733378710848713,
+      0.24714954341951131,
+      1.529175516944945,
+      -2.152997629376363,
+      0.38578776782314095
+     ]
+    },
+    "place": [
+     0.01745943795204061,
+     0.18225807696580887
+    ],
+    "hyps": [
+     2.5481807079117207
+    ],
+    "expected_gap_mm": 46.1,
+    "loc": [
+     0.023074937907188096,
+     -1.0091031777435978e-17,
+     -0.04349431586941728
+    ],
+    "carry_bottom_mm": 42.8,
+    "tried": [
+     {
+      "grasp_az_deg": 56,
+      "why": "place pose unreachable"
+     },
+     {
+      "grasp_az_deg": 71,
+      "why": "place pose unreachable"
+     },
+     {
+      "grasp_az_deg": 41,
+      "why": "place pose unreachable"
+     },
+     {
+      "grasp_az_deg": -164,
+      "why": "grasp unreachable"
+     },
+     {
+      "grasp_az_deg": -124,
+      "look_turn_deg": 0,
+      "ok": true,
+      "why": null
+     }
+    ]
+   },
+   "after": {
+    "found": true,
+    "center": [
+     0.0187,
+     0.1789
+    ],
+    "off_mm": 3.5,
+    "in_basket": true,
+    "handle_deg": null
+   },
+   "execution": {
+    "grip_after_close": {
+     "gap_mm": 47.8,
+     "mug_mm": 46.1,
+     "target_mm": 42.1
+    },
+    "hold_gap_mm": 39.8,
+    "grip_after_lift": {
+     "gap_mm": 46.6,
+     "mug_mm": 46.1,
+     "target_mm": 39.8
+    },
+    "look_in_air": {
+     "found": true,
+     "bottom": [
+      0.1601,
+      -0.0179,
+      0.039
+     ],
+     "moved_mm": [
+      -2.0,
+      -4.0,
+      -4.0
+     ],
+     "cover": 0.926,
+     "az": -2.1644375148332036,
+     "hand": {
+      "hyps": [
+       2.5656340004316647
+      ],
+      "sectors": [
+       [
+        2.5307274153917785,
+        2.600540585471551
+       ]
+      ],
+      "sectors_deg": [
+       [
+        145.0,
+        149.0
+       ]
+      ],
+      "hidden": false,
+      "n_seen": 722,
+      "n_side_on": 975,
+      "peak": 0.723,
+      "n_sectors": 1,
+      "center": [
+       0.1601,
+       -0.0179
+      ],
+      "z0": 0.039,
+      "offset_mm": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "hyps_deg": [
+       147.0
+      ]
+     }
+    },
+    "handle_rel_deg": -90.0,
+    "handle_choice": "as the first look saw it",
+    "grip_after_carry": {
+     "gap_mm": 46.6,
+     "mug_mm": 46.1,
+     "target_mm": 39.8
+    }
+   },
+   "mug_fit": {
+    "iou": 0.973,
+    "visible": 0.974,
+    "handle_px": 986
+   },
+   "mug": {
+    "center": "[ 0.16199137 -0.01377209]",
+    "R": 0.02307493790718809,
+    "iou": 0.9733834266662598,
+    "visible": 0.9742284417152405,
+    "z0": 0.0,
+    "area_px": 6602,
+    "name": "mug",
+    "handle_px": 986,
+    "scale_px_m": 1403.7
+   },
+   "handle": {
+    "hyps": [
+     2.5481807079117207
+    ],
+    "sectors": [
+     [
+      2.5132741228718345,
+      2.5830872929516078
+     ]
+    ],
+    "sectors_deg": [
+     [
+      144.0,
+      148.0
+     ]
+    ],
+    "hidden": false,
+    "n_seen": 634,
+    "n_side_on": 794,
+    "peak": 0.778,
+    "n_sectors": 1,
+    "center": [
+     0.162,
+     -0.0138
+    ],
+    "z0": 0.0,
+    "offset_mm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hyps_deg": [
+     146.0
+    ]
+   },
+   "basket": {
+    "outer": [
+     [
+      -0.0362,
+      0.1199
+     ],
+     [
+      0.0944,
+      0.1164
+     ],
+     [
+      0.0979,
+      0.2472
+     ],
+     [
+      -0.0328,
+      0.2507
+     ]
+    ],
+    "inner": [
+     [
+      -0.0304,
+      0.1254
+     ],
+     [
+      0.0889,
+      0.1223
+     ],
+     [
+      0.092,
+      0.2417
+     ],
+     [
+      -0.0272,
+      0.2448
+     ]
+    ],
+    "center": [
+     0.0308,
+     0.1835
+    ],
+    "yaw_deg": -1.5,
+    "fit": 0.984,
+    "visible": 1.0,
+    "how": "box"
+   },
+   "reasons": null
+  },
+  "success": true,
+  "failure": null,
+  "cup_final": [
+   0.0086,
+   0.1806,
+   0.0039
+  ],
+  "tilt_deg": 0.0,
+  "handle_err_deg": 0.1,
+  "place_err_mm": 12.2,
+  "sim_time_s": 48.37,
+  "wall_s": 852.1
+ }
+}
