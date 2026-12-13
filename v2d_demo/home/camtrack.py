@@ -116,6 +116,34 @@ def moved(cam, H):
                     info=dict(cam.info or {}))
 
 
+def region_shift_px(ref, img, mask):
+    """How far the image moved inside mask (uint8, 1 = use) from ref to img: phase correlation on the mask's
+    bounding box, grey, blurred. Returns (dx, dy) in pixels, and the peak's strength (0..1)."""
+    ys, xs = np.nonzero(mask)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    g = lambda im: cv2.GaussianBlur(cv2.cvtColor(im[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY), (5, 5), 0).astype(np.float32)
+    win = cv2.createHanningWindow((x1 - x0, y1 - y0), cv2.CV_32F)
+    (dx, dy), peak = cv2.phaseCorrelate(g(ref), g(img), win)
+    return (float(dx), float(dy)), float(peak)
+
+
+def edge_shift_px(ref, img, mask, search=12):
+    """How far the image moved inside mask from ref to img, from the edges only (Canny on the mask's bounding box,
+    blurred, whole-pixel search of +-search): unlike region_shift_px, a change of light or exposure does not move
+    it. Returns (dx, dy) in pixels and the normalised overlap of the edges at that shift (0..1)."""
+    ys, xs = np.nonzero(mask)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+
+    def e(im):
+        g = cv2.GaussianBlur(cv2.cvtColor(im[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY), (5, 5), 0)
+        return cv2.GaussianBlur(cv2.Canny(g, 40, 120).astype(np.float32), (9, 9), 0)
+    fa, fb = e(ref), e(img)
+    n = float(np.sqrt((fa ** 2).sum() * (fb ** 2).sum())) or 1.0
+    best = max((float((np.roll(np.roll(fa, dy, 0), dx, 1) * fb).sum()) / n, dx, dy)
+               for dx in range(-search, search + 1) for dy in range(-search, search + 1))
+    return (float(best[1]), float(best[2])), best[0]
+
+
 def follow(cam, ref, img, min_inliers=40, max_rms_px=2.5, still_px=2.5):
     """Returns (camera model valid for img, report). Raises RuntimeError when the table can't be matched."""
     H, n, rms = plane_homography(cam, ref, img)

@@ -27,6 +27,7 @@ MOTORS = ('shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_ro
 CAL = os.path.expanduser('~/.cache/huggingface/lerobot/calibration/robots/so_follower/{}.json')
 A_TORQUE, A_ACC, A_GOAL, A_VEL, A_POS, A_LOAD, A_STATUS, A_CURRENT, A_TEMP = 40, 41, 42, 46, 56, 60, 65, 69, 63
 A_PROTECT_TORQUE, A_OVERLOAD_TORQUE, A_TORQUE_LIMIT, A_P_GAIN = 34, 36, 48, 21
+A_D_GAIN, A_I_GAIN = 22, 23
 # per-servo Goal_Velocity (ticks/s) and Acceleration (x100 ticks/s^2) backstops
 CAPS = dict(shoulder_pan=(1000, 25), shoulder_lift=(1000, 28), elbow_flex=(1200, 32), wrist_flex=(1700, 52),
             wrist_roll=(1700, 52), gripper=(2200, 90))
@@ -140,9 +141,11 @@ class RawArm:
         self.firm_grip(False)
         self.torque(False)
 
-    def firm_grip(self, on):
-        p, o, tl, kp = (FIRM['protect'], FIRM['overload'], FIRM['torque_limit'], FIRM['p_gain']) if on \
-            else self.grip_saved
+    def firm_grip(self, on, p_gain=None):
+        """on: raise the gripper's overload protection and torque cap (and its P gain to FIRM's, or p_gain) for a
+        squeeze; off: put back the values saved at connect."""
+        p, o, tl, kp = (FIRM['protect'], FIRM['overload'], FIRM['torque_limit'],
+                        FIRM['p_gain'] if p_gain is None else int(p_gain)) if on else self.grip_saved
         if not on:
             self._write('gripper', A_P_GAIN, kp)                   # softer and capped first, then the protection
             self._write('gripper', A_TORQUE_LIMIT, tl, 2)
@@ -152,6 +155,18 @@ class RawArm:
             self._write('gripper', A_TORQUE_LIMIT, tl, 2)
             self._write('gripper', A_P_GAIN, kp)
         return dict(cap_pct=self._read('gripper', A_TORQUE_LIMIT, 2) / 10, p_gain=self._read('gripper', A_P_GAIN, 1))
+
+    def arm_gains(self, p=None, d=None, i=None):
+        """The position-loop gains (P, D, I) of the five arm joints (not the gripper: firm_grip handles its P).
+        With values given, writes them first (RAM: back to the servo's stored values at the next power cycle).
+        LeRobot's follower writes P 16, I 0, D 32 at connect "to avoid shakiness"; the servos' own default is P 32.
+        Returns {joint: (P, D, I)} as read back."""
+        for m in MOTORS[:5]:
+            for addr, v in ((A_P_GAIN, p), (A_D_GAIN, d), (A_I_GAIN, i)):
+                if v is not None:
+                    self._write(m, addr, int(v))
+        return {m: (self._read(m, A_P_GAIN, 1), self._read(m, A_D_GAIN, 1), self._read(m, A_I_GAIN, 1))
+                for m in MOTORS[:5]}
 
     def gripper(self):
         """Gripper state: position (%), load (% of max, + closing), current (mA), temperature, overload flag."""
@@ -165,6 +180,8 @@ class RawArm:
         """Close the port. Torque stays as it is (a held arm keeps holding); the gripper's protection goes back."""
         if self.ph is not None:
             try:
+                if getattr(self, 'keep_gains', None):            # a run with --arm-p: the gains as they were
+                    self.arm_gains(*self.keep_gains)
                 self.firm_grip(False)
             finally:
                 self.ph.closePort()

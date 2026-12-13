@@ -196,12 +196,12 @@ def sc_colours(w):
     expect(log and log['result'] == 'dry_run', out)
     expect([json.load(open(x))['colour'] for x in p] == ['yellow', 'red'], [json.load(open(x)) for x in p])
     before = [open(x).read() for x in p]
-    for bad, msg in (('red,red', 'different colours'), ('pink,red', 'known colours'), ('yellow', 'two colour names')):
+    for bad, msg in (('red,red', 'different colours'), ('beige,red', 'known colours'), ('yellow', 'two colour names')):
         code, out, _, _ = w.run(w.args('--colours', bad))
         expect(isinstance(code, str) and msg in code, f'{bad}: {code}')
     expect([open(x).read() for x in p] == before, 'a refused --colours changed the files')
     expect(not any(w.torque()) and w.bus.n_goal_writes == 0, '--colours moved the arm')
-    return 'saved yellow,red, then a dry run; "red,red", "pink,red" and "yellow" refused, files unchanged'
+    return 'saved yellow,red, then a dry run; "red,red", "beige,red" and "yellow" refused, files unchanged'
 
 
 def sc_cancel(w):

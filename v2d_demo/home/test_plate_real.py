@@ -42,6 +42,15 @@ from home import mockarm  # noqa: E402
 
 OWNER = os.path.join(ROOT, 'results', 'owner_arm_2026-12-08')
 SEED = 3000
+# The side-pinch scenarios: the plate and rack as measured on 2026-12-13 (home_calib then), the rest pose of that day
+SIDE_PLATE = dict(colour='pink', diameter=0.103, height=0.015, foot_diameter=0.061, brim=0.02, hook=0.007,
+                  name='plate', sheet=0.002, overhang=0.017)
+SIDE_RACK = dict(slot_x=0.2885, slot_y=0.0001, colour='white', floor=0.015, fin_top=0.05, wall_top=0.06, top=0.07,
+                 slot_gap=0.014, near=0.196, far=0.499, width=0.29, slots='along', slot_az_deg=3.5, left=0.1925,
+                 right=0.0975)
+SIDE_PLATE_XY = (0.231, -0.236)
+SIDE_REST = [-0.12505, -1.68549, 1.49907, 1.42925, 1.552, -0.18920]
+SIDE_SHEET_PCT = 2.07           # the gripper's reading closed on the rim's 2 mm sheet (run 20261213_001523)
 TABLE_BGR = (150, 150, 150)
 
 
@@ -52,7 +61,7 @@ def _no_ghost(cam):
 class World:
     """The fake arm, webcam and calibration folder for one scenario."""
 
-    def __init__(self, tmp, plate_in_reach=True, start_at_rest=True):
+    def __init__(self, tmp, plate_in_reach=True, start_at_rest=True, side=False):
         from sim import rack as simrack
         from home import auto, kitrun, plate, rawarm, rimgrasp
         from home.plateplan import spec_dict
@@ -79,13 +88,18 @@ class World:
         s = simrack.sample_scene(rng)
         self.ps, self.rs, _ = measured_specs(s, rng)
         self.plate_xy = np.asarray(s.plate_xy, float)
+        if side:          # the owner's 2026-12-13 layout: the rack's dividers pointing at the base (the side pinch)
+            from home.plateplan import PlateSpec, RackSpec
+            self.ps = PlateSpec(**SIDE_PLATE)
+            self.rs = RackSpec(**{**SIDE_RACK, 'colour': self.rs.colour})
+            self.plate_xy = np.array(SIDE_PLATE_XY)
         json.dump(spec_dict(self.ps), open(os.path.join(self.calib, 'plate.json'), 'w'), indent=1)
         json.dump(spec_dict(self.rs), open(os.path.join(self.calib, 'rack.json'), 'w'), indent=1)
 
         jm = JointMap.load(os.path.join(self.calib, 'joint_map.json'))
         cam = CamModel.load(os.path.join(self.calib, 'camera.json'))
         kin = Kin()
-        q_rest = np.array(json.load(open(os.path.join(OWNER, 'calib', 'rest_pose.json')))['q'])
+        q_rest = np.array(SIDE_REST if side else json.load(open(os.path.join(OWNER, 'calib', 'rest_pose.json')))['q'])
         if not start_at_rest:
             q_rest = q_rest + np.radians([0, 40, -40, 0, 0, 0])
         self.bus = mockarm.FakeBus({})
@@ -93,7 +107,8 @@ class World:
         conv = rawarm.RawArm(self.port, 'my_follower')
         act = jm.to_action(q_rest)
         self.bus.__init__({conv.ids[m]: conv.to_ticks(m, act[m + '.pos']) for m in rawarm.MOTORS})
-        brim_pct = jm.to_action(np.r_[q_rest[:5], kin.q_for_gap(self.ps.brim)])['gripper.pos']
+        brim_pct = (SIDE_SHEET_PCT if side else
+                    jm.to_action(np.r_[q_rest[:5], kin.q_for_gap(self.ps.brim)])['gripper.pos'])
         self.brim_tick = conv.to_ticks('gripper', brim_pct)
         self.bus.jaw_stop_tick = self.brim_tick if plate_in_reach else None
         self.state = 'table'
@@ -279,6 +294,42 @@ def sc_miss(w):
     return f'grasp_miss ({log["execution"]["grip_after_close"]["why"]}), back at rest, motors off'
 
 
+def sc_side(w):
+    """The side pinch (rack dividers pointing at the base): slides a jaw under the rim, closes to 0 % and stops on
+    the 2 mm sheet; protection raised but P left at 32 while carrying; Enter at the pause; done, registers back."""
+    seen = {}
+
+    def at_prompt(p):
+        if 'above the slot' in p and 'pause' not in seen:
+            seen['pause'] = dict(grip=w.bus.gripper_regs(), state=w.state, torque=w.torque(), prompt=p)
+    code, out, log, script = w.run(w.args('--execute'), ['yes', '2,-1', ''], at_prompt)
+    ex = log.get('execution', {})
+    expect(log['plan']['grip'] == 'side', f'planned grip {log["plan"].get("grip")}:\n{out}')
+    expect(log['result'] == 'done', f'result {log["result"]}:\n{out}')
+    expect(ex.get('shift_mm') == [2.0, -1.0], ex.get('shift_mm'))
+    p = seen.get('pause')
+    expect(p and p['state'] == 'held' and all(p['torque']), f'at the pause: {p}')
+    expect('along the slot' in p['prompt'], p['prompt'])
+    expect(p['grip'][48] == 850 and p['grip'][21] == 32 and p['grip'][36] == 95, f'grip registers carrying: {p["grip"]}')
+    expect(w.state == 'rack', f'the plate ended up {w.state}')
+    expect(not any(w.torque()), f'motors still on at the end: {w.torque()}')
+    expect(w.bus.gripper_regs() == mockarm.LEROBOT_GRIP, f'gripper registers left as {w.bus.gripper_regs()}')
+    expect('Traceback' not in out, out)
+    g = ex['grip_after_close']
+    return (f'done; gripper stopped at {g["pct"]} % (load {g.get("load")}), roll {log["plan"]["roll_deg"]} deg, '
+            f'skew {log["plan"]["skew_deg"]} deg, shift {ex["shift_mm"]}, motors off')
+
+
+def sc_side_miss(w):
+    """Side pinch closing on air: grasp_miss, opens and backs out, gripper registers back, rest, motors off."""
+    code, out, log, _ = w.run(w.args('--execute'), ['yes'])
+    expect(log['result'] == 'grasp_miss' and 'nothing' in log['execution']['grip_after_close']['why'],
+           f'{log["result"]}\n{out}')
+    expect(not any(w.torque()), 'motors on after a missed grasp')
+    expect(w.bus.gripper_regs() == mockarm.LEROBOT_GRIP, f'gripper registers left as {w.bus.gripper_regs()}')
+    return f'grasp_miss ({log["execution"]["grip_after_close"]["why"]}), registers back, rest, motors off'
+
+
 def sc_not_at_rest(w):
     code, out, log, _ = w.run(w.args('--execute'), ['yes'])
     expect(isinstance(code, str) and './plate --rest' in code, code)
@@ -308,7 +359,8 @@ def sc_missing(w):
 SCENARIOS = dict(check=(sc_check, {}), dry=(sc_dry, {}), slot=(sc_slot_cm, {}), cancel=(sc_cancel, {}),
                  full=(sc_full, {}), ctrlc=(sc_ctrlc_pause, {}), carry=(sc_ctrlc_carry, {}),
                  miss=(sc_miss, dict(plate_in_reach=False)), notrest=(sc_not_at_rest, dict(start_at_rest=False)),
-                 missing=(sc_missing, {}))
+                 missing=(sc_missing, {}), side=(sc_side, dict(side=True)),
+                 sidemiss=(sc_side_miss, dict(side=True, plate_in_reach=False)))
 
 
 def main():

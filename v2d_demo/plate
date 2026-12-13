@@ -22,7 +22,7 @@ for x in "$@"; do
   if [[ "$x" == "--dry" ]]; then dry=1
   elif [[ "$x" == "--rest" ]]; then rest=1
   else
-    [[ "$x" == --slot-cm* || "$x" == "--check" || "$x" == "-h" || "$x" == "--help" ]] && dry=1
+    [[ "$x" == --slot-cm* || "$x" == "--check" || "$x" == "--save-rack-outline" || "$x" == "-h" || "$x" == "--help" ]] && dry=1
     args+=("$x")
   fi
 done

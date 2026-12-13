@@ -397,6 +397,12 @@ In 5 of 5 full runs through LeRobot's follower (seeds 500-504), the object was s
 | `browsercam.py`, `camtrack.py` | webcam through a browser tab; following a nudged camera |
 | `selfcal.py`, `calib_from_poses.py`, `video_overlay.py` | calibration checks from recorded runs; the arm model drawn over the film |
 | `replay_real.py`, `fit_servo.py`, `wiggle_metric.py`, `wiggle_eval.py` | the recorded runs replayed on the simulated arm; the fitted servo model (`results/servo_fit/`) |
+| `lid.py`, `lidplan.py`, `lidsee.py`, `test_lid_real.py` | lid onto a pot (`v2d_demo/lid`): running, the plan and its checks, seeing the pot and lid, the fake-arm test; see the last section |
+| `sideplan.py`, `grip_zero.py` | the plate's side pinch for a rack whose dividers point at the robot; the gripper's empty-close reading |
+| `filmrun.py` | films a run with the webcam (`--record`), captioned with the program's messages |
+| `pose_shots.py` | camera calibration shots: the arm visits a list of poses (`--pose-file` for more) and keeps a frame at each |
+| `uvc.py` | the webcam's exposure, gain, white balance set over USB (Chrome on macOS offers none); `home_calib/uvc.json` is applied whenever a program opens the webcam |
+| `shake_test.py` | how much the arm shakes under different servo settings, from its own encoders |
 
 ## The bowl mover (the owner's additions, run on the real arm on 2026-12-08)
 
@@ -762,3 +768,85 @@ Known limits:
   log shows `gap_mm` and `cup_mm`.
 - **The ruler matters.** The lip's height above the target comes from the two heights you measured, and the grasp
   height from the cup's. A few mm are fine; a centimetre is not.
+
+## How the arm is moved, and why it looks step by step (found 2026-12-13)
+
+Every program (bowl, plate, pour, lid) works the same way:
+
+1. **See.** The webcam frame comes from a Chrome tab (`browsercam.py`). The calibrated camera model
+   (`home_calib/camera.json`) turns the objects' outlines into table positions (`finder.py`, `lidsee.py`).
+2. **Plan, all of it, before anything moves.** The planner (`plateplan.py`, `pourplan.py`, `lidplan.py`) builds the
+   whole task as joint trajectories sampled every 10 ms. It solves IK on a model robot (`planner.KinRobot`) and cuts the
+   result into named segments (`approach`, `grasp`, `carry`, `lower`, `release`, `return`). Each piece inside a segment
+   is a minimum-jerk move: it starts and ends at rest. Then the planner checks every sample for clearances, tilt and
+   joint speed.
+3. **Stream it.** `Executor.run` (`executor.py`) plays a segment at a fixed rate. Each tick reads the six joints, sends
+   the next target and checks that no joint lags its path (a stall). Between segments the program checks things: did
+   the jaws close on something, does the person want to correct the hover.
+
+### Why it moves in steps
+
+Two different things make the motion look step by step.
+
+**1. The control loop runs at 6 Hz, not 30 Hz.** This is the main cause and an accident.
+- Every recorded run so far (all plate runs, the lid run) ran at exactly 6.0 ticks per second (`t` in the run log's
+  `executor` list).
+- `RawArm.read()` asks the six servos one at a time (six bus round trips, about 28 ms each on this Mac), and every
+  tick does a full read.
+- The executor advances the trajectory by tick count, not by the clock. So:
+  - each tick jumps the target by up to ~7° (lift and elbow, lid run 1);
+  - the servo rushes there at its own acceleration cap (`rawarm.CAPS`), stops, and waits about 170 ms for the next
+    target, which gives the stutter;
+  - the whole run takes about 5× longer than planned (the lid's approach: 2.2 s planned at half speed, 11 s real).
+
+Fixes, in order of payoff (not done yet):
+- Read all six positions in one `GroupSyncRead` transaction (the STS3215 supports it; LeRobot does this). That is
+  one round trip instead of six, so the loop should reach 30 Hz or more.
+- Take the trajectory index from the clock (`clock.now() - t0`), not from the tick count, so a slow tick never
+  slows or bunches up the motion.
+- Optionally, set each servo's `Goal_Velocity` every tick to the planned joint speed, so the servo glides between
+  targets instead of rushing and stopping.
+- Then re-check the stall threshold (`max_lag_deg`, `lag_window_s`) and the integral term (`ki`), which were tuned
+  at the 6 Hz rate.
+
+**2. The plans stop on purpose between pieces.** Every piece starts and ends at rest. Some stops are needed:
+- closing the jaws;
+- the grip check after the close;
+- the pause above the pot, where you check from the side;
+- letting go.
+
+Others are only how the plan was put together. The lid's approach, for example, is four pieces (back, up, turn,
+straight down), and each one stops. To make those one continuous motion, plan the free moves as one smooth curve
+through via-points instead of rest-to-rest pieces: a spline through the waypoints, timed against the joint speed and
+acceleration limits (time-optimal parameterisation, e.g. TOPP-RA). Keep stops only where the task needs them. Do
+fix 1 first: blending pieces does not help while the loop stutters.
+
+## Lid onto a pot (`./lid`, first real run 2026-12-13: missed the knob)
+
+`./lid` picks a lid up by its knob from the table, carries it over a pot along the V2D video's path, hovers about
+15 mm above the rim, lowers it onto the pot and lets go. Options are at the top of `v2d_demo/lid`. It stops above the
+pot and asks: Enter lowers the lid, or type a correction in mm, "along,across", and it moves there first. The planner
+needs the pot 16–21 cm from the base, so the gripper can point straight down onto it.
+
+- **Sizes:** the lid and pot sizes are in `home_calib/lid.json` and `pot.json`. The defaults in `lidplan.py` are the
+  owner's lid and pot, from ruler photos and a webcam fit.
+- **Webcam exposure:** the webcam must be on a fixed exposure (`python -m home.uvc --saved`; programs do this
+  themselves). With auto exposure on the black cloth, the white lid clips to pure white and its outline fit fails.
+- **Tests:** `python -m home.test_lid_real` runs it all on a fake arm and a drawn scene: 8 scenarios.
+
+**Run 1 (`home_calib/runs/20261213_014440_lid`):**
+- Found the pot and lid (fits 0.85 and 0.89) and went to the knob.
+- The jaws closed to 6 mm with no load, so they closed on nothing. The lid did not move.
+- In the film the knob is between the jaws in the image, so the jaws closed above it: at least ~10 mm higher than
+  planned. Either the arm's height is off (joint zeros) or the lid's height is, or both. One overhead camera cannot tell
+  height from a sideways shift along its line of sight. Plate run 1 missed the same way.
+
+**The planned fix (not built):** feel for the lid instead of trusting the absolute height.
+- After the approach, lower the open jaws at about 4 mm/s with the executor's integral term frozen.
+- Stop when the commanded tool height minus the measured one (forward kinematics of `q_des` and `q`) rises more than
+  about 2 mm over its starting value. The jaw is then resting on the dome. In run 1's log this gap stays about 0.2 mm
+  when still and 0.3–2.5 mm in slow descents, hence "over its starting value".
+- Back up 3 mm, close, then lift slowly to the planned grasp height, so the rest of the plan connects without a jump.
+- At the pot, keep lowering past the planned seat until the lid lands, then let go.
+- Needs fix 1 above first: at 6 Hz the contact would be seen up to 170 ms late.
+

@@ -64,9 +64,14 @@ def load_or_default(path, cls):
 
 def open_camera(a):
     if a.camera.startswith('browser'):
-        from home.browsercam import BrowserCam
+        from home.browsercam import BrowserCam, load_settings
         port = int(a.camera.split(':')[1]) if ':' in a.camera else 8931
-        return BrowserCam(port, a.width, a.height)
+        cam = BrowserCam(port, a.width, a.height, settings=load_settings(getattr(a, 'calib_dir', '')))
+        from home.uvc import apply_saved                 # the webcam's exposure etc. as at calibration (uvc.json)
+        if apply_saved(getattr(a, 'calib_dir', '')) is not None:
+            for _ in range(6):                           # frames taken after the controls took effect
+                cam.read()
+        return cam
     from home.rig import Webcam
     return Webcam(a.camera, a.width, a.height)
 
@@ -76,6 +81,9 @@ def open_arm(a):
         from home.rawarm import RawArm
         arm = RawArm(a.port, a.robot_id)
         arm.connect(hold=a.execute)                     # a dry run only reads: motors stay as they are
+        if a.execute and getattr(a, 'arm_p', None):
+            arm.keep_gains = arm.arm_gains()['shoulder_pan']
+            print(f'arm joints: P {arm.arm_gains(p=a.arm_p)["shoulder_pan"][0]} for this run')
         return arm
     from home.rig import RealArm
     arm = RealArm(a.port, a.robot_id)

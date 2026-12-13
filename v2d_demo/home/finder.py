@@ -23,6 +23,9 @@ COLOURS = {
                                                  # inside (the table reads a faint pink-purple, but bright)
     'magenta': (140, 175, 90, 60, None),         # toy plates (hot pink to magenta); the pink table is paler (s < 70)
     'teal': (80, 100, 80, 50, None),             # a teal toy dish rack (only checked, never picked)
+    'pink': (155, 8, 35, 160, None),             # the toy plate under the screen's light on the dark red cloth: pink
+                                                 # to salmon, bright (the cloth is the same hue but dark, v < 100)
+    'white': (0, 180, 0, 170, 'low_sat'),        # a white dish rack (saturation <= 45; the arm is white too)
 }
 BOWL_COLOURS = ('blue', 'orange', 'purple')     # the bowls there are (looked for as obstacles; green is the tray)
 
@@ -44,6 +47,8 @@ def colour_mask(bgr, name):
         m = (hue_ok & (s >= s_min) & (v <= v_min)) | (v <= 35)
     else:
         m = hue_ok & (s >= s_min) & (v >= v_min)
+    if extra == 'low_sat':
+        m &= s <= 45
     if extra == 'g_dominant':
         b, g, r = (bgr[..., k].astype(int) for k in range(3))
         m &= (g > r + 4) & (g > b - 3)          # not the pink table (g < r), not white paper in daylight (g < b)

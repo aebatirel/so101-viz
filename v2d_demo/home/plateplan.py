@@ -77,6 +77,8 @@ class PlateSpec:
     brim: float = 0.020
     hook: float = 0.003
     name: str = 'plate'
+    sheet: float = 0.002           # the rim's thickness, where it overhangs the body (side pinch, sideplan.py)
+    overhang: float = 0.017        # how far the rim sticks out past the dish's body, hollow underneath
 
     @property
     def R(self):
@@ -110,26 +112,52 @@ class RackSpec:
     near: float = None
     far: float = None
     width: float = 0.15
+    slots: str = 'across'          # 'across': the row of slots points at the base, a plate faces the robot (the brim
+                                   # grasp, plateplan.py); 'along': the dividers point at the base, a plate stands
+                                   # edge-on (the side pinch, sideplan.py). For 'along', slot_x, slot_y is where the
+                                   # plate's centre goes along the gap between two dividers, slot_az_deg the
+                                   # dividers' direction, near/far measured along it, left/right the rack's sides
+                                   # from the slot's line
+    slot_az_deg: float = None
+    left: float = None
+    right: float = None
+    side_roll_deg: float = None    # 'along': which way the plate stands, the wrist roll (+90 or -90 deg) that turns it
+                                   # edge-on, i.e. which side its well faces; None: whichever lines up best
 
     @property
     def slot(self):
         return np.array([self.slot_x, self.slot_y], float)
 
-    def footprint(self):
-        """The rack's outline on the table (4 corners), along the row through the slot."""
-        az = np.arctan2(self.slot_y, self.slot_x)
+    def axis_az(self):
+        """Direction (rad) along which near and far are measured: the row ('across') or the dividers ('along')."""
+        if self.slot_az_deg is not None:
+            return float(np.radians(self.slot_az_deg))
+        return float(np.arctan2(self.slot_y, self.slot_x))
+
+    def _frame(self):
+        az = self.axis_az()
         u, v = np.array([np.cos(az), np.sin(az)]), np.array([-np.sin(az), np.cos(az)])
-        r_slot = float(np.hypot(*self.slot))
-        near = r_slot - 0.05 if self.near is None else self.near
-        far = r_slot + 0.05 if self.far is None else self.far
-        return np.array([u * a + v * b for a, b in ((near, -self.width / 2), (far, -self.width / 2),
-                                                     (far, self.width / 2), (near, self.width / 2))])
+        a_slot, b_slot = float(self.slot @ u), float(self.slot @ v)
+        near = a_slot - 0.05 if self.near is None else self.near
+        far = a_slot + 0.05 if self.far is None else self.far
+        b0 = b_slot - (self.width / 2 if self.right is None else self.right)
+        b1 = b_slot + (self.width / 2 if self.left is None else self.left)
+        return u, v, near, far, b0, b1
+
+    def footprint(self):
+        """The rack's outline on the table (4 corners)."""
+        u, v, near, far, b0, b1 = self._frame()
+        return np.array([u * a + v * b for a, b in ((near, b0), (far, b0), (far, b1), (near, b1))])
 
     def height_limit(self, xy, margin=0.0, wall=0.008, plate_t=0.0):
         """How high the rack (with the plates standing in it) reaches over each point xy: `top` from where the
         plate standing in the next slot may start (a pitch, less half a plate's thickness plate_t and 3 mm, beyond
         the slot used; the pitch taken as slot_gap + 3 mm of fin), `wall_top` over the walls (a band `wall` wide
-        along the outline), `fin_top` over the rest of the inside, -inf off the rack."""
+        along the outline), `fin_top` over the rest of the inside, -inf off the rack. With the dividers pointing at
+        the base ('along'): `top` all over the rack."""
+        if self.slots == 'along':
+            xy = np.atleast_2d(xy)
+            return np.where(self.inside(xy, margin), self.top, -np.inf)
         az = np.arctan2(self.slot_y, self.slot_x)
         u, v = np.array([np.cos(az), np.sin(az)]), np.array([-np.sin(az), np.cos(az)])
         r_slot = float(np.hypot(*self.slot))
@@ -144,14 +172,10 @@ class RackSpec:
         return np.where(self.inside(xy, margin), h, -np.inf)
 
     def inside(self, xy, margin=0.0):
-        az = np.arctan2(self.slot_y, self.slot_x)
-        u, v = np.array([np.cos(az), np.sin(az)]), np.array([-np.sin(az), np.cos(az)])
-        r_slot = float(np.hypot(*self.slot))
-        near = r_slot - 0.05 if self.near is None else self.near
-        far = r_slot + 0.05 if self.far is None else self.far
+        u, v, near, far, b0, b1 = self._frame()
         xy = np.atleast_2d(xy)
         a, b = xy @ u, xy @ v
-        return (a > near - margin) & (a < far + margin) & (np.abs(b) < self.width / 2 + margin)
+        return (a > near - margin) & (a < far + margin) & (b > b0 - margin) & (b < b1 + margin)
 
 
 def spec_dict(o):

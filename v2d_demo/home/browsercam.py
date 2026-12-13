@@ -10,8 +10,15 @@ to the server every 0.1 s (?ms=<interval> changes it). Open the page once in you
 
 The page picks the first camera whose name contains "USB" (an external webcam rather than the laptop's own); add
 ?label=<part of the name> to the address to choose another one. Frames stop when the screen locks.
+
+The webcam's own controls (exposure, white balance, ...) are set through the page too, with the browser's
+MediaStreamTrack constraints: home_calib/webcam.json, if it exists, is applied by every program that opens the webcam
+(see `python -m home.browsercam --help` to list what this webcam offers, try values and save them).
 """
 import http.server
+import json
+import os
+import secrets
 import subprocess
 import threading
 import time
@@ -29,8 +36,26 @@ PAGE = """<!doctype html><html><head><title>robot webcam</title></head>
 const v=document.getElementById('v'), c=document.getElementById('c'), st=document.getElementById('st'),
       sel=document.getElementById('sel'), qs=new URLSearchParams(location.search),
       want=qs.get('label')||'USB', every=+(qs.get('ms')||100);
-let stream=null, n=0, busy=false, gen=0;
-function sent(){ n++; st.textContent=stream.getVideoTracks()[0].label+', frames sent: '+n; }
+let stream=null, n=0, busy=false, gen=0, applied=null;
+function sent(r){
+  n++; st.textContent=stream.getVideoTracks()[0].label+', frames sent: '+n;
+  const g=r&&r.headers.get('X-Settings-Gen');
+  if(g && g!==applied){ applied=g; settings(g); }
+}
+// the server's camera controls (exposure, ...): applied with the size kept (applyConstraints replaces all constraints),
+// then what the camera offers and what it is set to now are reported back
+async function settings(g){
+  const t=stream.getVideoTracks()[0];
+  let err=null, s={constraints:{}};
+  try{
+    s=await (await fetch('/settings')).json();
+    if(Object.keys(s.constraints).length)
+      await t.applyConstraints({width:{ideal:%(w)d},height:{ideal:%(h)d},advanced:[s.constraints]});
+  }catch(e){ err=String(e); }
+  const caps=t.getCapabilities?t.getCapabilities():{};
+  fetch('/caps',{method:'POST',body:JSON.stringify({gen:g,label:t.label,error:err,caps,settings:t.getSettings()})})
+    .catch(()=>{});
+}
 // Frames come straight from the camera track (MediaStreamTrackProcessor) and go out as raw pixels: in a background
 // tab Chrome slows timers and canvas JPEG encoding to about one frame a second, but not these. Older browsers fall
 // back to a timer and a canvas.
@@ -43,7 +68,7 @@ async function pump(track, my){
     const now=performance.now();
     if(now-last<every-5 || busy){ f.close(); continue; }
     last=now; busy=true;
-    const buf=new Uint8Array(f.allocationSize()), q=`fmt=${f.format}&w=${f.codedWidth}&h=${f.codedHeight}`;
+    const buf=new Uint8Array(f.allocationSize()), q=`fmt=${f.format}&w=${f.codedWidth}&h=${f.codedHeight}&v=2`;
     try { await f.copyTo(buf); } catch(e) { f.close(); busy=false; continue; }
     f.close();
     fetch('/frame?'+q,{method:'POST',body:buf}).then(sent).catch(()=>{}).finally(()=>busy=false);
@@ -58,7 +83,7 @@ async function start(id){
   const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput');
   sel.innerHTML=devs.map(d=>`<option value="${d.deviceId}">${d.label}</option>`).join('');
   sel.value=stream.getVideoTracks()[0].getSettings().deviceId;
-  gen++;
+  gen++; applied=null;
   if('MediaStreamTrackProcessor' in window) pump(stream.getVideoTracks()[0], gen);
 }
 sel.onchange=()=>start(sel.value);
@@ -71,7 +96,7 @@ sel.onchange=()=>start(sel.value);
 if(!('MediaStreamTrackProcessor' in window)) setInterval(()=>{
   if(!v.videoWidth||busy) return;
   busy=true; c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0);
-  c.toBlob(b=>fetch('/frame',{method:'POST',body:b}).then(sent).catch(()=>{}).finally(()=>busy=false),
+  c.toBlob(b=>fetch('/frame?v=2',{method:'POST',body:b}).then(sent).catch(()=>{}).finally(()=>busy=false),
     'image/jpeg',0.9);
 },every);
 </script></body></html>"""
@@ -94,10 +119,23 @@ def to_bgr(data, q):
     raise ValueError(f'unknown pixel format {fmt}')
 
 
+SETTINGS = 'webcam.json'          # in the calibration folder: the webcam controls every program applies
+
+
+def load_settings(calib_dir):
+    p = os.path.join(calib_dir, SETTINGS)
+    return json.load(open(p)).get('constraints', {}) if os.path.exists(p) else {}
+
+
 class BrowserCam:
-    def __init__(self, port=8931, width=1280, height=720, open_page=True, wait_s=30):
+    def __init__(self, port=8931, width=1280, height=720, open_page=True, wait_s=30, settings=None):
+        """settings: webcam controls to apply (MediaStreamTrack constraints, e.g. {'exposureMode': 'manual',
+        'exposureTime': 150}); see load_settings."""
         self.port, self.latest, self.t_latest, self.n = port, None, 0.0, 0
         self.recording = None                                # list of (time, jpeg bytes) while recording
+        self.constraints, self.instance, self.gen = dict(settings or {}), secrets.token_hex(3), 0
+        self.report = None                                   # the page's last word on the controls (see controls())
+        self.v2 = False                                      # a page with the controls is sending: drop older pages'
         page = (PAGE % dict(w=width, h=height)).encode()
         cam = self
 
@@ -106,15 +144,34 @@ class BrowserCam:
                 pass
 
             def do_GET(self):
+                body, kind = page, 'text/html'
+                if self.path.startswith('/settings'):
+                    body, kind = json.dumps(dict(gen=cam._gen_tag(), constraints=cam.constraints)).encode(), \
+                        'application/json'
                 self.send_response(200)
-                self.send_header('Content-Type', 'text/html')
+                self.send_header('Content-Type', kind)
+                self.send_header('Cache-Control', 'no-store')
                 self.end_headers()
-                self.wfile.write(page)
+                self.wfile.write(body)
 
             def do_POST(self):
                 data = self.rfile.read(int(self.headers['Content-Length']))
                 t = time.monotonic()
+                if self.path.startswith('/caps'):
+                    try:
+                        cam.report = dict(json.loads(data), t=t)
+                    except ValueError:
+                        pass
+                    self.send_response(204)
+                    self.end_headers()
+                    return
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                if 'v' in q:
+                    cam.v2 = True
+                elif cam.v2:                                 # an old copy of the page in another tab: not its frames
+                    self.send_response(204)
+                    self.end_headers()
+                    return
                 try:
                     img = to_bgr(data, q)
                 except Exception:
@@ -125,6 +182,7 @@ class BrowserCam:
                         jpg = data if 'fmt' not in q else cv2.imencode('.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 90])[1]
                         cam.recording.append((t, bytes(jpg)))
                 self.send_response(204)
+                self.send_header('X-Settings-Gen', cam._gen_tag())
                 self.end_headers()
 
         try:
@@ -145,8 +203,28 @@ class BrowserCam:
                 self.close()
                 raise RuntimeError(f'no webcam frames: open {self.url} in a browser and allow the camera')
             time.sleep(0.1)
+        if self.constraints:
+            self.controls()                                  # applied before the first frame a program uses
         for _ in range(4):                                   # let the auto exposure settle on a few frames
             self.read()
+
+    def _gen_tag(self):
+        return f'{self.instance}-{self.gen}'
+
+    def controls(self, timeout=5.0):
+        """The page's report once it has applied the current settings: dict(label, error, caps (what the webcam
+        offers: ranges and modes), settings (what it is set to now))."""
+        t0 = time.monotonic()
+        while not (self.report and self.report.get('gen') == self._gen_tag()):
+            if time.monotonic() - t0 > timeout:
+                raise RuntimeError('the webcam page did not report its controls (an old page: reload the webcam tab)')
+            time.sleep(0.05)
+        return self.report
+
+    def set_controls(self, constraints, timeout=5.0):
+        """Apply webcam controls (they replace the ones set before); returns the page's report (see controls)."""
+        self.constraints, self.gen = dict(constraints), self.gen + 1
+        return self.controls(timeout)
 
     def read(self, timeout=5.0):
         """A frame captured after this call started (the scene as it is now), BGR."""
@@ -168,3 +246,48 @@ class BrowserCam:
     def close(self):
         self.server.shutdown()
         self.server.server_close()
+
+
+def _value(v):
+    try:
+        return float(v) if '.' in v else int(v)
+    except ValueError:
+        return v
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser(description='The webcam\'s controls through the browser page: list them, try values '
+                                             '(each with a picture), save them for every program.')
+    ap.add_argument('--port', type=int, default=8931)
+    ap.add_argument('--calib-dir', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                                        'home_calib'))
+    ap.add_argument('--set', nargs='*', default=None, metavar='NAME=VALUE',
+                    help='controls to apply, e.g. exposureMode=manual exposureTime=150 (none: back to the saved ones)')
+    ap.add_argument('--snap', help='save a picture after applying (path)')
+    ap.add_argument('--wait', type=float, default=5.0, help='seconds to wait for the page to report (s)')
+    ap.add_argument('--save', action='store_true', help=f'save the applied controls as <calib-dir>/{SETTINGS}')
+    a = ap.parse_args()
+    cam = BrowserCam(a.port, settings=load_settings(a.calib_dir))
+    try:
+        if a.set is not None:
+            cam.set_controls({k: _value(v) for k, v in (x.split('=', 1) for x in a.set)}, timeout=a.wait)
+        r = cam.controls(timeout=a.wait)
+        print(json.dumps({k: r[k] for k in ('label', 'error', 'caps', 'settings')}, indent=1))
+        img = cam.read()
+        for _ in range(6):                                   # a moment for the new exposure to reach the frames
+            img = cam.read()
+        print(f'mean brightness {img.mean():.1f}, saturated {(img.min(2) >= 250).mean():.1%}')
+        if a.snap:
+            cv2.imwrite(a.snap, img)
+        if a.save:
+            p = os.path.join(a.calib_dir, SETTINGS)
+            json.dump(dict(constraints=cam.constraints, t=time.strftime('%Y-%m-%d %H:%M:%S'),
+                           camera=r['label']), open(p, 'w'), indent=1)
+            print(f'saved: {p}')
+    finally:
+        cam.close()
+
+
+if __name__ == '__main__':
+    main()

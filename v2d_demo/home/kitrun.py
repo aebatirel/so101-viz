@@ -33,6 +33,9 @@ def add_kit_args(ap, speed=0.5):
     ap.add_argument('--execute', action='store_true')
     ap.add_argument('--yes', action='store_true', help='do not ask before moving')
     ap.add_argument('--rest', action='store_true', help='only bring the arm back to rest and switch it off')
+    ap.add_argument('--arm-p', type=int, default=None, help='P gain for the five arm joints while the program runs '
+                                                             '(the servos have 32; LeRobot uses 16 "to avoid shakiness"; '
+                                                             'see home/shake_test.py); back to as it was at the end')
     ap.add_argument('--check', action='store_true', help='check the set-up (packages, files, port, servos, webcam) '
                                                           'without moving the arm')
     return ap
