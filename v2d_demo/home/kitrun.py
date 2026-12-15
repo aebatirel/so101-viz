@@ -15,6 +15,7 @@ import numpy as np
 from home.executor import Executor
 from home.finder import colour_mask
 from home.rig import JointMap, Kin
+from home.planner import shift_z
 from home.vision import CamModel
 
 DEFAULT_PORT = '/dev/tty.usbmodem5B3E0890521'     # the owner's follower arm (the bowl runs, 2026-12-08)
@@ -170,3 +171,109 @@ def check(a, files=(), in_view=(), cmd='./plate'):
             camera.close()
     print(f'all good: next {cmd} --dry' if ok else 'not ready: see the [!!] lines')
     return 0 if ok else 1
+
+
+# ------------------------------------------------------------------------------------------------ touches
+TOUCH_MM = 3.0           # a touch: the hand this much further behind its target (up) than it has been since the watch
+                         # began (2 until 2026-12-13) ...
+STALL_MM = 0.6           # ... and it has moved less than this ...
+STALL_S = 0.2            # ... over this long. In the simulation with the servo model fitted to the owner's arm, the
+                         # lag alone gave false touches 4-5 mm over the table: the arm droops under gravity, by more
+                         # as it moves down faster, so as the descent slows to the creep the hand rises towards its
+                         # target by 2-3 mm; and at the creep the joints stick for a moment. A real touch stops the
+                         # hand for good.
+
+
+def feel(ex, kin, runs, z_expect, thresh=TOUCH_MM / 1000, stall=STALL_MM / 1000, stall_s=STALL_S, info=None):
+    """Run the plan pieces runs [(name, Q, watch_from)] one after the other, stopping where the hand touches
+    something on the way down: it stops following its target down, so it falls further behind it (higher) than it
+    has been since the watch began, and it stays where it is. Returns (dz, touched): the hand's height where it
+    stopped minus z_expect (no touch: at the end of the last). info (a dict): given the piece's name and the plan
+    index where it stopped (name, i)."""
+    st = dict(lo=None, hist=[])
+
+    def until(q, q_des, i):
+        z, now = float(kin.tcp(q)[0][2]), ex.clock.now()
+        d = z - float(kin.tcp(q_des)[0][2])
+        st['lo'] = d if st['lo'] is None else min(st['lo'], d)
+        h = st['hist']
+        h.append((now, z))
+        while len(h) > 2 and h[1][0] <= now - stall_s:
+            h.pop(0)
+        still = h[0][0] <= now - stall_s and max(abs(zz - z) for _, zz in h) < stall
+        return d - st['lo'] > thresh and still
+    touched = False
+    for name, Q, w0 in runs:
+        i = ex.run(Q, name, until=until, watch_from=w0)
+        if i is not None:
+            touched = True
+            if info is not None:
+                info.update(name=name, i=float(i))
+            break
+    return float(kin.tcp(ex.read_q())[0][2] - z_expect), touched
+
+
+def retimed(Q, T, hz=100):
+    """The path through the samples Q (n x 6) again, from rest to rest over T seconds (min-jerk along it)."""
+    Q = np.asarray(Q, float)
+    if len(Q) < 2:
+        return Q.copy()
+    u = np.linspace(0, 1, max(2, int(round(T * hz)) + 1))
+    s = (len(Q) - 1) * u ** 3 * (10 - 15 * u + 6 * u * u)
+    return np.array([np.interp(s, np.arange(len(Q)), Q[:, j]) for j in range(Q.shape[1])]).T
+
+
+def back_up(kin, Q, i, q_now, v=0.03):
+    """From q_now (the arm where a feel stopped it, at plan index i of Q) back along Q to its start, from rest to
+    rest, at about v m/s (the hand's path length)."""
+    k = int(np.clip(round(i), 0, len(Q) - 1))
+    R = np.asarray(Q, float)[:k + 1][::-1].copy()
+    R[:, :5] += (np.asarray(q_now, float)[:5] - R[0, :5]) * fade(len(R))[:, None]
+    P = np.array([kin.tcp(q)[0] for q in R[::5]])
+    L = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()) if len(P) > 1 else 0.0
+    return retimed(R, max(0.8, 1.875 * L / v))
+
+
+def fade(n, start=0.0):
+    """Weights 1 -> 0 (min-jerk) over the last 1 - start of n samples."""
+    u = np.clip((np.linspace(0, 1, n) - start) / max(1e-9, 1 - start), 0, 1)
+    return 1 - u ** 3 * (10 - 15 * u + 6 * u * u)
+
+
+def shifted(kin, segs, dz, fade_out=('return', 'abort', 'back_off')):
+    """The segments [(name, Q)] with the hand dz higher all along (fading back to the plan in fade_out: those end at
+    the rest pose)."""
+    return [(name, shift_z(kin.rb, Q, dz, w=fade(len(Q)) if name in fade_out else None)) for name, Q in segs]
+
+
+# ------------------------------------------------------------------------------------------------ the printed marker
+def start_camera(cam, img, d, kin, q0, log, say=print):
+    """The camera model for this run, with the arm at rest in img: from the printed marker page when it is registered
+    (<d>/marker.json, home/marker.py: instant, whatever the light), confirmed by the arm at rest; else (or when the
+    page is not seen) the check against camera_ref.jpg (lid.camera_check)."""
+    from home.lid import camera_check
+    fallback = lambda: camera_check(cam, kin, q0, img, d, log)
+    if d is None or not os.path.exists(os.path.join(d, 'marker.json')):
+        return fallback()
+    from home.marker import camera_at_start
+    return camera_at_start(cam, img, d, kin, q0, log, fallback=fallback, say=say)
+
+
+def paper_white(img, cam, d, log=None, key='paper'):
+    """With the marker page registered: the page's white and black as seen in img, given to the finders for this
+    picture (home.lightnorm.set_reference), so that colours are judged against the paper whatever the light. Returns
+    the reference (or None: no page registered or not seen; the finders then estimate the light themselves)."""
+    if d is None or not os.path.exists(os.path.join(d, 'marker.json')):
+        return None
+    from home import lightnorm
+    from home.marker import paper_reference
+    try:
+        ref = paper_reference(img, cam, d)
+    except Exception as e:                                  # a reference is a help, never a reason to stop
+        ref = dict(error=f'{type(e).__name__}: {e}')
+    if ref and ref.get('white_bgr') is not None and not ref.get('white_clipped'):
+        lightnorm.set_reference(img, ref['white_bgr'], ref.get('black_bgr'))
+    if log is not None and ref is not None:
+        log[key] = {k: (np.round(v, 1).tolist() if isinstance(v, np.ndarray) else v) for k, v in ref.items()
+                    if k in ('white_bgr', 'black_bgr', 'white_clipped', 'clipped_frac', 'contrast', 'error')}
+    return ref

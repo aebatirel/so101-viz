@@ -48,13 +48,13 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from home.executor import Abort  # noqa: E402
-from home.kitrun import (HoldingExecutor, add_kit_args, after_stop, check, missing_setup,  # noqa: E402
-                         parse_shift)
-from home.finder import bowl_outline, colour_mask, find_bowl  # noqa: E402
+from home.kitrun import (HoldingExecutor, add_kit_args, after_stop, back_up, check, feel, missing_setup,  # noqa: E402
+                         paper_white, parse_shift, shifted, start_camera)
+from home.finder import colour_mask, find_bowl  # noqa: E402
 from home.plateplan import (PlateSpec, RackSpec, load_skill, plan_plate, replan_descent,  # noqa: E402
                             spec_dict)
-from home.sideplan import plan_side, replan_side  # noqa: E402
-from home.rig import N_ARM, Clock, JointMap, Kin  # noqa: E402
+from home.sideplan import SEAT_LOW, plan_side, replan_side  # noqa: E402
+from home.rig import Clock, JointMap, Kin  # noqa: E402
 from home.vision import CamModel  # noqa: E402
 
 MIN_FIT = 0.6            # outline match below which a coloured patch is not taken for the plate
@@ -62,6 +62,8 @@ MIN_VISIBLE = 0.5        # share of the plate's outline that must be outside the
 GAP_NOTHING = 0.004      # jaws closer than this: closed on nothing
 GAP_BELOW, GAP_ABOVE = 0.010, 0.008     # jaw gap accepted around the brim's width (the encoder reads a few mm off)
 MAX_SHIFT = 0.03         # a correction typed in at the pause, at most (more: measure the slot again)
+TOUCH_HIGH = 0.008       # the jaw's tip touching this much higher than the table should be: not the table (the plate's
+                         # rim, the plate found further in than it is): back off
 GRIP_SQUEEZE = 0.008     # once the brim is found, the jaw is held this far inside the gap it closed to: a firm
                          # pinch without the full force, which in simulation pushed the brim slowly out of the jaws
                          # (seed 3002; 4 and 8 mm held still, 12 mm and fully closed let it creep 7 mm and drop).
@@ -82,6 +84,14 @@ SIDE_NOTHING_GUESS = 0.2  # ... the margin over that guessed contact point when 
 SIDE_WIDE_PCT = 12.0     # ... stopped above this: on something much thicker than the rim's sheet
 SIDE_GRIP_P = 32         # side pinch: the gripper's P gain while it squeezes (the servos' own; the bowl's wall grip
                          # held at this with load ~45 %); firm_grip raises only its protection and cap
+SEAT_DEEP = 0.018        # side pinch: the plate landed with its lowest point (as planned) this far under the dividers'
+                         # tops: in, let go there. Simulation (the owner's rack and plate): landings 18 mm or more in
+                         # stood; 10-17 mm in (the dish's body on the next divider) fell over or stood high; on a
+                         # divider's top ~0. Shallower: back up, come down half a slot's pitch to one side, then the
+                         # other, and let go where it went deepest
+SEAT_MIN = 0.006         # ... unless even that is less than this under the tops (on the dividers every time)
+SEAT_TRIES = 3
+SEAT_WATCH = 0.3         # ... feeling for the landing from this far into the insert (the descent under way)
 
 
 # ------------------------------------------------------------------------------------------------ seeing
@@ -355,6 +365,8 @@ def grip_state_side(arm, jm):
     each other (a load, but no gap), a 2 mm sheet ~1.3 % further open."""
     obs = arm.read()
     pct = float(obs['gripper.pos'])
+    if jm.grip_open < jm.grip_closed:                  # a gripper that reads the other way round (some simulated
+        pct = 100.0 - pct                               # arms): its reading mirrored, so that low is closed
     notes = jm.notes if isinstance(jm.notes, dict) else {}
     contact = float(notes.get('gripper_contact_pct', 1.67))
     empty = notes.get('gripper_empty_pct')
@@ -385,6 +397,78 @@ def ease_grip(segs, q_hold):
     return out
 
 
+def seat_side(ex, arm, kin, jm, plan, ps, rs, tail, q_hold, du, dv, sk, limits, say, res):
+    """Side pinch: down into the slot (tail[0], the insert), feeling for where the plate lands: it stops where the
+    dish's body meets the next divider's top, or on a divider's top (the rack or the plate in the hand a few mm off,
+    or the plate swung in the pinch), or at the end of the insert. Landed deep enough (SEAT_DEEP): it lets go from
+    there (tail[1:], raised to where it stopped). Otherwise it backs up and comes down again half a slot's pitch to
+    one side, first towards the dish's body (a plate swung in the pinch has its lowest point off the other way), then
+    to the other, and lets go where it went deepest. Returns the rest of the tail to run, or None (on the dividers
+    every time: holding the plate above the slot)."""
+    rim = float((plan.get('rim_across_mm') or {}).get('from_mid') or 0.0)
+    body = -np.sign(rim) if rim else 1.0                     # across (the slot's n) towards the dish's body
+    half = rs.slot_gap / 2 + 0.001
+    res['seat'] = tries = []
+
+    def go(extra, tail):
+        """Over the slot moved extra across (from the hover where tail's insert starts): (tail, ok)."""
+        rp = replan_side(kin, tail[0][1][0], ps, plan, rs, du, dv + extra, sk, limits, jm=jm)
+        if not rp['ok']:
+            say(f'cannot come down {extra * 1000:+.0f} mm across ({rp["why"]})')
+            return tail, False
+        rsegs = dict(ease_grip(rp['segments'], q_hold))
+        ex.run(rsegs['shift'], 'shift')
+        return [('insert', rsegs['insert']), ('release', rsegs['release']), ('return', rsegs['return'])], True
+
+    def down(tail, extra):
+        Q = tail[0][1]
+        info = {}
+        dz, touched = feel(ex, kin, [('insert', Q, int(SEAT_WATCH * len(Q)))], float(kin.tcp(Q[-1])[0][2]),
+                           info=info)
+        deep = rs.fin_top - (rs.floor + SEAT_LOW + dz)        # the plate's lowest point under the dividers' tops
+        tries.append(dict(across_mm=round((dv + extra) * 1000, 1), touched=touched, stop_mm=round(dz * 1000, 1),
+                          under_tops_mm=round(deep * 1000, 1)))
+        return Q, info, dz, touched, deep
+
+    def let_go(tail, dz, touched, deep):
+        if touched:
+            say(f'in: the plate stopped {deep * 1000:.0f} mm under the dividers\' tops; letting go there')
+            return shifted(kin, tail[1:], dz)
+        return tail[1:]
+
+    def up(Q, info):
+        Qb = back_up(kin, Q, info.get('i', len(Q) - 1), ex.read_q())
+        Qb[:, 5] = q_hold
+        ex.run(Qb, 'back_up')
+
+    offsets = (0.0, body * half, -body * half)[:SEAT_TRIES]
+    best = None
+    for k, extra in enumerate(offsets):
+        tail_k, ok = go(extra, tail) if k else (tail, True)
+        if not ok:
+            continue
+        Q, info, dz, touched, deep = down(tail_k, extra)
+        if not touched or deep >= SEAT_DEEP:
+            return let_go(tail_k, dz, touched, deep)
+        say(f'the plate stopped {deep * 1000:.0f} mm under the dividers\' tops{" (on one)" if deep < SEAT_MIN else ""}:'
+            f' backing up')
+        up(Q, info)
+        tail = [('insert', Q)] + list(tail_k[1:])
+        if best is None or deep > best[1]:
+            best = (extra, deep)
+    if best is None or best[1] < SEAT_MIN:
+        say('it landed on the dividers every time: holding the plate above the slot (take it from the gripper, or '
+            'run again after checking rack.json\'s slot)')
+        return None
+    say(f'going back to where it went deepest ({best[0] * 1000:+.0f} mm across)')
+    tail_b, ok = go(best[0], tail)
+    if not ok:
+        return None
+    Q, info, dz, touched, deep = down(tail_b, best[0])
+    tail = tail_b
+    return let_go(tail, dz, touched, deep)
+
+
 # ------------------------------------------------------------------------------------------------ the run
 def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None, log=None):
     """Look, plan and (opts['execute']) do it. opts: speed, execute, yes, pause, robot_id, limits, preview (a path),
@@ -394,13 +478,22 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None,
     ask = ask or (lambda prompt: input(prompt))           # looked up when asked (a test may stand in for input)
     sk = load_skill()
     img = camera.read()
+    paper_white(img, cam, opts.get('calib_dir'), log)
     t0 = time.time()
     arm_px = kin.silhouette_px(cam, q0, img.shape)          # the arm may hide part of the plate
     plate = find_plate(img, cam, ps, rs, ignore=arm_px)
+    rack_ign = arm_px
     if plate is not None:
         log['plate_fit'] = dict(iou=round(plate['iou'], 3), visible=round(plate['visible'], 3))
+        if plate.get('outline_px') is not None:             # the plate's edge is no part of the rack's outline
+            pm = np.zeros(img.shape[:2], np.uint8)
+            P = plate['outline_px']
+            for q in (P if len(P) and np.ndim(P[0]) == 2 else [P]):
+                cv2.fillPoly(pm, [np.round(np.asarray(q)).astype(np.int32)], 1)
+            pm = cv2.dilate(pm, np.ones((31, 31), np.uint8))
+            rack_ign = ((np.asarray(arm_px) > 0) | (pm > 0)).astype(np.uint8)
     if rs.slots == 'along' and opts.get('calib_dir'):     # the rack slid or turned since it was measured?
-        rs, rep = follow_rack(img, cam, rs, opts['calib_dir'], ignore=arm_px)
+        rs, rep = follow_rack(img, cam, rs, opts['calib_dir'], ignore=rack_ign)
         log['rack_follow'] = rep
         if rep.get('used') and (abs(rep['turn_deg']) > 0.3 or np.hypot(*rep['shift_mm']) > 3):
             say(f'the rack moved {np.hypot(*rep["shift_mm"]):.0f} mm and turned {rep["turn_deg"]:+.1f} deg since it '
@@ -408,7 +501,7 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None,
         elif not rep.get('used') and rep.get('why') != 'no rack_outline.json':
             say(f'note: not following the rack\'s outline ({rep["why"]}): rack.json as it is')
     if opts.get('rack_fit', True):
-        rf = log['rack_fit'] = fit_rack(img, cam, rs, ps, ignore=arm_px)
+        rf = log['rack_fit'] = fit_rack(img, cam, rs, ps, ignore=rack_ign)
         if rf is None:
             say(f'warning: no {rs_colour(rs)} seen near where rack.json puts the rack: using rack.json as measured')
         elif not rf['ok']:
@@ -437,7 +530,8 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None,
     say(f'plate at x {c[0] * 100:.1f}, y {c[1] * 100:.1f} cm (outline fit {plate["iou"]:.2f})')
     side = rs.slots == 'along'                              # dividers pointing at the base: the side pinch
     planner = plan_side if side else plan_plate
-    plan = planner(kin, jm, q0, ps, c, rs, sk, robot_id=opts.get('robot_id'), limits=opts.get('limits'))
+    plan = planner(kin, jm, q0, ps, c, rs, sk, robot_id=opts.get('robot_id'), limits=opts.get('limits'),
+                   flow=opts.get('flow', True), pause=opts.get('pause', True))
     log['plan_s'] = round(time.time() - t0, 1)
     log['plan'] = {k: plan.get(k) for k in ('ok', 'reason', 'checks', 'grasp', 'carry_clearance_mm', 'turn_up_out_mm',
                                             'expected_gap_mm', 'ik_err_mm', 'loc', 'R_insert', 'insert_tilt_deg', 'tilts_tried',
@@ -473,9 +567,28 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None,
     segs = dict(plan['segments'])
     res = log.setdefault('execution', {})
     firm = hasattr(arm, 'firm_grip')
+    abort = plan['abort']
     try:
-        say('approach')
-        ex.run(segs['approach'], 'approach')
+        tc = plan.get('touch')
+        if tc is None:
+            say('approach')
+            ex.run(segs['approach'], 'approach')
+        else:                                               # the side pinch: feel for the table first
+            say('approach, then feel for the table in front of the plate')
+            dz, touched = feel(ex, kin, [('approach', segs['approach'], tc['watch_from']), ('probe', plan['probe'], 0)],
+                               tc['z'])
+            res['touch_mm'], res['touched'] = round(dz * 1000, 1), touched
+            if touched and dz > TOUCH_HIGH:
+                say(f'the jaw touched something {dz * 1000:.0f} mm higher than the table should be (the plate?): '
+                    f'backing off')
+                ex.run(shifted(kin, plan['back_off'], dz)[0][1], 'back_off')
+                log['result'] = 'landed_high'
+                return log
+            say(f'{"touched the table" if touched else "felt no table down to"} {dz * 1000:+.0f} mm from where '
+                f'planned: sliding in at that height')
+            rest = [(n, Q) for n, Q in plan['segments'] if n != 'approach']
+            segs = dict(shifted(kin, rest, dz))
+            abort = shifted(kin, plan['abort'], dz)
         if side and firm:                                   # protection up before the squeeze (P unchanged)
             res['firm_grip'] = arm.firm_grip(True, p_gain=SIDE_GRIP_P)
         say('slide under the rim and pinch it' if side else 'grasp the brim')
@@ -484,7 +597,7 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None,
         res['grip_after_close'] = g
         if not ok:
             say(f'the jaws stopped at a {g["gap_mm"]:.0f} mm gap ({g["why"]}): letting go and backing off')
-            ex.run(plan['abort'][0][1], 'abort')
+            ex.run(abort[0][1], 'abort')
             if side and firm:
                 arm.firm_grip(False)
             log['result'] = 'grasp_miss'
@@ -511,8 +624,8 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None,
         ex.run(segs['carry'], 'carry')
         ex.run(segs['hover'], 'hover')
         tail = [('insert', segs['insert']), ('release', segs['release']), ('return', segs['return'])]
+        du = dv = 0.0
         if opts.get('pause', True):
-            du = dv = 0.0
             q_now = plan['q_hover']
             while True:
                 if opts.get('preview'):                     # what the webcam sees now, for whoever answers
@@ -546,6 +659,12 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None,
                 tail = [('insert', rsegs['insert']), ('release', rsegs['release']), ('return', rsegs['return'])]
                 res['shift_mm'] = [round(du * 1000, 1), round(dv * 1000, 1)]
                 say(f'moved: now {du * 1000:+.0f} mm along, {dv * 1000:+.0f} mm across')
+        if side:
+            say('into the slot')
+            tail = seat_side(ex, arm, kin, jm, plan, ps, rs, tail, q_hold, du, dv, sk, limits, say, res)
+            if tail is None:
+                log['result'] = 'not_seated'
+                return log
         for name, Q in tail:
             if name == 'release' and firm:
                 arm.firm_grip(False)
@@ -568,6 +687,7 @@ def run(arm, camera, clock, cam, jm, kin, ps, rs, q0, opts, say=print, ask=None,
     # look again: is the plate off the table, and does something plate-coloured stand in the slot?
     clock.sleep_until(clock.now() + 0.5)
     img2 = camera.read()
+    paper_white(img2, cam, opts.get('calib_dir'))
     p2 = find_plate(img2, cam, ps, rs, ignore=kin.silhouette_px(cam, jm.to_q(arm.read()), img2.shape))
     on_table = p2 is not None and p2['iou'] >= MIN_FIT and np.hypot(*(p2['center'] - c)) < ps.R
     in_slot = colour_fraction(img2, slot_region_px(cam, rs, ps), ps.colour)
@@ -611,11 +731,12 @@ def main():
 
 def _main():
     from home.auto import at_rest_pose, go_rest, lock_arm, open_arm, open_camera
-    from home.camtrack import edge_shift_px, follow, region_shift_px
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_kit_args(ap)
     ap.add_argument('--slot-cm', default=None, help='x,y of the slot\'s middle in cm from the pan axis (saved)')
     ap.add_argument('--no-pause', dest='pause', action='store_false', help='do not stop above the slot')
+    ap.add_argument('--no-flow', dest='flow', action='store_false',
+                    help='stop between the moves, as until 2026-12-13 (default: they blend into one another)')
     ap.add_argument('--save-rack-outline', action='store_true',
                     help='rack.json is right as it stands: remember the rack\'s outline in the picture, so that later '
                          'runs follow the rack when it slides or turns (dividers pointing at the base); nothing moves')
@@ -662,46 +783,15 @@ def _main():
         json.dump(dict(q=q0.tolist(), t=time.strftime('%Y-%m-%d %H:%M:%S')), open(os.path.join(d, 'rest_pose.json'), 'w'))
         camera = open_camera(a)
         img = camera.read()
-        ref_path = os.path.join(d, 'camera_ref.jpg')
-        if os.path.exists(ref_path):
-            ref = cv2.imread(ref_path)
-            try:
-                cam2, rep = follow(cam, ref, img)
-            except RuntimeError as e:                       # too little left to match (e.g. the rack turned round)
-                cam2, rep = None, dict(error=str(e))
-            if cam2 is not cam:
-                # Most of what the follow matches is the rack, which gets moved. The arm at rest is in both frames
-                # at the same pose: if it did not move in the image, the camera did not either.
-                arm_mask = kin.silhouette_px(cam, q0, img.shape, pad_px=25)
-                (dx, dy), peak = region_shift_px(ref, img, arm_mask)
-                rep['arm_shift_px'] = [round(dx, 1), round(dy, 1)]
-                rep['arm_shift_peak'] = round(peak, 3)
-                still = np.hypot(dx, dy) < 3.0 and peak > 0.2
-                if not still:                               # the light changed? the arm's edges do not care
-                    (ex, ey), sc = edge_shift_px(ref, img, arm_mask)
-                    rep['arm_edge_shift_px'], rep['arm_edge_score'] = [ex, ey], round(sc, 3)
-                    if np.hypot(ex, ey) < 3.0 and sc > 0.3:
-                        still, dx, dy = True, ex, ey
-                if still:
-                    print(f'the rack or plate moved since calibration, not the webcam (the arm at rest moved '
-                          f'{np.hypot(dx, dy):.1f} px in the image): calibration kept')
-                    cam2 = cam
-                elif cam2 is None:
-                    raise RuntimeError(rep['error'] + f' (and the arm at rest moved {np.hypot(dx, dy):.1f} px in the '
-                                       f'image, match {peak:.2f})')
-            log['camera_check'] = rep
-            if cam2 is not cam:
-                print(f'the webcam view moved {rep["view_shift_px"]:.0f} px since calibration: followed it')
-                cam = cam2
-                cam.save(os.path.join(d, 'camera.json'))
-                cv2.imwrite(ref_path, img)
+        cam = start_camera(cam, img, d, kin, q0, log)
         if a.save_rack_outline:                         # rack.json is right now: remember the rack's outline
             C = save_rack_outline(img, cam, rs, d, ignore=kin.silhouette_px(cam, q0, img.shape))
             side = np.linalg.norm(C - np.roll(C, 1, 0), axis=1)
             print(f'rack outline saved ({side.max() * 100:.1f} x {side.min() * 100:.1f} cm) in '
                   f'{os.path.join(d, RACK_OUTLINE)}: later runs follow the rack if it slides or turns')
             return 0
-        opts = dict(speed=a.speed, execute=a.execute, yes=a.yes, pause=a.pause, robot_id=a.robot_id, calib_dir=d,
+        opts = dict(speed=a.speed, execute=a.execute, yes=a.yes, pause=a.pause, flow=a.flow, robot_id=a.robot_id,
+                    calib_dir=d,
                     preview=os.path.join(d, 'plate_preview.jpg'))
         if a.record:
             from home.filmrun import Film

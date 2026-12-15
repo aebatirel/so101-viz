@@ -315,7 +315,9 @@ def grasp_geometry(ps: PlateSpec, c):
     return np.r_[c + u * (rho - APPROACH_CLEAR), z], np.r_[c + u * rho, z], az, u
 
 
-def plan_plate(kin, jm, q0, ps: PlateSpec, c, rs: RackSpec, sk=None, robot_id='my_follower', limits=None):
+def plan_plate(kin, jm, q0, ps: PlateSpec, c, rs: RackSpec, sk=None, robot_id='my_follower', limits=None,
+               flow=False, pause=True):
+    # flow, pause: accepted for plate.py; the brim grasp keeps its stops (it has not been blended, 2026-12-13)
     """c: the plate's centre (x, y) on the table. Returns a dict with ok, reason, segments (name, 100 Hz joint
     array), abort (segments for a missed grasp), checks, and what plate.py needs (the expected jaw gap, the plate in
     the hand). limits: (lo, hi) joint ranges in model radians; default: from the LeRobot calibration of robot_id

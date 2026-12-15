@@ -438,11 +438,14 @@ def finish(rb, d, truth, vid, tid, bead_ids, s, log, result, recorder):
     """Scoring: where the beads are (target / still in the cup / spilled), the cups' final poses."""
     pv, Rv = truth(vid)
     pt, Rt = truth(tid)
-    inside = lambda p, c, R, r, h: (np.linalg.norm((R.T @ (p - c))[:2]) < r - WALL) and (-0.002 < (R.T @ (p - c))[2] < h + 0.004)
+    def inside(p, c, R, r, h, rf=None):       # rf: the outer radius at the foot of a tapered cup (r: at the rim)
+        loc = R.T @ (p - c)
+        r_at = r if rf is None else rf + (r - rf) * min(max(loc[2] / h, 0.0), 1.0)
+        return (np.linalg.norm(loc[:2]) < r_at - WALL) and (-0.002 < loc[2] < h + 0.004)
     B = [d.xpos[b] for b in bead_ids]
     n = len(B)
-    n_t = sum(inside(p, pt, Rt, s.target_r, s.target_h) for p in B)
-    n_v = sum(inside(p, pv, Rv, s.vessel_r, s.vessel_h) for p in B)
+    n_t = sum(inside(p, pt, Rt, s.target_r, s.target_h, getattr(s, 'target_rf', None)) for p in B)
+    n_v = sum(inside(p, pv, Rv, s.vessel_r, s.vessel_h, getattr(s, 'vessel_rf', None)) for p in B)
     tilt_v = float(np.degrees(np.arccos(np.clip(Rv[2, 2], -1, 1))))
     tilt_t = float(np.degrees(np.arccos(np.clip(Rt[2, 2], -1, 1))))
     result.update(poured_frac=round(n_t / n, 3), left_frac=round(n_v / n, 3), spilled_frac=round((n - n_t - n_v) / n, 3),

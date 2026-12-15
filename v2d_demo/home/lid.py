@@ -40,7 +40,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from home.executor import Abort  # noqa: E402
 from home.finder import COLOURS  # noqa: E402
-from home.kitrun import HoldingExecutor, add_kit_args, after_stop, check, missing_setup, parse_shift  # noqa: E402
+from home.kitrun import (HoldingExecutor, add_kit_args, after_stop, check, fade, feel, missing_setup,  # noqa: E402,F401
+                         paper_white, parse_shift, shifted, start_camera)
 from home.lidplan import LidSpec, PotSpec, load_skill, plan_lid, replan_lower, spec_dict  # noqa: E402
 from home.lidsee import find_lid, find_pot, lid_polys, opening_colour  # noqa: E402
 from home.rig import Clock, JointMap, Kin  # noqa: E402
@@ -48,13 +49,20 @@ from home.vision import CamModel  # noqa: E402
 
 MIN_FIT_POT = 0.70       # model match below which the pot is not taken as found
 MIN_FIT_LID = 0.80       # ... the lid
+GOOD_FIT_POT, LOOK_TRIES = 0.82, 4      # a pot fit below this: look again at new frames, up to this many in all (best kept)
 MIN_VISIBLE = 0.6        # share of the outline that must be outside the arm
-GAP_NOTHING = 0.010      # jaws closer than this: closed on nothing
+GAP_NOTHING = 0.0075     # jaws closer than this: closed on nothing. An empty close reads the model's 5.9 mm limit;
+                         # the 14 mm knob read 11.1 mm closed and 9.3 mm (load 58) after the carry under firm_grip, so
+                         # the old 10 mm called a held lid "lost" (real run 2026-12-13 20:53)
 GAP_BELOW, GAP_ABOVE = 0.012, 0.010     # jaw gap accepted around the knob's width (the reading is a few mm off)
 GRIP_SQUEEZE = 0.010     # once the knob is found, the jaw is held this far inside the gap it closed to (firm_grip
                          # also raises the gripper's torque cap while it holds): the lid hangs from the knob and must not
                          # turn in the jaws
-HOLD_SEGMENTS = ('carry', 'shift', 'lower')
+HOLD_SEGMENTS = ('carry', 'shift', 'lower', 'probe_seat')
+TOUCH_HIGH = 0.015       # a touch this much higher than the lid's top should be: not the lid (the descent starts
+                         # ABOVE over the knob's top): back off. Lower than that it may be the lid (its height in
+                         # lid.json, the arm's calibration) or a jaw on the knob's top: the grasp goes on, and the grip
+                         # check after it finds the jaws closed on nothing if it was the knob
 MAX_SHIFT = 0.03         # a correction typed in at the pause, at most
 FILES = ('lid.json', 'pot.json')
 
@@ -129,6 +137,7 @@ def ease_grip(segs, q_hold):
     return out
 
 
+# ------------------------------------------------------------------------------------------------ touches
 # ------------------------------------------------------------------------------------------------ the run
 SAY = dict(lower='down onto the pot', release='let go', **{'return': 'back to rest'})
 
@@ -141,8 +150,17 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
     ask = ask or (lambda prompt: input(prompt))
     sk = load_skill()
     img = camera.read()
+    paper_white(img, cam, opts.get('calib_dir'), log)
     t0 = time.time()
     pf, lf = look(img, cam, kin, q0, pot, lid)
+    for _ in range(LOOK_TRIES - 1):         # a weak pot fit can be the handle model stuck ~12 deg turned, its centre
+        if pf is not None and pf['iou'] >= GOOD_FIT_POT:        # ~1 cm off (2026-12-13 21:31/21:34: 0.73/0.72 at
+            break                                              # phi 79-85 deg, 0.86 at 94-97 on the next frame)
+        img2 = camera.read()
+        paper_white(img2, cam, opts.get('calib_dir'), log)
+        pf2, lf2 = look(img2, cam, kin, q0, pot, lid)
+        if pf2 is not None and (pf is None or pf2['iou'] > pf['iou']):
+            img, pf, lf = img2, pf2, lf2
     for key, f in (('pot_fit', pf), ('lid_fit', lf)):
         if f is not None:
             log[key] = dict(iou=round(f['iou'], 3), visible=round(f['visible'], 3))
@@ -166,7 +184,15 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
     if limits is None and opts.get('robot_id'):
         from home.rimgrasp import real_limits
         limits = real_limits(jm, opts['robot_id'])
-    plan = plan_lid(kin, jm, q0, lid, c_lid, pot, c_pot, sk, robot_id=None, limits=limits)
+    c_aim = c_pot                           # where the hand puts the lid down: the pot's centre, or moved by --aim
+    if opts.get('aim') is not None:         # (a known offset seen at an earlier run's pause: the lid hung that far
+        u = c_pot / np.linalg.norm(c_pot)   # off the hand's mark, from the camera/arm calibration or the grasp)
+        c_aim = c_pot + opts['aim'][0] * u + opts['aim'][1] * np.array([-u[1], u[0]])
+        log['aim_mm'] = [round(x * 1000, 1) for x in opts['aim']]
+        say(f'aiming {opts["aim"][0] * 1000:+.0f} mm along, {opts["aim"][1] * 1000:+.0f} mm across from the pot\'s '
+            f'centre (--aim)')
+    plan = plan_lid(kin, jm, q0, lid, c_lid, pot, c_aim, sk, robot_id=None, limits=limits,
+                    flow=opts.get('flow', True), pause=opts.get('pause', True))
     log['plan_s'] = round(time.time() - t0, 1)
     log['plan'] = {k: plan.get(k) for k in ('ok', 'reason', 'checks', 'grasp', 'side', 'tried', 'expected_gap_mm',
                                             'grip_mm', 'hover_mm', 'descent_mm_s', 'scale', 'lid_from_base_cm',
@@ -195,18 +221,31 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
         return log
     ex = opts.get('executor') or HoldingExecutor(arm, jm, clock, kin, speed=speed)
     segs = dict(plan['segments'])
+    tc = plan['touch']
     res = log.setdefault('execution', {})
     firm = hasattr(arm, 'firm_grip')
     try:
-        say('approach')
-        ex.run(segs['approach'], 'approach')
-        say('grasp the knob')
+        say('approach, then feel for the lid')
+        dz, touched = feel(ex, kin, [('approach', segs['approach'], tc['watch_from']), ('probe', plan['probe'], 0)],
+                           tc['z'])
+        res['touch_mm'], res['touched'] = round(dz * 1000, 1), touched
+        if touched and dz > TOUCH_HIGH:
+            say(f'the jaws touched something {dz * 1000:.0f} mm higher than the lid\'s top should be (the knob\'s top?): '
+                f'backing off')
+            ex.run(shifted(kin, plan['back_off'], dz)[0][1], 'back_off')
+            log['result'] = 'landed_on_knob'
+            return log
+        say(f'{"touched the lid" if touched else "felt nothing down to"} {dz * 1000:+.0f} mm from where planned: '
+            f'grasp the knob there')
+        rest = [(n, Q) for n, Q in plan['segments'] if n != 'approach']
+        segs = dict(shifted(kin, rest + [('probe_seat', plan['probe_seat'])], dz))
+        abort = shifted(kin, plan['abort'], dz)
         ex.run(segs['grasp'], 'grasp')
         ok, g = grip_state(arm, jm, kin, lid)
         res['grip_after_close'] = g
         if not ok:
             say(f'the jaws stopped at a {g["gap_mm"]:.0f} mm gap ({g["why"]}): letting go and backing off')
-            ex.run(plan['abort'][0][1], 'abort')
+            ex.run(abort[0][1], 'abort')
             log['result'] = 'grasp_miss'
             return log
         if firm:
@@ -224,6 +263,7 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
             log['result'] = 'dropped'
             return log
         tail = [(n, segs[n]) for n in ('lower', 'release', 'return')]
+        seat = dict(probe=segs['probe_seat'], z=tc['z_seat'] + dz, watch_from=tc['seat_watch_from'])
         if opts.get('pause', True):
             du = dv = 0.0
             q_now = plan['q_pause']
@@ -252,18 +292,25 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
                     say(f'that is more than {MAX_SHIFT * 1000:.0f} mm from the planned spot: put the lid back on the '
                         f'table, move the pot and start over')
                     continue
-                rp = replan_lower(kin, q_now, plan, lid, pot, du + a_, dv + b_, limits)
+                rp = replan_lower(kin, q_now, plan, lid, pot, du + a_, dv + b_, limits, dz=dz,
+                                  flow=opts.get('flow', True))
                 if not rp['ok']:
                     say(f'cannot put it there ({rp.get("why", "")}); try a smaller correction')
                     continue
                 du, dv = du + a_, dv + b_
-                rsegs = dict(ease_grip(rp['segments'], q_hold))
+                rsegs = dict(ease_grip(rp['segments'] + [('probe_seat', rp['probe_seat'])], q_hold))
                 ex.run(rsegs['shift'], 'shift')
                 q_now = rsegs['shift'][-1]
                 tail = [(n, rsegs[n]) for n in ('lower', 'release', 'return')]
+                seat = dict(probe=rsegs['probe_seat'], z=rp['touch']['z_seat'], watch_from=0)
                 res['shift_mm'] = [round(du * 1000, 1), round(dv * 1000, 1)]
                 say(f'moved: now {du * 1000:+.0f} mm along, {dv * 1000:+.0f} mm across')
-        for name, Q in tail:
+        say(SAY['lower'])
+        dz2, touched2 = feel(ex, kin, [('lower', tail[0][1], seat['watch_from']), ('probe_seat', seat['probe'], 0)],
+                             seat['z'])
+        res['seat_touch_mm'], res['seat_touched'] = round(dz2 * 1000, 1), touched2
+        say(f'{"the lid landed" if touched2 else "felt no landing down to"} {dz2 * 1000:+.0f} mm from where planned')
+        for name, Q in shifted(kin, tail[1:], dz2):
             if name == 'release' and firm:
                 arm.firm_grip(False)
             say(SAY[name])
@@ -287,6 +334,7 @@ def run(arm, camera, clock, cam, jm, kin, lid, pot, q0, opts, say=print, ask=Non
     # look again: is the lid off the table, and does it cover the pot's opening?
     clock.sleep_until(clock.now() + 0.5)
     img2 = camera.read()
+    paper_white(img2, cam, opts.get('calib_dir'))
     q_end = jm.to_q(arm.read())
     pf2, lf2 = look(img2, cam, kin, q_end, pot, lid, near_lid=c_lid)
     open1 = opening_colour(img2, cam, pot, c_pot)
@@ -371,9 +419,27 @@ def _main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_kit_args(ap)
     ap.add_argument('--no-pause', dest='pause', action='store_false', help='do not stop above the pot')
+    ap.add_argument('--aim', default=None, help='put the lid down this far from the pot centre the webcam sees, '
+                                               '"along,across" in mm (away from the robot +, to its left +), at most '
+                                               '15 mm: an offset seen at an earlier run\'s pause (e.g. --aim=-8,4)')
+    ap.add_argument('--no-flow', dest='flow', action='store_false',
+                    help='stop between the moves, as until 2026-12-13 (default: they blend into one another)')
     ap.add_argument('--record', action='store_true', help='film the run with the webcam, captioned with the stages: '
                                                          'home_calib/runs/<time>_lid/webcam.mp4')
+    ap.add_argument('--knob-clear', type=float, default=None,
+                    help='mm the fixed jaw stays off the knob before closing (lidplan.CLEAR, default 6): more when the '
+                         'hand lands beside where it was planned (4-20)')
     a = ap.parse_args()
+    if a.knob_clear is not None:
+        if not 4 <= a.knob_clear <= 20:
+            raise SystemExit(f'--knob-clear {a.knob_clear}: between 4 and 20 mm')
+        import home.lidplan as _lp
+        _lp.CLEAR = a.knob_clear / 1000
+    aim = None
+    if a.aim is not None:
+        aim = parse_shift(a.aim)
+        if aim is None or max(abs(aim[0]), abs(aim[1])) > 0.015:
+            raise SystemExit(f'--aim {a.aim!r}: two numbers in mm, each at most 15, like --aim=-8,4')
     d = a.calib_dir
     paths = [os.path.join(d, f) for f in FILES]
     if a.check:
@@ -404,9 +470,9 @@ def _main():
                              '(python -m home.lid --rest --execute)')
         json.dump(dict(q=q0.tolist(), t=time.strftime('%Y-%m-%d %H:%M:%S')), open(os.path.join(d, 'rest_pose.json'), 'w'))
         camera = open_camera(a)
-        cam = camera_check(cam, kin, q0, camera.read(), d, log)
-        opts = dict(speed=a.speed, execute=a.execute, yes=a.yes, pause=a.pause, robot_id=a.robot_id,
-                    preview=os.path.join(d, 'lid_preview.jpg'))
+        cam = start_camera(cam, camera.read(), d, kin, q0, log)
+        opts = dict(speed=a.speed, execute=a.execute, yes=a.yes, pause=a.pause, flow=a.flow, robot_id=a.robot_id, aim=aim,
+                    preview=os.path.join(d, 'lid_preview.jpg'), calib_dir=d)
         if a.record:
             from home.filmrun import Film
             film = Film(camera)

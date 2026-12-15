@@ -1,7 +1,7 @@
 """The lid program's real-arm path, end to end, with no hardware (like test_pour_real.py for the pour): `./lid
 --check`, `--dry`, the full `--execute --record` run (the "yes" prompt and the pause above the pot answered by a
 script, with a correction), cancelling, a missed grasp, Ctrl-D at the pause, a pot out of reach, starting away from
-rest.
+rest, the touches (a lid lower than lid.json says, a rim higher than planned: the arm stops on them).
 
     python -m home.test_lid_real              # all scenarios
     python -m home.test_lid_real full miss    # some of them
@@ -56,7 +56,8 @@ def _no_ghost(cam):
 class World:
     """The fake arm, webcam and calibration folder for one scenario."""
 
-    def __init__(self, tmp, knob_in_reach=True, start_at_rest=True, pot_xy=POT_XY, lid_xy=LID_XY):
+    def __init__(self, tmp, knob_in_reach=True, start_at_rest=True, pot_xy=POT_XY, lid_xy=LID_XY, lid_dz=None,
+                 rim_dz=None):
         from home import auto, kitrun, lid, rawarm, rimgrasp
         from home.lidplan import LidSpec, PotSpec, spec_dict
         from home.lidsee import lid_polys, pot_polys
@@ -100,6 +101,23 @@ class World:
         self.state = 'table'
         self.bus.on_grip = lambda: setattr(self, 'state', 'held')
         self.bus.on_release = lambda: setattr(self, 'state', 'on' if self.state == 'held' else self.state)
+        if lid_dz is not None:                       # the hand stops where the pads reach the lid / the lid the rim
+            from home.lidplan import PAD_OVER_LID
+            from sim.scene import PAD_HALF_H
+            L = self.lid
+            z_g = max(L.top + PAD_OVER_LID + PAD_HALF_H, L.top + L.knob_height - PAD_HALF_H + 0.003)
+            z_lid = z_g - PAD_OVER_LID + lid_dz                     # the TCP's lowest, over the lid
+            z_rim = z_g + lid_dz + self.pot.height + L.top_on_pot - L.top + rim_dz     # ... carrying it, over the pot
+
+            def floor(pos):
+                act = {f'{m}.pos': conv.to_units(m, pos[conv.ids[m]]) for m in rawarm.MOTORS}
+                tcp = kin.tcp(jm.to_q(act))[0]
+                if self.state == 'table' and np.hypot(*(tcp[:2] - self.lid_xy)) < L.R:
+                    return tcp[2] < z_lid
+                if self.state == 'held' and np.hypot(*(tcp[:2] - self.pot_xy)) < self.pot.R_out + L.R:
+                    return tcp[2] < z_rim
+                return False
+            self.bus.floor = floor
 
         W, H = cam.size
         base = np.full((H, W, 3), TABLE_BGR, np.uint8)
@@ -201,13 +219,16 @@ def sc_full(w):
     expect(tilt < 15, f'at the pause the lid is tilted {tilt:.0f} deg')
     segs = [e['seg'] for e in log['executor']]
     order = [s for i, s in enumerate(segs) if i == 0 or segs[i - 1] != s]
-    expect(order == ['approach', 'grasp', 'carry', 'shift', 'lower', 'release', 'return'], order)
+    expect(order == ['approach', 'probe', 'grasp', 'carry', 'shift', 'lower', 'probe_seat', 'release', 'return'],
+           order)                                   # (nothing to touch here: both creeps run to their ends)
     expect(w.state == 'on', f'the lid ended up {w.state}')
     expect(not any(w.torque()), f'motors still on at the end: {w.torque()}')
     expect(w.bus.gripper_regs() == mockarm.LEROBOT_GRIP, f'gripper registers left as {w.bus.gripper_regs()}')
     expect('type two numbers' in out and 'more than 30 mm' in out, out)
     expect(not log['after']['lid_still_on_table'] and 'covers the pot' in out, f'{log["after"]}\n{out}')
     expect(glob.glob(os.path.join(w.calib, 'runs', '*_lid', 'webcam.mp4')), 'no film saved')
+    expect(w.bus.n_sync_reads > 100 and w.bus.n_single_reads < 200,
+           f'positions read one servo at a time ({w.bus.n_sync_reads} sync reads, {w.bus.n_single_reads} single)')
     expect('Traceback' not in out, out)
     return (f'done; grip {ex["grip_after_close"]["gap_mm"]} mm (knob {ex["grip_after_close"]["knob_mm"]}), paused '
             f'tilted {tilt:.1f} deg, shift {ex["shift_mm"]}, after-look {log["after"]}, filmed, motors off')
@@ -231,6 +252,31 @@ def sc_miss(w):
     return f'grasp_miss ({g["why"]}), back at rest, motors off'
 
 
+def sc_touch(w):
+    """The lid 6 mm lower than lid.json says, the rim 3 mm higher than the plan (after that): the arm creeps on past
+    where the lid should be (the probe) and stops on it, grasps 6 mm lower, stops on the rim before the lowering ends
+    and lets go there."""
+    code, out, log, _ = w.run(w.args('--execute'), ['yes', ''])
+    ex = log.get('execution', {})
+    expect(log['result'] == 'done' and 'Traceback' not in out, f'{log["result"]}\n{out}')
+    expect(ex.get('touched') and abs(ex['touch_mm'] + 6) < 1.5, f'lid touch {ex.get("touch_mm")} mm (-6 expected)')
+    expect(ex.get('seat_touched') and abs(ex['seat_touch_mm'] - 3) < 1.5,
+           f'rim touch {ex.get("seat_touch_mm")} mm (+3 expected)')
+    segs = [e['seg'] for e in log['executor']]
+    expect('probe' in segs and 'probe_seat' not in segs, f'the creeps: {sorted(set(segs))}')
+    expect(w.state == 'on' and not any(w.torque()), f'lid {w.state}, motors {w.torque()}')
+    return f'touched the lid {ex["touch_mm"]} mm, the rim {ex["seat_touch_mm"]} mm from plan; done, motors off'
+
+
+def sc_nosync(w):
+    """A bus where the sync read of the six positions fails: read one servo at a time (as before 2026-12-13)."""
+    w.bus.sync_read_ok = False
+    code, out, log, _ = w.run(w.args('--execute'), ['yes', ''])
+    expect(log['result'] == 'done' and 'Traceback' not in out, f'{log["result"]}\n{out}')
+    expect(w.bus.n_sync_reads == 0 and w.bus.n_single_reads > 500, (w.bus.n_sync_reads, w.bus.n_single_reads))
+    return f'done reading one servo at a time ({w.bus.n_single_reads} single reads)'
+
+
 def sc_reach(w):
     code, out, log, _ = w.run(w.args('--execute'), [])
     expect(log['result'] == 'no_plan' and '16-21 cm' in out, f'{log["result"]}\n{out}')
@@ -246,6 +292,7 @@ def sc_not_at_rest(w):
 
 SCENARIOS = dict(check=(sc_check, {}), dry=(sc_dry, {}), cancel=(sc_cancel, {}), full=(sc_full, {}),
                  pause=(sc_pause, {}), miss=(sc_miss, dict(knob_in_reach=False)),
+                 touch=(sc_touch, dict(lid_dz=-0.006, rim_dz=0.003)), nosync=(sc_nosync, {}),
                  reach=(sc_reach, dict(pot_xy=(0.245, 0.0))), notrest=(sc_not_at_rest, dict(start_at_rest=False)))
 
 

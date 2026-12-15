@@ -1,7 +1,11 @@
 """Find things on the table by colour, with the calibrated webcam: a bowl to pick (a tapered round shape fitted to
 its coloured blob) and a target region to put it in (a flat coloured patch such as a tray or a mat).
 
-Colours are named presets in OpenCV's HSV (hue 0-180), so no clicking is needed; add your own to COLOURS.
+Colours are named presets in OpenCV's HSV (hue 0-180), so no clicking is needed; add your own to COLOURS. They are
+tested on the picture with the room's light and the webcam's exposure and white balance taken out
+(lightnorm.normalise: white made neutral and about 230 of 255), not on the raw picture, so that they hold when the
+light changes (home/test_lighting.py checks that). Every finder takes an optional white_bgr: the colour a known white
+reads in this picture (the calibration board's paper); without it the white is estimated from the picture.
 Positions are in the robot frame (metres): x forward from the pan axis, y to the robot's left, z up from the table.
 """
 from dataclasses import asdict, dataclass
@@ -10,51 +14,118 @@ import cv2
 import numpy as np
 from scipy.optimize import minimize
 
-# name: (hue_lo, hue_hi, s_min, v_min, extra test); with extra 'dark' the fourth number is a v_max instead
+from . import lightnorm
+
+
+@dataclass(frozen=True)
+class Colour:
+    """A colour preset, tested on the normalised picture (white neutral at about V 230; OpenCV HSV, hue 0-180).
+    hue: (lo, hi), lo > hi wraps round red. The table-relative tests use the whole picture's median brightness and
+    saturation (the table's, as it fills most of the picture): above_table, at least that much brighter (V); vivid, at
+    least that many times as saturated (S); dim_ok: on a dark table v_min drops to that much above the table's V (the
+    shaded side of a coloured thing on a black cloth is dark but still coloured). dark: the thing is dark rather than coloured (v_max applies, scaled down
+    on a dark table, where nothing is darker). g_dominant: green above red and blue (not the pink table, not white
+    paper). pale: the thing is pale enough to read white where lit or overexposed: find_bowl takes the bright,
+    weakly coloured pixels joined to its colour into its blob. also: another Colour that counts too (a second shade)."""
+    hue: tuple
+    s_min: int = 0
+    v_min: int = 0
+    s_max: int = 255
+    v_max: int = 255
+    above_table: float = None
+    vivid: float = None
+    dim_ok: float = None
+    dark: bool = False
+    g_dominant: bool = False
+    pale: bool = False
+    also: 'Colour' = None
+
+
+# Before 2026-12-13 the presets were tested on the raw picture and broke when the light changed: the pale pot read
+# white, the pink plate salmon, the orange bowl pink (home/test_lighting.py measures it).
 COLOURS = {
-    'blue': (92, 128, 70, 25, None),
-    'green': (28, 95, 15, 70, 'g_dominant'),     # pale green too (a light plastic tray; cyan-ish where it is lit)
-    'red': (170, 8, 90, 40, None),
-    'orange': (165, 16, 80, 150, None),          # a pale (peach) orange bowl: its lit inside turns pink (hue 165-180)
-                                                 # when the webcam's colour balance shifts; the table is pink too but
-                                                 # paler (saturation under 70), its shadows are orange but darker
-    'yellow': (22, 35, 90, 80, None),
-    'purple': (125, 12, 20, 60, 'dark'),         # a very dark plum bowl: purple hue on its lit rim, plain dark
-                                                 # inside (the table reads a faint pink-purple, but bright)
-    'magenta': (140, 175, 90, 60, None),         # toy plates (hot pink to magenta); the pink table is paler (s < 70)
-    'teal': (80, 100, 80, 50, None),             # a teal toy dish rack (only checked, never picked)
-    'pink': (155, 8, 35, 160, None),             # the toy plate under the screen's light on the dark red cloth: pink
-                                                 # to salmon, bright (the cloth is the same hue but dark, v < 100)
-    'white': (0, 180, 0, 170, 'low_sat'),        # a white dish rack (saturation <= 45; the arm is white too)
+    'blue': Colour((88, 130), s_min=70, v_min=15),           # the blue bowl: hue 95-107 normalised, saturation 120+
+    'green': Colour((28, 95), s_min=15, v_min=60, g_dominant=True, dim_ok=25),   # pale green too (a light plastic
+                                                             # tray, hue 36-48; the pale pot, hue 70)
+    'red': Colour((170, 8), s_min=110, v_min=40),
+    'orange': Colour((4, 24), s_min=70, v_min=140, above_table=30, vivid=1.5),   # a pale (peach) orange bowl: hue
+                                                             # 10-14, saturation 100-150, bright. The pink table is hue
+                                                             # 172-2 normalised (saturation 30-80; lit patches 70-80),
+                                                             # its shadows darker. Raw, the bowl's lit inside turned
+                                                             # pink (hue 165-180) when the webcam's colour balance shifted
+    'yellow': Colour((18, 35), s_min=110, v_min=60),
+    'purple': Colour((125, 12), s_min=20, v_max=60, dark=True),   # a very dark plum bowl: purple hue on its lit
+                                                             # rim, plain dark inside (at most 30 % of the table's V)
+    'magenta': Colour((140, 172), s_min=90, v_min=60),       # toy plates (hot pink to magenta); the pink table is
+                                                             # paler (s < 80)
+    'teal': Colour((80, 100), s_min=80, v_min=50),           # a teal toy dish rack (only checked, never picked)
+    'pink': Colour((150, 12), s_min=18, v_min=170, s_max=140, above_table=60, pale=True,   # the pale pink toy plate
+                   also=Colour((140, 168), s_min=140, v_min=150)),   # on the dark red cloth: hue 165-180 and 0-3
+                                                             # normalised, saturation 20-125, V 225+ (the cloth is the
+                                                             # same hue but dark, and saturated, mostly 140+, where
+                                                             # lit); its well, and all of it when overexposed, read
+                                                             # white. Or a vivid pink (hue 140-168, not the cloth's red)
+    'white': Colour((0, 180), s_max=50, v_min=160, above_table=40),   # a white dish rack (the arm is white too)
 }
 BOWL_COLOURS = ('blue', 'orange', 'purple')     # the bowls there are (looked for as obstacles; green is the tray)
+SMOOTH_SIGMA = 1.0      # the normalised picture is smoothed this much (pixels) before its colours are tested: sensor
+                        # noise and JPEG blocks otherwise break up pale colours pixel by pixel
 
 
-def bowl_colours_mask(bgr):
+def bowl_colours_mask(bgr, white_bgr=None):
     """Anything of any bowl colour."""
     m = np.zeros(bgr.shape[:2], bool)
     for c in BOWL_COLOURS:
-        m |= colour_mask(bgr, c) > 0
+        m |= colour_mask(bgr, c, white_bgr=white_bgr) > 0
     return m
 
 
-def colour_mask(bgr, name):
-    lo, hi, s_min, v_min, extra = COLOURS[name]
-    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
-    h, s, v = hsv[..., 0].astype(int), hsv[..., 1], hsv[..., 2]
-    hue_ok = (h >= lo) & (h <= hi) if lo <= hi else (h >= lo) | (h <= hi)
-    if extra == 'dark':     # the hue only shows where light catches it; the rest of the thing is just dark
-        m = (hue_ok & (s >= s_min) & (v <= v_min)) | (v <= 35)
+def normalised(bgr, white_bgr=None):
+    """(normalised BGR, its HSV, the whole picture's levels dict(v, s)) for bgr (see lightnorm), lightly smoothed."""
+    light = lightnorm.light_of(bgr, white_bgr)
+    n = cv2.GaussianBlur(lightnorm.normalise(bgr, light=light), (0, 0), SMOOTH_SIGMA)
+    return n, cv2.cvtColor(n, cv2.COLOR_BGR2HSV), lightnorm.levels(bgr, light)
+
+
+def _raw_mask(nb, hsv, lev, c):
+    """bool mask of Colour c on a normalised picture (no clean-up)."""
+    lo, hi = c.hue
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    hue_ok = ((h >= lo) & (h <= hi)) if lo <= hi else ((h >= lo) | (h <= hi))
+    s_min = c.s_min if c.vivid is None else max(c.s_min, c.vivid * lev['s'])
+    v_min = c.v_min if c.dim_ok is None else min(c.v_min, lev['v'] + c.dim_ok)
+    if c.dark:              # the hue only shows where light catches it; the rest of the thing is just dark, darker
+        vmax = min(c.v_max, 0.3 * lev['v'])                     # than the table (on a black cloth nothing is)
+        m = (hue_ok & (s >= s_min) & (v <= vmax)) | (v <= min(35, 0.2 * lev['v']))
     else:
-        m = hue_ok & (s >= s_min) & (v >= v_min)
-    if extra == 'low_sat':
-        m &= s <= 45
-    if extra == 'g_dominant':
-        b, g, r = (bgr[..., k].astype(int) for k in range(3))
-        m &= (g > r + 4) & (g > b - 3)          # not the pink table (g < r), not white paper in daylight (g < b)
+        m = hue_ok & (s >= s_min) & (s <= c.s_max) & (v >= v_min) & (v <= c.v_max)
+    if c.above_table is not None:   # well above the table's brightness (its pale or lit parts are not the thing)
+        m &= v >= lev['v'] + c.above_table
+    if c.g_dominant:
+        b, g, r = (nb[..., k].astype(np.int16) for k in range(3))
+        m &= (g > r + 1) & (g > b - 3)          # not the pink table (g < r), not white paper in daylight (g < b)
+    if c.also is not None:
+        m |= _raw_mask(nb, hsv, lev, c.also)
+    return m
+
+
+def _clean(m):
     m = m.astype(np.uint8) * 255
     k = np.ones((5, 5), np.uint8)
     return cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_OPEN, k), cv2.MORPH_CLOSE, k)
+
+
+def colour_mask(bgr, name, white_bgr=None):
+    """uint8 mask (255 = of that colour) of the named COLOURS preset, tested on the normalised picture."""
+    nb, hsv, lev = normalised(bgr, white_bgr)
+    return _clean(_raw_mask(nb, hsv, lev, COLOURS[name]))
+
+
+def pale_mask(bgr, white_bgr=None, margin=60, max_s=60):
+    """Bright, weakly coloured pixels (normalised), well above the table's brightness: white things, and the lit or
+    overexposed parts of pale ones."""
+    _, hsv, lev = normalised(bgr, white_bgr)
+    return _clean((hsv[..., 2] >= max(150, lev['v'] + margin)) & (hsv[..., 1] < max_s))
 
 
 # ------------------------------------------------------------------------------------------------------- bowl
@@ -89,33 +160,61 @@ def bowl_outline(cam, spec, c, z0, R=None):
     return cv2.convexHull(cam.project(P).astype(np.float32)).reshape(-1, 2)
 
 
-def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False, ignore=None):
-    """The largest blob of the bowl's colour within reach, with the bowl's outline fitted to it.
-    ignore: optional uint8 mask of pixels that may hide the bowl (e.g. the arm); they count for neither the blob nor
-    the outline, and 'visible' says what share of the fitted outline is outside them.
-    Returns None or dict(center, R, iou, visible, outline_px, z0, area_px)."""
-    m = colour_mask(bgr, spec.colour)
+BOWL_CANDIDATES = 3      # find_bowl fits the outline to this many of the largest blobs and keeps the best fit
+
+
+def bowl_blobs(bgr, spec, ignore=None, white_bgr=None):
+    """The blobs that may be the bowl: (labels, stats, centroids, [label ids, largest first]). A pale colour's blob
+    takes in the bright weakly coloured pixels joined to it (Colour.pale) and must hold some of the colour itself."""
+    c = COLOURS[spec.colour]
+    nb, hsv, lev = normalised(bgr, white_bgr)
+    col = _clean(_raw_mask(nb, hsv, lev, c))
+    m = col | pale_mask(bgr, white_bgr) if c.pale else col.copy()
     if ignore is not None:
-        m = m * (ignore == 0).astype(m.dtype)
+        m[ignore > 0] = 0
+        col[ignore > 0] = 0
     n, lab, stats, cent = cv2.connectedComponentsWithStats(m)
-    best = None
-    for i in range(1, n):
-        if stats[i, cv2.CC_STAT_AREA] < min_area:
+    own = np.bincount(lab[col > 0], minlength=n) if c.pale else stats[:, cv2.CC_STAT_AREA]
+    ids = [i for i in range(1, n) if own[i] >= 0.05 * stats[i, cv2.CC_STAT_AREA]]
+    ids.sort(key=lambda i: -own[i])
+    return lab, stats, cent, ids, own
+
+
+def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False, ignore=None, white_bgr=None):
+    """The bowl: of the largest blobs of the bowl's colour within reach (BOWL_CANDIDATES), the one the bowl's outline
+    fits best, with that outline. ignore: optional uint8 mask of pixels that may hide the bowl (e.g. the arm); they
+    count for neither the blob nor the outline, and 'visible' says what share of the fitted outline is outside them.
+    white_bgr: a known white's colour in this picture (see lightnorm), else estimated.
+    Returns None or dict(center, R, iou, visible, outline_px, z0, area_px)."""
+    lab, stats, cent, ids, own = bowl_blobs(bgr, spec, ignore, white_bgr)
+    cands = []
+    for i in ids:
+        if own[i] < min_area:
             continue
         p = cam.on_plane(cent[i][None], z0 + spec.height / 2)[0]
         if np.hypot(p[0], p[1]) > reach or p[0] < -0.05:
             continue
-        if best is None or stats[i, cv2.CC_STAT_AREA] > stats[best, cv2.CC_STAT_AREA]:
-            best = i
-    if best is None:
-        return None
+        cands.append(i)
+        if len(cands) == BOWL_CANDIDATES:
+            break
+    best = None
+    for i in cands:
+        f = _fit_bowl(lab == i, cam, spec, z0, cent[i], fit_size, ignore)
+        f['area_px'] = int(stats[i, cv2.CC_STAT_AREA])
+        if best is None or f['iou'] > best['iou'] + 0.02:
+            best = f
+    return best
+
+
+def _fit_bowl(blob_mask, cam, spec, z0, centroid, fit_size, ignore):
+    """The bowl's outline fitted to one blob (bool mask): dict(center, R, iou, visible, outline_px, z0, name)."""
     # the blob may have holes (a highlight inside the bowl): compare convex hulls
-    cnt, _ = cv2.findContours((lab == best).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    cnt, _ = cv2.findContours(blob_mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     hull = cv2.convexHull(max(cnt, key=cv2.contourArea))
     x0, y0, w, h = cv2.boundingRect(hull)
     pad = 30
     X0, Y0 = max(0, x0 - pad), max(0, y0 - pad)
-    W, H = min(m.shape[1], x0 + w + pad) - X0, min(m.shape[0], y0 + h + pad) - Y0
+    W, H = min(blob_mask.shape[1], x0 + w + pad) - X0, min(blob_mask.shape[0], y0 + h + pad) - Y0
     blob = np.zeros((H, W), np.float32)
     cv2.fillConvexPoly(blob, (hull.reshape(-1, 2) - [X0, Y0]).astype(np.int32), 1.0)
     keep = np.ones_like(blob) if ignore is None else (ignore[Y0:Y0 + H, X0:X0 + W] == 0).astype(np.float32)
@@ -134,7 +233,7 @@ def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False, 
         r = render(x[:2], R) * keep
         return 1.0 - np.minimum(r, blob).sum() / max(np.maximum(r, blob).sum(), 1e-6)
 
-    c0 = cam.on_plane(cent[best][None], z0 + spec.height)[0][:2]
+    c0 = cam.on_plane(np.asarray(centroid, float)[None], z0 + spec.height)[0][:2]
     x0_ = np.r_[c0, spec.R] if fit_size else c0
     step = np.r_[0.008, 0.008, 0.006][:len(x0_)]
     sim = np.vstack([x0_] + [x0_ + np.eye(len(x0_))[k] * step[k] for k in range(len(x0_))])
@@ -144,7 +243,7 @@ def find_bowl(bgr, cam, spec, z0=0.0, reach=0.45, min_area=400, fit_size=False, 
     c = res.x[:2].copy()
     r = render(c, R)
     visible = float((r * keep).sum() / max(r.sum(), 1e-6))
-    return dict(center=c, R=R, iou=float(1 - res.fun), visible=visible, z0=z0, area_px=int(stats[best, cv2.CC_STAT_AREA]),
+    return dict(center=c, R=R, iou=float(1 - res.fun), visible=visible, z0=z0,
                 outline_px=bowl_outline(cam, spec, c, z0, R).tolist(), name=spec.name)
 
 
@@ -160,9 +259,9 @@ class TargetSpec:
     name: str = 'tray'
 
 
-def find_target(bgr, cam, spec, min_area=3000):
+def find_target(bgr, cam, spec, min_area=3000, white_bgr=None):
     """The largest blob of the target's colour: its outline on the table (robot frame) and the image contour."""
-    m = colour_mask(bgr, spec.colour)
+    m = colour_mask(bgr, spec.colour, white_bgr=white_bgr)
     cnt, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     cnt = [c for c in cnt if cv2.contourArea(c) >= min_area]
     if not cnt:
@@ -197,7 +296,7 @@ def place_candidates(target, radius, step=0.01, keep_out=None, easy_reach=0.24, 
 
 
 def table_candidates(img, cam, target, radius, edge_clear, step=0.01, keep_out=None, reach=(0.16, 0.27), near=None,
-                     clear_frac=0.97, height=0.06, margin=0.03):
+                     clear_frac=0.97, height=0.06, margin=0.03, white_bgr=None):
     """Free spots on the table (z = 0) for an object of top radius `radius`: its centre at least `edge_clear` off
     the target region's edge (the object's radius at the height of the target's rim, plus a margin: a bowl's wide
     top may pass over a low tray rim), within comfortable reach (a gripper pointing straight down cannot go far
@@ -206,8 +305,9 @@ def table_candidates(img, cam, target, radius, edge_clear, step=0.01, keep_out=N
     colour, nothing white (paper, a cup) and nothing dark. Best first: closest to `near` (where the object came from, say), then nearest
     the middle of the reach band."""
     poly = None if target is None else np.asarray(target['poly'], np.float32).reshape(-1, 1, 2)
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    busy = bowl_colours_mask(img) | ((hsv[..., 1] < 45) & (hsv[..., 2] > 185)) | (hsv[..., 2] < 60)
+    _, hsv, lev = normalised(img, white_bgr)
+    busy = bowl_colours_mask(img, white_bgr) | (colour_mask(img, 'white', white_bgr) > 0) | \
+        (hsv[..., 2] < min(60, 0.4 * lev['v']))
     busy = cv2.dilate(busy.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
     a = np.linspace(0, 2 * np.pi, 32, endpoint=False)
     out = []

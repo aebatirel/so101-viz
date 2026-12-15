@@ -6,6 +6,9 @@
 - servo='fitted' (or 'pan_buzz', or a fit JSON path) swaps the ideal position servos for the model fitted to the owner's real arm
   (results/servo_fit/): the servos' speed and acceleration caps, the fitted stiffness, damping and friction, and
   stick-slip friction, so the arm lags and wiggles as the real one does. The default (None) is unchanged.
+- bus= gives the servo bus a cost in time, as on the real arm: each read and each send takes that long while the
+  physics goes on (BUSES: 'raw_serial', the raw backend's six one-at-a-time reads, about 6 per second;
+  'raw_sync', one sync read for all six). The default (None) answers instantly, as before.
 - SimWebcam renders RGB only (no depth) from a randomly placed camera with unknown intrinsics.
 - ScriptedUser plays you: it moves the limp arm when asked, touches stickers on the table with the fingertip
   (to within about 1 mm), and clicks on images (to within about 1 px).
@@ -21,6 +24,11 @@ from sim.scene import look_at_xyaxes
 REST_POSES = (np.array([0.0, -1.74, 1.57, 1.3, 0.0, 0.0]),    # folded down, gripper hanging in front of the base
               np.array([0.0, -1.74, 1.2, -1.4, 0.0, 0.0]))    # folded up, gripper pointing up
 REST = REST_POSES[0]
+# servo bus timing presets (seconds per read and per send). raw_serial: rawarm.RawArm reading the six servos one
+# at a time, as every real raw-backend run until 2026-12-13 (167 +- 3 ms a control tick, i.e. 6 Hz, in all their
+# logs); raw_sync: one sync read for all six (LeRobot's bus did this: the bowl runs streamed at 29 Hz)
+BUSES = dict(raw_serial=dict(read_s=0.164, send_s=0.002, jitter=0.02),
+             raw_sync=dict(read_s=0.012, send_s=0.002, jitter=0.2))
 COLOURS = dict(red=(0.85, 0.12, 0.10), green=(0.15, 0.65, 0.25), blue=(0.15, 0.35, 0.85), yellow=(0.95, 0.80, 0.10),
                orange=(0.95, 0.45, 0.08), purple=(0.55, 0.2, 0.75))
 
@@ -31,7 +39,8 @@ def polar(r, a_deg):
 
 class SimRig:
     def __init__(self, seed, shape=None, n_stickers=8, width=1280, height=720, cam_fovy=None, cam_dist=(0.35, 0.6),
-                 cam_up=(0.32, 0.6), objects='random', friction=None, servo=None, scene=None):
+                 cam_up=(0.32, 0.6), objects='random', friction=None, servo=None, scene=None, bus=None,
+                 cam_pose=None, rest=None):
         """cam_fovy: a fixed vertical field of view (degrees) instead of a random webcam's 42-58. cam_dist, cam_up:
         horizontal distance from the workspace and height of the camera (m). The same seed gives the same scene.
 
@@ -42,6 +51,10 @@ class SimRig:
         one coefficient and gives it to the object and both jaw pads, so it is the one acting at the grasp (the pads
         keep their own contact stiffness). Against the table the larger of it and the table's 0.8 still acts.
         servo: None (ideal position servos), 'fitted', 'pan_buzz' or a fit JSON (see the module docstring).
+        bus: None (instant), a BUSES name or dict(read_s, send_s, jitter): the time each bus read and send takes.
+        cam_pose: dict(pos, target, fovy, jitter): the webcam there (each of pos and target moved by up to jitter
+        metres), instead of a random place, e.g. where the owner's webcam is. rest: the start pose (model radians)
+        instead of one of REST_POSES.
         scene: instead of the random object, a function scene(spec, rng, clear) that adds its own bodies (the one to
         move named 'object', with a free joint) and returns dict(obj_xy, dims, shape, colour, mu_grip, sticker_ok
         (a test for where a calibration sticker may go), and anything else it wants kept as rig.scene_info);
@@ -77,7 +90,7 @@ class SimRig:
         else:
             gkw = dict(type=mujoco.mjtGeom.mjGEOM_BOX, size=[l / 2, w / 2, h / 2])
         # the arm starts folded (as LeRobot leaves it); objects are never put where the folded arm already is
-        self.rest = REST_POSES[int(rng.integers(2))]
+        self.rest = REST_POSES[int(rng.integers(2))] if rest is None else np.asarray(rest, float)
         rest_xy = Kin().cloud_world(self.rest)[:, :2]
         clear = lambda p, r: np.linalg.norm(rest_xy - p, axis=1).min() > r + 0.02
         if scene is not None:
@@ -88,6 +101,9 @@ class SimRig:
         else:
             self._add_object(spec, wb, rng, clear, objects, friction, gkw)
         sticker_ok = (lambda p: True) if scene is None else info['sticker_ok']
+        self.bus = BUSES[bus] if isinstance(bus, str) else bus
+        self.cam_pose = cam_pose
+        self.on_step = []                                    # f(rig) after every physics step (diagnostics)
         self._stickers_camera_compile(spec, wb, rng, n_stickers, cam_fovy, cam_dist, cam_up, friction, servo,
                                       sticker_ok)
 
@@ -148,7 +164,7 @@ class SimRig:
                         pos=[*p, 0.0002], rgba=[0.97, 0.97, 0.97, 1], contype=0, conaffinity=0, group=1)
         self.stickers = np.array(self.stickers)
         # ---- the webcam: somewhere around the workspace, 35-60 cm up, looking down at it ----
-        for _ in range(500):
+        for _ in range(0 if self.cam_pose else 500):
             az = np.radians(rng.uniform(-100, 100))
             dist, up = rng.uniform(*cam_dist), rng.uniform(*cam_up)
             ctr = np.array([0.19, 0.0, 0.0]) + np.r_[rng.normal(0, 0.03, 2), 0]
@@ -162,6 +178,12 @@ class SimRig:
             if (uv[:, 0] > 30).all() and (uv[:, 0] < self.W - 30).all() and (uv[:, 1] > 30).all() \
                     and (uv[:, 1] < self.H - 30).all() and (self.Rcv @ (ws - pos).T)[2].min() > 0.1:
                 break
+        if self.cam_pose:
+            cp, jit = self.cam_pose, self.cam_pose.get('jitter', 0.0)
+            pos = np.asarray(cp['pos'], float) + rng.uniform(-jit, jit, 3)
+            ctr = np.asarray(cp['target'], float) + np.r_[rng.uniform(-jit, jit, 2), 0]
+            fovy = cp['fovy']
+            self._set_cam(pos, ctr, fovy)
         wb.add_camera(name='webcam', pos=list(pos), xyaxes=look_at_xyaxes(pos, ctr).tolist(), fovy=fovy)
         self.cam_pos, self.fovy = pos, fovy
         self.m = spec.compile()
@@ -266,16 +288,30 @@ class SimArm:
     def __init__(self, rig, max_step_deg=8.0):
         self.rig, self.max_step = rig, max_step_deg
         self.torque_on = True
+        self.last = None                                     # (time, reading) of the last read
 
     def connect(self):
         pass
 
+    def _bus(self, key):
+        """The bus busy for a read or a send (rig.bus): time passes and the physics goes on."""
+        b = self.rig.bus
+        if b and b.get(key):
+            dt = b[key] * (1 + b.get('jitter', 0.0) * float(self.rig.rng.uniform(-1, 1)))
+            self.rig.clock.sleep_until(self.rig.clock.now() + dt)
+
     def read(self):
+        self._bus('read_s')
         a = self.rig.truth.to_action(self.rig.d.qpos[:6])
-        return {k: round(v / (360 / 4096)) * (360 / 4096) if k != 'gripper.pos' else round(v, 1) for k, v in a.items()}
+        r = {k: round(v / (360 / 4096)) * (360 / 4096) if k != 'gripper.pos' else round(v, 1) for k, v in a.items()}
+        self.last = (self.rig.d.time, r)
+        return r
 
     def send(self, action):
-        present = self.read()
+        if self.rig.bus and self.last is not None and self.rig.d.time - self.last[0] < 0.2:
+            present = self.last[1]                           # as rawarm.RawArm: the clip uses the last reading
+        else:
+            present = self.read()
         goal = {k: float(np.clip(v, present[k] - self.max_step, present[k] + self.max_step)) for k, v in action.items()}
         q = self.rig.truth.to_q(goal)
         q[5] = np.clip(q[5], *JAW_RANGE)
@@ -283,6 +319,7 @@ class SimArm:
             self.rig.servo.goal = q                       # the servos' own profile moves the set point (SimClock)
         else:
             self.rig.d.ctrl[:6] = q
+        self._bus('send_s')
         return goal
 
     def torque(self, on):
@@ -313,6 +350,8 @@ class SimClock:
                 mujoco.mj_step(m, d)
             else:
                 d.time += m.opt.timestep
+            for f in self.rig.on_step:
+                f(self.rig)
 
 
 class SimWebcam:

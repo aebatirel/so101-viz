@@ -14,7 +14,7 @@ import numpy as np
 import mujoco
 
 from .rig import Kin, N_ARM
-from sim.control import Robot, min_jerk, topdown_R
+from sim.control import Robot, min_jerk, rot_err, topdown_R
 from sim.demo_motion import DemoMotion, path_features
 from sim.pick_place import load_demo, rot_z, task_from_demo, turn_direction, wrap
 from sim.scene import PAD_HALF_H, ROBOT_BOX
@@ -32,9 +32,23 @@ RELAX = 0.012             # IK orientation weight where leaning is allowed (1.2 
 VERT = 0.25               # IK orientation weight at the grasp and the set-down (gripper vertical)
 
 
+FLOW = 0.6               # how much of the shorter of two moves overlaps (KinRobot.flow), between moves in free air
+FLOW_CORNER = 0.15       # ... at a corner near something (the table, a rim): the corner is cut by ~3 % of each move
+A_LINE = 0.10            # m/s^2: the straight moves' speed changes (speed_profile)
+BRAKE_DEG_S2 = 200.0  # tracking a path, a joint eases into its (planning) limit at this deceleration (KinRobot.ik;
+                      # at full speed: the executor's half speed makes it a quarter of this)
+IK_TOL = 1e-5   # m: the IK solves each tick to this. sim.control's 0.2 mm let the joints stand still one tick and catch
+                # up the next wherever the hand moves under 20 mm/s (the creeps onto the lid and the rim): a stair-step
+
+
 class KinRobot(Robot):
     """The simulation's controller (move_joints, move_line, follow ...) with the physics replaced by recording:
-    each control tick appends the commanded joint angles to the plan."""
+    each control tick appends the commanded joint angles to the plan.
+
+    Every move is rest to rest (min-jerk). flow() blends the next move into the one before it: the next one starts
+    before that one has finished and the two run at once (their joint displacements add up), so the arm does not stop
+    between them and the corner between them is rounded. A blend changes the path only while both moves run; where
+    no blend is asked for, the plan is exactly as recorded. segments() returns the blended plan."""
 
     def __init__(self, model, q0):
         d = mujoco.MjData(model)
@@ -50,6 +64,100 @@ class KinRobot(Robot):
         self.hi[:N_ARM] = np.maximum(self.hi[:N_ARM] - m, q0[:N_ARM])
         self.traj = [q0.copy()]
         self.marks = []
+        self.pieces = [0]          # index into traj where each move starts
+        self.ik_tol = IK_TOL
+        self.p_target = None       # the hand's target at the last tick of a tracked move (see start_point)
+        self.blend = {}            # move number -> its overlap with the move before it (a fraction of the shorter)
+        self._flow = 0.0
+
+    # ---------- moves and their blending ----------
+
+    def ik(self, p, R, q0, iters=80, w_rot=0.25, lam=1e-3, tol=None, brake=False):
+        """sim.control's IK (damped least squares), solved to tol. brake (tracking a path tick by tick, q0 the last
+        tick's pose): a joint heading for its limit moves at most as fast as it could still stop in the room left,
+        decelerating at BRAKE_DEG_S2, so it eases into the limit and the others take over smoothly. Clipping it at
+        the limit alone halted it within a tick at full speed and made the others jump (the wrist flex at its +94 deg
+        stop early in the carry and in the release: 20 deg/s steps)."""
+        tol = self.ik_tol if tol is None else tol
+        q = np.array(q0, float).copy()
+        m, d = self.m, self.dk
+        jp, jr = np.zeros((3, m.nv)), np.zeros((3, m.nv))
+        lo, hi = self.lo[:N_ARM].copy(), self.hi[:N_ARM].copy()
+        if brake:
+            a, q1 = np.radians(BRAKE_DEG_S2), q[:N_ARM].copy()
+            hi = np.minimum(hi, q1 + np.sqrt(2 * a * np.maximum(hi - q1, 0)) * self.ctrl_dt)
+            lo = np.maximum(lo, q1 - np.sqrt(2 * a * np.maximum(q1 - lo, 0)) * self.ctrl_dt)
+        for _ in range(iters):
+            d.qpos[:6] = q
+            mujoco.mj_kinematics(m, d)
+            mujoco.mj_comPos(m, d)
+            x, Rc = d.site_xpos[self.sid], d.site_xmat[self.sid].reshape(3, 3)
+            e = np.r_[p - x, w_rot * rot_err(R, Rc)]
+            if np.linalg.norm(e[:3]) < tol and np.linalg.norm(e[3:]) < 10 * tol * w_rot:
+                break
+            mujoco.mj_jacSite(m, d, jp, jr, self.sid)
+            J = np.r_[jp[:, :N_ARM], w_rot * jr[:, :N_ARM]]
+            dq = J.T @ np.linalg.solve(J @ J.T + lam * np.eye(6), e)
+            n = np.linalg.norm(dq)
+            if n > 0.3:
+                dq *= 0.3 / n
+            q[:N_ARM] = np.clip(q[:N_ARM] + dq, lo, hi)
+        x, Rc = self.fk(q)
+        return q, float(np.linalg.norm(p - x)), float(np.linalg.norm(rot_err(R, Rc)))
+    def piece(self):
+        """Mark the start of a move (every move primitive calls it)."""
+        i = len(self.traj) - 1
+        if i != self.pieces[-1]:
+            self.pieces.append(i)
+        if self._flow and len(self.pieces) > 1:
+            self.blend[len(self.pieces) - 1] = self._flow
+        self._flow = 0.0
+
+    def flow(self, frac=0.5):
+        """Start the next move while this one still has `frac` of the shorter move's duration to go."""
+        self._flow = float(frac)
+
+    def hold(self, T, jaw=None):
+        self.piece()
+        super().hold(T, jaw)
+
+    def move_joints(self, q_target, T, jaw=None):
+        self.piece()
+        if np.abs(np.asarray(q_target)[:N_ARM] - self.q_des[:N_ARM]).max() > 1e-9:
+            self.p_target = None
+        super().move_joints(q_target, T, jaw)
+
+    def _timeline(self):
+        N = len(self.traj) - 1
+        b = np.array(self.pieces + [N])
+        L = np.diff(b)
+        S = [0]
+        for k in range(1, len(L)):
+            O = int(round(self.blend.get(k, 0.0) * min(L[k - 1], L[k])))
+            S.append(S[-1] + L[k - 1] - O)
+        return b[:-1], L, np.array(S)
+
+    def new_index(self, j, at='start'):
+        """Where sample j of the recorded plan is in the blended plan. If j is where a move blended into the one
+        before it starts: at 'start' (of the new move), 'end' (of the one before) or 'mid' (of the overlap)."""
+        b, L, S = self._timeline()
+        k = int(np.searchsorted(b, j, side='right') - 1)
+        out = S[k] + (j - b[k])
+        if k > 0 and j == b[k]:
+            end_prev = S[k - 1] + L[k - 1]
+            out = {'start': S[k], 'end': end_prev, 'mid': (S[k] + end_prev) // 2}[at]
+        return int(out)
+
+    def blended(self):
+        Q = np.array(self.traj)
+        b, L, S = self._timeline()
+        T = int((S + L).max()) if len(L) else 0
+        out = np.repeat(Q[:1], T + 1, 0)
+        t = np.arange(T + 1)
+        for bk, Lk, Sk in zip(b, L, S):
+            if Lk:
+                out += Q[bk + np.clip(t - Sk, 0, Lk)] - Q[bk]
+        return out
 
     def tick(self, q_arm_des, jaw_des):
         self.q_des[:N_ARM], self.q_des[5] = q_arm_des, jaw_des
@@ -62,15 +170,34 @@ class KinRobot(Robot):
     def gap_now(self):
         return float(np.interp(self.q_des[5], self.jaw_q, self.jaw_gap))
 
-    def cut(self, name):
-        self.marks.append((name, len(self.traj) - 1))
+    def cut(self, name, at='mid'):
+        """End a segment here (lid.py etc. run segments one by one, checking things in between). Inside a blend: see
+        new_index."""
+        self.marks.append((name, len(self.traj) - 1, at))
 
     def segments(self):
+        Q = self.blended()
         out, i0 = [], 0
-        for name, i1 in self.marks:
-            out.append((name, np.array(self.traj[i0:i1 + 1])))
-            i0 = i1
+        for name, i1, at in self.marks:
+            j1 = self.new_index(i1, at)
+            out.append((name, Q[i0:j1 + 1]))
+            i0 = j1
         return out
+
+
+def _brake(rb):
+    """ik's brake for a robot that has it (KinRobot; the simulation's Robot does not)."""
+    return dict(brake=True) if isinstance(rb, KinRobot) else {}
+
+
+def start_point(rb):
+    """Where a straight move starts: the last tracked move's target if the hand is still there (within 3 mm), else
+    where the hand is. Where a joint is held at its limit the hand falls a little short of its target; a move that
+    started from where it is would re-solve the IK for a slightly different target and the joints would jump (0.15
+    deg in one tick from the carry into the lowering)."""
+    p = rb.fk(rb.q_des)[0]
+    t = getattr(rb, 'p_target', None)
+    return t.copy() if t is not None and np.linalg.norm(t - p) < 0.003 else p
 
 
 def track(rb, p_fn, R_fn, T, w0, w1=None, jaw_fn=None, span=(0.0, 1.0)):
@@ -78,21 +205,142 @@ def track(rb, p_fn, R_fn, T, w0, w1=None, jaw_fn=None, span=(0.0, 1.0)):
     between motions makes the IK re-solve abruptly (a joint jump); ramping it keeps the joints smooth. The ramp runs
     over the part `span` of the motion."""
     w1 = w0 if w1 is None else w1
+    if hasattr(rb, 'piece'):
+        rb.piece()
     n = max(1, int(round(T / rb.ctrl_dt)))
     q = rb.q_des.copy()
     worst = 0.0
     for i in range(1, n + 1):
         u = i / n
         r = min_jerk(float(np.clip((u - span[0]) / (span[1] - span[0]), 0, 1)))
-        q, ep, _ = rb.ik(p_fn(u), R_fn(u), q, w_rot=w0 + (w1 - w0) * r)
+        p = np.asarray(p_fn(u), float)
+        q, ep, _ = rb.ik(p, R_fn(u), q, w_rot=w0 + (w1 - w0) * r, **_brake(rb))
+        if isinstance(rb, KinRobot):
+            rb.p_target = p
         worst = max(worst, ep)
         rb.tick(q[:N_ARM].copy(), rb.q_des[5] if jaw_fn is None else jaw_fn(u))
     return worst
 
 
 def line(rb, p1, R, T, w0, w1=None, span=(0.0, 1.0)):
-    p0, _ = rb.fk(rb.q_des)
+    p0 = start_point(rb)
     return track(rb, lambda u: p0 + min_jerk(u) * (np.asarray(p1) - p0), lambda u: R, T, w0, w1, span=span)
+
+
+def _step(v0, v1, n):
+    """n speeds stepping smoothly from v0 to v1 (3s^2 - 2s^3: no jump in the acceleration at either end)."""
+    s = (np.arange(n) + 0.5) / n
+    return v0 + (v1 - v0) * (3 * s * s - 2 * s ** 3)
+
+
+def speed_profile(D, v_peak, x_slow, v_slow, x_stop=None, a=0.1, dt=0.01, v_start=None):
+    """Distances along a straight move of length D, one every dt: from rest (or from v_start, already moving) up to
+    at most v_peak, down to v_slow by x_slow from the start, v_slow on to the end, and then (x_stop: over that last
+    distance) to rest at D; x_stop None: the move ends still moving at v_slow. Each change of speed takes 1.5 |dv| / a
+    (the acceleration at most a). Returns (X, n_steady): n_steady, the sample from which the speed only falls."""
+    v = []
+    if v_start is None:
+        vp = max(v_slow, min(v_peak, np.sqrt(max(0.0, x_slow * a / 0.75 + v_slow ** 2) / 2)))
+        n_up = max(1, int(round(1.5 * vp / a / dt)))
+        n_dn = int(round(1.5 * (vp - v_slow) / a / dt))
+        d_up, d_dn = vp * n_up * dt / 2, (vp + v_slow) / 2 * n_dn * dt
+        n_cr = max(0, int(round((x_slow - d_up - d_dn) / vp / dt)))
+        v += list(_step(0.0, vp, n_up)) + [vp] * n_cr + list(_step(vp, v_slow, n_dn))
+        n_steady = n_up
+    else:
+        n_steady = 0
+    x_done = float(np.sum(v)) * dt
+    tail = 0.0 if x_stop is None else x_stop
+    n_slow = max(0, int(round((D - tail - x_done) / v_slow / dt)))
+    v += [v_slow] * n_slow
+    if x_stop is not None:
+        v += list(_step(v_slow, 0.0, max(1, int(round(2 * x_stop / v_slow / dt)))))
+    X = np.r_[0.0, np.cumsum(v) * dt]
+    return X * (D / X[-1]), n_steady
+
+
+def line_profile(rb, p1, R, X, w0):
+    """A straight move from where the hand is to p1, the distance along it X[i] at tick i (X[-1] = the length)."""
+    p0 = start_point(rb)
+    d = np.asarray(p1, float) - p0
+    D = max(float(np.linalg.norm(d)), 1e-9)
+    n = len(X) - 1
+    U = np.linspace(0, 1, n + 1)
+    return track(rb, lambda u: p0 + d * float(np.interp(u, U, X)) / D, lambda u: R, n * rb.ctrl_dt, w0)
+
+
+SELF_CLEAR = 0.010       # unfolding from rest: the hand this far from the arm's own shoulder and upper arm
+HAND_BODIES = ('wrist', 'gripper', 'moving_jaw_so101_v1')
+ARM_BODIES = ('base', 'shoulder', 'upper_arm')
+
+
+def _self_pairs(m):
+    coll = [g for g in range(m.ngeom) if m.geom_contype[g] or m.geom_conaffinity[g]]
+    body = lambda g: mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, m.geom_bodyid[g])
+    hand = [g for g in coll if body(g) in HAND_BODIES]
+    arm = [g for g in coll if body(g) in ARM_BODIES]
+    return [(a, b) for a in hand for b in arm]
+
+
+def self_clearance(rb, q, pairs=None):
+    """How far the hand (wrist, gripper, jaw) is from the arm's own base, shoulder and upper arm (m; < 0: overlapping
+    in the model's collision shapes, which are a little larger than the parts)."""
+    pairs = _self_pairs(rb.m) if pairs is None else pairs
+    rb.dk.qpos[:6] = q
+    mujoco.mj_forward(rb.m, rb.dk)
+    return min(mujoco.mj_geomDistance(rb.m, rb.dk, a, b, 0.05, None) for a, b in pairs)
+
+
+def unfold(rb, q0, clear=SELF_CLEAR, step_deg=0.5, max_deg=25.0, ok=None):
+    """A folded rest pose leaves the hand lying on the arm's own shoulder (the owner's: the palm on it, 2026-12-13).
+    A move out of it that pushes the hand along the shoulder sticks, then lets go in a lurch (the simulation: the elbow
+    13 deg behind its target, then 110 deg/s at the wrist). This returns the pose reached by moving the lift, elbow and
+    wrist flex the way that takes the hand off the shoulder fastest (the clearance's gradient), until the hand is
+    `clear` of it; None if it already is. Each of those joints also moves the hand forward (about 2.3 mm per mm of
+    clearance; the lift is at its limit at the owner's rest), so ok(q) -> bool can stop it early (things nearby): it
+    returns the last pose that was ok, or None if that is less than a degree from q0."""
+    pairs = _self_pairs(rb.m)
+    q = np.array(q0, float)
+    c = self_clearance(rb, q, pairs)
+    if c >= clear:
+        return None
+    J, h, moved = (1, 2, 3), np.radians(0.5), 0.0
+    while c < clear and moved < np.radians(max_deg):
+        g = np.zeros(6)
+        for j in J:
+            dq = np.zeros(6)
+            dq[j] = h
+            g[j] = (self_clearance(rb, q + dq, pairs) - self_clearance(rb, q - dq, pairs)) / (2 * h)
+        n = np.linalg.norm(g)
+        if n < 1e-9:
+            break
+        q_next = np.clip(q + g / n * np.radians(step_deg), rb.lo, rb.hi)
+        if ok is not None and not ok(q_next):
+            break
+        q = q_next
+        moved += np.radians(step_deg)
+        c = self_clearance(rb, q, pairs)
+    return q if moved >= np.radians(1.0) else None
+
+
+def shift_z(rb, Q, dz, w=None, w_rot=0.25, every=5):
+    """The joint path Q with the hand dz higher (dz < 0: lower) all along it and turned the same way: at every
+    `every`-th sample the IK, started from the sample itself, for its own hand pose moved up dz; the joint change
+    interpolated in between (it changes slowly along a path). w: per-sample weights 0..1 (a shift that fades)."""
+    Q = np.array(Q, float)
+    if abs(dz) < 1e-6 or not len(Q):
+        return Q
+    idx = np.unique(np.r_[np.arange(0, len(Q), every), len(Q) - 1])
+    D = np.zeros((len(idx), N_ARM))
+    for k, i in enumerate(idx):
+        p, R = rb.fk(Q[i])
+        q, _, _ = rb.ik(p + [0, 0, dz], R, Q[i], iters=6, w_rot=w_rot)
+        D[k] = q[:N_ARM] - Q[i, :N_ARM]
+    t = np.arange(len(Q))
+    dQ = np.stack([np.interp(t, idx, D[:, j]) for j in range(N_ARM)], 1)
+    w = np.ones(len(Q)) if w is None else np.asarray(w, float)
+    Q[:, :N_ARM] += w[:, None] * dQ
+    return Q
 
 
 def follow_carry(rb, P, i0, i1, w0, w1=None):
@@ -323,3 +571,17 @@ def plan_pick_place(kin: Kin, q0, det, place_xy, rim=0.02, squeeze=0.015, demo=N
     else:
         out['ok'] = True
     return out
+
+
+def _clear_of(kin, q, c, R, top, margin=0.006):
+    """The arm in pose q is `margin` over `top` wherever it is within R (+3 mm) of c (x, y), as check_segments asks
+    (with room to spare)."""
+    P = kin.cloud_world(q)
+    near = np.linalg.norm(P[:, :2] - np.asarray(c), axis=1) < R + 0.003
+    return not near.any() or float(P[near, 2].min()) - top >= margin
+
+
+def _path_clear(kin, qa, qb, keep_out, n=12):
+    """_clear_of all along the joint move from qa to qb, for each (c, R, top) in keep_out."""
+    return all(_clear_of(kin, qa + s * (np.asarray(qb) - qa), c, R, top)
+               for s in np.linspace(0, 1, n) for c, R, top in keep_out)

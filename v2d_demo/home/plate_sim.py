@@ -27,7 +27,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from home import plate as plate_prog  # noqa: E402
-from home.executor import Executor  # noqa: E402
+from home.kitrun import HoldingExecutor  # noqa: E402
+from home.lid_sim import OWNER_CAM, OWNER_REST  # noqa: E402
+from home.pour_sim import owner_limits  # noqa: E402
+from home.simstats import Tracer, median_motion, print_line  # noqa: E402
 from home.plateplan import PlateSpec, RackSpec  # noqa: E402
 from home.procedures import calibrate_camera_and_zeros, collect_touches, measure_joint_map  # noqa: E402
 from home.simrig import SimRig  # noqa: E402
@@ -101,35 +104,43 @@ def measured_specs(s, rng):
 
 
 LABELS = dict(no_plate='perception', no_plan='unreachable', grasp_miss='grasp_miss', dropped='dropped',
-              stopped='stopped', done=None)
+              stopped='stopped', landed_high='landed_high', done=None)
 
 
-def trial(seed, servo='fitted', speed=0.5, save_dir=None):
-    rig = SimRig(seed, scene=rack_scene, servo=servo)
+def trial(seed, servo='fitted', speed=0.5, save_dir=None, bus='raw_sync', camera='owner', pause=False, flow=True,
+          lift_err_deg=0.0, trace=False):
+    """lift_err_deg: an error left in the shoulder lift's zero after calibration (the hand ~4 mm too high or low per
+    degree near the table): what the touch on the table is for."""
+    owner = camera == 'owner'
+    rig = SimRig(seed, scene=rack_scene, servo=servo, bus=bus, cam_pose=OWNER_CAM if owner else None,
+                 rest=OWNER_REST if owner else None)
     t0 = time.time()
     quiet = lambda *a: None
     s = rig.scene_info['rack_scene']
     r = dict(seed=seed, scene=simrack.scene_info(s), cam_pos=rig.cam_pos.round(3).tolist(), fovy=round(rig.fovy, 1),
              rest=rig.rest.round(3).tolist())
+    tracer = None
     try:
         arm = rig.arm
+        bus_cfg, rig.bus = rig.bus, None                       # calibration: no bus cost (it changes nothing there)
         jm = measure_joint_map(arm, rig.user, say=quiet)
         Q, uv, _ = collect_touches(arm, rig.cam, rig.user, jm, 8)
         jm, cam, rep = calibrate_camera_and_zeros(rig.kin, jm, Q, uv, (rig.W, rig.H), None)
+        if lift_err_deg:
+            jm.zero_deg[1] += lift_err_deg
         r['zero_err_deg'] = (np.array(jm.zero_deg) - rig.truth.zero_deg).round(2).tolist()
         r['focal_err_pct'] = round(100 * (cam.K[0, 0] / rig.Ktrue[0, 0] - 1), 1)
         arm.torque(True)
+        rig.clock.sleep_until(rig.clock.now() + 0.6)
+        rig.bus = bus_cfg
         q0 = jm.to_q(arm.read())
+        tracer = Tracer(rig)
         ps, rs, free = measured_specs(s, rig.rng)
         r['slot_free'] = free
         r['specs'] = dict(plate=plate_prog.spec_dict(ps), rack=plate_prog.spec_dict(rs))
         trace = r['plate_trace'] = []
 
-        class TracingExecutor(Executor):                       # diagnostics only: the program never sees this
-            def run(self, Q, name):
-                try:
-                    return super().run(Q, name)
-                finally:
+        def after_run(name):
                     P, Rm = rig.object_pose()
                     st = simrack.plate_state(s, P, Rm)
                     f = s.fins_u()
@@ -141,10 +152,19 @@ def trial(seed, servo='fitted', speed=0.5, save_dir=None):
                                       tcp_z_mm=round(rig.d.site('tcp').xpos[2] * 1000, 1),
                                       lean=round(st['lean'], 1), low_mm=round(st['low'] * 1000, 1),
                                       gap_mm=round(rig.kin.gap(rig.d.qpos[5]) * 1000, 1)))
-        opts = dict(execute=True, yes=True, pause=False, speed=speed, robot_id=None, limits=None,
-                    executor=TracingExecutor(arm, jm, rig.clock, rig.kin, speed=speed),
+
+        class PlateTrace(HoldingExecutor):                   # diagnostics only: the program never sees this
+            def run(self, Q, name, **k):
+                try:
+                    return super().run(Q, name, **k)
+                finally:
+                    after_run(name)
+        opts = dict(execute=True, yes=True, pause=pause, flow=flow, speed=speed, robot_id=None,
+                    limits=owner_limits() if owner else None,
+                    executor=tracer.executor(PlateTrace, arm, jm, rig.clock, rig.kin, speed=speed),
                     preview=None if save_dir is None else os.path.join(save_dir, f'preview_{seed}.jpg'))
-        log = plate_prog.run(arm, rig.cam, rig.clock, cam, jm, rig.kin, ps, rs, q0, opts, say=quiet)
+        log = plate_prog.run(arm, rig.cam, rig.clock, cam, jm, rig.kin, ps, rs, q0, opts, say=quiet,
+                             ask=lambda prompt: '')              # the pause: Enter at once (no keyboard in a worker)
         rig.clock.sleep_until(rig.clock.now() + 1.0)
         tp, _ = rig.object_pose()
         if 'plate' in log:
@@ -168,6 +188,8 @@ def trial(seed, servo='fitted', speed=0.5, save_dir=None):
         r.update(success=False, failure='crash', error=f'{type(e).__name__}: {e}', tb=traceback.format_exc()[-1500:])
     finally:
         rig.close()
+    if tracer is not None:
+        r['motion'] = tracer.summary(os.path.join(save_dir, f'trace_{seed}.npz') if trace and save_dir else None)
     r['wall_s'] = round(time.time() - t0, 1)
     return r
 
@@ -180,27 +202,37 @@ def main():
     ap.add_argument('--speed', type=float, default=0.5)
     ap.add_argument('--workers', type=int, default=1)
     ap.add_argument('--out', default=None)
+    ap.add_argument('--bus', default='raw_sync', help='raw_sync (the arm today), raw_serial or none (instant)')
+    ap.add_argument('--camera', default='owner', help="owner (placed like the owner's webcam) or random")
+    ap.add_argument('--pause', action='store_true', help='stop above the slot as on the real arm (answered at once)')
+    ap.add_argument('--no-flow', action='store_true', help='every move from rest to rest (as until 2026-12-13)')
+    ap.add_argument('--lift-err', type=float, default=0.0, help="error left in the shoulder lift's zero, degrees")
+    ap.add_argument('--trace', action='store_true', help='save the hand path of each trial (needs --out)')
     a = ap.parse_args()
     servo = None if a.servo == 'none' else a.servo
+    bus = None if a.bus == 'none' else a.bus
     if a.out:
         os.makedirs(a.out, exist_ok=True)
     seeds = list(range(a.seed0, a.seed0 + a.trials))
+    args = [(sd, servo, a.speed, a.out, bus, a.camera, a.pause, not a.no_flow, a.lift_err, a.trace) for sd in seeds]
     if a.workers > 1:
         from multiprocessing import Pool
         with Pool(a.workers) as pool:
-            res = pool.starmap(trial, [(sd, servo, a.speed, a.out) for sd in seeds])
+            res = pool.starmap(trial, args)
     else:
-        res = [trial(sd, servo, a.speed, a.out) for sd in seeds]
+        res = [trial(*x) for x in args]
     for r in res:
-        print(r['seed'], 'OK  ' if r['success'] else f'FAIL {r["failure"]}', r.get('slot'), r.get('lean_deg'),
-              r.get('bottom_mm'), r.get('plate_err_mm'), (r.get('program') or {}).get('plan', {}) and
-              (r['program']['plan'] or {}).get('reason'), r.get('error', ''), f'{r["wall_s"]} s', flush=True)
+        ex = (r.get('program') or {}).get('execution') or {}
+        print_line(r, f'slot {r.get("slot")} lean {r.get("lean_deg")} bottom {r.get("bottom_mm")} plate err '
+                      f'{r.get("plate_err_mm")} touch {ex.get("touch_mm")}')
     n_ok = sum(r['success'] for r in res)
     fails = {}
     for r in res:
         if not r['success']:
             fails[r['failure']] = fails.get(r['failure'], 0) + 1
-    summary = dict(trials=len(res), successes=n_ok, failures=fails, servo=a.servo, speed=a.speed, seeds=[seeds[0], seeds[-1]])
+    summary = dict(trials=len(res), successes=n_ok, failures=fails, servo=a.servo, speed=a.speed, bus=a.bus,
+                   flow=not a.no_flow, pause=a.pause, lift_err_deg=a.lift_err, seeds=[seeds[0], seeds[-1]],
+                   median=median_motion(res))
     print(json.dumps(summary))
     if a.out:
         json.dump(dict(summary=summary, trials=res), open(os.path.join(a.out, 'trials.json'), 'w'), indent=1,

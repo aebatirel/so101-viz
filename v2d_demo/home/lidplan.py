@@ -4,14 +4,23 @@ The task decisions are sim/lid.py's (the simulated lid off / lid on, 98/100), wi
 (skill_lid.json, episode 2 "Pot_with_lid"), planned ahead as joint paths for the kit's executor like pourplan.py.
 
   approach   out of the rest pose to above the knob, straight down with the jaws open, the jaws on the knob's two
-             sides (closing across the line from the robot to the knob)
-  grasp      close while the fixed jaw slides in onto the knob (the moving jaw pushes the knob onto it)
+             sides (closing across the line from the robot to the knob), slowing to a creep TOUCH_ABOVE over where
+             the pads should touch the lid's top; the 'probe' continues the creep PROBE_DEPTH further down. lid.py
+             stops the arm where the pads touch the lid (the hand falls behind its target) and moves the rest of the
+             plan by how much higher or lower that is than planned (shift_z): the lid's height, the arm's sag and its
+             calibration all at once (the first real run, 2026-12-13, closed the jaws ~1 cm above the knob)
+  grasp      up off the lid to the grasp height, close while the fixed jaw slides in onto the knob (the moving jaw
+             pushes the knob onto it)
   carry      the video's replacement path: up, across, and down to the hover height above the pot; wherever the lid
              is over the pot or its handles but not yet centred on it, its lowest point stays CARRY_CLEAR above the
              rim (the program can stop here and ask, see lid.py)
-  lower      straight down onto the pot at the video's last-descent speed
+  lower      straight down towards the pot at the video's last-descent speed, creeping the last TOUCH_ABOVE onto
+             the rim (and on, 'probe_seat', SEAT_DEPTH further: lid.py stops where the lid lands)
   release    open, the fixed jaw off the knob, straight up
   return     back to the start pose
+
+The moves run into one another (KinRobot.flow) except where the arm must be still: closing on the knob (and the
+grip check after it), letting go on the pot, the stop at the pause if asked for, and the end. Nowhere else does it stop.
 
 From the video: the replacement path's shape (horizontal progress and height over time), its duration, the hover
 height above the seat and the speed of the last descent. Lengths scale by this pot's diameter over the video pot's
@@ -26,12 +35,14 @@ import os
 from dataclasses import asdict, dataclass
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import gaussian_filter1d
 
 from sim.control import min_jerk
 from sim.scene import PAD_HALF_H
 
-from .planner import line, track
-from .pourplan import BACK_LIFT, HIGH, LEAN_W, VERT, V_LINE, _home, _ik, _robot, _seeds, line_turn, tilt_pose
+from .planner import _clear_of, _path_clear, line, line_profile, shift_z, speed_profile, track, unfold  # noqa: F401
+from .pourplan import BACK_LIFT, HIGH, LEAN_W, UNFOLD_W, VERT, V_LINE, _home, _ik, _robot, _seeds, line_turn, tilt_pose
 from .rig import N_ARM
 from .rimgrasp import real_limits
 
@@ -54,7 +65,18 @@ SEAT_ABOVE = 0.002       # let go with the lid this far above its seat (a short 
                          # the pot's and lid's heights are known to a few mm)
 V_DESCENT_MIN = 0.012    # m/s: the last descent at least this fast (the video's, scaled, may be slower)
 V_CARRY = 0.06           # m/s on average along the carry at most (else it takes longer than the video's)
+V_TOUCH = 0.010          # m/s: the creep onto the lid and onto the rim (at full speed; the executor scales it)
+TOUCH_ABOVE = 0.006      # ... from this far above where the touch should be
+PROBE_DEPTH = 0.015      # ... and on down at most this much below it (the lid found that much lower than planned)
+SEAT_DEPTH = 0.008       # ... at the pot
+TIP_MIN = 0.005          # the pads' lower ends at least this far above the table while feeling for the lid
+A_LINE = 0.10            # m/s^2: the straight moves' speed changes
+FLOW = 0.6               # how much of the shorter of two moves overlaps (planner.KinRobot.flow)
 LIFT_OFF = 0.004         # the first this-much of the lift goes straight up (the lid does not drag on the table)
+EASE_CARRY = 0.4         # s: the carry's speed rises from rest and falls to rest over this (no kick out of the grasp)
+SMOOTH_CARRY = 0.05      # s: the carry's path smoothed over this (sigma; rounds the corner where the lift-off turns
+                         # into the video's path by about 1.5 mm, a few mm above the table)
+V_LIFT_MIN = 0.02        # m/s: the straight lift-off at least this fast (else at the speed the video's path starts at)
 W_CARRY = 0.02           # IK orientation weight in the middle of the carry: the gripper may lean there (pointing
                          # straight down, the wrist flex reaches its +94 deg stop with the hand 8-9 cm up at 21 cm from
                          # the base, lower further out); straight down again for the hover and the descent onto the pot
@@ -165,11 +187,29 @@ class Holder:
         return np.asarray(tcp) + R @ self.local
 
 
-def plan_lid(kin, jm, q0, lid, c_lid, pot, c_pot, sk=None, robot_id='my_follower', limits=None):
+def plan_lid(kin, jm, q0, lid, c_lid, pot, c_pot, sk=None, robot_id='my_follower', limits=None, flow=True,
+             pause=False):
+    """_plan_lid, unfolding off the arm's shoulder when leaving rest and folding in that way at the end
+    (planner.unfold); where that brings the hand too close to the pot or the lid (a pot close to the folded arm),
+    the same without folding in that way, then without either."""
+    out = None
+    for leave, fold in ((True, True), (True, False), (False, False)):
+        out = _plan_lid(kin, jm, q0, lid, c_lid, pot, c_pot, sk, robot_id, limits, flow, pause, leave, fold)
+        u = out.get('unfold')               # (None: it failed before that was planned; retrying would not help)
+        if out['ok'] or u is None or not (u['leave'] or u['fold_in']):
+            break
+    return out
+
+
+def _plan_lid(kin, jm, q0, lid, c_lid, pot, c_pot, sk=None, robot_id='my_follower', limits=None, flow=True,
+              pause=False, leave=True, fold=True):
     """lid, pot: LidSpec, PotSpec; c_lid, c_pot: their centres (x, y) as seen. Returns a dict with ok, reason,
-    segments (name, 100 Hz joint array), abort (segments for a missed grasp), checks, and what lid.py needs (the
-    expected jaw gap, the pause pose, the context for replan_lower). limits: (lo, hi) joint ranges in model radians;
-    default: from the LeRobot calibration of robot_id (None: the model's ranges)."""
+    segments (name, 100 Hz joint array), abort (segments for a missed grasp), back_off (for jaws that land on the
+    knob), probe and probe_seat (the creeps on past the expected touches), touch (where they should come), checks,
+    and what lid.py needs (the expected jaw gap, the pause pose, the context for replan_lower). limits: (lo, hi)
+    joint ranges in model radians; default: from the LeRobot calibration of robot_id (None: the model's ranges).
+    flow: the moves run into one another (False: each from rest to rest, as until 2026-12-13). pause: the arm
+    stops hovering over the pot (lid.py asks there)."""
     sk = load_skill() if sk is None else sk
     q0 = np.asarray(q0, float)
     c_lid, c_pot = np.asarray(c_lid, float)[:2], np.asarray(c_pot, float)[:2]
@@ -253,18 +293,42 @@ def plan_lid(kin, jm, q0, lid, c_lid, pot, c_pot, sk=None, robot_id='my_follower
         return out
     out['side'] = sc
     rb = _robot(kin, q0, limits)
+    fl = FLOW if flow else 0.0
 
-    # ---------- approach: a joint move to above the knob (HIGH over the pre-grasp pose), then straight down ----------
+    # ---------- approach: off the arm's own shoulder (a folded rest), a joint move to above the knob (HIGH over the
+    # pre-grasp pose), then straight down ----------
+    # (only as far as the joint move between it and the upper arm's back pose keeps clear of the pot without its lid
+    # and the lid on the table; the abort and the back-off come home that way too)
+    q_free = None if not leave else unfold(rb, q0, ok=lambda q: _path_clear(kin, q, G['q_back'], [
+        (c_pot, pot.R_out, pot.height), (c_lid, lid.R, lid.top + lid.knob_height)]))
+    if q_free is not None:
+        rb.move_joints(q_free, max(0.8, float(np.abs(q_free[:N_ARM] - q0[:N_ARM]).max()) / UNFOLD_W))
+        rb.flow(0.3 if flow else 0.0)
     rb.move_joints(G['q_back'], max(1.5, float(np.abs(G['q_back'][:N_ARM] - q0[:N_ARM]).max()) / 0.8))
+    rb.flow(fl)
     rb.move_joints(G['q_hi'], max(1.0, float(BACK_LIFT) / 0.8), jaw=q_open)
+    rb.flow(fl)
     w_ready = line_turn(rb, G['pre'], G['R'], max(1.2, HIGH / V_LINE))
     i_desc = len(rb.traj) - 1
-    w_desc = line(rb, G['g0'], G['R'], max(1.0, up_pre / V_LINE), VERT)
+    # down, creeping the last TOUCH_ABOVE to where the pads' lower ends reach the lid's top (z_touch): the touch
+    z_touch = z_g - PAD_OVER_LID
+    depth = min(PROBE_DEPTH, z_touch - PAD_HALF_H - TIP_MIN)
+    g_touch = G['g0'] + [0, 0, z_touch - z_g]
+    X, n_steady = speed_profile(G['pre'][2] - z_touch, V_LINE, G['pre'][2] - z_touch - TOUCH_ABOVE, V_TOUCH, a=A_LINE)
+    rb.flow(fl)
+    w_desc = line_profile(rb, g_touch, G['R'], X, VERT)
     rb.cut('approach')
+    q_touch = rb.q_des.copy()
+    probe = _robot(kin, q_touch, limits)                    # ... and on down, if the lid is not there yet
+    Xp, _ = speed_profile(depth, V_TOUCH, 0.0, V_TOUCH, x_stop=0.002, a=A_LINE, v_start=V_TOUCH)
+    line_profile(probe, g_touch - [0, 0, depth], G['R'], Xp, VERT)
+    probe.cut('probe')
 
-    # ---------- grasp: close while the fixed jaw slides in onto the knob ----------
-    j0 = rb.q_des[5]
+    # ---------- grasp: up to the grasp height, close while the fixed jaw slides in onto the knob ----------
     g0, g1 = G['g0'], G['g1']
+    line(rb, g0, G['R'], 0.5, VERT)
+    rb.flow(0.5 if flow else 0.0)
+    j0 = rb.q_des[5]
     w_close = track(rb, lambda s: g0 + min_jerk(s) * (g1 - g0), lambda s: G['R'], 1.2, VERT,
                     jaw_fn=lambda s: j0 + min_jerk(s) * (q_close - j0))
     rb.hold(0.4)
@@ -275,30 +339,50 @@ def plan_lid(kin, jm, q0, lid, c_lid, pot, c_pot, sk=None, robot_id='my_follower
     X = carry_path(sk, X_lid, X_hov, X_seat, dz_seat, k, lid, pot, c_pot, z_g)
     T_carry = max(sk['replace_s'] * TIME_SCALE, path_len(X) / V_CARRY)
     w_carry = follow_held(rb, H, X, T_carry)
-    rb.hold(0.3)
+    if pause or not flow:
+        rb.hold(0.3)
+    else:
+        rb.flow(fl)
+    i_carry_end = len(rb.traj) - 1
     rb.cut('carry')
     q_pause = rb.q_des.copy()
+    # folding in at the end: the same, but clear of the lid on the pot
+    q_fold = None if not fold else unfold(rb, q0, ok=lambda q: _path_clear(kin, q, S['q_back'], [
+        (c_pot, max(pot.R_out, lid.R), pot.height + lid.top_on_pot + lid.knob_height)]))
     ctx = dict(sc=sc, knob_r=kr, z_g=z_g, up_pre=up_pre, X_seat=X_seat.tolist(), X_hov=X_hov.tolist(), hover=hover,
                v_desc=v_desc, q_open=float(q_open), c_pot=c_pot.tolist(), c_lid=c_lid.tolist(), dz_seat=dz_seat,
-               seat_hi=S['hi'].tolist(), seat_R_hi=S['R_hi'].tolist(), seat_q_back=S['q_back'].tolist())
-    w_tail = _tail(rb, q0, H, ctx, X_hov)
+               seat_hi=S['hi'].tolist(), seat_R_hi=S['R_hi'].tolist(), seat_q_back=S['q_back'].tolist(),
+               q_free=None if q_fold is None else q_fold.tolist())
+    w_tail = _tail(rb, q0, H, ctx, X_hov, kin, flow=flow, limits=limits)
+    probe_seat, i_lower_watch = w_tail.pop('probe_seat'), w_tail.pop('lower_watch')
     segs = rb.segments()
 
     # ---------- if the jaws miss the knob: open, back up, go home ----------
     ab = _robot(kin, q_grasped, limits)
     ab.move_joints(q_grasped, 0.6, jaw=q_open)
     line(ab, G['g0'], G['R'], 0.6, VERT)
+    ab.flow(fl)
     line(ab, G['pre'], G['R'], max(1.0, up_pre / V_LINE), VERT)
     i_abort_up = len(ab.traj) - 1
-    w_home_ab = _home(ab, q0, G['hi'], G['R_hi'], G['q_back'])
+    ab.flow(fl)
+    w_home_ab = _home(ab, q0, G['hi'], G['R_hi'], G['q_back'], flow=fl, q_free=q_free)
     ab.cut('abort')
+    # ... and if the jaws land on something high (the knob's top): straight back up and home
+    up = _robot(kin, q_touch, limits)
+    line(up, G['pre'], G['R'], max(1.0, (G['pre'][2] - z_touch) / V_LINE), VERT)
+    up.flow(fl)
+    _home(up, q0, G['hi'], G['R_hi'], G['q_back'], flow=fl, q_free=q_free)
+    up.cut('back_off')
 
     # ---------- checks ----------
     Q = np.vstack([s[1] for s in segs])
     abort_Q = ab.segments()[0][1]
     sd = dict(segs)
-    free = [('approach', sd['approach'][:i_desc + 1]), ('return', sd['return']), ('abort', abort_Q[i_abort_up:])]
-    checks = check_segments(kin, rb, segs, H, ctx, lid, pot, c_lid, q0, free)
+    abort_up = ab.new_index(i_abort_up, 'end')
+    free = [('approach', sd['approach'][:rb.new_index(i_desc) + 1]), ('return', sd['return']),
+            ('abort', abort_Q[abort_up:])]
+    checks = check_segments(kin, rb, segs + [('probe', probe.segments()[0][1]), ('probe_seat', probe_seat)], H,
+                            ctx, lid, pot, c_lid, q0, free)
     checks['seat_tilt_deg'] = round(float(np.degrees(w_tail.pop('seat_tilt'))), 1)
     pieces = dict(ready=w_ready, descent=w_desc, close=w_close, carry=w_carry, **w_tail, abort_home=w_home_ab)
     checks.update(ik_err_mm={k_: round(v * 1000, 1) for k_, v in pieces.items()}, duration_s=round(len(Q) * 0.01, 1),
@@ -311,6 +395,15 @@ def plan_lid(kin, jm, q0, lid, c_lid, pot, c_pot, sk=None, robot_id='my_follower
     out['tcp_path'] = np.array([rb.fk(q)[0] for q in Q[::5]]).tolist()
     out['segments'] = segs
     out['abort'] = ab.segments()
+    out['back_off'] = up.segments()
+    out['probe'] = probe.segments()[0][1]
+    out['probe_seat'] = probe_seat
+    # where the touches should come (TCP heights), and from where in 'approach' / 'lower' to feel for them (once the
+    # hand moves steadily down: the speed only falls from there, so the hand's lag behind its target only shrinks)
+    out['touch'] = dict(z=float(z_touch), depth=float(depth), watch_from=rb.new_index(i_desc + n_steady),
+                        z_seat=float(ctx['X_seat'][2]), seat_depth=SEAT_DEPTH,
+                        seat_watch_from=rb.new_index(i_lower_watch) - rb.new_index(i_carry_end, 'mid'))
+    out['unfold'] = dict(leave=q_free is not None, fold_in=q_fold is not None)
     out['reason'] = verdict(checks, pieces)
     out['ok'] = out['reason'] is None
     return out
@@ -323,9 +416,9 @@ def carry_path(sk, X_lid, X_hov, X_seat, dz_seat, k, lid, pot, c_pot, z_g, n_up=
     p = sk['paths']
     s = np.asarray(p['s'], float)
     prog, rise = np.asarray(p['replace']['progress'], float), np.asarray(p['replace']['rise'], float)
-    # densify (the video samples 31 points)
+    # densify (the video samples 31 points; smoothly: straight lines between them change the speed at each)
     s2 = np.linspace(0, 1, 121)
-    prog, rise = np.interp(s2, s, prog), np.interp(s2, s, rise)
+    prog, rise = PchipInterpolator(s, prog)(s2), PchipInterpolator(s, rise)(s2)
     k_down = dz_seat / -sk['lid_on_table_rise_m']
     P = video_path(s2, prog, rise, X_lid[:2], X_seat[:2], X_seat[2], k, k_down, X_lid[2] + LIFT_OFF, X_hov[2])
     P = np.vstack([X_lid, P])
@@ -349,56 +442,90 @@ def lean_w(u):
 
 def track_w(rb, p_fn, R_fn, T, w_fn):
     """planner.track with the IK's orientation weight w_fn(u) along the motion."""
+    rb.piece()
     n = max(1, int(round(T / rb.ctrl_dt)))
     q = rb.q_des.copy()
     worst = 0.0
     for i in range(1, n + 1):
         u = i / n
-        q, ep, _ = rb.ik(p_fn(u), R_fn(u), q, w_rot=w_fn(u))
+        p = np.asarray(p_fn(u), float)
+        q, ep, _ = rb.ik(p, R_fn(u), q, w_rot=w_fn(u), brake=True)
+        rb.p_target = p
         worst = max(worst, ep)
         rb.tick(q[:N_ARM].copy(), rb.q_des[5])
     return worst
 
 
-def follow_held(rb, H, P, T):
-    """Track the held point along the points P (evenly in time) in T seconds, the gripper straight down at both
-    ends and leaning if it must in the middle (lean_w)."""
-    n = len(P) - 1
-    cache = {}
+def follow_held(rb, H, P, T, ease=EASE_CARRY):
+    """Track the held point along the points P, the gripper straight down at both ends and leaning if it must in
+    the middle (lean_w). P[1:]: the video's path, evenly in time over T seconds; P[0]: where the straight lift-off
+    starts, taken at the speed the path starts at (at least V_LIFT_MIN). The speed rises from rest and falls to rest
+    over `ease` seconds at the ends (smoothly: no jump in the acceleration either), which adds `ease` to the time."""
+    P = np.asarray(P, float)
+    n = len(P) - 2
+    dt_v = T / n
+    v1 = max(float(np.linalg.norm(P[2] - P[1])) / dt_v, V_LIFT_MIN)
+    t_nat = np.r_[0.0, float(np.linalg.norm(P[1] - P[0])) / v1 + dt_v * np.arange(n + 1)]
+    T_nat = t_nat[-1]
+    T_all = T_nat + ease
+    N = max(1, int(round(T_all / rb.ctrl_dt)))
+    tt = np.linspace(0, T_all, N + 1)
+    sm = lambda x: (lambda c: 3 * c * c - 2 * c ** 3)(np.clip(x, 0, 1))
+    env = sm(tt / ease) * sm((T_all - tt) / ease)
+    W = np.r_[0.0, np.cumsum(0.5 * (env[1:] + env[:-1]) * np.diff(tt))]
+    W *= T_nat / W[-1]                                     # natural time at each tick
+    X = np.stack([np.interp(W, t_nat, P[:, c]) for c in range(3)], 1)
+    X = gaussian_filter1d(X, SMOOTH_CARRY / rb.ctrl_dt, axis=0, mode='nearest')
+    poses = {}
 
     def at(u):
-        if u not in cache:
-            i = min(u * n, n - 1e-9)
-            j = int(i)
-            f = i - j
-            cache.clear()
-            cache[u] = H.pose((1 - f) * P[j] + f * P[j + 1])
-        return cache[u]
-    return track_w(rb, lambda u: at(u)[0], lambda u: at(u)[1], T, lean_w)
+        i = int(round(u * N))
+        if i not in poses:
+            poses.clear()
+            poses[i] = H.pose(X[i])
+        return poses[i]
+    return track_w(rb, lambda u: at(u)[0], lambda u: at(u)[1], T_all,
+                   lambda u: lean_w(W[int(round(u * N))] / T_nat))
 
 
-def _tail(rb, q0, H, ctx, X_hov):
-    """From the hover pose (shifted by a correction, if any): lower onto the pot, let go, return. Returns the worst
-    IK errors per piece."""
+def _tail(rb, q0, H, ctx, X_hov, kin, flow=True, limits=None):
+    """From the hover pose (shifted by a correction, if any): lower onto the pot (creeping onto the rim), let go,
+    return. Returns the worst IK errors per piece, the creep on below the seat (probe_seat) and where in the plan the
+    hand starts to move steadily down onto the pot (lower_watch)."""
+    fl = FLOW if flow else 0.0
     X_hov = np.asarray(X_hov, float)
-    X_down = np.r_[X_hov[:2], ctx['X_seat'][2] + SEAT_ABOVE]
+    X_down = np.r_[X_hov[:2], ctx['X_seat'][2]]                  # the lid's flange on the rim
     s1, Rs = H.pose(X_down)
-    w_lower = line(rb, s1, Rs, max(0.8, ctx['hover'] / ctx['v_desc']), W_HIGH)    # level by itself once in reach
-    rb.hold(0.3)
+    D = float(X_hov[2] - X_down[2])
+    X, n_steady = speed_profile(D, ctx['v_desc'], max(0.0, D - TOUCH_ABOVE), V_TOUCH, a=A_LINE)
+    i_lower = len(rb.traj) - 1
+    w_lower = line_profile(rb, s1, Rs, X, W_HIGH)                # level by itself once in reach
     rb.cut('lower')
     seat_tilt = float(np.arccos(np.clip(rb.fk(rb.q_des)[1][2, 2], -1, 1)))
+    seat = _robot(kin, rb.q_des.copy(), limits)
+    Xp, _ = speed_profile(SEAT_DEPTH, V_TOUCH, 0.0, V_TOUCH, x_stop=0.002, a=A_LINE, v_start=V_TOUCH)
+    line_profile(seat, s1 - [0, 0, SEAT_DEPTH], Rs, Xp, W_HIGH)
+    seat.cut('probe_seat')
+    probe_seat = seat.segments()[0][1]
     # open, the fixed jaw off the knob, then straight up
     rb.move_joints(rb.q_des, 0.6, jaw=ctx['q_open'])
-    rb.hold(0.2)
+    if flow:
+        rb.flow(0.5)
+    else:
+        rb.hold(0.2)
     s0 = s1 - Rs[:, 0] * CLEAR
     w_off = line(rb, s0, Rs, 0.6, VERT)
+    rb.flow(fl)
     pre = s0 + [0, 0, ctx['up_pre']]
     w_up = max(w_off, line(rb, pre, Rs, max(1.0, ctx['up_pre'] / V_LINE), W_HIGH, LEAN_W, span=(0.2, 1.0)))
-    rb.cut('release')
+    rb.flow(fl)
+    rb.cut('release', at='end')             # (the return starts with the jaws above the knob)
     hi = pre + [0, 0, HIGH]
-    w_home = _home(rb, np.asarray(q0, float), hi, np.asarray(ctx['seat_R_hi']), np.asarray(ctx['seat_q_back']))
+    w_home = _home(rb, np.asarray(q0, float), hi, np.asarray(ctx['seat_R_hi']), np.asarray(ctx['seat_q_back']),
+                   flow=fl, q_free=ctx.get('q_free'))
     rb.cut('return')
-    return dict(lower=w_lower, release=w_up, home=w_home, seat_tilt=seat_tilt)
+    return dict(lower=w_lower, release=w_up, home=w_home, seat_tilt=seat_tilt, probe_seat=probe_seat,
+                lower_watch=i_lower + n_steady)
 
 
 HOLDING = ('carry', 'shift', 'lower')
@@ -418,8 +545,10 @@ def check_segments(kin, rb, segs, H, ctx, lid, pot, c_lid, q0, free=()):
     """Joint speeds; the hand above the table; the carried lid above the pot's rim wherever it is over the pot or
     its handles off-centre, and above the table; in the parts `free` [(name, joints)], where the hand holds nothing,
     the hand above the pot (and, once the lid is on, above its knob) and above the lid lying on the table."""
-    Q = np.vstack([s[1] for s in segs])
-    vel = np.degrees(np.abs(np.diff(Q[:, :N_ARM], axis=0)).max(0) / 0.01)
+    vel = np.degrees(np.max([np.abs(np.diff(Qs[:, :N_ARM], axis=0)).max(0) for _, Qs in segs if len(Qs) > 1], 0)
+                     / 0.01)
+    lo_, hi_ = rb.lo[:N_ARM], rb.hi[:N_ARM]
+    out_of_range = max(float(np.max(np.r_[lo_ - Qs[:, :N_ARM], Qs[:, :N_ARM] - hi_])) for _, Qs in segs)
     c_pot = np.asarray(ctx['c_pot'])
     low_hand, over_rim, lid_low, tilts = [], [], [], []
     for name, Qs in segs:
@@ -449,7 +578,7 @@ def check_segments(kin, rb, segs, H, ctx, lid, pot, c_lid, q0, free=()):
                     hand_lid.append((name, float(P[near, 2].min() - (lid.top + lid.knob_height))))
     w = lambda L: min(L, key=lambda x: x[1]) if L else None
     wr, wp, wl = w(over_rim), w(hand_pot), w(hand_lid)
-    return dict(max_joint_speed_deg_s=vel.round(0).tolist(),
+    return dict(max_joint_speed_deg_s=vel.round(0).tolist(), beyond_limits_deg=round(float(np.degrees(out_of_range)), 2),
                 lid_tilt_deg=round(float(np.degrees(max(tilts))), 1) if tilts else None,
                 min_hand_height_mm=round(min(low_hand) * 1000, 1) if low_hand else None,
                 lid_over_rim_mm=None if wr is None else round(wr[1] * 1000, 1), lid_over_rim_in=None if wr is None else wr[0],
@@ -462,6 +591,8 @@ def verdict(checks, pieces):
     vel = max(checks['max_joint_speed_deg_s'])
     if vel > 120:
         return f'a joint would move at {vel:.0f} deg/s (an IK jump)'
+    if checks.get('beyond_limits_deg', 0) > 0.5:
+        return f'a joint would go {checks["beyond_limits_deg"]:.1f} deg past its planning range (where moves blend)'
     near = max(pieces.get('descent', 0), pieces.get('close', 0), pieces['lower'], pieces['release'])
     far = max(pieces.get('carry', 0), pieces.get('shift', 0))
     soft = max(pieces.get('ready', 0), pieces.get('home', 0), pieces.get('abort_home', 0))
@@ -489,15 +620,16 @@ def verdict(checks, pieces):
     return None
 
 
-def replan_lower(kin, q_now, plan, lid, pot, du=0.0, dv=0.0, limits=None):
+def replan_lower(kin, q_now, plan, lid, pot, du=0.0, dv=0.0, limits=None, dz=0.0, flow=True):
     """From the pause pose (hovering over the pot): the lid moved du along (away from the robot +) and dv across (the
     robot's left +) from where it was planned, then the descent, the release and the return again. For a correction
-    typed in at the pause."""
+    typed in at the pause. dz: the plan's heights moved by this (the touch on the lid came that much higher)."""
     ctx = dict(plan['ctx'])
+    ctx['X_seat'] = (np.asarray(ctx['X_seat']) + [0, 0, dz]).tolist()
     c_pot = np.asarray(ctx['c_pot'])
     u = c_pot / np.linalg.norm(c_pot)
     v = np.array([-u[1], u[0]])
-    X_hov = np.asarray(ctx['X_hov']) + np.r_[du * u + dv * v, 0.0]
+    X_hov = np.asarray(ctx['X_hov']) + np.r_[du * u + dv * v, dz]
     q0 = plan['segments'][0][1][0]
     H = Holder(ctx['knob_r'], ctx['sc'])
     rb = _robot(kin, np.asarray(q_now, float), limits)
@@ -505,11 +637,14 @@ def replan_lower(kin, q_now, plan, lid, pot, du=0.0, dv=0.0, limits=None):
     w_shift = line(rb, p1, R1, 1.0, W_HIGH)
     rb.hold(0.3)
     rb.cut('shift')
-    w_tail = _tail(rb, q0, H, ctx, X_hov)
+    w_tail = _tail(rb, q0, H, ctx, X_hov, kin, flow=flow, limits=limits)
+    probe_seat = w_tail.pop('probe_seat')
+    w_tail.pop('lower_watch')
     segs = rb.segments()
     checks = check_segments(kin, rb, segs, H, ctx, lid, pot, ctx['c_lid'], np.asarray(q0, float),
                             free=[('return', dict(segs)['return'])])
     checks['seat_tilt_deg'] = round(float(np.degrees(w_tail.pop('seat_tilt'))), 1)
     pieces = dict(shift=w_shift, **w_tail)
     why = verdict(checks, pieces)
-    return dict(ok=why is None, why=why, worst_mm=round(max(pieces.values()) * 1000, 1), checks=checks, segments=segs)
+    return dict(ok=why is None, why=why, worst_mm=round(max(pieces.values()) * 1000, 1), checks=checks, segments=segs,
+                probe_seat=probe_seat, touch=dict(z_seat=float(ctx['X_seat'][2]), seat_watch_from=0))

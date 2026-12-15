@@ -45,6 +45,9 @@ class FakeBus:
         self.blocked = False
         self.on_grip = self.on_release = None
         self.interrupt_after = None        # raise KeyboardInterrupt after this many more goal writes (Ctrl-C)
+        self.sync_read_ok = True           # False: sync reads fail (a bus or SDK without them)
+        self.floor = None                  # f({id: position}) -> True where the arm would go into something: it stays
+        self.n_sync_reads = self.n_single_reads = 0
         self.writes = []                   # (id, address, value) of every single-register write
         self.n_goal_writes = 0
         self.open_ports = set()
@@ -79,8 +82,13 @@ class FakeBus:
         self.n_goal_writes += 1
         for i, t in goals.items():
             self.reg[i][42] = t
+        before = {i: self.reg[i][56] for i in self.reg}
         for i in self.reg:
             self._move(i)
+        if self.floor is not None and self.floor({i: r[56] for i, r in self.reg.items()}):
+            for i in self.reg:
+                if i != 6:
+                    self.reg[i][56] = before[i]
         if self.interrupt_after is not None:
             self.interrupt_after -= 1
             if self.interrupt_after <= 0:
@@ -89,6 +97,7 @@ class FakeBus:
 
     def read(self, i, addr, n):
         assert WIDTH[addr] == n, f'register {addr} is {WIDTH[addr]} bytes wide, read as {n}'
+        self.n_single_reads += 1
         return self.reg[i][addr]
 
     def write(self, i, addr, v, n):
@@ -153,9 +162,33 @@ def fake_sdk(bus):
             bus.write_goals(self.goals)
             return COMM_SUCCESS
 
+    class GroupSyncRead:
+        def __init__(self, ph, pk, addr, n):
+            assert WIDTH[addr] == n, f'register {addr} is {WIDTH[addr]} bytes wide, sync-read as {n}'
+            self.addr, self.n, self.ids, self.data = addr, n, [], {}
+
+        def addParam(self, i):
+            self.ids.append(i)
+            return True
+
+        def txRxPacket(self):
+            if not bus.sync_read_ok:
+                self.data = {}
+                return -3001                           # COMM_RX_TIMEOUT
+            bus.n_sync_reads += 1
+            self.data = {i: bus.reg[i][self.addr] for i in self.ids}
+            return COMM_SUCCESS
+
+        def isAvailable(self, i, addr, n):
+            return i in self.data and addr == self.addr and n == self.n
+
+        def getData(self, i, addr, n):
+            return self.data.get(i, 0)
+
     m.PortHandler = PortHandler
     m.PacketHandler = lambda protocol_end: Packets()
     m.GroupSyncWrite = GroupSyncWrite
+    m.GroupSyncRead = GroupSyncRead
     return m
 
 

@@ -56,7 +56,7 @@ class Robot:
         mujoco.mj_kinematics(self.m, self.dk)
         return self.dk.site_xpos[self.sid].copy(), self.dk.site_xmat[self.sid].reshape(3, 3).copy()
 
-    def ik(self, p, R, q0, iters=80, w_rot=0.25, lam=1e-3):
+    def ik(self, p, R, q0, iters=80, w_rot=0.25, lam=1e-3, tol=2e-4):
         q = np.array(q0, float).copy()
         jp, jr = np.zeros((3, self.m.nv)), np.zeros((3, self.m.nv))
         for _ in range(iters):
@@ -65,7 +65,7 @@ class Robot:
             mujoco.mj_comPos(self.m, self.dk)
             x, Rc = self.dk.site_xpos[self.sid], self.dk.site_xmat[self.sid].reshape(3, 3)
             e = np.r_[p - x, w_rot * rot_err(R, Rc)]
-            if np.linalg.norm(e[:3]) < 2e-4 and np.linalg.norm(e[3:]) < 2e-3 * w_rot:
+            if np.linalg.norm(e[:3]) < tol and np.linalg.norm(e[3:]) < 10 * tol * w_rot:
                 break
             mujoco.mj_jacSite(self.m, self.dk, jp, jr, self.sid)
             J = np.r_[jp[:, :N_ARM], w_rot * jr[:, :N_ARM]]

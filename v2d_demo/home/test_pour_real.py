@@ -1,7 +1,8 @@
 """The pour program's real-arm path, end to end, with no hardware: `./pour --check`, `--dry`, `--colours`, the full
 `--execute` run (the "yes" prompt and the pause above the target answered by a script), Ctrl-C in the middle of the
-tilt and `--rest` afterwards, a missed grasp, the cup slipping out in the lift, a target out of reach, and the set-up
-errors a first run on a Mac can hit.
+tilt and `--rest` afterwards, a missed grasp, the cup slipping out in the lift, a target out of reach, the set-up
+errors a first run on a Mac can hit, the rice pour into the pot, and the owner's cups (wider at the mouth: centred
+first).
 
     python -m home.test_pour_real              # all scenarios (about a minute)
     python -m home.test_pour_real full tilt    # some of them
@@ -45,6 +46,10 @@ OWNER = os.path.join(ROOT, 'results', 'owner_arm_2026-12-08')
 SEED = 11000
 TABLE_BGR = (150, 150, 150)
 YELLOW, RED = mockarm.hsv_bgr(28, 220, 220), mockarm.hsv_bgr(0, 220, 200)
+MAGENTA = mockarm.hsv_bgr(160, 220, 220)     # --owner: the owner's hot pink cup as the target
+POT_BGR = (200, 238, 196)          # test_lid_real.py's pale mint pot (pot.json: the owner's toy pot)
+CLOTH_BGR = (28, 28, 30)           # ... on the black cloth (the pot finder looks for pale things)
+POT_XY = (0.195, -0.06)            # --into pot: where the pot stands (the cup as for the other scenarios)
 
 
 def _no_ghost(cam):
@@ -54,7 +59,7 @@ def _no_ghost(cam):
 class World:
     """The fake arm, webcam and calibration folder for one scenario."""
 
-    def __init__(self, tmp, cup_in_reach=True, start_at_rest=True, target_xy=None):
+    def __init__(self, tmp, cup_in_reach=True, start_at_rest=True, target_xy=None, into='cup', owner=False):
         from sim import pour as simpour
         from home import auto, kitrun, pour, rawarm, rimgrasp
         from home.finder import bowl_outline
@@ -80,11 +85,21 @@ class World:
 
         rng = np.random.default_rng(SEED)
         s = simpour.sample_scene(rng)
+        if owner:                                               # the owner's cups (pour_sim.OWNER_CUP): wider at the
+            from home.pour_sim import owner_cup                 # mouth, the cup and the target the same model
+            r_o, rf_o, h_o, *_ = owner_cup()
+            s.vessel_r, s.vessel_rf, s.vessel_h = s.target_r, s.target_rf, s.target_h = r_o, rf_o, h_o
         self.cs, self.ts = measured_specs(s, rng)
         self.cup_xy = np.asarray(s.vessel_xy, float)
         self.target_xy = np.asarray(s.target_xy if target_xy is None else target_xy, float)
         json.dump(spec_dict(self.cs), open(os.path.join(self.calib, 'pour_cup.json'), 'w'), indent=1)
         json.dump(spec_dict(self.ts), open(os.path.join(self.calib, 'pour_target.json'), 'w'), indent=1)
+        self.into = into
+        if into == 'pot':                                       # the owner's pot (lid.py's pot.json) as the target
+            from home.lidplan import PotSpec
+            self.ts = PotSpec()
+            self.target_xy = np.asarray(POT_XY if target_xy is None else target_xy, float)
+            json.dump(spec_dict(self.ts), open(os.path.join(self.calib, 'pot.json'), 'w'), indent=1)
 
         jm = JointMap.load(os.path.join(self.calib, 'joint_map.json'))
         cam = CamModel.load(os.path.join(self.calib, 'camera.json'))
@@ -98,7 +113,9 @@ class World:
         conv = self.conv = rawarm.RawArm(self.port, 'my_follower')
         act = jm.to_action(q_rest)
         self.bus.__init__({conv.ids[m]: conv.to_ticks(m, act[m + '.pos']) for m in rawarm.MOTORS})
-        cup_pct = jm.to_action(np.r_[q_rest[:5], kin.q_for_gap(self.cs.diameter)])['gripper.pos']
+        from home.pourplan import gap_for_edge                  # a tapered cup stops the moving pad's top edge
+        stop = gap_for_edge(kin, self.cs.grip_diameter) if self.cs.tapered else self.cs.diameter
+        cup_pct = jm.to_action(np.r_[q_rest[:5], kin.q_for_gap(stop)])['gripper.pos']
         self.cup_tick = conv.to_ticks('gripper', cup_pct)
         self.bus.jaw_stop_tick = self.cup_tick if cup_in_reach else None
         self.state = 'table'
@@ -108,12 +125,18 @@ class World:
         # the webcam's pictures: the two cups (yellow with the beads, red the target) drawn through the owner's
         # camera model; while the cup is in the air only the target is drawn
         W, H = cam.size
-        base = np.full((H, W, 3), TABLE_BGR, np.uint8)
+        base = np.full((H, W, 3), TABLE_BGR if into != 'pot' else CLOTH_BGR, np.uint8)
         base[:] += np.random.default_rng(0).integers(0, 12, (H, W, 1)).astype(np.uint8)   # a little texture
         draw = lambda img, spec, xy, col: cv2.fillConvexPoly(
             img, np.round(bowl_outline(cam, spec.bowl(), xy, 0.0)).astype(np.int32), col)
         held = base.copy()
-        draw(held, self.ts, self.target_xy, RED)
+        if into == 'pot':
+            from home.lidsee import pot_polys
+            phi = np.pi / 2 + np.arctan2(self.target_xy[1], self.target_xy[0])
+            for poly in pot_polys(cam, self.ts, self.target_xy, phi):
+                cv2.fillConvexPoly(held, np.round(np.asarray(poly)).astype(np.int32), POT_BGR)
+        else:
+            draw(held, self.ts, self.target_xy, MAGENTA if owner else RED)
         table = held.copy()
         draw(table, self.cs, self.cup_xy, YELLOW)
         self.images = dict(table=table, held=held)
@@ -372,10 +395,70 @@ def sc_defaults(w):
     return f'defaults written ({", ".join(cols)}); then {log["result"]}'
 
 
+def sc_pot(w):
+    """./pour --into pot --rice --execute: the cup into the owner's pot (pot.json, found by lidsee.find_pot), the
+    rice pour (the cup taken leaning in the jaws, tipped past 100 deg, held at the peak); at the pause a correction
+    (-5,0: the re-planned rice pour), then Enter. Done, the cup put back, the pot not moved, back at rest, motors off."""
+    seen = {}
+
+    def at_prompt(p):
+        if 'over the pot' in p and 'pause' not in seen:
+            seen['pause'] = dict(state=w.state, q=w.q_now())
+    code, out, log, _ = w.run(w.args('--into', 'pot', '--rice', '--execute'), ['yes', '-5,0', ''], at_prompt)
+    expect(log['result'] == 'done', f'result {log["result"]}:\n{out}')
+    expect(log['execution'].get('shift_mm') == [-5.0, 0.0], log['execution'].get('shift_mm'))
+    expect(seen.get('pause', {}).get('state') == 'held', f'no pause over the pot with the cup held: {seen}\n{out}')
+    pl = log['plan']
+    expect(pl['lean_deg'] > 0 and pl['peak_deg'] > 100, f'not the rice pour: lean {pl["lean_deg"]}, peak {pl["peak_deg"]}')
+    err = np.hypot(*(np.asarray(log['target']['center']) - w.target_xy)) * 1000
+    expect(err < 4, f'pot found {err:.1f} mm off')
+    segs = [e['seg'] for e in log['executor']]
+    order = [s for i, s in enumerate(segs) if i == 0 or segs[i - 1] != s]
+    expect(order == ['approach', 'grasp', 'lift', 'carry', 'shift', 'pour', 'tilt_back', 'put_back', 'release',
+                     'return'], order)
+    peak = max(np.degrees(np.arccos(np.clip(w.kin.tcp(np.array(e['q']))[1][2, 2], -1, 1)))
+               for e in log['executor'] if e['seg'] == 'pour') + pl['lean_deg']
+    expect(peak > 100, f'the cup tipped to {peak:.0f} deg only (the gripper {peak - pl["lean_deg"]:.0f} + lean)')
+    expect(w.state == 'table' and not any(w.torque()), f'cup {w.state}, torque {w.torque()}')
+    expect(log['after'].get('cup_back_mm', 99) < 3 and log['after'].get('target_moved_mm', 99) < 4, log['after'])
+    expect('Traceback' not in out, out)
+    return (f'done; pot found {err:.1f} mm off; lean {pl["lean_deg"]} deg, peak {pl["peak_deg"]} deg planned, '
+            f'{peak:.0f} measured (the cup); shift -5,0; cup back {log["after"]["cup_back_mm"]} mm')
+
+
+def sc_owner(w):
+    """The owner's cups (one model, wider at the mouth: yellow with the beads into the hot pink one): the planner
+    pushes the cup to centre it across the jaws first ('centre' between the approach and the grasp), the two-step
+    close, the hold. Done, the cup put back, back at rest, motors off."""
+    seen = {}
+
+    def at_prompt(p):
+        if 'over the target cup' in p and 'pause' not in seen:
+            seen['pause'] = dict(grip=w.bus.gripper_regs(), state=w.state)
+    code, out, log, _ = w.run(w.args('--execute'), ['yes', ''], at_prompt)
+    ex = log.get('execution', {})
+    expect(log['result'] == 'done', f'result {log["result"]}:\n{out}')
+    expect(w.cs.tapered and log['plan'].get('centred_to'), f'not the tapered cup or not centred: {log["plan"]}')
+    p = seen.get('pause')
+    expect(p and p['state'] == 'held' and p['grip'][48] == 850 and p['grip'][21] == 32,
+           f'at the pause (protection raised, P kept at 32 for a tapered cup): {p}')
+    segs = [e['seg'] for e in log['executor']]
+    order = [s for i, s in enumerate(segs) if i == 0 or segs[i - 1] != s]
+    expect(order == ['approach', 'centre', 'grasp', 'lift', 'carry', 'pour', 'tilt_back', 'put_back', 'release',
+                     'return'], order)
+    expect(w.state == 'table' and not any(w.torque()), f'cup {w.state}, torque {w.torque()}')
+    expect(w.bus.gripper_regs() == mockarm.LEROBOT_GRIP, f'gripper registers left as {w.bus.gripper_regs()}')
+    expect('Traceback' not in out, out)
+    g = ex['grip_after_close']
+    return (f'done; centred, grip {g["gap_mm"]} mm read (cup {g["cup_mm"]} where the pads touch it), hold '
+            f'{ex["hold_gap_mm"]} mm, cup back {log["after"].get("cup_back_mm")} mm, motors off')
+
+
 SCENARIOS = dict(check=(sc_check, {}), dry=(sc_dry, {}), colours=(sc_colours, {}), defaults=(sc_defaults, {}),
                  cancel=(sc_cancel, {}), full=(sc_full, {}), tilt=(sc_ctrlc_tilt, {}), pause=(sc_ctrlc_pause, {}),
                  miss=(sc_miss, dict(cup_in_reach=False)), drop=(sc_drop, {}), reach=(sc_reach, dict(target_xy=(0.155, -0.05))),
-                 notrest=(sc_not_at_rest, dict(start_at_rest=False)), missing=(sc_missing, {}))
+                 notrest=(sc_not_at_rest, dict(start_at_rest=False)), missing=(sc_missing, {}),
+                 pot=(sc_pot, dict(into='pot')), owner=(sc_owner, dict(owner=True)))
 
 
 def main():

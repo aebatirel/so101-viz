@@ -36,15 +36,18 @@ from dataclasses import asdict, dataclass
 import numpy as np
 
 from sim.control import min_jerk, rot_err, topdown_R
-from sim.scene import FIXED_FACE_X, PAD_HALF_H, PAD_Z
+from sim.scene import FIXED_FACE_X, FIXED_PAD, PAD_HALF_H, PAD_Z
 
-from .planner import KinRobot, line, track
+from .planner import FLOW, FLOW_CORNER, KinRobot, _path_clear, line, track, unfold
 from .rig import N_ARM
 from .rimgrasp import LIMIT_MARGIN_DEG, real_limits
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.join(os.path.dirname(HERE), 'skill_pour.json')
-CLEAR = 0.006            # fixed jaw this far outside the cup's wall before closing (sim/pour.py: calibration error)
+CLEAR = 0.010            # fixed jaw this far outside the cup's wall before closing; it slides in as the jaws close.
+                         # Was 6 mm (sim/pour.py: calibration error); the cup as the webcam finds it is 1-10 mm off
+                         # (home sim, owner's webcam, 2026-12-13), and at 6.7 mm off the fixed jaw came down on the rim
+                         # and knocked the cup over (cup_sim seed 14002)
 OPEN_EXTRA = 0.020       # jaws open this much wider than the cup + CLEAR
 ABOVE = 0.008            # jaws' lower ends this far above the cup's top before the straight descent
 LIFT = 0.025             # cup's bottom this far above the table while carried
@@ -52,17 +55,38 @@ SET_DOWN = 0.002         # put back with the bottom this far above the table (it
 FLOW_START = np.radians(40)    # below this tilt nothing pours
 WALL_SLOPE = np.radians(10)    # tilt until the wall slopes this much down towards the lip
 PEAK_STEPS = np.radians([0, 2, 4, 6, 8])    # if the arm cannot reach the full peak there, a little less
+# rice (plan_pour(rice=True), pour.py --rice): a heap of grains stays in the cup until its wall slopes down towards
+# the lip by about the angle of repose (real rice 30-35 deg), so 120-125 deg for a straight cup; the wrist alone stops
+# at 94-100 (the wrist flex at its -94 deg stop). So the cup is taken with the gripper leaning back by LEAN_RICE (the
+# fingertips towards the base, the wrist flex towards its other stop): the cup sits tilted by that much in the jaws,
+# and the same wrist pitch tilts it that much further. Then the peak is held for HOLD_RICE (grains come out as a slug,
+# then trickle).
+LEAN_RICE = np.radians(15)     # the closed grasp leans up to ~20 deg (wrist flex +88-91 of its +94 stop), open or
+                               # lifted less
+LEAN_STEPS = np.radians([0, 5, 10, 15])   # ... less where the grasp cannot lean that far
+LEAN_ERR = 0.0015         # ... or where the grasp poses (open, closed, lifted) are reached only this far off
+PEAK_GOOD_RICE = np.radians(104)   # ... or where the peak stays below this with it (the best kept)
+WALL_SLOPE_RICE = np.radians(32)
+PEAK_STEPS_RICE = np.radians(np.arange(0, 31, 3))   # tried every other one, then one finer step up
+HOLD_RICE = 2.0                # s (at full speed) at the peak
+PAD_HALF_W = FIXED_PAD['size'][1]   # the fixed pad's half width (across the gripper, in its plane)
 TIME_SCALE = 2.0         # the video's timing, slowed for the small arm (as in sim/pour.py)
 V_CARRY = 0.08           # m/s on average while the cup is carried (tilt below FLOW_START)
-LIP_OUT = 0.6            # lip over the target this far out from its centre (away from the robot), in its radii
+LIP_OUT = 0.6            # lip over the target this far out from its centre (away from the robot), in its radii,
+LIP_OUT_MIN = 0.020      # and at least this far: the beads land ~15-20 mm nearer the base than the lip (home sim: a
+                         # 46 mm target cup was missed with the lip 3-7 mm past its centre, hit at 15-22 mm)
 LIP_CLEAR = 0.025        # lip this far above the target's rim
 OVER_TARGET = 0.010      # the cup and the hand this far above the target's rim wherever they pass over it (planned
                          # on a grid of N_S steps; the check after the plan needs 5 mm on the 100 Hz path)
 NEAR_TARGET = 0.015      # ... "over it": within its radius + this
 MIN_CUP_GAP = 0.02       # the two cups at least this far apart (rim to rim) on the table
+NEAR_GAP = 0.004         # a tapered cup: the moving jaw stops this far outside it until the fixed jaw is on its wall
+T_SQUEEZE = 0.8          # ... then closes on it in this long (s), to SQUEEZE_IN inside it (not shut: a gentler squeeze)
+SQUEEZE_IN = 0.008       # (closed further, the pads' top edges squeezed it up and out sideways: home sim)
 MAX_JAW = 0.09           # widest usable jaw opening
 V_LINE = 0.03            # m/s, straight moves near the cup (full speed; the executor scales it)
 W_JOINT = 0.8            # rad/s, joint moves
+UNFOLD_W = 0.3          # rad/s: the joints on average while unfolding from rest or folding into it
 VERT = 0.25              # IK orientation weights
 SOFT = 0.1
 LEAN_W = 0.005           # ... where the gripper may lean (high above the cup, close to the base, the wrist cannot
@@ -112,6 +136,20 @@ class CupSpec:
     def taper(self):
         """How far the wall leans out from vertical (rad): a wider top empties at a smaller tilt."""
         return float(np.arctan2(self.R - self.R_foot, self.height))
+
+    @property
+    def grip_z(self):
+        """The TCP's height above the cup's bottom where the jaws take it: mid height, the pads clear of the table."""
+        return max(0.5 * self.height, PAD_HALF_H + 0.006)
+
+    @property
+    def tapered(self):
+        return self.R - self.R_foot > 0.001
+
+    @property
+    def grip_diameter(self):
+        """Its outside width where the pads touch it: at their top edge (a tapered cup is widest there)."""
+        return 2 * float(self.radius_at(min(self.grip_z + PAD_HALF_H, self.height)))
 
     def bowl(self):
         """As a bowl, for home.finder.find_bowl (the outline of a round thing, wider at the top)."""
@@ -174,13 +212,53 @@ def tilt_pose(at, theta, local, sc, psi0=None):
     return f(b)[1], tilt_R(b, theta, sc), b
 
 
-def cup_points(tcp, R, axis_x, cup, z_bottom, n=16, m=6):
+def gap_for_edge(kin, e):
+    """The jaw gap (kin.gap's measure: between the pads' middles) at which the moving pad's nearest edge is e (m) from
+    the fixed pad's face: that pad is not parallel to the fixed one, its top edge 3-13 mm further in (more when wide
+    open); a tapered cup is touched there first."""
+    tab = getattr(kin, '_edge_tab', None)
+    if tab is None:
+        import mujoco
+        d = mujoco.MjData(kin.m)
+        gid, sid = kin.m.geom('pad_moving').id, kin.m.site('tcp').id
+        C = np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]) * kin.m.geom_size[gid]
+        G = np.linspace(0.02, 0.09, 29)
+        E = []
+        for g in G:
+            d.qpos[5] = kin.q_for_gap(g)
+            mujoco.mj_kinematics(kin.m, d)
+            R, ps = d.site_xmat[sid].reshape(3, 3), d.site_xpos[sid]
+            E.append(float((((d.geom_xpos[gid] + C @ d.geom_xmat[gid].reshape(3, 3).T) - ps) @ R)[:, 0].min()))
+        tab = kin._edge_tab = (np.array(E), G)
+    return float(np.interp(e, *tab))
+
+
+def lean_M(lean, sc):
+    """The held cup's frame in the gripper's when it was taken with the gripper leaning back by `lean` (a turn about
+    the jaws' closing axis): gripper-frame coordinates without the lean -> with it."""
+    return tilt_R(0.0, -lean, sc).T @ tilt_R(0.0, 0.0, sc)
+
+
+def lean_off(lean, sc):
+    """Where the cup's upright axis crosses the TCP's level (gripper frame, past axis_x) when it is taken leaning: the
+    moving jaw's pad is not parallel to the fixed one and meets the cup first with its top edge (PAD_HALF_H above the
+    TCP), so the cup ends up with its axis through that edge's middle, ~PAD_HALF_H*tan(lean) off the TCP's. The grasp
+    aims it there, which keeps the +-PAD_HALF_W either side of it for the camera's error (taken upright: none)."""
+    if not lean:
+        return np.zeros(3)
+    u = lean_M(lean, sc) @ [0.0, 0.0, 1.0]                        # the cup's axis, a turn about x: u[0] == 0
+    return np.array([0.0, -PAD_HALF_H * u[1] / u[2], 0.0])
+
+
+def cup_points(tcp, R, axis_x, cup, z_bottom, n=16, m=6, lean=0.0, sc=1):
     """World points on the held cup's outside: its axis at x = axis_x in the gripper frame, its bottom at z =
-    z_bottom (both from the TCP)."""
+    z_bottom (both from the TCP); lean: taken with the gripper leaning (plan_pour(rice=True)), sc its grasp side."""
     a = np.repeat(np.linspace(0, 2 * np.pi, n, endpoint=False), m)
     h = np.tile(np.linspace(0, cup.height, m), n)
     r = cup.radius_at(h)
     loc = np.c_[axis_x + r * np.cos(a), r * np.sin(a), z_bottom + h]
+    if lean:
+        loc = loc @ lean_M(lean, sc).T + lean_off(lean, sc)
     return np.asarray(tcp) + loc @ R.T
 
 
@@ -235,11 +313,19 @@ class PourPath:
     the cup can pour, and goes back to L0 while it comes upright. Wherever the cup or the hand (wrist, gripper, jaw)
     passes over the target cup, the lip is raised so that they stay OVER_TARGET above its rim. For each s the arm's
     plane is solved, then the IK. Then timed: the video's profile, except that the parts where the cup is carried
-    (tilt below FLOW_START) go no faster than V_CARRY on average."""
+    (tilt below FLOW_START) go no faster than V_CARRY on average. theta is the cup's tilt; with ctx['lean'] (the cup
+    taken with the gripper leaning back) the gripper's own tilt is theta - lean."""
 
     def __init__(self, kin, rb, q0, ctx, L1, theta_fn, s_grid=None):
-        s_grid = np.linspace(0, 1, N_S) if s_grid is None else s_grid
+        if s_grid is None:
+            s_grid = np.linspace(0, 1, N_S)
+            pl = getattr(theta_fn, 'plateau', None)
+            if pl is not None:                                  # a hold at the peak: its two ends only
+                a, f = pl
+                s_grid = np.where(s_grid <= a / (1 - f), s_grid * (1 - f), s_grid * (1 - f) + f)
+                s_grid = np.unique(np.r_[s_grid, a, a + f])
         self.sc = sc = ctx['sc']
+        self.lean = lean = float(ctx.get('lean', 0.0))
         lip_local, L0 = np.asarray(ctx['lip_local']), np.asarray(ctx['L0'])
         L1 = np.asarray(L1, float)
         ct, Rt, Ht = np.asarray(ctx['ct']), ctx['Rt'], ctx['Ht']
@@ -263,9 +349,10 @@ class PourPath:
             lip = L0 + w * (L1 - L0)
             raised = 0.0
             for _ in range(4):
-                tcp, R, psi = tilt_pose(lip, t, lip_local, sc, psi)
+                tcp, R, psi = tilt_pose(lip, t - lean, lip_local, sc, psi)
                 q, ep, er = rb.ik(tcp, R, q, iters=120)
-                B = np.vstack([cup_points(tcp, R, ctx['axis_x'], cup, ctx['z_bottom']), kin.cloud_world(q)])
+                B = np.vstack([cup_points(tcp, R, ctx['axis_x'], cup, ctx['z_bottom'], lean=lean, sc=sc),
+                               kin.cloud_world(q)])
                 over = np.linalg.norm(B[:, :2] - ct, axis=1) < Rt + NEAR_TARGET
                 deficit = (Ht + OVER_TARGET - B[over, 2]).max() if over.any() else 0.0
                 if deficit <= 1e-4:
@@ -279,8 +366,8 @@ class PourPath:
             Q.append(q.copy())
         self.S, self.TH = np.asarray(s_grid), th
         self.TCP, self.PSI, self.Q = np.array(TCP), np.array(PSI), np.array(Q)
-        sk = ctx['sk']
-        T_prof = (sk['frame_tilt_end'] - sk['frame_tilt_start']) / sk['fps'] * TIME_SCALE
+        self.TG = th - lean                                     # the gripper's tilt
+        T_prof = profile_s(ctx['sk']) + getattr(theta_fn, 'hold_s', 0.0)
         step = np.r_[0.0, np.linalg.norm(np.diff(self.TCP, axis=0), axis=1)]
         dt_vid = np.r_[0.0, np.diff(self.S)] * T_prof
         dt = np.where(th < FLOW_START, np.maximum(dt_vid, step / V_CARRY), dt_vid)
@@ -312,40 +399,64 @@ class PourPath:
         prog *= T / prog[-1]
         s_at = lambda v: float(np.interp(t0 + np.interp(v * T_new, tt, prog), self.cum, self.S))
         p_fn = lambda v: np.array([np.interp(s_at(v), self.S, self.TCP[:, k]) for k in range(3)])
-        R_fn = lambda v: tilt_R(np.interp(s_at(v), self.S, self.PSI), np.interp(s_at(v), self.S, self.TH), self.sc)
+        R_fn = lambda v: tilt_R(np.interp(s_at(v), self.S, self.PSI), np.interp(s_at(v), self.S, self.TG), self.sc)
         return track(rb, p_fn, R_fn, T_new, w)
 
     def pose_at(self, s):
         return (np.array([np.interp(s, self.S, self.TCP[:, k]) for k in range(3)]),
-                tilt_R(np.interp(s, self.S, self.PSI), np.interp(s, self.S, self.TH), self.sc))
+                tilt_R(np.interp(s, self.S, self.PSI), np.interp(s, self.S, self.TG), self.sc))
 
 
-def theta_profile(sk, peak):
-    """theta(s): the video's tilt profile, 0 at the ends and `peak` (rad) at its top."""
+def profile_s(sk):
+    """How long the video's tilt profile takes here (s, at full speed)."""
+    return (sk['frame_tilt_end'] - sk['frame_tilt_start']) / sk['fps'] * TIME_SCALE
+
+
+def theta_profile(sk, peak, hold_s=0.0):
+    """theta(s): the video's tilt profile, 0 at the ends and `peak` (rad) at its top; hold_s: held at the peak this
+    much longer (s, at full speed; PourPath adds it to the profile's time)."""
     prof_s, prof = np.array(sk['tilt_profile']['s']), np.array(sk['tilt_profile']['tilt_over_peak'])
     prof = np.clip((prof - prof[0]) / (prof.max() - prof[0]), 0, 1)
-    return lambda u: peak * float(np.interp(u, prof_s, prof))
+    if hold_s <= 0:
+        return lambda u: peak * float(np.interp(u, prof_s, prof))
+    f = hold_s / (profile_s(sk) + hold_s)                     # the share of the phase spent holding
+    a = float(prof_s[int(np.argmax(prof))]) * (1 - f)
+
+    def theta(u):
+        v = u / (1 - f) if u <= a else (a / (1 - f) if u <= a + f else (u - f) / (1 - f))
+        return peak * float(np.interp(v, prof_s, prof))
+    theta.hold_s, theta.plateau = hold_s, (a, f)
+    return theta
 
 
 def lip_target(ct, tgt, du=0.0, dv=0.0, lip_out=LIP_OUT, lip_clear=LIP_CLEAR):
-    """Where the lip is held: above the target, lip_out of its radius out from its centre (away from the base),
-    lip_clear above its rim; plus a correction du along (away from the robot +), dv across (robot's left +)."""
+    """Where the lip is held: above the target, lip_out of its radius out from its centre (away from the base; at
+    least LIP_OUT_MIN), lip_clear above its rim; plus a correction du along (away from the robot +), dv across (robot's
+    left +)."""
     ct = np.asarray(ct, float)
     u = ct / np.linalg.norm(ct)
     v = np.array([-u[1], u[0]])
-    return np.r_[ct + lip_out * tgt.R * u + du * u + dv * v, tgt.height + lip_clear]
+    return np.r_[ct + max(lip_out * tgt.R, LIP_OUT_MIN) * u + du * u + dv * v, tgt.height + lip_clear]
 
 
 # ------------------------------------------------------------------------------------------------ the plan
 def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', limits=None, lip_out=LIP_OUT,
-              lip_clear=LIP_CLEAR):
+              lip_clear=LIP_CLEAR, flow=True, pause=True, rice=False, centre=None):
     """cup, tgt: the two CupSpecs; c, ct: their centres (x, y) on the table, as seen. Returns a dict with ok, reason,
     segments (name, 100 Hz joint array), abort (segments for a missed grasp), checks, and what pour.py needs (the
     expected jaw gap, the pause pose, the context for replan_tail). limits: (lo, hi) joint ranges in model radians;
-    default: from the LeRobot calibration of robot_id (None: the model's ranges)."""
+    default: from the LeRobot calibration of robot_id (None: the model's ranges). flow: the moves run into one
+    another except where the arm must be still (closing on the cup and the grip check, the cup set down, letting go);
+    False: each from rest to rest, as until 2026-12-13. pause: stop above the target before pouring (pour.py asks
+    there); without it the carry runs straight on into the pour. tgt may be the pot (lidplan.PotSpec). rice: the
+    steeper pour for grains (LEAN_RICE, WALL_SLOPE_RICE, HOLD_RICE). centre: push the cup out along the radial line
+    first (cupplan's centring: where it stands across the jaws is then known to a mm or two, not to the webcam's
+    5-10 mm); None: for a tapered cup (the pads hold one only along their top edges: 6 mm off their middle, it slid
+    out), not for a straight one (as validated before)."""
     sk = load_skill() if sk is None else sk
     q0 = np.asarray(q0, float)
     c, ct = np.asarray(c, float)[:2], np.asarray(ct, float)[:2]
+    fl = FLOW if flow else 0.0
     if limits is None and robot_id:
         limits = real_limits(jm, robot_id)
     out = dict(ok=False, reason=None, cup=c.tolist(), target=ct.tolist(),
@@ -357,65 +468,108 @@ def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', lim
                          f'{(MAX_JAW - CLEAR - OPEN_EXTRA) * 100:.1f} cm)')
         return out
     d_cups = float(np.hypot(*(c - ct)))
-    if d_cups < cup.R + tgt.R + MIN_CUP_GAP:
+    if d_cups < cup.R + getattr(tgt, 'R_out', tgt.R) + MIN_CUP_GAP:          # the pot: to its handles' tips
         out['reason'] = (f'the cups are {d_cups * 100:.1f} cm apart (centre to centre): too close for the jaws; '
                          + WHERE)
         return out
     if np.hypot(*ct) < 0.12:
         out['reason'] = f'the target cup is only {np.hypot(*ct) * 100:.0f} cm from the base; ' + WHERE
         return out
-    out['expected_gap_mm'] = round(cup.diameter * 1000, 1)
+    out['expected_gap_mm'] = round(cup.grip_diameter * 1000, 1)
     out['gap_open_mm'] = round(gap_open * 1000, 1)
     q_open, q_close = kin.q_for_gap(gap_open), kin.q_for_gap(0.0)
-    z_g = max(0.5 * cup.height, PAD_HALF_H + 0.006)              # grasp at mid height (near the centre of mass)
-    r_g = float(cup.radius_at(min(z_g + PAD_HALF_H, cup.height)))  # the pads touch the wall at their top
+    Cp = None
+    if cup.tapered if centre is None else centre:
+        from .cupplan import _centre_poses                      # (cupplan imports this module)
+        az_c0 = float(np.arctan2(c[1], c[0]))
+        Cp = _centre_poses(_robot(kin, q0, limits), c, cup, q_open, _seeds(az_c0, q_open)[0])
+        if Cp is None:
+            out['reason'] = (f'unreachable: the hand cannot push the {cup.name} straight out to centre it '
+                             f'({np.hypot(*c) * 100:.0f} cm from the base); ' + WHERE)
+            return out
+        out['centred_to'] = Cp['c1'].tolist()
+        c = np.asarray(Cp['c1'], float)                         # where it stands once pushed: the grasp, put back
+    z_g = cup.grip_z                                              # grasp at mid height (near the centre of mass)
+    r_g = cup.grip_diameter / 2                                   # the pads touch the wall at their top
     axis_x = r_g                                                  # once held: the wall against the fixed jaw
-    lip_local = lambda sc: np.array([axis_x, sc * cup.R, cup.height - z_g])
+    lip_local = lambda sc, ln: lean_M(ln, sc) @ np.array([axis_x, sc * cup.R, cup.height - z_g]) + lean_off(ln, sc)
     L1 = lip_target(ct, tgt, lip_out=lip_out, lip_clear=lip_clear)
-    pk0 = np.pi / 2 + WALL_SLOPE - cup.taper
+    wall_slope, peak_steps, hold_s = ((WALL_SLOPE_RICE, PEAK_STEPS_RICE, HOLD_RICE) if rice else
+                                      (WALL_SLOPE, PEAK_STEPS, 0.0))
+    leans = sorted({max(LEAN_RICE - d, 0.0) for d in LEAN_STEPS} | {0.0}, reverse=True) if rice else [0.0]
+    pk0 = np.pi / 2 + wall_slope - cup.taper
     out['lip'] = L1.tolist()
     out['lip_from_base_cm'] = round(float(np.hypot(*L1[:2])) * 100, 1)
 
     az_c = float(np.arctan2(c[1], c[0]))
 
-    def grasp_poses(sc, rb):
-        g1, Rg, psi_g = tilt_pose(np.r_[c, z_g], 0.0, [axis_x, 0, 0], sc)
+    def grasp_poses(sc, rb, lean=0.0):
+        # lean: the gripper leans back (fingertips towards the base) about the jaws' closing axis, which stays
+        # horizontal: the jaws still close across the arm's plane, the pads tilted in their own plane. Above the cup
+        # the wrist cannot lean as far (its flex at the +94 deg stop): the pre-grasp pose leans as far as it can and
+        # the hand turns on into the full lean while it goes down. The fingers only swing in their own planes, which
+        # are outside the cup's outline (CLEAR and OPEN_EXTRA beyond its wall), so the turn cannot catch its rim.
+        g1, Rg, psi_g = tilt_pose(np.r_[c, z_g], -lean, np.r_[axis_x, 0, 0] + lean_off(lean, sc), sc)
         g0 = g1 - Rg[:, 0] * CLEAR
-        pre = g0 + [0, 0, cup.height - z_g + PAD_HALF_H + ABOVE]
+        pre = g0 + [0, 0, cup.height - z_g + PAD_HALF_H * np.cos(lean) + PAD_HALF_W * np.sin(lean) + ABOVE]
         az = float(np.arctan2(Rg[1, 0], Rg[0, 0]))
         q_g0, e0, r0 = _ik(rb, g0, Rg, _seeds(az, q_open))
         q_g1, e1, r1 = _ik(rb, g1, Rg, [q_g0] + _seeds(az, q_open))
-        q_pre, e2, r2 = _ik(rb, pre, Rg, [q_g0] + _seeds(az, q_open))
-        q_hi, e3, _ = _ik(rb, pre + [0, 0, HIGH], Rg, [q_pre] + _seeds(az, q_open), w=LEAN_W)
+        for f in ((1.0, 0.67, 0.33, 0.0) if lean else (1.0,)):
+            R_pre = tilt_pose(np.r_[c, z_g], -lean * f, [axis_x, 0, 0], sc)[1]
+            q_pre, e2, r2 = _ik(rb, pre, R_pre, [q_g0] + _seeds(az, q_open))
+            if e2 < 0.001:
+                break
+        q_hi, e3, _ = _ik(rb, pre + [0, 0, HIGH], R_pre, [q_pre] + _seeds(az, q_open), w=LEAN_W)
         q_back = q_hi.copy()
         q_back[1] = max(q_back[1] - BACK_LIFT, rb.lo[1])
-        return dict(g0=g0, g1=g1, pre=pre, hi=pre + [0, 0, HIGH], R_hi=rb.fk(q_hi)[1], Rg=Rg, psi=psi_g, az=az,
-                    q_g0=q_g0, q_g1=q_g1, q_pre=q_pre, q_hi=q_hi, q_back=q_back, err=max(e0, e1, e2, e3),
-                    rerr=max(r0, r1, r2))
+        e4 = _ik(rb, g1 + [0, 0, LIFT], Rg, [q_g1] + _seeds(az, q_open))[1] if lean else 0.0   # lifted, still leaning
+        return dict(g0=g0, g1=g1, pre=pre, hi=pre + [0, 0, HIGH], R_hi=rb.fk(q_hi)[1], Rg=Rg, R_pre=R_pre, psi=psi_g,
+                    az=az, q_g0=q_g0, q_g1=q_g1, q_pre=q_pre, q_hi=q_hi, q_back=q_back, err=max(e0, e1, e2, e3),
+                    err_low=max(e0, e1, e4), rerr=max(r0, r1, r2))
 
     # ---------- the grasp side and the peak tilt: the first the arm can pour with ----------
+    # (rice: the most lean the grasp and the lift can take, then the highest peak with it; less lean if the peak
+    # stays below PEAK_GOOD_RICE with it, keeping the best)
     rb0 = _robot(kin, q0, limits)
     best, tried = None, []
+    good = lambda: best is not None and best[5].ok and (not rice or best[2] >= PEAK_GOOD_RICE)
     for sc in (1, -1):
-        G = grasp_poses(sc, rb0)
-        if G['err'] > 0.003 or G['rerr'] > np.radians(4):
-            tried.append(dict(side=sc, grasp_err_mm=round(G['err'] * 1000, 1)))
-            continue
-        ctx = dict(sc=sc, lip_local=lip_local(sc).tolist(), L0=(G['g1'] + G['Rg'] @ lip_local(sc) + [0, 0, LIFT]).tolist(),
-                   ct=ct.tolist(), Rt=tgt.R, Ht=tgt.height, cup=cup, axis_x=axis_x, z_bottom=-z_g, sk=sk)
-        q_h = G['q_g1'].copy()
-        q_h[5] = q_close
-        for dk in PEAK_STEPS:
-            pk = pk0 - dk
-            P = PourPath(kin, rb0, q_h, ctx, L1, theta_profile(sk, pk))
-            tried.append(dict(side=sc, peak_deg=round(float(np.degrees(pk)), 1), ik_mm=round(P.worst_p * 1000, 1),
-                              ik_deg=round(float(np.degrees(P.worst_r)), 1)))
-            cost = (0 if P.ok else 10) + P.worst_p * 100 + P.worst_r
-            if best is None or cost < best[0]:
-                best = (cost, sc, pk, G, ctx, P)
-            if P.ok:
+        for ln in leans:
+            G = grasp_poses(sc, rb0, ln)
+            if not (G['err'] <= 0.003 and G['rerr'] <= np.radians(4) and (ln == 0 or G['err_low'] < LEAN_ERR)):
+                tried.append(dict(side=sc, lean_deg=round(float(np.degrees(ln)), 1),
+                                  grasp_err_mm=round(max(G['err'], G['err_low'] if ln else 0.0) * 1000, 1)))
+                continue
+            ll = lip_local(sc, ln)
+            ctx = dict(sc=sc, lip_local=ll.tolist(), L0=(G['g1'] + G['Rg'] @ ll + [0, 0, LIFT]).tolist(),
+                       ct=ct.tolist(), Rt=tgt.R, Ht=tgt.height, cup=cup, axis_x=axis_x, z_bottom=-z_g, sk=sk,
+                       lean=float(ln), hold_s=hold_s)
+            q_h = G['q_g1'].copy()
+            q_h[5] = q_close
+
+            def try_peak(k):
+                nonlocal best
+                pk = pk0 - peak_steps[k]
+                P = PourPath(kin, rb0, q_h, ctx, L1, theta_profile(sk, pk, hold_s))
+                tried.append(dict(side=sc, lean_deg=round(float(np.degrees(ln)), 1),
+                                  peak_deg=round(float(np.degrees(pk)), 1), ik_mm=round(P.worst_p * 1000, 1),
+                                  ik_deg=round(float(np.degrees(P.worst_r)), 1)))
+                cost = (0 if P.ok else 10) + P.worst_p * 100 + P.worst_r - (pk if P.ok else 0)
+                if best is None or cost < best[0]:
+                    best = (cost, sc, pk, G, ctx, P)
+                return P.ok
+            if not rice:                                          # the first step down that works
+                for k in range(len(peak_steps)):
+                    if try_peak(k):
+                        break
+            else:                                                 # every other step first, then one finer step up
+                k_ok = next((k for k in range(0, len(peak_steps), 2) if try_peak(k)), None)
+                if k_ok:
+                    try_peak(k_ok - 1)
+            if good():
                 break
-        if best is not None and best[5].ok:
+        if good() or (best is not None and best[5].ok):
             break
     out['tried'] = tried
     if best is None:
@@ -423,74 +577,132 @@ def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', lim
                          f'({np.hypot(*c) * 100:.0f} cm from the base); ' + WHERE)
         return out
     _, sc, pk, G, ctx, P0 = best
-    out.update(side=sc, peak_deg=round(float(np.degrees(pk)), 1))
+    out.update(side=sc, peak_deg=round(float(np.degrees(pk)), 1),
+               lean_deg=round(float(np.degrees(ctx['lean'])), 1))
     if not P0.ok:
-        out['reason'] = (f'unreachable: the arm cannot tilt the cup to {np.degrees(pk0 - PEAK_STEPS[-1]):.0f} deg with '
+        out['reason'] = (f'unreachable: the arm cannot tilt the cup to {np.degrees(pk0 - peak_steps[-1]):.0f} deg with '
                          f'its lip over the target cup (the lip would be {np.hypot(*L1[:2]) * 100:.0f} cm from the base, '
                          f'the target {np.hypot(*ct) * 100:.0f} cm; the arm pours from about 20-23 cm); ' + WHERE)
         out['ik_err_mm'] = round(P0.worst_p * 1000, 1)
         return out
-    theta_fn = theta_profile(sk, pk)
+    theta_fn = theta_profile(sk, pk, hold_s)
     rb = _robot(kin, q0, limits)
     Rg, az = G['Rg'], G['az']
 
     # ---------- approach: a joint move to above the cup (HIGH over the pre-grasp pose), then straight down ----------
     # the jaws open only once the hand is up: opened low in front of the base, the moving jaw swings out over a cup
     # standing near the rest pose (dev seed 11016)
-    rb.move_joints(G['q_back'], max(1.5, float(np.abs(G['q_back'][:N_ARM] - q0[:N_ARM]).max()) / W_JOINT))
-    rb.move_joints(G['q_hi'], max(1.0, float(BACK_LIFT) / W_JOINT), jaw=q_open)
-    w_ready = line_turn(rb, G['pre'], Rg, max(1.2, HIGH / V_LINE))
-    i_desc = len(rb.traj) - 1                                  # above the cup, about to go down
+    # (first off the arm's own shoulder, if the rest is folded onto it, only as far as the joint move from there
+    # keeps clear of the two cups)
+    F = G if Cp is None else Cp                                # where the hand first comes down
+    keep_out = [(c, cup.R, cup.height), (ct, getattr(tgt, 'R_out', tgt.R), tgt.height)]
+    q_free = unfold(rb, q0, ok=lambda q: _path_clear(kin, q, F['q_back'], keep_out))
+    if q_free is not None:
+        rb.move_joints(q_free, max(0.8, float(np.abs(q_free[:N_ARM] - q0[:N_ARM]).max()) / UNFOLD_W))
+        rb.flow(0.3 if flow else 0.0)
+    rb.move_joints(F['q_back'], max(1.5, float(np.abs(F['q_back'][:N_ARM] - rb.q_des[:N_ARM]).max()) / W_JOINT))
+    rb.flow(fl)
+    q_wide = kin.q_for_gap(MAX_JAW)
+    rb.move_joints(F['q_hi'], max(1.0, float(BACK_LIFT) / W_JOINT), jaw=q_open if Cp is None else q_wide)
+    rb.flow(fl)
     h_desc = G['pre'][2] - G['g0'][2]
-    w_desc = line(rb, G['g0'], Rg, max(1.0, h_desc / V_LINE), VERT)
-    rb.cut('approach')
+    if Cp is None:
+        w_ready = line_turn(rb, G['pre'], G['R_pre'], max(1.2, HIGH / V_LINE))
+        rb.flow(fl)
+        i_desc = len(rb.traj) - 1                              # above the cup, about to go down
+        w_desc = _line(rb, G['g0'], Rg, max(1.0, h_desc / V_LINE), ctx['lean'])   # (turning into the lean, if any)
+        rb.flow(FLOW_CORNER if flow else 0.0)
+        rb.cut('approach')
+    else:                # centre (as cupplan.plan_place): down outside the cup on the base's side, the jaws wide open,
+        # push it out at its foot, back off, up over it, a quarter turn, down beside it
+        from .cupplan import PUSH_BLEND, PUSH_T, V_RISE, W_TURN
+        w_ready = line_turn(rb, Cp['pre'], Cp['Rg'], max(1.2, HIGH / V_LINE))
+        rb.flow(fl)
+        i_desc = len(rb.traj) - 1
+        w_desc = line(rb, Cp['g0'], Cp['Rg'], max(1.0, (Cp['pre'][2] - Cp['g0'][2]) / V_LINE), VERT)
+        rb.flow(PUSH_BLEND if flow else 0.0)
+        rb.cut('approach')
+        p1, Rc = Cp['g1'], Cp['Rg']
+        w_push = line(rb, p1, Rc, PUSH_T, VERT)
+        rb.flow(FLOW_CORNER if flow else 0.0)
+        p2 = p1 - np.r_[Cp['u'], 0.0] * Cp['back'] + [0, 0, 0.002]
+        w_push = max(w_push, line(rb, p2, Rc, 0.6, VERT))
+        rb.flow(0.5 if flow else 0.0)                          # off the wall and up in one
+        p3 = p2 + [0, 0, Cp['pre'][2] + 0.010 - p2[2]]
+        w_push = max(w_push, track(rb, lambda s: p2 + min_jerk(s) * (p3 - p2), lambda s: Rc,
+                                   max(1.0, (p3[2] - p2[2]) / V_RISE), VERT,
+                                   jaw_fn=lambda s: q_wide + min_jerk(s) * (q_open - q_wide)))
+        rb.flow(PUSH_BLEND if flow else 0.0)
+        ang = float(np.linalg.norm(rot_err(G['R_pre'], Rc)))
+        w_ready = max(w_ready, line_turn(rb, G['pre'], G['R_pre'], max(1.2, 1.875 * ang / W_TURN)))
+        rb.flow(fl)
+        w_desc = max(w_desc, _line(rb, G['g0'], Rg, max(1.0, h_desc / V_LINE), ctx['lean']))
+        rb.flow(FLOW_CORNER if flow else 0.0)
+        rb.cut('centre')
+        out['centre'] = dict(lean_deg=Cp['lean_deg'], push_ik_mm=round(w_push * 1000, 1))
 
     # ---------- grasp: close while the fixed jaw slides in onto the wall ----------
     j0 = rb.q_des[5]
     g0, g1 = G['g0'], G['g1']
-    w_close = track(rb, lambda s: g0 + min_jerk(s) * (g1 - g0), lambda s: Rg, 1.2, VERT,
-                    jaw_fn=lambda s: j0 + min_jerk(s) * (q_close - j0))
+    if cup.tapered:      # a tapered cup (light): touched only by the pads' top edges, a moving jaw that reaches it
+        # before the fixed one is on its wall pushes it across the table, tips it and squeezes it out sideways
+        # (home sim, the owner's cups): the fixed jaw slides in first, then the moving one closes
+        j1 = kin.q_for_gap(gap_for_edge(kin, cup.grip_diameter + NEAR_GAP))
+        w_close = track(rb, lambda s: g0 + min_jerk(s) * (g1 - g0), lambda s: Rg, 1.2, VERT,
+                        jaw_fn=lambda s: j0 + min_jerk(s) * (j1 - j0))
+        j2 = kin.q_for_gap(gap_for_edge(kin, cup.grip_diameter - SQUEEZE_IN))
+        w_close = max(w_close, track(rb, lambda s: g1, lambda s: Rg, T_SQUEEZE, VERT,
+                                     jaw_fn=lambda s: j1 + min_jerk(s) * (j2 - j1)))
+    else:
+        w_close = track(rb, lambda s: g0 + min_jerk(s) * (g1 - g0), lambda s: Rg, 1.2, VERT,
+                        jaw_fn=lambda s: j0 + min_jerk(s) * (q_close - j0))
     rb.hold(0.4)
     rb.cut('grasp')
     q_grasped = rb.q_des.copy()
 
     # ---------- lift ----------
     w_lift = line(rb, g1 + [0, 0, LIFT], Rg, max(1.0, LIFT / V_LINE), VERT)
+    q_lift = rb.q_des.copy()
+    rb.flow(fl)
     rb.cut('lift')
 
     # ---------- carry, pour, tilt back (the pour path planned from the lifted pose) ----------
-    q_lift = rb.q_des.copy()
     P = PourPath(kin, rb, q_lift, ctx, L1, theta_fn)
-    w_carry = P.follow(rb, 0.0, P.s_in, ease=(True, True))
-    rb.hold(0.3)
+    stop = pause or not flow
+    w_carry = P.follow(rb, 0.0, P.s_in, ease=(True, stop))  # without a stop: on into the pour at the planned speed
+    if stop:
+        rb.hold(0.3)
     rb.cut('carry')
     q_pause = rb.q_des.copy()
     ctx_out = {k: v for k, v in ctx.items() if k not in ('cup', 'sk')}
     ctx_out.update(peak=float(pk), g0=g0.tolist(), g1=g1.tolist(), pre=G['pre'].tolist(), hi=G['hi'].tolist(),
-                   R_hi=G['R_hi'].tolist(), q_back=G['q_back'].tolist(),
+                   R_hi=G['R_hi'].tolist(), R_pre=G['R_pre'].tolist(), q_back=G['q_back'].tolist(),
                    Rg=Rg.tolist(), az=az, az_c=az_c, c=c.tolist(), q_open=float(q_open), gap_open=gap_open,
-                   lip_out=lip_out, lip_clear=lip_clear, q_lift=q_lift.tolist())
-    w_tail = _tail(kin, rb, q0, P, ctx_out)
+                   lip_out=lip_out, lip_clear=lip_clear, q_lift=q_lift.tolist(), flow=bool(flow),
+                   q_free=None if q_free is None else q_free.tolist())
+    w_tail = _tail(kin, rb, q0, P, ctx_out, from_rest=stop)
     segs = rb.segments()
 
     # ---------- if the jaws miss the cup: open, back up, go home ----------
     ab = _robot(kin, q_grasped, limits)
     ab.move_joints(q_grasped, 0.6, jaw=q_open)
     line(ab, G['g0'], Rg, 0.6, VERT)
-    line(ab, G['pre'], Rg, max(1.0, h_desc / V_LINE), VERT)
+    ab.flow(FLOW_CORNER if flow else 0.0)
+    _line(ab, G['pre'], G['R_pre'], max(1.0, h_desc / V_LINE), ctx['lean'])
     i_abort_up = len(ab.traj) - 1
-    w_home_ab = _home(ab, q0, G['hi'], G['R_hi'], G['q_back'])
+    ab.flow(fl)
+    w_home_ab = _home(ab, q0, G['hi'], G['R_hi'], G['q_back'], flow=fl, q_free=q_free)
     ab.cut('abort')
 
     # ---------- checks ----------
     names = [n for n, _ in segs]
     Q = np.vstack([s[1] for s in segs])
     abort_Q = ab.segments()[0][1]
-    free = [('approach', dict(segs)['approach'][:i_desc + 1]), ('return', dict(segs)['return']),
-            ('abort', abort_Q[i_abort_up:])]
+    free = [('approach', dict(segs)['approach'][:rb.new_index(i_desc) + 1]), ('return', dict(segs)['return']),
+            ('abort', abort_Q[ab.new_index(i_abort_up, 'end'):])]
     checks = check_segments(kin, rb, segs, ctx_out, cup, tgt, ct, q0, free=free, c=c)
     pieces = dict(ready=w_ready, descent=w_desc, close=w_close, lift=w_lift, carry=w_carry, **w_tail,
-                  abort_home=w_home_ab)
+                  abort_home=w_home_ab, **({} if Cp is None else dict(centre=w_push)))
     checks.update(ik_err_mm={k: round(v * 1000, 1) for k, v in pieces.items()},
                   grasp_ik_mm=round(G['err'] * 1000, 1), plan_ik_mm=round(P.worst_p * 1000, 1),
                   lip_raised_mm=round(P.raised * 1000, 1), duration_s=round(len(Q) * 0.01, 1), segments=names,
@@ -508,24 +720,46 @@ def plan_pour(kin, jm, q0, cup, c, tgt, ct, sk=None, robot_id='my_follower', lim
     return out
 
 
-def _home(rb, q0, hi, R_hi, q_back):
+def _line(rb, p1, R1, T, lean):
+    """The straight move down onto the cup or up from it: the gripper turning on the way where the cup is taken
+    leaning (the pre-grasp pose leans less), else as before (planner.line, the orientation held)."""
+    return line_turn(rb, p1, R1, T) if lean else line(rb, p1, R1, T, VERT)
+
+
+def _home(rb, q0, hi, R_hi, q_back, flow=0.0, q_free=None):
     """From the pre-grasp pose above the cup: straight up to `hi`, the gripper turning to R_hi (leaning: straight
     down is out of reach there), the upper arm back (to q_back), then a joint move to the start pose. Returns the IK
-    error of the line."""
+    error of the line. flow: these moves run into one another (planner.KinRobot.flow). q_free: the start pose
+    unfolded (planner.unfold): the joint move goes there, and the last few degrees into the fold slowly."""
     w = line_turn(rb, hi, R_hi, max(1.2, HIGH / V_LINE))
     q_b = rb.q_des.copy()
     q_b[1] = q_back[1]
+    if flow:
+        rb.flow(flow)
     rb.move_joints(q_b, max(1.0, float(BACK_LIFT) / W_JOINT), jaw=q0[5])
-    rb.move_joints(q0, max(2.0, float(np.abs(q0[:N_ARM] - rb.q_des[:N_ARM]).max()) / W_JOINT), jaw=q0[5])
+    if flow:
+        rb.flow(flow)
+    if q_free is None:
+        rb.move_joints(q0, max(2.0, float(np.abs(q0[:N_ARM] - rb.q_des[:N_ARM]).max()) / W_JOINT), jaw=q0[5])
+        return w
+    q_free = np.asarray(q_free, float)
+    rb.move_joints(q_free, max(2.0, float(np.abs(q_free[:N_ARM] - rb.q_des[:N_ARM]).max()) / W_JOINT), jaw=q0[5])
+    if flow:
+        rb.flow(0.3)
+    rb.move_joints(q0, max(0.8, float(np.abs(q0[:N_ARM] - q_free[:N_ARM]).max()) / UNFOLD_W), jaw=q0[5])
     return w
 
 
-def _tail(kin, rb, q0, P, ctx):
-    """From the pause pose (the end of the carry, P at s_in): pour, tilt back, put back, release, return. Returns the
-    worst IK errors per piece."""
-    w_pour = P.follow(rb, P.s_in, P.s_out, ease=(True, False))
+def _tail(kin, rb, q0, P, ctx, from_rest=True):
+    """From the pause pose (the end of the carry, P at s_in; from_rest False: the carry still moving there, at the
+    planned speed): pour, tilt back, put back, release, return. With ctx['flow'] the moves run into one another
+    except where the cup is set down and let go. Returns the worst IK errors per piece."""
+    fl = FLOW if ctx.get('flow') else 0.0
+    q_free = None if ctx.get('q_free') is None else np.asarray(ctx['q_free'], float)
+    w_pour = P.follow(rb, P.s_in, P.s_out, ease=(from_rest, False))
     rb.cut('pour')
     w_back = P.follow(rb, P.s_out, 1.0, ease=(False, True))
+    rb.flow(fl)
     rb.cut('tilt_back')
     g0, g1, pre, Rg = (np.asarray(ctx[k]) for k in ('g0', 'g1', 'pre', 'Rg'))
     w_down = line(rb, g1 + [0, 0, SET_DOWN], Rg, max(1.0, LIFT / 0.05), VERT)
@@ -536,9 +770,12 @@ def _tail(kin, rb, q0, P, ctx):
     rb.move_joints(rb.q_des, 0.6, jaw=ctx['q_open'])
     rb.hold(0.2)
     w_off = line(rb, g0 + [0, 0, SET_DOWN], Rg, 0.6, VERT)
-    w_up = max(w_off, line(rb, pre, Rg, max(1.0, (pre[2] - g0[2]) / V_LINE), VERT))
+    rb.flow(FLOW_CORNER if fl else 0.0)
+    w_up = max(w_off, _line(rb, pre, np.asarray(ctx.get('R_pre', Rg)), max(1.0, (pre[2] - g0[2]) / V_LINE),
+                            ctx.get('lean', 0.0)))
+    rb.flow(fl)
     rb.cut('release')
-    w_home = _home(rb, np.asarray(q0, float), ctx['hi'], ctx['R_hi'], ctx['q_back'])
+    w_home = _home(rb, np.asarray(q0, float), ctx['hi'], ctx['R_hi'], ctx['q_back'], flow=fl, q_free=q_free)
     rb.cut('return')
     return dict(pour=w_pour, tilt_back=w_back, put_back=w_down, release=w_up, home=w_home)
 
@@ -561,7 +798,7 @@ def check_segments(kin, rb, segs, ctx, cup, tgt, ct, q0, free=(), c=None):
             pts = [X]
             if name in HOLDING:
                 tcp, R = rb.fk(q)
-                C = cup_points(tcp, R, ctx['axis_x'], cup, ctx['z_bottom'])
+                C = cup_points(tcp, R, ctx['axis_x'], cup, ctx['z_bottom'], lean=ctx.get('lean', 0.0), sc=ctx['sc'])
                 if name in ('carry', 'shift', 'pour', 'tilt_back'):
                     cup_low.append(float(C[:, 2].min()))
                 pts.append(C)
@@ -588,7 +825,7 @@ def check_segments(kin, rb, segs, ctx, cup, tgt, ct, q0, free=(), c=None):
 
 def verdict(checks, pieces):
     vel = max(checks['max_joint_speed_deg_s'])
-    near = max(pieces['descent'], pieces['close'], pieces['lift'], pieces['put_back'])
+    near = max(pieces['descent'], pieces['close'], pieces['lift'], pieces['put_back'], pieces.get('centre', 0))
     far = max(pieces.get('carry', 0), pieces.get('shift', 0), pieces['pour'], pieces['tilt_back'])
     if vel > 120:
         return f'a joint would move at {vel:.0f} deg/s (an IK jump)'
@@ -620,7 +857,8 @@ def replan_tail(kin, q_now, plan, cup, tgt, du=0.0, dv=0.0, sk=None, limits=None
     q0 = plan['segments'][0][1][0]
     pctx = dict(ctx, cup=cup, sk=sk)
     rb = _robot(kin, np.asarray(q_now, float), limits)
-    P = PourPath(kin, rb, np.asarray(ctx['q_lift'], float), pctx, L1, theta_profile(sk, ctx['peak']))
+    P = PourPath(kin, rb, np.asarray(ctx['q_lift'], float), pctx, L1,
+                 theta_profile(sk, ctx['peak'], ctx.get('hold_s', 0.0)))
     if not P.ok:
         return dict(ok=False, why=f'the arm cannot pour from there (IK error {P.worst_p * 1000:.0f} mm)')
     p_in, R_in = P.pose_at(P.s_in)

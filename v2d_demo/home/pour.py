@@ -7,14 +7,21 @@ where it stood. One command, the webcam and the arm, like plate.py for the plate
     python -m home.pour --execute                 # do it: asks to confirm, pauses above the target (see below)
     python -m home.pour --execute --no-pause      # no pause above the target
     python -m home.pour --rest --execute          # after a stop partway: back to rest, motors off
+    python -m home.pour --into pot --execute      # pour into the pot (lid.py's pot.json and its finder) instead of a cup
+    python -m home.pour --into pot --rice --execute   # rice (grains): tipped further (~105-110 deg) and held there
+    python -m home.pour --execute --no-flow       # every move from rest to rest (as until 2026-12-13)
 
 Set-up (home/README.md, the pour section):
   - two cups of different colours (home.finder.COLOURS presets; defaults: the cup with the beads yellow, the target
-    red), straight or slightly tapered, rigid (the jaws squeeze), the cup with the beads at most 6.4 cm across
+    red), straight or slightly tapered, rigid (the jaws squeeze), the cup with the beads at most 6.0 cm across; or
+    the cup and the pot (--into pot: the pot as lid.py knows it, pot.json, and its finder)
   - pour_cup.json, pour_target.json: their sizes (ruler) and colours (written with defaults on the first run: edit)
   - where: the target cup 19-22 cm from the base (the pan axis); the cup with the beads 14-18 cm from the base, 35-45
     deg round to either side of the target, 9 cm or more from it. The arm pours by pitching its wrist, the cup's
     mouth tipping towards the robot, so the target is poured into from its far side. The plan says if it can't.
+    With --into pot: the pot's centre 17.5-20.5 cm from the base, from 30 deg right of straight ahead to 5 deg left;
+    the cup 14-18 cm from the base, 38-50 deg round from the pot, 11 cm or more from its centre (clear of the
+    handles), and no more than 62 deg right of straight ahead (beyond, the owner's webcam may not see it).
   - home_calib/joint_map.json and camera.json from the kit's calibration (step 1 + 3, or calib_from_poses.py)
 
 What it does:
@@ -29,6 +36,10 @@ What it does:
      asks again. Look from the side: the lip should be over the target cup, a little past its middle.
   5. pours, tilts back, puts the cup back where it stood, lets go, comes back to rest and goes limp; looks again and
      reports where the two cups are
+With --rice the cup is taken with the gripper leaning back 5-15 deg (it turns into the lean on the way down; the cup
+sits tilted that much in the jaws), so the same wrist pitch tips it 5-15 deg further, and the peak is held 2 s longer
+(4 s at half speed): a heap of grains stays in a straight cup until its wall slopes down by about the grains' angle of
+repose (pourplan.LEAN_RICE, WALL_SLOPE_RICE, HOLD_RICE).
 Every run is logged to home_calib/runs/<time>_pour.json. Ctrl-C stops the arm where it is.
 """
 import argparse
@@ -44,9 +55,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from home.executor import Abort  # noqa: E402
 from home.finder import COLOURS, find_bowl  # noqa: E402
 from home.kitrun import (HoldingExecutor, add_kit_args, after_stop, check, missing_setup,  # noqa: E402
-                         parse_shift)
-from home.pourplan import (CupSpec, default_cup, default_target, load_skill, plan_pour, replan_tail,  # noqa: E402
-                           spec_dict)
+                         paper_white, parse_shift, start_camera)
+from home.lidplan import PotSpec  # noqa: E402
+from home.pourplan import (CupSpec, default_cup, default_target, gap_for_edge, load_skill, plan_pour,  # noqa: E402
+                           replan_tail, spec_dict)
 from home.rig import Clock, JointMap, Kin  # noqa: E402
 from home.vision import CamModel  # noqa: E402
 
@@ -61,19 +73,43 @@ GRIP_SQUEEZE = 0.016     # once the cup is found, the jaw is held this far insid
                          # The jaw reading over-reads a 46 mm cup by ~6 mm, so plate.py's 8 mm was ~2 mm past the wall:
                          # home sim dev seed 11011, the cup turned 4.3 deg in the jaws and stayed below 90 deg (not
                          # poured); 16 mm: 1.0 deg, all poured (fully closed: the same)
+GRIP_SQUEEZE_TAPERED = 0.004   # a cup wider at the mouth (the owner's: light, thin), with P kept at 32 (firm_grip):
+                         # the squeeze's load is about 0.025 % per P x tick of shortfall (the lid's knob: load 58 at P 64,
+                         # 36 ticks; it overheated, 2026-12-13), so 4 mm (40 ticks) ~32 %, 6 mm ~49 %, 10 mm ~81 %. Home
+                         # sim, rice into the pot, cup centred first (seeds 14000/1/3/4): 4, 6, 8 and 10 mm all held 4 of
+                         # 4; the harder, the further the cone creeps out of the jaws (4 mm: 11-14 mm by the tilt back,
+                         # 10 mm: 18-24). Not centred, 6 mm dropped 2 of 2 (off the pads' middle); 16 mm slid out lifting
+GRIP_HOT_C = 50           # the gripper's temperature (C) above which the pause says so
 HOLD_SEGMENTS = ('lift', 'carry', 'shift', 'pour', 'tilt_back', 'put_back')
 TILTED = ('carry', 'shift', 'pour', 'tilt_back')
 MAX_SHIFT = 0.03         # a correction typed in at the pause, at most (more: move the cups and start over)
 FILES = ('pour_cup.json', 'pour_target.json')
+POT_FILE = 'pot.json'    # --into pot: the pot as lid.py measures it
 TILTED_NOTE = ('The cup may still be tilted, with beads in it. Hold it upright over the target cup (or the towel) '
                'with one hand before you pull it out of the jaws.')
 
 
 # ------------------------------------------------------------------------------------------------ seeing
 def outline_mask(shape, poly):
+    """poly: one convex polygon, or (the pot's outline) a list of them."""
     m = np.zeros(shape[:2], np.uint8)
-    cv2.fillConvexPoly(m, np.round(np.asarray(poly)).astype(np.int32), 1)
+    polys = poly if len(poly) and np.ndim(poly[0]) == 2 else [poly]
+    for q in polys:
+        cv2.fillConvexPoly(m, np.round(np.asarray(q)).astype(np.int32), 1)
     return m
+
+
+def is_pot(ts):
+    return isinstance(ts, PotSpec)
+
+
+def find_target(img, cam, ts, ignore=None):
+    """The target: a cup (home.finder.find_bowl at its measured height) or the pot (home.lidsee.find_pot, handles and
+    all). ignore: uint8, 1 where the picture is covered."""
+    if is_pot(ts):
+        from home.lidsee import find_pot
+        return find_pot(img, cam, ts, ignore=ignore)
+    return find_bowl(img, cam, ts.bowl(), z0=0.0, ignore=ignore)
 
 
 def find_cups(img, cam, cs, ts, ignore=None):
@@ -83,7 +119,7 @@ def find_cups(img, cam, cs, ts, ignore=None):
     None."""
     ign = None if ignore is None else (ignore > 0).astype(np.uint8)
     a = find_bowl(img, cam, cs.bowl(), z0=0.0, ignore=ign)
-    b = find_bowl(img, cam, ts.bowl(), z0=0.0, ignore=ign)
+    b = find_target(img, cam, ts, ignore=ign)
     if a is None or b is None:
         return a, b
     C = cam.center
@@ -91,7 +127,7 @@ def find_cups(img, cam, cs, ts, ignore=None):
     db = np.linalg.norm(np.r_[b['center'], ts.height / 2] - C)
     base = np.zeros(img.shape[:2], np.uint8) if ign is None else ign
     if da < db:          # the cup with the beads is nearer the webcam: it may hide part of the target
-        b = find_bowl(img, cam, ts.bowl(), z0=0.0, ignore=base | outline_mask(img.shape, a['outline_px'])) or b
+        b = find_target(img, cam, ts, ignore=base | outline_mask(img.shape, a['outline_px'])) or b
     else:
         a = find_bowl(img, cam, cs.bowl(), z0=0.0, ignore=base | outline_mask(img.shape, b['outline_px'])) or a
     return a, b
@@ -105,7 +141,9 @@ def preview(img, cam, cup, tgt, cs, ts, plan):
     vis = img.copy()
     for f, col in ((cup, (0, 255, 0)), (tgt, (0, 200, 255))):
         if f is not None:
-            cv2.polylines(vis, [np.round(np.asarray(f['outline_px'])).astype(np.int32)], True, col, 2, cv2.LINE_AA)
+            P = f['outline_px']
+            P = P if len(P) and np.ndim(P[0]) == 2 else [P]
+            cv2.polylines(vis, [np.round(np.asarray(q)).astype(np.int32) for q in P], True, col, 2, cv2.LINE_AA)
     if plan is not None and 'segments' in plan:
         segs = dict(plan['segments'])
         try:
@@ -138,14 +176,18 @@ def grip_state(arm, jm, kin, cs):
     further than the cup is wide (slipped off it); with the raw backend also a load on the gripper."""
     q = jm.to_q(arm.read())
     gap = float(kin.gap(q[5]))
-    g = dict(gap_mm=round(gap * 1000, 1), cup_mm=round(cs.diameter * 1000, 1))
+    d = cs.grip_diameter                                      # where the pads touch it (a tapered cup: below the rim)
+    g = dict(gap_mm=round(gap * 1000, 1), cup_mm=round(d * 1000, 1))
     if hasattr(arm, 'gripper'):
         g.update(arm.gripper())
     if gap < max(GAP_NOTHING, float(kin.rb.jaw_gap[0]) + 0.001):
         return False, {**g, 'why': 'closed on nothing'}
-    if gap > cs.diameter + GAP_ABOVE:
+    hi = d
+    if cs.tapered:                                            # the moving pad leans: its top edge, where it meets a
+        hi = gap_for_edge(kin, d)                             # tapered cup, is inside the pads' middles that the gap
+    if gap > hi + GAP_ABOVE:                                  # reads (owner cup: 43 mm held, up to 52 mm read)
         return False, {**g, 'why': 'stopped wider than the cup: on something else'}
-    if gap < cs.diameter - GAP_BELOW:
+    if gap < d - GAP_BELOW:
         return False, {**g, 'why': 'closed further than the cup is wide: slipped off it'}
     if 'load' in g and g['load'] <= 8:
         return False, {**g, 'why': 'no squeeze on the gripper'}
@@ -178,6 +220,7 @@ def run(arm, camera, clock, cam, jm, kin, cs, ts, q0, opts, say=print, ask=None,
     ask = ask or (lambda prompt: input(prompt))           # looked up when asked (a test may stand in for input)
     sk = load_skill()
     img = camera.read()
+    paper_white(img, cam, opts.get('calib_dir'), log)
     t0 = time.time()
     arm_px = kin.silhouette_px(cam, q0, img.shape)          # the arm may hide part of a cup
     cup, tgt = find_cups(img, cam, cs, ts, ignore=arm_px)
@@ -203,11 +246,12 @@ def run(arm, camera, clock, cam, jm, kin, cs, ts, q0, opts, say=print, ask=None,
     if limits is None and opts.get('robot_id'):              # the joint ranges from the servo calibration
         from home.rimgrasp import real_limits
         limits = real_limits(jm, opts['robot_id'])
-    plan = plan_pour(kin, jm, q0, cs, c, ts, ct, sk, robot_id=None, limits=limits)
+    plan = plan_pour(kin, jm, q0, cs, c, ts, ct, sk, robot_id=None, limits=limits, flow=opts.get('flow', True),
+                     pause=opts.get('pause', True), rice=opts.get('rice', False))
     log['plan_s'] = round(time.time() - t0, 1)
-    log['plan'] = {k: plan.get(k) for k in ('ok', 'reason', 'checks', 'grasp', 'side', 'peak_deg', 'lip',
+    log['plan'] = {k: plan.get(k) for k in ('ok', 'reason', 'checks', 'grasp', 'side', 'peak_deg', 'lean_deg', 'lip',
                                             'lip_from_base_cm', 'cup_from_base_cm', 'target_from_base_cm',
-                                            'expected_gap_mm', 'tried')}
+                                            'expected_gap_mm', 'tried', 'centre', 'centred_to')}
     if opts.get('preview'):
         cv2.imwrite(opts['preview'], preview(img, cam, cup, tgt, cs, ts, plan if plan['ok'] else None))
     if not plan['ok']:
@@ -237,6 +281,9 @@ def run(arm, camera, clock, cam, jm, kin, cs, ts, q0, opts, say=print, ask=None,
     try:
         say('approach')
         ex.run(segs['approach'], 'approach')
+        if 'centre' in segs:
+            say('push the cup straight out a little (where it stands across the jaws is then known), then over it')
+            ex.run(segs['centre'], 'centre')
         say('grasp the cup')
         ex.run(segs['grasp'], 'grasp')
         ok, g = grip_state(arm, jm, kin, cs)
@@ -246,9 +293,13 @@ def run(arm, camera, clock, cam, jm, kin, cs, ts, q0, opts, say=print, ask=None,
             ex.run(plan['abort'][0][1], 'abort')
             log['result'] = 'grasp_miss'
             return log
-        if firm:
-            res['firm_grip'] = arm.firm_grip(True)
-        hold_gap = max(float(kin.rb.jaw_gap[0]), g['gap_mm'] / 1000 - GRIP_SQUEEZE)
+        if firm:     # the overload protection raised (it would let go partway); the P gain doubled only for a
+            # straight cup: the squeeze's load is about P x the jaw's shortfall, and a tapered cup keeps LeRobot's P 32
+            saved = getattr(arm, 'grip_saved', None)
+            res['firm_grip'] = (arm.firm_grip(True, p_gain=saved[3]) if cs.tapered and saved
+                                else arm.firm_grip(True))
+        squeeze = GRIP_SQUEEZE_TAPERED if cs.tapered else GRIP_SQUEEZE
+        hold_gap = max(float(kin.rb.jaw_gap[0]), g['gap_mm'] / 1000 - squeeze)
         q_hold = kin.q_for_gap(hold_gap)
         segs = dict(ease_grip(list(segs.items()), q_hold))
         res['hold_gap_mm'] = round(hold_gap * 1000, 1)
@@ -260,16 +311,21 @@ def run(arm, camera, clock, cam, jm, kin, cs, ts, q0, opts, say=print, ask=None,
             say(f'lost the cup while lifting it ({g["why"]}); stopping here (the arm holds where it is)')
             log['result'] = 'dropped'
             return log
-        say('carry it over the target cup')
+        say(f'carry it over the {ts.name}')
         ex.run(segs['carry'], 'carry')
+        if hasattr(arm, 'gripper'):          # the squeeze's load and the gripper's temperature (it overheated holding
+            gr = res['gripper_after_carry'] = arm.gripper()             # the lid's knob at load 58, 2026-12-13)
+            say(f'gripper: load {gr["load"]:.0f} %, {gr["temp_c"]} C' +
+                (' (hot: do not wait long at the pause)' if gr['temp_c'] >= GRIP_HOT_C else ''))
         tail = [(n, segs[n]) for n in ('pour', 'tilt_back', 'put_back', 'release', 'return')]
         if opts.get('pause', True):
             du = dv = 0.0
             q_now = plan['q_pause']
             while True:
-                ans = ask('\nThe cup is over the target cup, tilted 40 deg (nothing pours yet). Look from the side: the '
-                          'lip should be above the target cup, a little past its middle. Enter: pour. Or a correction '
-                          'in mm, "along,across" (away from the robot +, to the robot\'s left +), e.g. -5,0: ').strip()
+                ans = ask(f'\nThe cup is over the {ts.name}, tilted 40 deg (nothing pours yet). Look from the side: '
+                          f'the lip should be above the {ts.name}, a little past its middle. Enter: pour. Or a '
+                          'correction in mm, "along,across" (away from the robot +, to the robot\'s left +), e.g. -5,0: '
+                          ).strip()
                 if not ans:
                     break
                 sh = parse_shift(ans)
@@ -316,6 +372,7 @@ def run(arm, camera, clock, cam, jm, kin, cs, ts, q0, opts, say=print, ask=None,
     # look again: where are the two cups now?
     clock.sleep_until(clock.now() + 0.5)
     img2 = camera.read()
+    paper_white(img2, cam, opts.get('calib_dir'))
     cup2, tgt2 = find_cups(img2, cam, cs, ts, ignore=kin.silhouette_px(cam, jm.to_q(arm.read()), img2.shape))
     after = log['after'] = {}
     if good(cup2):
@@ -326,7 +383,7 @@ def run(arm, camera, clock, cam, jm, kin, cs, ts, q0, opts, say=print, ask=None,
         cv2.imwrite(opts['preview'].replace('.jpg', '_after.jpg'), preview(img2, cam, cup2, tgt2, cs, ts, None))
     say((f'the cup is back, {after["cup_back_mm"]:.0f} mm from where it stood' if 'cup_back_mm' in after else
          f'the {cs.name} is not seen on the table: look at it') + '; ' +
-        (f'the target cup has moved {after["target_moved_mm"]:.0f} mm' if 'target_moved_mm' in after else
+        (f'the {ts.name} has moved {after["target_moved_mm"]:.0f} mm' if 'target_moved_mm' in after else
          f'the {ts.name} is not seen: look at it'))
     return log
 
@@ -357,20 +414,29 @@ def main():
 
 def _main():
     from home.auto import at_rest_pose, go_rest, lock_arm, open_arm, open_camera
-    from home.camtrack import follow
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_kit_args(ap)
     ap.add_argument('--colours', default=None, help='the cups\' colours, the cup with the beads first, e.g. yellow,red '
                                                     '(home.finder.COLOURS names; saved)')
-    ap.add_argument('--no-pause', dest='pause', action='store_false', help='do not stop above the target cup')
+    ap.add_argument('--no-pause', dest='pause', action='store_false', help='do not stop above the target')
+    ap.add_argument('--into', choices=('cup', 'pot'), default='cup',
+                    help='pour into the target cup (pour_target.json) or the pot (pot.json, as lid.py)')
+    ap.add_argument('--rice', action='store_true',
+                    help='rice or other grains: the cup taken leaning in the jaws and tipped further (to ~105-110 '
+                         'deg, not ~95), held at the peak (pourplan.LEAN_RICE, WALL_SLOPE_RICE, HOLD_RICE)')
+    ap.add_argument('--no-flow', dest='flow', action='store_false',
+                    help='every move from rest to rest (as until 2026-12-13), not run into one another')
     a = ap.parse_args()
     d = a.calib_dir
     paths = [os.path.join(d, f) for f in FILES]
+    if a.into == 'pot':
+        paths[1] = os.path.join(d, POT_FILE)
     if a.check:
         cols = [json.load(open(p)).get('colour') if os.path.exists(p) else mk().colour
-                for p, mk in zip(paths, (default_cup, default_target))]
-        return check(a, files=FILES, in_view=[('the cup with the beads', cols[0]), ('the target cup', cols[1])],
-                     cmd='./pour')
+                for p, mk in zip(paths, (default_cup, PotSpec if a.into == 'pot' else default_target))]
+        return check(a, files=(FILES[0], POT_FILE) if a.into == 'pot' else FILES,
+                     in_view=[('the cup with the beads', cols[0]), ('the pot' if a.into == 'pot' else 'the target cup',
+                                                                    cols[1])], cmd='./pour')
     miss = missing_setup(a)
     if miss:
         raise SystemExit('not ready:\n' + '\n'.join(f'  - missing {w}: {h}' for w, h in miss))
@@ -378,14 +444,19 @@ def _main():
     cam = CamModel.load(os.path.join(d, 'camera.json'))
     kin = Kin()
     cs = load_or_default(paths[0], default_cup)
-    ts = load_or_default(paths[1], default_target)
+    if a.into == 'pot':
+        if not os.path.exists(paths[1]):
+            raise SystemExit(f'--into pot: no {paths[1]} (measure the pot as for ./lid: home/README.md)')
+        ts = PotSpec(**json.load(open(paths[1])))
+    else:
+        ts = load_or_default(paths[1], default_target)
     if a.colours:
         cols = [x.strip().lower() for x in a.colours.split(',')]
         if len(cols) != 2 or any(x not in COLOURS for x in cols):
             raise SystemExit(f'--colours takes two colour names, the cup with the beads first, like yellow,red (got '
                              f'{a.colours!r}); known colours: {", ".join(COLOURS)}')
         if cols[0] == cols[1]:
-            raise SystemExit('--colours: the two cups must have different colours (the camera tells them apart by it)')
+            raise SystemExit('--colours: the two must have different colours (the camera tells them apart by it)')
         cs.colour, ts.colour = cols
         for p, s in zip(paths, (cs, ts)):
             json.dump(spec_dict(s), open(p, 'w'), indent=1)
@@ -394,8 +465,8 @@ def _main():
         if s.colour not in COLOURS:
             raise SystemExit(f'{p}: colour {s.colour!r} is not one of {", ".join(COLOURS)}')
     if cs.colour == ts.colour:
-        raise SystemExit(f'the two cups are both {cs.colour} in {paths[0]} and {paths[1]}: they must differ '
-                         f'(./pour --colours yellow,red)')
+        raise SystemExit(f'the {cs.name} and the {ts.name} are both {cs.colour} in {paths[0]} and {paths[1]}: they '
+                         f'must differ (./pour --colours yellow,red)')
     _lock = lock_arm(d)                                  # noqa: F841 (held until the program ends)
     if a.rest:
         return go_rest(a, jm, kin, d)
@@ -410,18 +481,10 @@ def _main():
                              '(python -m home.pour --rest --execute)')
         json.dump(dict(q=q0.tolist(), t=time.strftime('%Y-%m-%d %H:%M:%S')), open(os.path.join(d, 'rest_pose.json'), 'w'))
         camera = open_camera(a)
-        img = camera.read()
-        ref_path = os.path.join(d, 'camera_ref.jpg')
-        if os.path.exists(ref_path):
-            cam2, rep = follow(cam, cv2.imread(ref_path), img)
-            log['camera_check'] = rep
-            if cam2 is not cam:
-                print(f'the webcam view moved {rep["view_shift_px"]:.0f} px since calibration: followed it')
-                cam = cam2
-                cam.save(os.path.join(d, 'camera.json'))
-                cv2.imwrite(ref_path, img)
-        opts = dict(speed=a.speed, execute=a.execute, yes=a.yes, pause=a.pause, robot_id=a.robot_id,
-                    preview=os.path.join(d, 'pour_preview.jpg'))
+        cam = start_camera(cam, camera.read(), d, kin, q0, log)
+        opts = dict(speed=a.speed, execute=a.execute, yes=a.yes, pause=a.pause, flow=a.flow, rice=a.rice,
+                    robot_id=a.robot_id,
+                    preview=os.path.join(d, 'pour_preview.jpg'), calib_dir=d)
         run(arm, camera, Clock(), cam, jm, kin, cs, ts, q0, opts, log=log)
         print(f'preview: {opts["preview"]}')
         if log.get('result') in ('done', 'grasp_miss', 'cancelled', 'no_plan', 'no_cups') and a.execute \

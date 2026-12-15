@@ -45,6 +45,7 @@ class RawArm:
         self.ph = self.pk = None
         self.last = None
         self.grip_saved = None
+        self.gsr, self.sync_ok, self.sync_fails = None, True, 0     # the sync read of the six positions
 
     # ---------- units (LeRobot: degrees with 0 at the middle of the calibrated range; gripper 0..100) ----------
     def to_units(self, m, t):
@@ -96,6 +97,7 @@ class RawArm:
         if not self.ph.openPort():
             raise RuntimeError(f'cannot open {self.port_name}')
         self.ph.setBaudRate(1_000_000)
+        self.gsr = None
         self.grip_saved = (self._read('gripper', A_PROTECT_TORQUE, 1), self._read('gripper', A_OVERLOAD_TORQUE, 1),
                            self._read('gripper', A_TORQUE_LIMIT, 2), self._read('gripper', A_P_GAIN, 1))
         if self.grip_saved[0] >= 50 or self.grip_saved[2] > 500 or self.grip_saved[3] > 32:
@@ -103,8 +105,33 @@ class RawArm:
         if hold:
             self.torque(True)
 
+    def _sync_read_pos(self):
+        """The six positions in one bus transaction (a sync read: one request, six replies), instead of six
+        request-and-reply round trips: the control loop ran at 6 ticks a second reading them one at a time. None if
+        it fails; after 3 failed reads in a row this bus is read one servo at a time from then on."""
+        if self.gsr is None:
+            self.gsr = self.scs.GroupSyncRead(self.ph, self.pk, A_POS, 2)
+            for m in MOTORS:
+                self.gsr.addParam(self.ids[m])
+        for _ in range(2):
+            self.ph.clearPort()
+            try:
+                ok = self.gsr.txRxPacket() == self.scs.COMM_SUCCESS and \
+                    all(self.gsr.isAvailable(self.ids[m], A_POS, 2) for m in MOTORS)
+            except IndexError:                      # a short reply (the SDK indexes before it checks)
+                ok = False
+            if ok:
+                self.sync_fails = 0
+                return {m: self.gsr.getData(self.ids[m], A_POS, 2) for m in MOTORS}
+        self.sync_fails += 1
+        if self.sync_fails >= 3:
+            self.sync_ok = False
+        return None
+
     def read(self):
-        t = {m: self._read(m, A_POS) for m in MOTORS}
+        t = self._sync_read_pos() if self.sync_ok else None
+        if t is None:
+            t = {m: self._read(m, A_POS) for m in MOTORS}
         self.last = (time.monotonic(), t)
         return {f'{m}.pos': float(self.to_units(m, t[m])) for m in MOTORS}
 

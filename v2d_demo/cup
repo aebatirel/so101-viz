@@ -1,0 +1,33 @@
+#!/bin/zsh
+# Pick the small cup up and put it down somewhere else (home/cup.py): pushed a little way out first to centre it,
+# then the pour's grasp, carried upright, set down, back to rest, in one blended motion. Looks with the webcam (keep
+# the "robot webcam" tab open in Chrome), plans, shows the plan (home_calib/cup_preview.jpg), and asks you to type yes
+# before the arm moves.
+#   ./cup --check                # set-up check: packages, files, USB port, servos (read only), webcam; nothing moves
+#   ./cup --to 18,-6 --dry       # look and plan only (cm, robot frame: x forward from the base, y to its left)
+#   ./cup --to 18,-6             # look, plan, ask, do it
+#   ./cup --to 18,-6 --no-center # the plain grasp, without centring the cup first
+#   ./cup --rest                 # after a stop partway: slowly back to the rest pose, then motors off
+# KIT_PY=/path/to/python ./cup ...   uses another Python than the LeRobot venv's
+cd "${0:A:h}" || exit 1
+PY=${KIT_PY:-$HOME/Documents/Code/lerobot/.venv/bin/python}
+if [[ ! -x "$PY" ]]; then
+  echo "no Python at $PY (the LeRobot venv); set KIT_PY=/path/to/python" >&2
+  exit 1
+fi
+dry=0; rest=0; args=()
+for x in "$@"; do
+  if [[ "$x" == "--dry" ]]; then dry=1
+  elif [[ "$x" == "--rest" ]]; then rest=1
+  else
+    [[ "$x" == --colour* || "$x" == "--check" || "$x" == "-h" || "$x" == "--help" ]] && dry=1
+    args+=("$x")
+  fi
+done
+if (( rest )); then
+  exec "$PY" -W ignore -m home.cup --rest --execute "${args[@]}"
+fi
+if (( dry )); then
+  exec "$PY" -W ignore -m home.cup "${args[@]}"
+fi
+exec "$PY" -W ignore -m home.cup --execute "${args[@]}"
