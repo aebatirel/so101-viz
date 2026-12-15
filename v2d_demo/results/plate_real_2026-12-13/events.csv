@@ -1,0 +1,9 @@
+run,run_id,film,film_s,approach_starts,jaws_close_on_plate,plate_leaves_table,abort_starts,above_slot,set_down,jaws_start_opening_cmd,jaws_open_measured,plate_after_release,fall_time
+run 1,20261212_224539,home_calib/runs/20261212_224539_plate/webcam.mp4,22.1,0.864,8.47,never (grasp missed),11.683,,,,,,
+run 2,20261212_230613,home_calib/runs/20261212_230613_plate/webcam.mp4,23.1,1.628,9.336,never (grasp missed),12.55,,,,,,
+run 3,20261212_232042,home_calib/runs/20261212_232042_plate/webcam.mp4,23.0,1.604,9.276,never (grasp missed),12.49,,,,,,
+run 4,20261213_001523,home_calib/runs/20261213_001523_plate/webcam.mp4,49.1,4.228,20.836,never (grasp missed),30.712,,,,,,
+run 5,20261213_002036,home_calib/runs/20261213_002036_plate/webcam.mp4,93.9,4.211,20.818,31.333,,53.777,74.694,77.2,77.674,tips over,80.5-80.7
+run 6,20261213_003942,home_calib/runs/20261213_003942_plate/webcam.mp4,86.9,3.696,20.311,31.003,,54.954,62.848,65.353,65.998,falls flat,66.0-66.3
+run 7,20261213_004659,home_calib/runs/20261213_004659_plate/webcam.mp4,86.9,3.758,20.367,31.388,,54.836,62.982,65.384,65.955,stays leaning in the slot to the film end,
+run 8,20261213_004945,home_calib/runs/20261213_004945_plate/webcam.mp4,87.7,3.296,20.005,30.921,,55.541,63.579,66.116,66.726,stays leaning in the slot to the film end,

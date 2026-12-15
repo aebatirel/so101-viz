@@ -1,0 +1,28 @@
+diff --git a/v2d_demo/home/sideplan.py b/v2d_demo/home/sideplan.py
+index d0c91a9..ee22b25 100644
+--- a/v2d_demo/home/sideplan.py
++++ b/v2d_demo/home/sideplan.py
+@@ -37,9 +37,8 @@ from .rig import JAW_RANGE, N_ARM
+ 
+ PHI_GRASP = np.radians([20, 25, 30, 35, 40])    # fingers below level at the grasp: the first that plans. Level is out of
+                                         # reach at table height; 20-30 deg keeps the jaws 2-4 mm over the table
+-S_IN = 0.013             # the fixed jaw's tip this far in under the rim (past its edge, along the fingers); the
+-                         # body starts at the overhang (17 mm): 4 mm to spare. Was 10; the owner (2026-12-13): "grab
+-                         # it a bit closer to the inside". 14 fits only plates far out (the jaw meets the table)
++S_IN = 0.010             # the fixed jaw's tip this far in under the rim (past its edge, along the fingers); the
++                         # body starts at the overhang (17 mm): 7 mm to spare
+ UNDER = 0.0012           # the fixed jaw's highest point under the rim this far below the rim's underside: a bit
+                          # high is harmless (it lifts the rim's edge), too low drags the jaw on the table
+ BACK = 0.040             # the hand comes down this far in front of the grasp (towards the robot) ...
+@@ -54,10 +53,7 @@ CARRY_CLEAR = 0.032      # the plate's lowest point over the rack's top while ca
+                          # the plate may swing in the jaws until it hangs under the pinch: ~17 mm lower than planned
+                          # (carried at 40 deg); this keeps it ~15 mm over the rack even then
+ HOVER_CLEAR = 0.025      # ... over the rack's walls at the hover (as much again)
+-SEAT_LOW = -0.004       # let go with the plate's lowest point this far over the rack's floor (rack.json's floor, a guess
+-                         # in the arch section): 4 mm past it, so the plate touches down even if the floor is lower
+-                         # than that guess (the pinch gives). Was +8 mm: run 6's phone video showed the plate let go
+-                         # above the floor, then falling flat; the owner: "bring it down further so it enters the slot"
++SEAT_LOW = 0.008         # let go with the plate's lowest point this far over the rack's floor
+ RELEASE_GAP = 0.020
+ SIDE_OFF = 0.0025        # after opening, the fixed jaw moves this far off the sheet
+ BACK_OFF = S_IN + 0.012  # then slides back along the fingers this far (off the rim)

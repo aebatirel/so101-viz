@@ -1,0 +1,119 @@
+{
+ "run": "20261213_003942",
+ "t": "2026-12-13 00:39:42",
+ "result": "done",
+ "grip": "side pinch (sideplan.py, slots \"along\")",
+ "speed": 0.5,
+ "code": "rec_2139",
+ "plate_spec_fields_unknown_to_code": [],
+ "rack_fields_unknown_to_code": [],
+ "replan": {
+  "ok": true,
+  "seconds": 3.1,
+  "plan_ok": true,
+  "reason": null,
+  "worst_cmd_joint_diff_deg": 0.005,
+  "worst_at": [
+   "return",
+   13.479,
+   404
+  ],
+  "max_tick_time_jitter_s": 0.019,
+  "diffs": {}
+ },
+ "segment_film_start_s": {
+  "approach": 3.696,
+  "grasp": 20.311,
+  "turn_up": 30.191,
+  "carry": 43.508,
+  "insert": 58.539,
+  "release": 65.353,
+  "return": 72.156,
+  "hover": 52.608
+ },
+ "numbers": {
+  "planned": {
+   "carry_s": 15.44,
+   "peak_height_D": 0.766,
+   "peak_at_share": 0.427,
+   "turned_up_90pct_at_share": 0.369,
+   "tilt_in_hand_model_at_lift_deg": 55.0,
+   "tilt_at_setdown_deg": 0.0,
+   "in_hand_model_clear_of_table_from_share": 0.101,
+   "hover_height_D": 0.747,
+   "setdown_height_D": 0.0,
+   "tcp_z_at_jaws_open_mm": 111.8,
+   "plate_lowest_minus_floor_at_release_mm": 8.1,
+   "jaws_open_t": 29.99,
+   "lift_t": 13.24,
+   "setdown_t": 28.68,
+   "carry_s_at_run_speed": 30.88,
+   "seat_centre_z_mm": 74.6
+  },
+  "as_run": {
+   "carry_s": 30.58,
+   "peak_height_D": 0.776,
+   "peak_at_share": 0.778,
+   "turned_up_90pct_at_share": 0.371,
+   "tilt_in_hand_model_at_lift_deg": 54.8,
+   "tilt_at_setdown_deg": 0.0,
+   "in_hand_model_clear_of_table_from_share": 0.098,
+   "hover_height_D": 0.747,
+   "setdown_height_D": -0.003,
+   "tcp_z_at_jaws_open_mm": 110.9,
+   "plate_lowest_minus_floor_at_release_mm": 7.0,
+   "jaws_open_t": 65.658,
+   "lift_t": 30.334,
+   "setdown_t": 62.848,
+   "operator_pause_at_hover_s": 1.93,
+   "seat_used_mm": 74.6,
+   "seat_commanded_mm": 74.7,
+   "commanded_peak_height_D": 0.766,
+   "tcp_z_commanded_at_jaws_open_mm": 111.8,
+   "plate_lowest_minus_floor_commanded_at_release_mm": 8.1,
+   "jaw_cmd_vs_meas_at_jaws_open_rad": [
+    -0.2706,
+    -0.2582
+   ]
+  }
+ },
+ "rack_used": {
+  "slot_x": 0.30217039629966425,
+  "slot_y": 0.03617354506273455,
+  "colour": "white",
+  "floor": 0.015,
+  "fin_top": 0.05,
+  "wall_top": 0.06,
+  "top": 0.07,
+  "slot_gap": 0.014,
+  "near": 0.21219450054558503,
+  "far": 0.515194500545585,
+  "width": 0.29,
+  "slots": "along",
+  "slot_az_deg": 8.080141671394246,
+  "left": 0.16750000000000004,
+  "right": 0.12250000000000003,
+  "side_roll_deg": -90
+ },
+ "plate_spec": {
+  "colour": "pink",
+  "diameter": 0.103,
+  "height": 0.015,
+  "foot_diameter": 0.061,
+  "brim": 0.02,
+  "hook": 0.007,
+  "name": "plate",
+  "sheet": 0.002,
+  "overhang": 0.017
+ },
+ "loc_m": [
+  -0.0055,
+  0.0,
+  -0.057999999999999996
+ ],
+ "plate_normal_in_hand": [
+  1.0,
+  0.0,
+  0.0
+ ]
+}

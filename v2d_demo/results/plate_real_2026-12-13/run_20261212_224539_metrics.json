@@ -1,0 +1,82 @@
+{
+ "run": "20261212_224539",
+ "t": "2026-12-12 22:45:39",
+ "result": "grasp_miss",
+ "grip": "brim grasp (plateplan.py, slots \"across\")",
+ "speed": 0.5,
+ "code": "d16216b",
+ "plate_spec_fields_unknown_to_code": [],
+ "rack_fields_unknown_to_code": [],
+ "replan": {
+  "ok": true,
+  "seconds": 0.3,
+  "plan_ok": true,
+  "reason": null,
+  "worst_cmd_joint_diff_deg": 0.005,
+  "worst_at": [
+   "approach",
+   0.509,
+   15
+  ],
+  "max_tick_time_jitter_s": 0.017,
+  "diffs": {}
+ },
+ "segment_film_start_s": {
+  "approach": 0.864,
+  "grasp": 8.47,
+  "abort": 11.683
+ },
+ "numbers": {
+  "planned": {
+   "carry_s": 9.55,
+   "peak_height_D": 1.094,
+   "peak_at_share": 0.572,
+   "turned_up_90pct_at_share": 0.206,
+   "tilt_in_hand_model_at_lift_deg": 90.0,
+   "tilt_at_setdown_deg": 5.0,
+   "in_hand_model_clear_of_table_from_share": 0.0,
+   "hover_height_D": 0.492,
+   "setdown_height_D": 0.0,
+   "tcp_z_at_jaws_open_mm": 96.7,
+   "plate_lowest_minus_floor_at_release_mm": -3.0,
+   "jaws_open_t": 16.3,
+   "lift_t": 5.42,
+   "setdown_t": 14.97,
+   "carry_s_at_run_speed": 19.1,
+   "seat_centre_z_mm": 63.4
+  },
+  "as_run": null
+ },
+ "rack_used": {
+  "slot_x": 0.272,
+  "slot_y": 0.021,
+  "colour": "white",
+  "floor": 0.015,
+  "fin_top": 0.05,
+  "wall_top": 0.06,
+  "top": 0.07,
+  "slot_gap": 0.014,
+  "near": 0.23,
+  "far": 0.52,
+  "width": 0.4
+ },
+ "plate_spec": {
+  "colour": "pink",
+  "diameter": 0.103,
+  "height": 0.02,
+  "foot_diameter": 0.06,
+  "brim": 0.02,
+  "hook": 0.003,
+  "name": "plate"
+ },
+ "loc_m": [
+  -0.0315,
+  6.938893903907228e-18,
+  -0.0235
+ ],
+ "plate_normal_in_hand": [
+  0.0,
+  0.0,
+  1.0
+ ]
+}
